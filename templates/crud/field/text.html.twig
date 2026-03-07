@@ -7,7 +7,13 @@
 {% set is_safe_html = field.customOptions.get('formattedValueIsSafeHtml') is same as(true) %}
 {# formatValue() can turn into text a value that can't be converted to a string (e.g. an object) #}
 {% set has_title = field.value is ea_is_stringable %}
-{% if ea().crud.currentAction == 'detail' %}
+{% if field.customOptions.get('renderAsLinkToEntity') and ea().crud.currentAction == 'index' %}
+    {% set url = ea_url()
+        .setAction('detail')
+        .setEntityId(entity.primaryKeyValue)
+    %}
+    <a href="{{ url }}"{% if has_title %} title="{{ field.value }}"{% endif %}>{% if is_safe_html %}{{ field.formattedValue|raw }}{% else %}{{ field.formattedValue }}{% endif %}</a>
+{% elseif ea().crud.currentAction == 'detail' %}
     <span{% if has_title %} title="{{ field.value }}"{% endif %}>{% if is_safe_html %}{{ field.formattedValue|raw|nl2br }}{% else %}{{ field.formattedValue|nl2br }}{% endif %}</span>
 {% else %}
     <span{% if has_title %} title="{{ field.value }}"{% endif %}>{% if is_safe_html %}{{ field.formattedValue|raw }}{% else %}{{ field.formattedValue }}{% endif %}</span>

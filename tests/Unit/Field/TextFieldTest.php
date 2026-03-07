@@ -158,6 +158,23 @@ class TextFieldTest extends AbstractFieldTestCase
         TextField::new('foo')->append();
     }
 
+    public function testRenderAsLinkToEntity(): void
+    {
+        $field = TextField::new('foo');
+        $field->renderAsLinkToEntity();
+        $fieldDto = $this->configure($field);
+
+        self::assertTrue($fieldDto->getCustomOption(TextField::OPTION_RENDER_AS_LINK_TO_ENTITY));
+    }
+
+    public function testRenderAsLinkToEntityDefaultIsFalse(): void
+    {
+        $field = TextField::new('foo');
+        $fieldDto = $this->configure($field);
+
+        self::assertFalse($fieldDto->getCustomOption(TextField::OPTION_RENDER_AS_LINK_TO_ENTITY));
+    }
+
     public function testBackedEnumValue(): void
     {
         // create a backed enum for testing

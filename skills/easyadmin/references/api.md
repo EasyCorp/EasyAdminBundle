@@ -1283,6 +1283,7 @@ const OPTION_DECIMAL_SEPARATOR = 'decimalSeparator'
 const OPTION_NUMBER_FORMAT = 'numberFormat'
 const OPTION_NUM_DECIMALS = 'numDecimals'
 const OPTION_ROUNDING_MODE = 'roundingMode'
+const OPTION_STORED_AS_BCMATH_NUMBER = 'storedAsBcMathNumber'
 const OPTION_STORED_AS_STRING = 'storedAsString'
 const OPTION_THOUSANDS_SEPARATOR = 'thousandsSeparator'
 
@@ -1292,6 +1293,7 @@ setDecimalSeparator(string $separator): self
 setNumDecimals(int $num): self
 setNumberFormat(string $sprintfFormat): self
 setRoundingMode(int $mode): self
+setStoredAsBcMathNumber(bool $asBcMathNumber = true): self
 setStoredAsString(bool $asString = true): self
 setThousandsSeparator(string $separator): self
 ```

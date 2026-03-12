@@ -8,6 +8,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Contracts\Intl\IntlFormatterInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\FieldDto;
 use EasyCorp\Bundle\EasyAdminBundle\Field\NumberField;
+use EasyCorp\Bundle\EasyAdminBundle\Form\Type\EaNumberType;
 
 /**
  * @author Javier Eguiluz <javier.eguiluz@gmail.com>
@@ -29,13 +30,29 @@ final readonly class NumberConfigurator implements FieldConfiguratorInterface
         $scale = $field->getCustomOption(NumberField::OPTION_NUM_DECIMALS);
         $roundingMode = $field->getCustomOption(NumberField::OPTION_ROUNDING_MODE);
         $isStoredAsString = true === $field->getCustomOption(NumberField::OPTION_STORED_AS_STRING);
+        $isStoredAsBcMathNumber = true === $field->getCustomOption(NumberField::OPTION_STORED_AS_BCMATH_NUMBER);
 
-        $field->setFormTypeOptionIfNotSet('input', $isStoredAsString ? 'string' : 'number');
+        if ($isStoredAsString && $isStoredAsBcMathNumber) {
+            throw new \InvalidArgumentException(sprintf('The "%s" field cannot use both "setStoredAsString()" and "setStoredAsBcMathNumber()" options at the same time.', $field->getProperty()));
+        }
+
+        $field->setFormTypeOptionIfNotSet('input', $isStoredAsString || $isStoredAsBcMathNumber ? 'string' : 'number');
         $field->setFormTypeOptionIfNotSet('rounding_mode', $roundingMode);
         $field->setFormTypeOptionIfNotSet('scale', $scale);
 
+        if ($isStoredAsBcMathNumber) {
+            $field->setFormType(EaNumberType::class);
+            $field->setFormTypeOption('ea_bcmath_number', true);
+        }
+
         if (null === $value = $field->getValue()) {
             return;
+        }
+
+        // IntlFormatter only accepts int|float; this check doesn't require the option to be
+        // enabled, so index/detail pages also work when the field doesn't define it
+        if ($value instanceof \BcMath\Number) {
+            $value = (string) $value;
         }
 
         $formatterAttributes = ['rounding_mode' => $this->getRoundingModeAsString($roundingMode)];

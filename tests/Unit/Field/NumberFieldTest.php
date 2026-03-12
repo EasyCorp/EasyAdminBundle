@@ -4,6 +4,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Field;
 
 use EasyCorp\Bundle\EasyAdminBundle\Field\Configurator\NumberConfigurator;
 use EasyCorp\Bundle\EasyAdminBundle\Field\NumberField;
+use EasyCorp\Bundle\EasyAdminBundle\Form\Type\EaNumberType;
 use EasyCorp\Bundle\EasyAdminBundle\Intl\IntlFormatter;
 use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\Form\Extension\Core\Type\NumberType;
@@ -25,6 +26,7 @@ final class NumberFieldTest extends AbstractFieldTestCase
         self::assertNull($fieldDto->getCustomOption(NumberField::OPTION_NUM_DECIMALS));
         self::assertSame(\NumberFormatter::ROUND_HALFUP, $fieldDto->getCustomOption(NumberField::OPTION_ROUNDING_MODE));
         self::assertFalse($fieldDto->getCustomOption(NumberField::OPTION_STORED_AS_STRING));
+        self::assertFalse($fieldDto->getCustomOption(NumberField::OPTION_STORED_AS_BCMATH_NUMBER));
         self::assertNull($fieldDto->getCustomOption(NumberField::OPTION_NUMBER_FORMAT));
         self::assertNull($fieldDto->getCustomOption(NumberField::OPTION_THOUSANDS_SEPARATOR));
         self::assertNull($fieldDto->getCustomOption(NumberField::OPTION_DECIMAL_SEPARATOR));
@@ -252,5 +254,139 @@ final class NumberFieldTest extends AbstractFieldTestCase
         $fieldDto = $this->configure($field);
 
         self::assertMatchesRegularExpression('/0[.,]00123/', $fieldDto->getFormattedValue());
+    }
+
+    public function testSetStoredAsBcMathNumber(): void
+    {
+        $this->skipIfBcMathNumberIsNotAvailable();
+
+        $field = NumberField::new('foo');
+        $field->setStoredAsBcMathNumber();
+        $fieldDto = $this->configure($field);
+
+        self::assertTrue($fieldDto->getCustomOption(NumberField::OPTION_STORED_AS_BCMATH_NUMBER));
+        self::assertSame('string', $fieldDto->getFormTypeOption('input'));
+        self::assertSame(EaNumberType::class, $fieldDto->getFormType());
+        self::assertTrue($fieldDto->getFormTypeOption('ea_bcmath_number'));
+    }
+
+    public function testSetStoredAsBcMathNumberFalse(): void
+    {
+        $field = NumberField::new('foo');
+        $field->setStoredAsBcMathNumber(false);
+        $fieldDto = $this->configure($field);
+
+        self::assertFalse($fieldDto->getCustomOption(NumberField::OPTION_STORED_AS_BCMATH_NUMBER));
+        self::assertSame('number', $fieldDto->getFormTypeOption('input'));
+        self::assertSame(NumberType::class, $fieldDto->getFormType());
+        self::assertNull($fieldDto->getFormTypeOption('ea_bcmath_number'));
+    }
+
+    public function testStoredAsBcMathNumberAndStoredAsStringThrowsException(): void
+    {
+        $this->skipIfBcMathNumberIsNotAvailable();
+
+        $this->expectException(\InvalidArgumentException::class);
+
+        $field = NumberField::new('foo');
+        $field->setStoredAsString();
+        $field->setStoredAsBcMathNumber();
+        $this->configure($field);
+    }
+
+    public function testFieldWithBcMathNumberValue(): void
+    {
+        $this->skipIfBcMathNumberIsNotAvailable();
+
+        $field = NumberField::new('foo');
+        $field->setValue(new \BcMath\Number('123.45'));
+        $field->setStoredAsBcMathNumber();
+        $field->setNumDecimals(2);
+        $fieldDto = $this->configure($field);
+
+        self::assertMatchesRegularExpression('/123[.,]45/', $fieldDto->getFormattedValue());
+    }
+
+    public function testFieldWithBcMathNumberNullValue(): void
+    {
+        $this->skipIfBcMathNumberIsNotAvailable();
+
+        $field = NumberField::new('foo');
+        $field->setValue(null);
+        $field->setStoredAsBcMathNumber();
+        $fieldDto = $this->configure($field);
+
+        self::assertNull($fieldDto->getValue());
+    }
+
+    public function testBcMathNumberWithThousandsSeparator(): void
+    {
+        $this->skipIfBcMathNumberIsNotAvailable();
+
+        $field = NumberField::new('foo');
+        $field->setValue(new \BcMath\Number('1234567.89'));
+        $field->setStoredAsBcMathNumber();
+        $field->setThousandsSeparator(' ');
+        $field->setNumDecimals(2);
+        $fieldDto = $this->configure($field);
+
+        self::assertStringContainsString('1 234 567', $fieldDto->getFormattedValue());
+    }
+
+    public function testBcMathNumberWithNumberFormat(): void
+    {
+        $this->skipIfBcMathNumberIsNotAvailable();
+
+        $field = NumberField::new('foo');
+        $field->setValue(new \BcMath\Number('42.5'));
+        $field->setStoredAsBcMathNumber();
+        $field->setNumberFormat('%.3f');
+        $fieldDto = $this->configure($field);
+
+        self::assertSame('42.500', $fieldDto->getFormattedValue());
+    }
+
+    public function testBcMathNumberWithStringNumberFormatKeepsPrecision(): void
+    {
+        $this->skipIfBcMathNumberIsNotAvailable();
+
+        $field = NumberField::new('foo');
+        $field->setValue(new \BcMath\Number('12345678901234567890.123456789'));
+        $field->setStoredAsBcMathNumber();
+        $field->setNumberFormat('%s');
+        $fieldDto = $this->configure($field);
+
+        self::assertSame('12345678901234567890.123456789', $fieldDto->getFormattedValue());
+    }
+
+    public function testBcMathNumberValueIsFormattedWithoutTheOption(): void
+    {
+        $this->skipIfBcMathNumberIsNotAvailable();
+
+        $field = NumberField::new('foo');
+        $field->setValue(new \BcMath\Number('123.45'));
+        $field->setNumDecimals(2);
+        $fieldDto = $this->configure($field);
+
+        self::assertMatchesRegularExpression('/123[.,]45/', $fieldDto->getFormattedValue());
+    }
+
+    public function testStoredAsBcMathNumberRequiresBcMathNumberClass(): void
+    {
+        if (class_exists(\BcMath\Number::class)) {
+            $this->markTestSkipped('This test requires a PHP version or setup where the BcMath\Number class is not available.');
+        }
+
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('requires PHP 8.4 or higher and the "bcmath" PHP extension');
+
+        NumberField::new('foo')->setStoredAsBcMathNumber();
+    }
+
+    private function skipIfBcMathNumberIsNotAvailable(): void
+    {
+        if (!class_exists(\BcMath\Number::class)) {
+            $this->markTestSkipped('The BcMath\Number class requires PHP 8.4 or higher and the "bcmath" PHP extension.');
+        }
     }
 }

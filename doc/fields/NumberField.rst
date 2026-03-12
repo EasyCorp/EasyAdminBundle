@@ -14,8 +14,8 @@ Basic Information
 -----------------
 
 * **PHP Class**: ``EasyCorp\Bundle\EasyAdminBundle\Field\NumberField``
-* **Doctrine DBAL Type** used to store this value: ``decimal``, ``float`` or
-  ``string``
+* **Doctrine DBAL Type** used to store this value: ``decimal``, ``float``,
+  ``string`` or ``number`` (``\BcMath\Number``, PHP 8.4+)
 * **Symfony Form Type** used to render the field: `NumberType`_
 * **Rendered as**:
 
@@ -76,6 +76,29 @@ the `PHP NumberFormatter class`_: ``ROUND_DOWN``, ``ROUND_FLOOR``, ``ROUND_UP``,
 ``ROUND_CEILING``, ``ROUND_HALFDOWN``, ``ROUND_HALFEVEN`` and ``ROUND_HALFUP``::
 
     yield NumberField::new('...')->setRoundingMode(\NumberFormatter::ROUND_CEILING);
+
+``setStoredAsBcMathNumber``
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+If your entity property uses ``\BcMath\Number`` (available in PHP 8.4+), use
+this option to convert the form input into a ``\BcMath\Number`` object and
+back::
+
+    yield NumberField::new('...')->setStoredAsBcMathNumber();
+
+This is useful when your Doctrine entity uses the ``number`` column type::
+
+    #[ORM\Column(type: Types::NUMBER, precision: 8, scale: 2, nullable: true)]
+    public ?\BcMath\Number $price = null;
+
+.. caution::
+
+    This option requires PHP 8.4 or higher and the ``bcmath`` PHP extension.
+    It can't be combined with ``setStoredAsString()``.
+
+    The submitted value is parsed by the Symfony ``NumberType`` as a ``float``
+    before converting it into a ``\BcMath\Number``, so very large numbers or
+    numbers with many decimals can lose precision when editing them.
 
 ``setStoredAsString``
 ~~~~~~~~~~~~~~~~~~~~~

@@ -7,7 +7,7 @@
 {% set is_safe_html = field.customOptions.get('formattedValueIsSafeHtml') is same as(true) %}
 {# formatValue() can turn into text a value that can't be converted to a string (e.g. an object) #}
 {% set has_title = field.value is ea_is_stringable %}
-{% if field.customOptions.get('renderAsLinkToEntity') and ea().crud.currentAction == 'index' %}
+{% if field.customOptions.get('renderAsLinkToDetailAction') and ea().crud.currentAction == 'index' %}
     {% set url = ea_url()
         .setAction('detail')
         .setEntityId(entity.primaryKeyValue)

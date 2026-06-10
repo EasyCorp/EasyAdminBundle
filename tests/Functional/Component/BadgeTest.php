@@ -254,4 +254,12 @@ final class BadgeTest extends AbstractFieldFunctionalTestCase
             $this->renderBadge('<twig:ea:Badge variant="success">OK</twig:ea:Badge>')
         );
     }
+
+    public function testLink(): void
+    {
+        self::assertSame(
+            '<a class="badge badge-secondary" href="https://example.com">x</a>',
+            $this->renderBadge('<twig:ea:Badge href="https://example.com">x</twig:ea:Badge>')
+        );
+    }
 }

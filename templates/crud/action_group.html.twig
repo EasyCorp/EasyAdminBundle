@@ -17,6 +17,7 @@
             class="{{ main_action.cssClass }}"
             href="{{ main_action.htmlElement.isLink ? main_action.linkUrl : null }}"
             action="{{ main_action.htmlElement.isForm ? main_action.linkUrl : null }}"
+            csrfTokenId="{{ ea_action_csrf_token_id(main_action) }}"
             method="{{ main_action.htmlElement.isForm ? 'POST' : null }}"
             icon="{{ main_action.icon ?: group.icon }}"
             {{ ...main_action.htmlAttributes|ea_html_attrs|merge({'data-action-group-name-main-action': true, 'data-ea-action-url': main_action.htmlElement.isButton ? main_action.linkUrl : null})|filter((v) => v is not null) }}
@@ -79,6 +80,7 @@
                     <twig:ea:ActionMenu:ActionList:Item
                         label="{{ item.label|trans }}" icon="{{ item.icon }}" class="{{ item.cssClass }} dropdown-item-variant-{{ item.color.value }}"
                         htmlAttributes="{{ item.htmlAttributes|ea_html_attrs }}"
+                        csrfTokenId="{{ ea_action_csrf_token_id(item) }}"
                         renderAsForm="{{ item.isRenderedAsForm }}"
                         url="{{ item.linkUrl }}" renderLabelRaw="true"
                     />

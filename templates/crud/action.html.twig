@@ -14,6 +14,7 @@
     icon="{{ action.icon }}"
     href="{{ action.htmlElement.isLink ? action.linkUrl : null }}"
     action="{{ action.htmlElement.isForm ? action.linkUrl : null }}"
+    csrfTokenId="{{ ea_action_csrf_token_id(action) }}"
     method="{{ action.htmlElement.isForm ? 'POST' : null }}"
 >
     {% set action_label = outerScope.action.label|trans %}

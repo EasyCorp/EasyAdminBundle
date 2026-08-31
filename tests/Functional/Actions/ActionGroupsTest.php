@@ -124,6 +124,7 @@ final class ActionGroupsTest extends AbstractCrudTestCase
         $forms = $crawler->filter('.dropdown-menu form');
         static::assertGreaterThan(0, $forms->count());
         static::assertSame('POST', $forms->first()->attr('method'));
+        static::assertCount($forms->count(), $forms->filter('input[type="hidden"][name="token"]'));
     }
 
     public function testActionGroupsWithCustomStylingInIndexPage(): void
@@ -477,6 +478,7 @@ final class ActionGroupsTest extends AbstractCrudTestCase
         $globalGroup = $crawler->filter('.global-actions .action-group[data-action-group-name="globalStatusGroup"]');
         static::assertCount(1, $globalGroup->filter('.btn-group > form[method="POST"] > button.btn[data-action-group-name-main-action]'));
         static::assertCount(1, $globalGroup->filter('.btn-group > form + button.btn.dropdown-toggle-split'));
+        static::assertCount(1, $globalGroup->filter('.btn-group > form > input[type="hidden"][name="token"]'));
 
         $rowGroup = $crawler->filter(sprintf('tr[data-id="%d"] td.actions:not(.actions-as-dropdown) .action-group', $entity->getId()));
         static::assertCount(1, $rowGroup->filter('.btn-group > form[method="POST"] > button.btn[data-action-group-name-main-action]'));

@@ -4,6 +4,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Twig;
 
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Context\AdminContextInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Provider\AdminContextProviderInterface;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\ActionDto;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGeneratorInterface;
 use Symfony\Bridge\Twig\Node\SearchAndRenderBlockNode;
 use Symfony\Component\DependencyInjection\ServiceLocator;
@@ -41,6 +42,7 @@ class EasyAdminTwigExtension extends AbstractExtension
         return [
             new TwigFunction('ea', $this->ea(...)),
             new TwigFunction('ea_url', $this->getAdminUrlGenerator(...)),
+            new TwigFunction('ea_action_csrf_token_id', $this->getActionCsrfTokenId(...)),
             new TwigFunction('ea_form_ealabel', null, ['node_class' => SearchAndRenderBlockNode::class, 'is_safe' => ['html']]),
             new TwigFunction('ea_uid', static fn (string $prefix = 'ea-'): string => $prefix.Ulid::generate()),
         ];
@@ -81,6 +83,33 @@ class EasyAdminTwigExtension extends AbstractExtension
     public function ea(): ?AdminContextInterface
     {
         return $this->adminContextProvider->getContext();
+    }
+
+    public function getActionCsrfTokenId(ActionDto $action): ?string
+    {
+        if (!$action->isRenderedAsForm()) {
+            return null;
+        }
+
+        $context = $this->ea();
+        $controller = $context?->getCrud()?->getControllerFqcn();
+        if (null === $controller || !$context->getRequest()->hasSession()) {
+            return null;
+        }
+
+        // never send a CRUD token to another origin or to a target overridden by the submit button
+        $attributes = array_change_key_case($action->getHtmlAttributes());
+        if (isset($attributes['formaction']) || isset($attributes['formmethod'])) {
+            return null;
+        }
+
+        $url = $action->getLinkUrl();
+        $isLocalPath = str_starts_with($url, '/') && !str_starts_with($url, '//') && false === strpbrk($url, "\\\t\r\n");
+        if (!$isLocalPath && !str_starts_with($url, $context->getRequest()->getSchemeAndHttpHost().'/')) {
+            return null;
+        }
+
+        return 'ea-action-'.$controller;
     }
 
     /**

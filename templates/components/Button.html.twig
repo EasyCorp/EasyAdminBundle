@@ -47,6 +47,12 @@
                 <input type="hidden" name="_method" value="{{ this.method }}">
             {% endif %}
 
+            {% if this.csrfTokenId is not null and this.formMethod == 'POST' and app.request and app.request.hasSession %}
+                {% guard function csrf_token %}
+                    <input type="hidden" name="token" value="{{ csrf_token(this.csrfTokenId) }}">
+                {% endguard %}
+            {% endif %}
+
             <button {{- attributes.defaults(button_defaults) }}>{{ button_content }}</button>
         </form>
     {% else %}

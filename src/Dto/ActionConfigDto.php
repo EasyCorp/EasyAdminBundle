@@ -35,6 +35,7 @@ final class ActionConfigDto
      */
     private array $actionPermissions = [];
     private bool $useAutomaticOrdering = true;
+    private bool $disableUndisplayedActions = false;
 
     public function __clone()
     {
@@ -193,6 +194,16 @@ final class ActionConfigDto
     public function setUseAutomaticOrdering(bool $useAutomaticOrdering): void
     {
         $this->useAutomaticOrdering = $useAutomaticOrdering;
+    }
+
+    public function getDisableUndisplayedActions(): bool
+    {
+        return $this->disableUndisplayedActions;
+    }
+
+    public function setDisableUndisplayedActions(bool $disableUndisplayedActions): void
+    {
+        $this->disableUndisplayedActions = $disableUndisplayedActions;
     }
 
     private function rememberRemovedAction(string $pageName, string $actionName): void

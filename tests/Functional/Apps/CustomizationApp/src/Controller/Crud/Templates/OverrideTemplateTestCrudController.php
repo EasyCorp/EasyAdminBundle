@@ -19,6 +19,6 @@ class OverrideTemplateTestCrudController extends AbstractCrudController
     public function configureCrud(Crud $crud): Crud
     {
         return $crud
-            ->overrideTemplate('layout', '@EasyAdmin/layout.html.twig');
+            ->overrideTemplate('layout', 'admin/layout_with_html_attr.html.twig');
     }
 }

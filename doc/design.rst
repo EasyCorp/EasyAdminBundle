@@ -921,6 +921,32 @@ Block                   What it contains
 ``content_footer``      The footer of the content
 ======================  ===================================================
 
+To add attributes to the ``<html>`` element (for example, to set a
+``data-theme`` attribute that your CSS uses), override the ``html_attr`` block.
+EasyAdmin still adds its own ``lang``, ``dir`` and ``data-turbo`` attributes:
+
+.. code-block:: twig
+
+    {# templates/bundles/EasyAdminBundle/layout.html.twig #}
+    {% extends '@!EasyAdmin/layout.html.twig' %}
+
+    {% block html_attr %}data-theme="corporate"{% endblock %}
+
+Use the same block in a template that you set with
+``Crud::overrideTemplate('layout', ...)`` to add the attributes only to the
+pages of one CRUD controller.
+
+.. note::
+
+    Don't use this block to change the color scheme of the backend. EasyAdmin
+    sets the ``data-bs-theme`` attribute on the ``<body>`` element with
+    JavaScript, so a ``data-bs-theme`` attribute on ``<html>`` has no effect
+    on the page contents.
+
+.. versionadded:: 5.11
+
+    The ``html_attr`` block was introduced in EasyAdmin 5.11.
+
 .. _replacing_templates:
 .. _replacing-templates:
 

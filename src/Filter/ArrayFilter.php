@@ -73,7 +73,7 @@ final class ArrayFilter implements FilterInterface
 
         // the Doctrine type is read from the entity metadata instead of $fieldDto because the DTO
         // can be null (e.g. when the filtered property is not configured as a field of the current page)
-        $propertyType = $entityDto->getClassMetadata()->getTypeOfField($property);
+        $propertyType = ($filterDataDto->getEntityDto() ?? $entityDto)->getClassMetadata()->getTypeOfField($property);
         $propertyExpression = match ($propertyType) {
             // simple_array values are stored as 'a,b,c'; wrapping them in commas makes the filter match whole items
             Types::SIMPLE_ARRAY => sprintf('CONCAT(\',\', %s.%s, \',\')', $alias, $property),

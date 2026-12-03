@@ -115,14 +115,14 @@ class FileUploadType extends AbstractType implements DataMapperInterface
         $flysystemUrlPrefix = $options['flysystem_url_prefix'];
         $currentFileNames = [];
         $currentFileUrls = [];
-        foreach ($currentFiles as $file) {
+        foreach ($currentFiles as $i => $file) {
             if ($file instanceof FlysystemFile) {
                 $fileName = self::getStoredFileName($file, $options['upload_dir']);
-                $currentFileNames[] = $fileName;
-                $currentFileUrls[] = $this->resolveFlysystemFileUrl($flysystemStorage, $flysystemUrlPrefix, $fileName);
+                $currentFileNames[$i] = $fileName;
+                $currentFileUrls[$i] = $this->resolveFlysystemFileUrl($flysystemStorage, $flysystemUrlPrefix, $fileName);
             } elseif ($file instanceof File) {
-                $currentFileNames[] = self::getStoredFileName($file, $options['upload_dir']);
-                $currentFileUrls[] = null;
+                $currentFileNames[$i] = self::getStoredFileName($file, $options['upload_dir']);
+                $currentFileUrls[$i] = null;
             }
         }
 

@@ -127,6 +127,27 @@ class FileUploadTypeFlysystemTest extends TypeTestCase
         $this->assertSame(['/storage/remote/uploads/report.svg%3F.txt', '/storage/remote/uploads/report.svg%23.txt'], $view->vars['currentFileUrls']);
     }
 
+    public function testFileNamesAndUrlsKeepTheKeysOfTheFiles(): void
+    {
+        $fs = $this->createMock(FilesystemOperator::class);
+        $fs->method('fileExists')->willReturn(true);
+        $fs->method('fileSize')->willReturn(1234);
+
+        $form = $this->factory->create(FileUploadType::class, null, [
+            'upload_dir' => 'remote/uploads',
+            'flysystem_storage' => $fs,
+            'flysystem_url_prefix' => '/storage/',
+            'multiple' => true,
+        ]);
+        $form->setData([1 => 'file1.png', 2 => 'file2.png']);
+
+        $view = $form->createView();
+
+        $this->assertSame([1, 2], array_keys($view->vars['currentFiles']));
+        $this->assertSame([1 => 'file1.png', 2 => 'file2.png'], $view->vars['currentFileNames']);
+        $this->assertSame([1 => '/storage/file1.png', 2 => '/storage/file2.png'], $view->vars['currentFileUrls']);
+    }
+
     public function testKeepOrFailFlysystemFileDoesNotExistReturnsFilename(): void
     {
         $fs = $this->createMock(FilesystemOperator::class);

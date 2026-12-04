@@ -1,10 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" fill="#fff" viewBox="0 0 96 96">
-  <style type="text/css">
-    .ea-icon-filetype-yellow-fill { fill: oklch(55.4% 0.135 66.442); }
-    @media (prefers-color-scheme: dark) {
-      .ea-icon-filetype-yellow-fill { fill: oklch(55.4% 0.135 66.442); }
-    }
-  </style>
   <path fill="#ffb900" d="m45 24-4.2426-4.2426C39.6321 18.6321 38.106 18 36.5147 18H9c-1.6569 0-3 1.3431-3 3v56c0 .5523.4477 1 1 1h82c.5523 0 1-.4477 1-1V27c0-1.6569-1.3431-3-3-3H45z"/>
   <path fill="#ffd75e" d="m45 24-4.2426 4.2426C39.6321 29.3679 38.106 30 36.5147 30H6v47c0 .5523.4477 1 1 1h82c.5523 0 1-.4477 1-1V27c0-1.6569-1.3431-3-3-3H45z"/>
   <linearGradient id="a" x1="48" x2="48" y1="24" y2="78" gradientUnits="userSpaceOnUse">

@@ -8,6 +8,7 @@ use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\QueryBuilder;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\FilterDataDto;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\ResolvedPropertyDto;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\ArrayFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\ComparisonType;
@@ -49,6 +50,26 @@ class ArrayFilterTest extends TestCase
 
         ArrayFilter::new('tags')->apply($queryBuilder, $filterDataDto, null, $this->createEntityDto(Types::SIMPLE_ARRAY));
 
+        $parameters = $queryBuilder->getParameters();
+        $this->assertCount(1, $parameters);
+        $this->assertSame('%,foo,%', $parameters->first()->getValue());
+    }
+
+    public function testApplyWithNestedSimpleArrayPropertyMatchesWholeItems(): void
+    {
+        // the Doctrine type must be read from the associated entity (which holds 'tags'),
+        // not from the entity of the current CRUD controller (which has no 'tags' field)
+        $filter = ArrayFilter::new('author.tags');
+        $queryBuilder = $this->createQueryBuilder();
+        $resolvedProperty = new ResolvedPropertyDto($this->createEntityDto(Types::SIMPLE_ARRAY), 'author', 'tags');
+        $filterDataDto = FilterDataDto::new(0, $filter->getAsDto(), 'entity', [
+            'comparison' => ComparisonType::CONTAINS,
+            'value' => ['foo'],
+        ], $resolvedProperty);
+
+        $filter->apply($queryBuilder, $filterDataDto, null, $this->createEntityDto());
+
+        $this->assertSame('CONCAT(\',\', author.tags, \',\') like :author_tags_0_0', (string) $queryBuilder->getDQLPart('where'));
         $parameters = $queryBuilder->getParameters();
         $this->assertCount(1, $parameters);
         $this->assertSame('%,foo,%', $parameters->first()->getValue());

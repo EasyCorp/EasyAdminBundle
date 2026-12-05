@@ -128,6 +128,24 @@ class FileUploadTest extends AbstractFieldFunctionalTestCase
         }
     }
 
+    public function testMultipleImageFieldKeepsTheFileActionsWithTheRightImage(): void
+    {
+        $coverPath = $this->caseDirectory.'/cover.png';
+        $detailPath = $this->caseDirectory.'/detail.png';
+        $image = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=');
+        file_put_contents($this->uploadDir.$coverPath, $image);
+        file_put_contents($this->uploadDir.$detailPath, $image);
+        $entity = $this->createFieldTestEntity(['multipleImageField' => [1 => $coverPath, 2 => $detailPath]]);
+
+        $crawler = $this->client->request('GET', $this->getCrudUrl(Action::EDIT, $entity->getId()));
+        $cards = $crawler->filter('#FieldTestEntity_multipleImageField_file')->closest('[data-ea-fileupload-field]')->filter('.ea-fileupload-card');
+        static::assertCount(2, $cards);
+        static::assertSame($coverPath, $cards->eq(0)->attr('data-filename'));
+        static::assertSame($detailPath, $cards->eq(1)->attr('data-filename'));
+        static::assertStringContainsString('/uploads/'.$coverPath, $cards->eq(0)->filter('.ea-fileupload-action-download')->attr('href'));
+        static::assertStringContainsString('/uploads/'.$detailPath, $cards->eq(1)->filter('.ea-fileupload-action-download')->attr('href'));
+    }
+
     #[DataProvider('notDeletableFileProvider')]
     public function testSubmittedDeletionIsIgnoredWhenFileIsNotDeletable(string $property, bool $deleteAll, array $replacedFileBehaviorQuery): void
     {

@@ -95,6 +95,9 @@ jobs:
                     # Symfony 7.1, 7.2, 7.3 and 8.0 are no longer maintained and their last twig-bridge
                     # releases call TemplateWrapper::unwrap() without the Environment argument that
                     # twig/twig 3.29 requires, so those jobs pin Twig to the last working version.
+                    # Twig 3.30+ only deprecates that call, but Twig 4 requires the argument again and
+                    # the last twig-bridge 8.0 release (8.0.15) allows Twig 4 without having the fix,
+                    # so keep the pin of the 8.0 job after Twig 4 becomes stable.
                     # Symfony 7.2, 7.3 and 8.0 also install DoctrineBundle versions older than 3.4, which
                     # use the type registry deprecated in doctrine/dbal 4.6 and can't enable the schema
                     # editor API that doctrine/orm 3.8 deprecates not using, so those jobs pin both.
@@ -140,6 +143,15 @@ jobs:
                     - os: ubuntu-latest
                       php_version: "8.4"
                       symfony_version: "8.1.*"
+                      stability: "stable"
+                      allow_failure: false
+                    # Upcoming Twig version. Only Twig and its extra packages come from a beta release;
+                    # the rest of the dependencies are stable. Twig 4 needs symfony/ux-twig-component 3.5+,
+                    # which requires Symfony 7.4+, so this job can't run on Symfony 6.4
+                    - os: ubuntu-latest
+                      php_version: "8.4"
+                      symfony_version: "7.4.*"
+                      twig_version: "^4.0@beta"
                       stability: "stable"
                       allow_failure: false
                     # Upcoming Symfony version. Only Symfony comes from dev branches (--prefer-stable)
@@ -193,7 +205,7 @@ jobs:
               uses: actions/cache@v6
               with:
                   path: ${{ steps.composer-cache.outputs.dir }}
-                  key: phpunit-${{ runner.os }}-php${{ matrix.php_version }}-${{ matrix.symfony_version || 'default' }}-${{ matrix.composer_args || 'normal' }}-${{ matrix.stability }}-${{ hashFiles('composer.json') }}
+                  key: phpunit-${{ runner.os }}-php${{ matrix.php_version }}-${{ matrix.symfony_version || 'default' }}-twig${{ matrix.twig_version || 'default' }}-${{ matrix.composer_args || 'normal' }}-${{ matrix.stability }}-${{ hashFiles('composer.json') }}
                   restore-keys: phpunit-${{ runner.os }}-php${{ matrix.php_version }}-
 
             - name: symfony/flex is required to install the correct symfony version
@@ -216,6 +228,10 @@ jobs:
               # for packages that are no longer updated so no non-vulnerable patch exists
               run: |
                   composer config audit.block-insecure false
+
+            - name: Configure Twig version
+              if: ${{ matrix.twig_version }}
+              run: composer require --no-update "twig/twig:${{ matrix.twig_version }}" "twig/extra-bundle:${{ matrix.twig_version }}" "twig/html-extra:${{ matrix.twig_version }}"
 
             - name: Install dependencies
               continue-on-error: ${{ matrix.allow_failure }}

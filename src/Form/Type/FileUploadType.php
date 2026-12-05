@@ -352,7 +352,7 @@ class FileUploadType extends AbstractType implements DataMapperInterface
                 $uuid = Uuid::v4();
 
                 return strtr($filename, [
-                    '[contenthash]' => sha1_file($file->getRealPath()),
+                    '[contenthash]' => str_contains($filename, '[contenthash]') ? sha1_file($file->getRealPath()) : '',
                     '[DD]' => date('d'),
                     '[day]' => date('d'),
                     '[extension]' => $file->guessExtension(),

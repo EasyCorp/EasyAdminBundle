@@ -78,6 +78,33 @@ class FileUploadTypeTest extends TypeTestCase
         $this->assertSame('basename', $uploadFilename(new UploadedFile($filePath, 'report.txt', null, null, true)));
     }
 
+    public function testUploadFilenameWithoutContentHashSkipsHashingTheFile(): void
+    {
+        $file = $this->createMock(UploadedFile::class);
+        $file->method('getClientOriginalName')->willReturn('report.txt');
+        $file->expects($this->never())->method('getRealPath');
+
+        $form = $this->factory->create(FileUploadType::class, null, [
+            'upload_dir' => 'public/uploads/files',
+            'upload_filename' => '[name]',
+        ]);
+
+        $this->assertSame('report', $form->getConfig()->getOption('upload_filename')($file));
+    }
+
+    public function testCallableUploadFilenameCanRequestContentHash(): void
+    {
+        $filePath = $this->externalDir.'/report.txt';
+        file_put_contents($filePath, 'some contents');
+        $file = new UploadedFile($filePath, 'report.txt', null, null, true);
+        $form = $this->factory->create(FileUploadType::class, null, [
+            'upload_dir' => 'public/uploads/files',
+            'upload_filename' => static fn (UploadedFile $file): string => '[contenthash]-'.$file->getClientOriginalName(),
+        ]);
+
+        $this->assertSame(sha1('some contents').'-report.txt', $form->getConfig()->getOption('upload_filename')($file));
+    }
+
     public function testAbsoluteUploadDirOutsideProjectDirIsKeptAsIs(): void
     {
         // absolute paths outside the project dir must not be re-rooted under it. See issue #7459.

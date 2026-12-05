@@ -7,6 +7,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\AbstractFieldFunctionalTest
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\Synthetic\FileUploadRestrictionsCrudController;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Filesystem\Filesystem;
 
 class FileUploadTest extends AbstractFieldFunctionalTestCase
@@ -38,6 +39,23 @@ class FileUploadTest extends AbstractFieldFunctionalTestCase
         ]);
 
         parent::tearDown();
+    }
+
+    public function testGenericFileIconCanBeStyledUnderStrictCsp(): void
+    {
+        $crawler = $this->client->request('GET', $this->getCrudUrl(Action::NEW));
+        static::assertResponseIsSuccessful();
+
+        $widget = $crawler->filter('#FieldTestEntity_fileField_file')->closest('[data-ea-fileupload-field]');
+        static::assertCount(1, $widget);
+
+        $iconHtml = $widget->attr('data-icon-generic');
+        static::assertNotNull($iconHtml);
+
+        $icon = new Crawler($iconHtml);
+        static::assertCount(1, $icon->filter('.ea-fileupload-card-icon svg'));
+        static::assertCount(1, $icon->filter('svg .ea-icon-filetype-base-fill.ea-icon-filetype-base-stroke'));
+        static::assertCount(0, $icon->filter('style, [style]'), 'The file icon must not rely on inline styles blocked by a strict style-src CSP.');
     }
 
     #[DataProvider('fileDeletionProvider')]

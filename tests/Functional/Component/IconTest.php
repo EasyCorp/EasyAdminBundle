@@ -4,6 +4,8 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Component;
 
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\AbstractFieldFunctionalTestCase;
 use EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Option\Size;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\DomCrawler\Crawler;
 
 /**
  * Rendering tests for the <twig:ea:Icon> component.
@@ -44,6 +46,24 @@ class IconTest extends AbstractFieldFunctionalTestCase
 
         $this->assertWrapperCssClass('icon ea-icon-lg', $html);
         self::assertStringContainsString('<svg', $html);
+    }
+
+    #[DataProvider('filetypeIconProvider')]
+    public function testFiletypeIconDoesNotEmbedStyles(string $iconName): void
+    {
+        $html = $this->renderIcon(sprintf('<twig:ea:Icon name="filetypes:%s"/>', $iconName));
+        $icon = new Crawler($html);
+
+        self::assertCount(1, $icon->filter('svg'));
+        self::assertCount(0, $icon->filter('style, [style]'), sprintf('The "%s" filetype icon has inline styles that a strict CSP blocks.', $iconName));
+    }
+
+    public static function filetypeIconProvider(): iterable
+    {
+        foreach ((array) glob(__DIR__.'/../../../assets/icons/filetypes/*.svg') as $path) {
+            $iconName = basename($path, '.svg');
+            yield $iconName => [$iconName];
+        }
     }
 
     public function testSizeOfDropdownItemIcon(): void

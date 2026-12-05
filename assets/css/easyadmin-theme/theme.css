@@ -17,6 +17,7 @@
 @import "./datagrids.css" layer(components);
 @import "./detail-page.css" layer(components);
 @import "./fields.css" layer(components);
+@import "./icons.css" layer(components);
 @import "./images.css" layer(components);
 @import "./forms.css" layer(components);
 @import "./tabs.css" layer(components);

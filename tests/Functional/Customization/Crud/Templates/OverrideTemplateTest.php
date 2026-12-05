@@ -52,4 +52,18 @@ class OverrideTemplateTest extends AbstractCrudTestCase
         static::assertNotNull($body);
         static::assertGreaterThan(0, $body->count());
     }
+
+    public function testHtmlAttrBlockAddsAttributesToHtmlElement(): void
+    {
+        $crawler = $this->client->request('GET', $this->generateIndexUrl());
+
+        static::assertResponseIsSuccessful();
+
+        $html = $crawler->filter('html');
+        static::assertSame('corporate', $html->attr('data-theme'));
+        // the attributes added by the block don't replace the default ones
+        static::assertNotEmpty($html->attr('lang'));
+        static::assertSame('ltr', $html->attr('dir'));
+        static::assertSame('false', $html->attr('data-turbo'));
+    }
 }

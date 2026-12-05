@@ -50,6 +50,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     editor.defaultTextHeight() * codeBlock.dataset.numberOfRows + verticalPadding + verticalBorder;
                 wrapper.style.setProperty('height', `${height}px`, 'important');
                 wrapper.style.setProperty('max-block-size', 'none');
+                // CodeMirror measured the lines while the editor had no fixed height; refresh it so it
+                // measures them again, or clicks place the cursor at a wrong position
+                editor.refresh();
             };
 
             // the editor can be inside a hidden tab or a collapsed collection entry; it can't be
@@ -64,7 +67,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     resizeObserver.disconnect();
                     setHeight();
-                    editor.refresh();
                 });
                 resizeObserver.observe(wrapper);
             }

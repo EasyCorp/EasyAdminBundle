@@ -69,7 +69,7 @@ return [
     ],
 
     'batch_action_modal' => [
-        'title' => 'Você realmente deseja alterar os itens selecionados?',
+        'title' => 'Você quer aplicar a ação "%action_name%" a %num_items% item(ns)?',
         'content' => 'Esta operação é irreversível.',
         'action' => 'Continuar',
     ],

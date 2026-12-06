@@ -66,7 +66,7 @@
                                 <twig:ea:Icon name="internal:filter" /> {{ t('filter.title', ea.i18n.translationParameters, 'EasyAdminBundle')|trans }}{% if applied_filters %} <span class="action-filters-button-count">({{ applied_filters|length }})</span>{% endif %}
                             </a>
                             {% if applied_filters %}
-                                <a href="{{ ea_url().unset('filters').setAction('index') }}" class="btn btn-secondary action-filters-reset">
+                                <a href="{{ ea_url().unset('filters').setAction('index') }}" class="btn btn-secondary action-filters-reset" aria-label="{{ 'filter.button.clear'|trans(domain: 'EasyAdminBundle') }}">
                                     {# the 'btn-icon' class is needed to make the icon-only button render as a square with a centered icon #}
                                     <twig:ea:Icon name="internal:xmark" class="btn-icon" />
                                 </a>

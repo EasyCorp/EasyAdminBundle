@@ -34,13 +34,13 @@
         "symfony/string": "^6.4.30|^7.0|^8.0",
         "symfony/translation": "^6.4.32|^7.0|^8.0",
         "symfony/twig-bundle": "^6.4.32|^7.0|^8.0",
-        "symfony/twig-bridge": "^6.4.32|^7.1.9|^7.2|^8.0",
+        "symfony/twig-bridge": "^6.4.32|~7.1.9|~7.2.0|~7.3.0|^7.4.19|~8.0.0|^8.1.7",
         "symfony/uid": "^6.4.32|^7.0|^8.0",
         "symfony/ux-twig-component": "^2.32|^3.0",
         "symfony/validator": "^6.4.33|^7.0|^8.0",
-        "twig/extra-bundle": "^3.23",
-        "twig/html-extra": "^3.23",
-        "twig/twig": "^3.23"
+        "twig/extra-bundle": "^3.23|^4.0",
+        "twig/html-extra": "^3.23|^4.0",
+        "twig/twig": "^3.23|^4.0"
     },
     "require-dev": {
         "brianium/paratest": "^7.6.1",

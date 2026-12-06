@@ -67,17 +67,32 @@ final class EntityFilter implements FilterInterface
             // the 'ea_' prefix is needed to avoid errors when using reserved words as assocAlias ('order', 'group', etc.)
             // see https://github.com/EasyCorp/EasyAdminBundle/pull/4344
             $assocAlias = 'ea_'.$filterDataDto->getParameterName();
+
+            if ('NOT IN' === $comparison) {
+                // a JOIN can't tell if an entity is related to none of the given values, because
+                // the rows of its other related entities match the condition too
+                $holderAlias = $assocAlias.'_holder';
+                $sameHolder = array_map(
+                    static fn (string $identifier): string => sprintf('%s.%s = %s.%s', $holderAlias, $identifier, $alias, $identifier),
+                    $classMetadata->getIdentifierFieldNames()
+                );
+
+                $queryBuilder
+                    ->andWhere(sprintf(
+                        'NOT EXISTS (SELECT 1 FROM %s %s JOIN %s.%s %s WHERE %s AND %s IN (:%s))',
+                        $classMetadata->getName(), $holderAlias, $holderAlias, $property, $assocAlias, implode(' AND ', $sameHolder), $assocAlias, $parameterName
+                    ))
+                    ->setParameter($parameterName, $this->processParameterValue($queryBuilder, $value));
+
+                return;
+            }
+
             $queryBuilder->leftJoin(sprintf('%s.%s', $alias, $property), $assocAlias);
 
             if (0 === \count($value)) {
                 $queryBuilder->andWhere(sprintf('%s %s', $assocAlias, $comparison));
             } else {
-                $orX = new Orx();
-                $orX->add(sprintf('%s %s (:%s)', $assocAlias, $comparison, $parameterName));
-                if ('NOT IN' === $comparison) {
-                    $orX->add(sprintf('%s IS NULL', $assocAlias));
-                }
-                $queryBuilder->andWhere($orX)
+                $queryBuilder->andWhere(sprintf('%s %s (:%s)', $assocAlias, $comparison, $parameterName))
                     ->setParameter($parameterName, $this->processParameterValue($queryBuilder, $value));
             }
         } elseif (null === $value || ($isMultiple && 0 === \count($value))) {

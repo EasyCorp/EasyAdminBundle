@@ -46,6 +46,13 @@ EasyAdmin requires the following:
 * Symfony 6.4 or higher;
 * Doctrine ORM entities (Doctrine ODM is not supported).
 
+EasyAdmin works with long-running PHP runtimes, such as the
+`worker mode of FrankenPHP`_, where the same application serves many requests
+without restarting. The services of EasyAdmin reset the data of each request
+before handling the next one. Your dashboard and CRUD controllers are services
+too, so don't store data of the current request (the user, the entity, etc.)
+in their properties.
+
 Installation
 ------------
 
@@ -94,6 +101,7 @@ That's all! You are now ready to use EasyAdmin in your application. Start by
 
 .. _`EasyAdmin`: https://github.com/EasyCorp/EasyAdminBundle
 .. _`EasyAdmin Screencast on SymfonyCasts`: https://symfonycasts.com/screencast/easyadminbundle
+.. _`worker mode of FrankenPHP`: https://frankenphp.dev/docs/worker/
 .. _`Symfony Flex`: https://symfony.com/doc/current/setup/flex.html
 .. _`Twig Components`: https://symfony.com/bundles/ux-twig-component/current/index.html
 .. _`configuration recipe of Symfony UX Twig Component`: https://github.com/symfony/recipes/tree/main/symfony/ux-twig-component/

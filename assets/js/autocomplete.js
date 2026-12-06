@@ -107,6 +107,7 @@ export default class Autocomplete {
     #createAutocompleteWithRemoteData(element, autocompleteEndpointUrl) {
         const renderOptionsAsHtml = 'true' === element.getAttribute('data-ea-autocomplete-render-items-as-html');
         const autocomplete = this;
+        let cancelPendingLoad = null;
         let config = this.#mergeObjects(this.#getCommonConfig(element), {
             valueField: 'entityId',
             labelField: 'entityAsString',
@@ -120,15 +121,37 @@ export default class Autocomplete {
             },
             // not an arrow function, because TomSelect binds 'this' to its instance
             load: function (query, callback) {
-                const url = this.getUrl(query);
-                fetch(url)
+                const controller = new AbortController();
+                const cancelPreviousLoad = cancelPendingLoad;
+                cancelPendingLoad = () => {
+                    controller.abort();
+                    callback([], []);
+                };
+                // settling the previous load triggers the TomSelect 'load' event synchronously,
+                // and its listeners can start another load that replaces this one
+                cancelPreviousLoad?.();
+                if (controller.signal.aborted) {
+                    return;
+                }
+
+                const finish = (results = [], optgroups = [], nextPage) => {
+                    if (controller.signal.aborted) {
+                        return;
+                    }
+
+                    cancelPendingLoad = null;
+                    // important: next_url must be set before invoking callback(), which redraws the dropdown
+                    if (undefined !== nextPage) {
+                        this.setNextUrl(query, nextPage);
+                    }
+
+                    callback(results, optgroups);
+                };
+
+                fetch(this.getUrl(query), { signal: controller.signal })
                     .then((response) => response.json())
-                    // important: next_url must be set before invoking callback()
-                    .then((json) => {
-                        this.setNextUrl(query, json.next_page);
-                        callback(json.results, autocomplete.#extractOptgroupsFromResults(json.results));
-                    })
-                    .catch(() => callback());
+                    .then((json) => [json.results, autocomplete.#extractOptgroupsFromResults(json.results), json.next_page])
+                    .then((result) => finish(...result), () => finish());
             },
             preload: 'focus',
             maxOptions: null,

@@ -88,6 +88,7 @@ return [
         'title' => 'فلتەرەکان',
         'button.clear' => 'پاککردنەوە',
         'button.apply' => 'جێبەجێکردن',
+        'invalid_filters' => 'Some filters are not valid and were not applied', // TODO: translate
         'label.is_equal_to' => 'یەکسانە بە',
         'label.is_not_equal_to' => 'یەکسان نییە بە',
         'label.is_greater_than' => 'گەورەترە لە',

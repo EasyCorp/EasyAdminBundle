@@ -88,6 +88,7 @@ return [
         'title' => 'סינונים',
         'button.clear' => 'נקה',
         'button.apply' => 'החל',
+        'invalid_filters' => 'חלק מהסינונים אינם תקינים ולא הוחלו',
         'label.is_equal_to' => 'שווה לערך',
         'label.is_not_equal_to' => 'לא שווה לערך',
         'label.is_greater_than' => 'גדול מהערך',

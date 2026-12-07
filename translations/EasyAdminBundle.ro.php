@@ -88,6 +88,7 @@ return [
         'title' => 'Filtre',
         'button.clear' => 'Ștergeți',
         'button.apply' => 'Aplică',
+        'invalid_filters' => 'Unele filtre nu sunt valide și nu au fost aplicate',
         'label.is_equal_to' => 'este egal cu',
         'label.is_not_equal_to' => 'este diferit de',
         'label.is_greater_than' => 'este mai mare decât',

@@ -88,6 +88,7 @@ return [
         'title' => 'Filter',
         'button.clear' => 'Bersihkan',
         'button.apply' => 'Terapkan',
+        'invalid_filters' => 'Beberapa filter tidak valid dan tidak diterapkan',
         'label.is_equal_to' => 'sama dengan',
         'label.is_not_equal_to' => 'tidak sama dengan',
         'label.is_greater_than' => 'lebih besar dari',

@@ -88,6 +88,7 @@ return [
         'title' => 'Filtry',
         'button.clear' => 'Wyczyść',
         'button.apply' => 'Zatwierdź',
+        'invalid_filters' => 'Niektóre filtry są nieprawidłowe i nie zostały zastosowane',
         'label.is_equal_to' => 'równe',
         'label.is_not_equal_to' => 'różne od',
         'label.is_greater_than' => 'większy niż',

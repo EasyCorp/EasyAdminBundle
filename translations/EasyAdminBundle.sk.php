@@ -88,6 +88,7 @@ return [
         'title' => 'Filtre',
         'button.clear' => 'Zrušit',
         'button.apply' => 'Aplikovať',
+        'invalid_filters' => 'Niektoré filtre nie sú platné a neboli použité',
         'label.is_equal_to' => 'rovná sa',
         'label.is_not_equal_to' => 'nerovná sa',
         'label.is_greater_than' => 'je väčšie ako',

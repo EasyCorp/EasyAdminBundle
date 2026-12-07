@@ -88,6 +88,7 @@ return [
         'title' => 'Filtrai',
         'button.clear' => 'Išvalyti',
         'button.apply' => 'Taikyti',
+        'invalid_filters' => 'Kai kurie filtrai neteisingi ir nebuvo pritaikyti',
         'label.is_equal_to' => 'lygus',
         'label.is_not_equal_to' => 'nelygus',
         'label.is_greater_than' => 'didesnis',

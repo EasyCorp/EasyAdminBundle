@@ -88,6 +88,7 @@ return [
         'title' => 'Filters',
         'button.clear' => 'Wis filters',
         'button.apply' => 'Toepassen',
+        'invalid_filters' => 'Sommige filters zijn ongeldig en zijn niet toegepast',
         'label.is_equal_to' => 'is gelijk aan',
         'label.is_not_equal_to' => 'is niet gelijk aan',
         'label.is_greater_than' => 'is groter dan',

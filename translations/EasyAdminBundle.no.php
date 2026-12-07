@@ -88,6 +88,7 @@ return [
         'title' => 'Filtre',
         'button.clear' => 'Tøm',
         'button.apply' => 'Bruk',
+        'invalid_filters' => 'Noen filtre er ugyldige og ble ikke brukt',
         'label.is_equal_to' => 'er lik',
         'label.is_not_equal_to' => 'er ikke lik',
         'label.is_greater_than' => 'er større enn',

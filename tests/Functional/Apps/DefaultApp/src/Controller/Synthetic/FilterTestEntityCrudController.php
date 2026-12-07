@@ -70,7 +70,7 @@ class FilterTestEntityCrudController extends AbstractCrudController
         return $filters
             // text filters
             ->add(TextFilter::new('textFilter'))
-            ->add(TextFilter::new('textareaFilter'))
+            ->add(TextFilter::new('textareaFilter')->setLabel(false))
 
             // numeric filters
             ->add(NumericFilter::new('numericFilter'))

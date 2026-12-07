@@ -88,6 +88,7 @@ return [
         'title' => 'Ֆիլտրեր',
         'button.clear' => 'Մաքրել',
         'button.apply' => 'Կիրառել',
+        'invalid_filters' => 'Some filters are not valid and were not applied', // TODO: translate
         'label.is_equal_to' => 'հավասար է',
         'label.is_not_equal_to' => 'հավասար չէ',
         'label.is_greater_than' => 'մեծ է',

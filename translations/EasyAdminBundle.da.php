@@ -88,6 +88,7 @@ return [
         'title' => 'Filtre',
         'button.clear' => 'Ryd',
         'button.apply' => 'Aktiver',
+        'invalid_filters' => 'Nogle filtre er ikke gyldige og blev ikke anvendt',
         'label.is_equal_to' => 'er lig med',
         'label.is_not_equal_to' => 'er ikke lig med',
         'label.is_greater_than' => 'er større end',

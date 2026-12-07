@@ -91,6 +91,25 @@ need to create the filter explicitly to use a different filter or to customize i
         }
     }
 
+Invalid Filters
+---------------
+
+Filters are applied via the query string of the index page, so their values can
+be wrong (e.g. a query string written by hand or an old bookmark that uses a choice
+which no longer exists). Filters with invalid values or without a comparison are
+ignored when querying the entities. Instead of showing the unfiltered results
+without any explanation, the index page displays a warning that lists the label
+of each ignored filter and the reason why it's not valid.
+
+The filters of the properties hidden from the current user (because of the
+:doc:`permissions </security>` of their fields) are always ignored, whatever
+their values, so they are not listed in that warning.
+
+To customize or remove the warning, :ref:`override <template-customization>`
+the ``crud/index`` template and redefine its ``invalid_filters`` block, which
+receives the ``invalid_filters`` variable with the ``label`` and the ``errors``
+of each invalid filter.
+
 Built-in Filters
 ----------------
 

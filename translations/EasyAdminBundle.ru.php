@@ -88,6 +88,7 @@ return [
         'title' => 'Фильтры',
         'button.clear' => 'Очистить',
         'button.apply' => 'Применить',
+        'invalid_filters' => 'Некоторые фильтры недействительны и не были применены',
         'label.is_equal_to' => 'равно',
         'label.is_not_equal_to' => 'не равно',
         'label.is_greater_than' => 'больше чем',

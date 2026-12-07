@@ -146,6 +146,39 @@ class FieldPermissionQueryTest extends AbstractCrudTestCase
         yield 'admin, property of a restricted association' => ['admin', 'favoriteCategory.name', 'Category B', ['User 1']];
     }
 
+    /**
+     * The filters of the properties hidden from the user are ignored whatever their
+     * values, so the index page doesn't list them as invalid filters.
+     */
+    #[DataProvider('provideInvalidFilters')]
+    public function testIndexInvalidFilters(string $username, string $property, ?string $expectedLabel): void
+    {
+        $this->createUsers();
+
+        $filterName = str_replace('.', FiltersFormType::EMBEDDED_PROPERTY_SEPARATOR, $property);
+        $this->requestAs($username, $this->generateIndexUrl(), [
+            'filters' => [$filterName => ['comparison' => 'bogus', 'value' => 'Value 1']],
+        ]);
+
+        if (null === $expectedLabel) {
+            static::assertSelectorNotExists('.invalid-filters');
+
+            return;
+        }
+
+        static::assertSelectorCount(1, '.invalid-filters li');
+        static::assertSelectorTextContains('.invalid-filters li strong', $expectedLabel);
+    }
+
+    public static function provideInvalidFilters(): \Generator
+    {
+        yield 'user, visible field' => ['user', 'name', 'Name'];
+        yield 'user, restricted field' => ['user', 'email', null];
+        yield 'user, property of a restricted association' => ['user', 'favoriteCategory.name', null];
+        yield 'admin, restricted field' => ['admin', 'email', 'Email'];
+        yield 'admin, property of a restricted association' => ['admin', 'favoriteCategory.name', 'Favorite Category Name'];
+    }
+
     private function createUsers(): void
     {
         UserFactory::createOne(['name' => 'User 1', 'email' => 'email-b@example.com', 'favoriteCategory' => CategoryFactory::createOne(['name' => 'Category B'])]);

@@ -6,6 +6,7 @@
     global_actions: '\\EasyCorp\\Bundle\\EasyAdminBundle\\Collection\\ActionCollection',
     batch_actions: '\\EasyCorp\\Bundle\\EasyAdminBundle\\Collection\\ActionCollection',
     filters: '\\EasyCorp\\Bundle\\EasyAdminBundle\\Collection\\FilterCollection',
+    invalid_filters?: 'array',
 } %}
 {% set ea = ea() %}
 {% extends ea().templatePath('layout') %}
@@ -121,6 +122,22 @@
     {% set has_search = ea.crud.isSearchEnabled %}
     {% set has_filters = filters|length > 0 %}
     {% set num_results = entities|length %}
+
+    {% block invalid_filters %}
+        {# invalid filters are ignored when listing the results, so explain why they look unfiltered #}
+        {% if invalid_filters|default([]) is not empty %}
+            {# texts must be translated outside of the Twig component because the trans_default_domain value is ignored inside the component #}
+            {% set invalid_filters_title = t('filter.invalid_filters', ea.i18n.translationParameters, 'EasyAdminBundle')|trans %}
+            {% set invalid_filters_items = invalid_filters|map(invalid_filter => {label: invalid_filter.label|trans, errors: invalid_filter.errors}) %}
+            <twig:ea:Alert variant="warning" icon="internal:circle-exclamation" :title="invalid_filters_title" class="invalid-filters">
+                <ul>
+                    {% for invalid_filter in invalid_filters_items %}
+                        <li><strong>{{ invalid_filter.label }}</strong>: {{ invalid_filter.errors|join(' ') }}</li>
+                    {% endfor %}
+                </ul>
+            </twig:ea:Alert>
+        {% endif %}
+    {% endblock invalid_filters %}
 
     {% block datagrid %}
     <div class="datagrid-scroll">

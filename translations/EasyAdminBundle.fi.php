@@ -88,6 +88,7 @@ return [
         'title' => 'Suodattimet',
         'button.clear' => 'Tyhjennä',
         'button.apply' => 'Käytä',
+        'invalid_filters' => 'Jotkin suodattimet eivät ole kelvollisia, eikä niitä käytetty',
         'label.is_equal_to' => 'on yhtä suuri kuin',
         'label.is_not_equal_to' => 'ei ole yhtä suuri kuin',
         'label.is_greater_than' => 'on suurempi kuin',

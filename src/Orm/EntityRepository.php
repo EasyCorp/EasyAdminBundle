@@ -28,6 +28,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Filter\EntityFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\ComparisonType;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\FiltersFormType;
 use EasyCorp\Bundle\EasyAdminBundle\Security\Permission;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Uid\Ulid;
 use Symfony\Component\Uid\Uuid;
@@ -292,23 +293,12 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
     private function addFilterClause(QueryBuilder $queryBuilder, SearchDto $searchDto, EntityDto $entityDto, FilterCollection $configuredFilters, FieldCollection $fields): void
     {
         $filtersForm = $this->formFactory->createFiltersForm($configuredFilters, $this->adminContextProvider->getContext()->getRequest());
-        if (!$filtersForm->isSubmitted()) {
-            return;
-        }
 
-        $appliedFilters = $searchDto->getAppliedFilters();
         $i = 0;
-        foreach ($filtersForm as $filterForm) {
-            $propertyName = $filterForm->getName();
-            $originalPropertyName = str_replace(FiltersFormType::EMBEDDED_PROPERTY_SEPARATOR, '.', $propertyName);
-
+        foreach (self::getAppliedFilterForms($filtersForm, $searchDto, $fields, $this->authorizationChecker) as $originalPropertyName => $filterForm) {
             $filter = $configuredFilters->get($originalPropertyName);
-            // this filter is not defined or not applied
-            if (null === $filter || !isset($appliedFilters[$propertyName])) {
-                continue;
-            }
-
-            if ($this->isPropertyHiddenFromCurrentUser($originalPropertyName, $fields)) {
+            // this filter is not defined
+            if (null === $filter) {
                 continue;
             }
 
@@ -317,16 +307,8 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
                 continue;
             }
 
-            $submittedData = $filterForm->getData();
-            if (!\is_array($submittedData)) {
-                $submittedData = [
-                    'comparison' => ComparisonType::EQ,
-                    'value' => $submittedData,
-                ];
-            }
-
-            // a filter without a comparison (e.g. a query string written by hand) can't be applied
-            if (!\is_string($submittedData['comparison'] ?? null) || '' === $submittedData['comparison']) {
+            $submittedData = self::getSubmittedFilterData($filterForm);
+            if (null === $submittedData) {
                 continue;
             }
 
@@ -345,6 +327,65 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
 
             ++$i;
         }
+    }
+
+    /**
+     * Yields the forms of the filters applied via the query string, indexed by the path
+     * of the property they filter. The filters of the properties hidden from the current
+     * user are ignored whatever their values, so they aren't yielded.
+     *
+     * The index page also uses this method to list the applied filters that are ignored.
+     *
+     * @internal
+     *
+     * @return \Generator<string, FormInterface>
+     */
+    public static function getAppliedFilterForms(FormInterface $filtersForm, SearchDto $searchDto, FieldCollection $fields, ?AuthorizationCheckerInterface $authorizationChecker): \Generator
+    {
+        $appliedFilters = $searchDto->getAppliedFilters() ?? [];
+        if ([] === $appliedFilters || !$filtersForm->isSubmitted()) {
+            return;
+        }
+
+        foreach ($filtersForm as $filterForm) {
+            $propertyName = $filterForm->getName();
+            if (!isset($appliedFilters[$propertyName])) {
+                continue;
+            }
+
+            $originalPropertyName = str_replace(FiltersFormType::EMBEDDED_PROPERTY_SEPARATOR, '.', $propertyName);
+            if (self::isPropertyHiddenFromUser($originalPropertyName, $fields, $authorizationChecker)) {
+                continue;
+            }
+
+            yield $originalPropertyName => $filterForm;
+        }
+    }
+
+    /**
+     * Returns the comparison and the values submitted in a valid filter form, or null
+     * when the filter can't be applied because it has no comparison (e.g. a query
+     * string written by hand).
+     *
+     * @internal
+     *
+     * @return array<string, mixed>|null
+     */
+    public static function getSubmittedFilterData(FormInterface $filterForm): ?array
+    {
+        $submittedData = $filterForm->getData();
+        if (!\is_array($submittedData)) {
+            return [
+                'comparison' => ComparisonType::EQ,
+                'value' => $submittedData,
+            ];
+        }
+
+        if (!\is_string($submittedData['comparison'] ?? null) || '' === $submittedData['comparison']) {
+            return null;
+        }
+
+        return $submittedData;
     }
 
     /**
@@ -571,6 +612,11 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
         return !$this->isPropertyHiddenFromCurrentUser($sortProperty, $fields);
     }
 
+    private function isPropertyHiddenFromCurrentUser(string $propertyPath, FieldCollection $fields): bool
+    {
+        return self::isPropertyHiddenFromUser($propertyPath, $fields, $this->authorizationChecker);
+    }
+
     /**
      * Search, sort and filter results reveal the values of the properties they use, so
      * a property is hidden when all the fields that display it are denied to the current
@@ -578,13 +624,13 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
      * path is hidden (e.g. 'author' for 'author.email'). The fields defined inside a tab,
      * column or fieldset denied to the user are hidden too, as in all the backend pages.
      */
-    private function isPropertyHiddenFromCurrentUser(string $propertyPath, FieldCollection $fields): bool
+    private static function isPropertyHiddenFromUser(string $propertyPath, FieldCollection $fields, ?AuthorizationCheckerInterface $authorizationChecker): bool
     {
-        if (null === $this->authorizationChecker) {
+        if (null === $authorizationChecker) {
             return false;
         }
 
-        $fieldsOfDeniedLayoutContainers = FieldFactory::getFieldsOfDeniedLayoutContainers($fields, $this->authorizationChecker);
+        $fieldsOfDeniedLayoutContainers = FieldFactory::getFieldsOfDeniedLayoutContainers($fields, $authorizationChecker);
 
         $pathPrefix = '';
         foreach (explode('.', $propertyPath) as $pathPart) {
@@ -596,7 +642,7 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
                     continue;
                 }
 
-                if (!isset($fieldsOfDeniedLayoutContainers[$fieldDto->getUniqueId()]) && $this->authorizationChecker->isGranted(Permission::EA_VIEW_FIELD, $fieldDto)) {
+                if (!isset($fieldsOfDeniedLayoutContainers[$fieldDto->getUniqueId()]) && $authorizationChecker->isGranted(Permission::EA_VIEW_FIELD, $fieldDto)) {
                     continue 2;
                 }
 

@@ -88,6 +88,7 @@ return [
         'title' => '过滤器',
         'button.clear' => '清除',
         'button.apply' => '应用',
+        'invalid_filters' => '部分过滤器无效，未被应用',
         'label.is_equal_to' => '相同于',
         'label.is_not_equal_to' => '不同于',
         'label.is_greater_than' => '大于',

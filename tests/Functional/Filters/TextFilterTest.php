@@ -35,6 +35,21 @@ class TextFilterTest extends FilterFunctionalTestCase
         $this->assertVisibleEntities(['alpha test string', 'alphabetical order']);
     }
 
+    public function testResetLinkHasAccessibleName(): void
+    {
+        $this->client->request('GET', $this->getCrudUrl('index'));
+        static::assertSelectorNotExists('.action-filters-reset');
+
+        $crawler = $this->client->request('GET', $this->generateFilteredIndexUrl([
+            'textFilter' => [
+                'comparison' => ComparisonType::CONTAINS,
+                'value' => 'alpha',
+            ],
+        ]));
+
+        static::assertSame('Clear', $crawler->filter('.action-filters-reset')->attr('aria-label'));
+    }
+
     public function testFilterContainsPartialMatch(): void
     {
         // filter for records containing "test"

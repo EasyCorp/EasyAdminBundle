@@ -313,6 +313,7 @@ return static function (ContainerConfigurator $container) {
             ->arg(3, service(FormFactory::class))
             ->arg(4, service('event_dispatcher'))
             ->arg(5, service(AuthorizationChecker::class))
+            ->arg(6, service(ControllerFactory::class))
 
         ->set(EntityFactory::class)
             ->arg(0, service(AuthorizationChecker::class))

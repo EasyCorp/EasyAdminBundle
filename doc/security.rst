@@ -318,6 +318,8 @@ fields that the user isn't allowed to see. Otherwise, the results could reveal
 the values of those properties. If a property has several fields (e.g. each of
 them displayed only on certain pages) and the user isn't allowed to see some of
 them, the property is only used when the user can see it on the ``index`` page.
+This includes the restricted fields that ``configureFields()`` only returns for
+other pages.
 
 You can also restrict which items users can see in the ``index`` and ``detail``
 pages thanks to the ``setEntityPermission()`` method of the

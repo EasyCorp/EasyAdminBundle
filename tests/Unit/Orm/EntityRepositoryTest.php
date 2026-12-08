@@ -14,6 +14,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Contracts\Provider\AdminContextProviderInter
 use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\FieldDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\SearchDto;
+use EasyCorp\Bundle\EasyAdminBundle\Factory\ControllerFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Factory\FormFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\Field;
@@ -21,6 +22,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Orm\EntityRepository;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Controller\ControllerResolverInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
@@ -49,6 +51,7 @@ class EntityRepositoryTest extends TestCase
             $formFactory,
             $this->eventDispatcher,
             $authorizationChecker,
+            new ControllerFactory($this->createStub(ControllerResolverInterface::class)),
         );
     }
 
@@ -917,7 +920,7 @@ class EntityRepositoryTest extends TestCase
         $authorizationChecker = $this->createStub(AuthorizationCheckerInterface::class);
         $authorizationChecker->method('isGranted')->willReturnCallback(static fn (mixed $attribute, mixed $subject = null): bool => !$subject instanceof FieldDto || null === $subject->getPermission());
 
-        return new EntityRepository($this->adminContextProvider, $this->doctrine, $this->entityFactory, $this->createFormFactoryStub(), $this->eventDispatcher, $authorizationChecker);
+        return new EntityRepository($this->adminContextProvider, $this->doctrine, $this->entityFactory, $this->createFormFactoryStub(), $this->eventDispatcher, $authorizationChecker, new ControllerFactory($this->createStub(ControllerResolverInterface::class)));
     }
 
     private function createField(string $property, bool $sortable): FieldInterface

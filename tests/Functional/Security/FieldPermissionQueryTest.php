@@ -9,6 +9,8 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\Cat
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\UserFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\FieldPermission\FieldPermissionBlogPostCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\FieldPermission\FieldPermissionCategoryCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\FieldPermission\FieldPermissionEntityFieldsUserCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\FieldPermission\FieldPermissionOtherPagesUserCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\FieldPermission\FieldPermissionSeveralFieldsUserCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\FieldPermission\FieldPermissionUserCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\SecuredDashboardController;
@@ -211,6 +213,82 @@ class FieldPermissionQueryTest extends AbstractCrudTestCase
         yield 'admin, field not sortable in index' => ['admin', ['email' => 'ASC'], ['User 1', 'User 2']];
         // the sort property ('name') of the field of the forms would return 'User 1' first
         yield 'user, association sorted by its ID in index' => ['user', ['favoriteCategory' => 'DESC'], ['User 2', 'User 1']];
+    }
+
+    /**
+     * configureFields() can return the restricted fields only for pages other than 'index'.
+     *
+     * @param list<string> $expectedNames
+     */
+    #[DataProvider('provideSearchQueriesOfPropertiesWithoutIndexFields')]
+    public function testIndexSearchOfPropertiesWithoutIndexFields(string $username, string $query, array $expectedNames): void
+    {
+        $this->createUsers();
+
+        $crawler = $this->requestAs($username, $this->generateIndexUrl($query, controllerFqcn: FieldPermissionOtherPagesUserCrudController::class));
+
+        static::assertSame($expectedNames, $this->getNamesOfRows($crawler));
+    }
+
+    /**
+     * @param list<string> $expectedNames
+     */
+    #[DataProvider('provideSearchQueriesOfPropertiesWithoutIndexFields')]
+    public function testAutocompleteSearchOfPropertiesWithoutIndexFields(string $username, string $query, array $expectedNames): void
+    {
+        $this->createUsers();
+
+        $this->requestAs($username, $this->getCrudUrl('autocomplete', controllerFqcn: FieldPermissionOtherPagesUserCrudController::class), [
+            'query' => $query,
+            'autocompleteContext' => ['originatingPage' => 'index', 'propertyName' => 'name'],
+        ]);
+
+        $response = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+        static::assertSame($expectedNames, array_column($response['results'], 'entityAsString'));
+    }
+
+    public static function provideSearchQueriesOfPropertiesWithoutIndexFields(): \Generator
+    {
+        yield 'user, visible field' => ['user', '"User 1"', ['User 1']];
+        yield 'user, restricted field of the detail page' => ['user', 'email-b', []];
+        yield 'user, field of a restricted fieldset of the new page' => ['user', '"Category B"', []];
+        yield 'admin, restricted field of the detail page' => ['admin', 'email-b', ['User 1']];
+        yield 'admin, field of a restricted fieldset of the new page' => ['admin', '"Category B"', ['User 1']];
+    }
+
+    /**
+     * @param list<string> $expectedNames
+     */
+    #[DataProvider('provideFiltersOfPropertiesWithoutIndexFields')]
+    public function testIndexFiltersOfPropertiesWithoutIndexFields(string $username, string $property, string $value, array $expectedNames): void
+    {
+        $this->createUsers();
+
+        $filterName = str_replace('.', FiltersFormType::EMBEDDED_PROPERTY_SEPARATOR, $property);
+        $crawler = $this->requestAs($username, $this->generateIndexUrl(controllerFqcn: FieldPermissionOtherPagesUserCrudController::class), [
+            'filters' => [$filterName => ['comparison' => 'like', 'value' => $value]],
+        ]);
+
+        static::assertSame($expectedNames, $this->getNamesOfRows($crawler));
+    }
+
+    public static function provideFiltersOfPropertiesWithoutIndexFields(): \Generator
+    {
+        yield 'user, visible field' => ['user', 'name', 'User 2', ['User 2']];
+        yield 'user, restricted field of the detail page' => ['user', 'email', 'email-b', ['User 1', 'User 2']];
+        yield 'user, field of a restricted fieldset of the new page' => ['user', 'favoriteCategory.name', 'Category B', ['User 1', 'User 2']];
+        yield 'admin, restricted field of the detail page' => ['admin', 'email', 'email-b', ['User 1']];
+        yield 'admin, field of a restricted fieldset of the new page' => ['admin', 'favoriteCategory.name', 'Category B', ['User 1']];
+    }
+
+    public function testIndexSearchWhenTheFieldsOfOtherPagesNeedAnEntity(): void
+    {
+        $this->createUsers();
+
+        $crawler = $this->requestAs('user', $this->generateIndexUrl('email-b', controllerFqcn: FieldPermissionEntityFieldsUserCrudController::class));
+
+        static::assertResponseIsSuccessful();
+        static::assertSame([], $this->getNamesOfRows($crawler));
     }
 
     private function createUsers(): void

@@ -11,6 +11,7 @@ use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FieldCollection;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FilterCollection;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Option\SearchMode;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Option\SortOrder;
@@ -24,6 +25,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Dto\FilterDataDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\ResolvedPropertyDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\SearchDto;
 use EasyCorp\Bundle\EasyAdminBundle\Event\AfterEntitySearchEvent;
+use EasyCorp\Bundle\EasyAdminBundle\Factory\ControllerFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Factory\FieldFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Factory\FormFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
@@ -49,6 +51,7 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
      * @var \WeakMap<QueryBuilder, array<string, string>>
      */
     private \WeakMap $joinedAssociations;
+    private \WeakMap $propertiesDeniedOnOtherPages;
 
     public function __construct(
         private AdminContextProviderInterface $adminContextProvider,
@@ -57,14 +60,23 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
         private FormFactory $formFactory,
         private EventDispatcherInterface $eventDispatcher,
         private ?AuthorizationCheckerInterface $authorizationChecker = null,
+        private ?ControllerFactory $controllerFactory = null,
     ) {
         if (null === $authorizationChecker) {
             @trigger_deprecation('easycorp/easyadmin-bundle', '5.10.4', 'Not passing an instance of "%s" as the sixth argument of "%s::__construct()" is deprecated and it will be required in EasyAdmin 6.0.', AuthorizationCheckerInterface::class, self::class);
         }
 
+        if (null === $controllerFactory) {
+            @trigger_deprecation('easycorp/easyadmin-bundle', '5.11.2', 'Not passing an instance of "%s" as the seventh argument of "%s::__construct()" is deprecated and it will be required in EasyAdmin 6.0.', ControllerFactory::class, self::class);
+        }
+
         /** @var \WeakMap<QueryBuilder, array<string, string>> $joinedAssociations */
         $joinedAssociations = new \WeakMap();
         $this->joinedAssociations = $joinedAssociations;
+
+        /** @var \WeakMap<FieldCollection, array<string, true>> $propertiesDeniedOnOtherPages */
+        $propertiesDeniedOnOtherPages = new \WeakMap();
+        $this->propertiesDeniedOnOtherPages = $propertiesDeniedOnOtherPages;
     }
 
     public function createQueryBuilder(SearchDto $searchDto, EntityDto $entityDto, FieldCollection $fields, FilterCollection $filters): QueryBuilder
@@ -341,7 +353,7 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
                 continue;
             }
 
-            if ($this->isPropertyHiddenFromCurrentUser($originalPropertyName, $fields)) {
+            if ($this->isPropertyHiddenFromCurrentUser($originalPropertyName, $fields, $entityDto)) {
                 continue;
             }
 
@@ -402,7 +414,7 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
         $searchableProperties = (null === $configuredSearchableProperties || 0 === \count($configuredSearchableProperties)) ? $entityDto->getClassMetadata()->getFieldNames() : $configuredSearchableProperties;
 
         foreach ($searchableProperties as $searchableProperty) {
-            if ($this->isPropertyHiddenFromCurrentUser($searchableProperty, $fields)) {
+            if ($this->isPropertyHiddenFromCurrentUser($searchableProperty, $fields, $entityDto)) {
                 continue;
             }
 
@@ -607,7 +619,7 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
             $sortProperty .= '.'.$associationSortProperty;
         }
 
-        return !$this->isPropertyHiddenFromCurrentUser($sortProperty, $fields);
+        return !$this->isPropertyHiddenFromCurrentUser($sortProperty, $fields, $entityDto);
     }
 
     /**
@@ -638,8 +650,10 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
      * hidden when any association or embeddable of its path is hidden (e.g. 'author' for
      * 'author.email'). The fields defined inside a tab, column or fieldset denied to the
      * user are hidden too, as in all the backend pages.
+     *
+     * @param FieldCollection $fields the fields that configureFields() returns for the 'index' page
      */
-    private function isPropertyHiddenFromCurrentUser(string $propertyPath, FieldCollection $fields): bool
+    private function isPropertyHiddenFromCurrentUser(string $propertyPath, FieldCollection $fields, EntityDto $entityDto): bool
     {
         if (null === $this->authorizationChecker) {
             return false;
@@ -671,11 +685,53 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
                 }
             }
 
-            if ($hasDeniedField) {
+            if ($hasDeniedField || isset($this->getPropertiesDeniedOnOtherPages($fields, $entityDto)[$pathPrefix])) {
                 return true;
             }
         }
 
         return false;
+    }
+
+    /**
+     * configureFields() can return the restricted fields of a property only for pages other
+     * than 'index' (e.g. inside an 'if (Crud::PAGE_DETAIL === $pageName)' block), so the list
+     * of fields of the 'index' page doesn't know that the property is restricted.
+     *
+     * @return array<string, true> the properties with a field denied to the current user, as keys
+     */
+    private function getPropertiesDeniedOnOtherPages(FieldCollection $indexFields, EntityDto $entityDto): array
+    {
+        if (isset($this->propertiesDeniedOnOtherPages[$indexFields])) {
+            return $this->propertiesDeniedOnOtherPages[$indexFields];
+        }
+
+        $deniedProperties = [];
+        $context = $this->adminContextProvider->getContext();
+        $crudDto = $context?->getCrud();
+        // the fields can also belong to an entity that isn't the one of the current CRUD controller
+        if (null === $this->authorizationChecker || null === $this->controllerFactory || null === $context || null === $crudDto || $crudDto->getEntityFqcn() !== $entityDto->getFqcn()) {
+            return $this->propertiesDeniedOnOtherPages[$indexFields] = $deniedProperties;
+        }
+
+        $crudController = $this->controllerFactory->getCrudControllerInstance($crudDto->getControllerFqcn(), Action::INDEX, $context->getRequest());
+        foreach ([Crud::PAGE_DETAIL, Crud::PAGE_EDIT, Crud::PAGE_NEW] as $pageName) {
+            try {
+                $pageFields = new FieldCollection($crudController?->configureFields($pageName) ?? []);
+            } catch (\Throwable) {
+                // the fields of these pages can need an entity instance, which doesn't exist in this request;
+                // hiding all the properties in that case would break the search of working backends
+                continue;
+            }
+
+            $fieldsOfDeniedLayoutContainers = FieldFactory::getFieldsOfDeniedLayoutContainers($pageFields, $this->authorizationChecker);
+            foreach ($pageFields as $fieldDto) {
+                if (isset($fieldsOfDeniedLayoutContainers[$fieldDto->getUniqueId()]) || !$this->authorizationChecker->isGranted(Permission::EA_VIEW_FIELD, $fieldDto)) {
+                    $deniedProperties[$fieldDto->getProperty()] = true;
+                }
+            }
+        }
+
+        return $this->propertiesDeniedOnOtherPages[$indexFields] = $deniedProperties;
     }
 }

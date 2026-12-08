@@ -9,6 +9,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\Upload\FlysystemDefaultNamePatternUploadCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\Upload\FlysystemNameAsDirectoryUploadCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\Upload\NameAsDirectoryUploadCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\Upload\SharedDirectoryUploadCrudController;
 use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\DomCrawler\Form;
 use Symfony\Component\Filesystem\Filesystem;
@@ -51,6 +52,7 @@ class UploadPathTest extends AbstractFieldFunctionalTestCase
                 NameAsDirectoryUploadCrudController::UPLOAD_DIR,
                 DatedDirectoryUploadCrudController::UPLOAD_DIR,
                 EntityPropertyDirectoryUploadCrudController::UPLOAD_DIR,
+                SharedDirectoryUploadCrudController::UPLOAD_DIR,
             ]),
         ]);
 
@@ -240,6 +242,44 @@ class UploadPathTest extends AbstractFieldFunctionalTestCase
         static::assertFileExists($uploadDir.$renamedPath);
     }
 
+    public function testFilesUploadedInTheSameFormDontShareTheirName(): void
+    {
+        // no file is stored until the whole form is valid, so the names given to the other
+        // files of the form must be considered taken too. Otherwise, all the files are stored
+        // with the same name and deleting one of them leaves the others pointing to a name
+        // that the next upload (e.g. of another entity) can get
+        $uploadDir = $this->projectDir.'/'.SharedDirectoryUploadCrudController::UPLOAD_DIR;
+
+        $form = $this->getForm(SharedDirectoryUploadCrudController::class, Action::NEW);
+        $this->client->request('POST', $form->getUri(), $form->getPhpValues(), [
+            'FieldTestEntity' => [
+                'fileField' => ['file' => $this->createUploadedFile('notes.txt', 'File 1')],
+                'multipleFileField' => ['file' => [
+                    $this->createUploadedFile('notes.txt', 'File 2'),
+                    $this->createUploadedFile('notes.txt', 'File 3'),
+                ]],
+            ],
+        ]);
+
+        static::assertResponseRedirects();
+        $entity = $this->findOnlyEntity();
+        static::assertSame('notes.txt', $entity->getFileField());
+        static::assertSame(['notes_1.txt', 'notes_2.txt'], $entity->getMultipleFileField());
+        static::assertStringEqualsFile($uploadDir.'notes.txt', 'File 1');
+        static::assertStringEqualsFile($uploadDir.'notes_1.txt', 'File 2');
+        static::assertStringEqualsFile($uploadDir.'notes_2.txt', 'File 3');
+
+        $form = $this->getForm(SharedDirectoryUploadCrudController::class, Action::EDIT, $entity->getId());
+        $form['FieldTestEntity[fileField][delete]']->tick();
+        $this->client->submit($form);
+
+        static::assertResponseRedirects();
+        static::assertFileDoesNotExist($uploadDir.'notes.txt');
+        static::assertStringEqualsFile($uploadDir.'notes_1.txt', 'File 2');
+        static::assertStringEqualsFile($uploadDir.'notes_2.txt', 'File 3');
+        static::assertSame(['notes_1.txt', 'notes_2.txt'], $this->findEntityById($entity->getId())->getMultipleFileField());
+    }
+
     public function testDefaultNamePatternKeepsUnusualClientFileNames(): void
     {
         [$sourcePath] = $this->createSourceFile('...txt');
@@ -398,6 +438,15 @@ class UploadPathTest extends AbstractFieldFunctionalTestCase
         file_put_contents($path, $contents);
 
         return [$path, sha1($contents)];
+    }
+
+    private function createUploadedFile(string $clientFileName, string $contents): UploadedFile
+    {
+        // files sent with the same client file name need different source paths
+        $path = $this->sourceDir.'/'.bin2hex(random_bytes(6));
+        file_put_contents($path, $contents);
+
+        return new UploadedFile($path, $clientFileName, null, null, true);
     }
 
     private function getForm(string $controllerFqcn, string $action, ?int $entityId = null): Form

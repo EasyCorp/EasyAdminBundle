@@ -17,6 +17,8 @@ use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormEvent;
+use Symfony\Component\Form\FormEvents;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\HttpFoundation\File\File;
@@ -41,10 +43,22 @@ class FileUploadType extends AbstractType implements DataMapperInterface
     // URL and make the link request a different file than the one that was stored
     private const URL_SPECIAL_CHARS = ['?' => '%3F', '#' => '%23'];
 
+    /**
+     * Paths given to the files uploaded in a form submission. The map is keyed by
+     * root form so that all the fields of a form share them, but no state is shared
+     * between different forms (or requests, in long-running PHP runtimes).
+     *
+     * @var \WeakMap<FormInterface, \ArrayObject<string, true>>
+     */
+    private \WeakMap $submittedPaths;
+
     public function __construct(
         private readonly string $projectDir,
         private readonly Filesystem $filesystem,
     ) {
+        /** @var \WeakMap<FormInterface, \ArrayObject<string, true>> $submittedPaths */
+        $submittedPaths = new \WeakMap();
+        $this->submittedPaths = $submittedPaths;
     }
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
@@ -77,6 +91,17 @@ class FileUploadType extends AbstractType implements DataMapperInterface
                 };
             }
         }
+
+        // uploaded files are stored after the whole form is validated, so the storage can't
+        // tell which paths were already given to the other files of the same submission
+        // (in this field or in any other field of the form, e.g. the entries of a collection)
+        $submittedPaths = new \ArrayObject();
+        $builder->addEventListener(FormEvents::PRE_SUBMIT, function (FormEvent $event) use (&$submittedPaths): void {
+            $submittedPaths = $this->submittedPaths[$event->getForm()->getRoot()] ??= new \ArrayObject();
+        });
+        $uploadValidate = static function (string $path) use ($uploadValidate, $uploadDir, $flysystemStorage, $replacedFileBehavior, &$submittedPaths): string {
+            return self::getPathNotTakenInThisSubmission($path, $uploadValidate, $uploadDir, $flysystemStorage, $replacedFileBehavior, $submittedPaths);
+        };
 
         $options['constraints'] = (bool) $options['multiple'] && [] !== $options['file_constraints'] ? new All($options['file_constraints']) : $options['file_constraints'];
         // the upload restrictions (mimeTypes(), maxSize(), the default Image constraint, etc.) are
@@ -204,6 +229,44 @@ class FileUploadType extends AbstractType implements DataMapperInterface
         }
 
         return $file->guessExtension();
+    }
+
+    /**
+     * Applies the 'upload_validate' callable considering that the paths given to the other
+     * files uploaded in the same form submission are taken, although they don't exist yet:
+     * the new file gets a numeric suffix or it's rejected, as if the other file were stored.
+     *
+     * @param \ArrayObject<string, true> $submittedPaths
+     */
+    private static function getPathNotTakenInThisSubmission(string $path, callable $uploadValidate, string $uploadDir, ?FilesystemOperator $flysystemStorage, string $replacedFileBehavior, \ArrayObject $submittedPaths): string
+    {
+        // the callable can return a full path or a path relative to the upload dir; paths that
+        // only differ in their case are the same file in case-insensitive filesystems, and
+        // the same path is a different file in each Flysystem storage
+        $getPathKey = static fn (string $validatedPath): string => (null === $flysystemStorage ? '' : spl_object_id($flysystemStorage).':')
+            .mb_strtolower(Path::canonicalize(str_starts_with($validatedPath, $uploadDir) ? $validatedPath : $uploadDir.$validatedPath));
+        $validatedPath = $uploadValidate($path);
+
+        // files with the same name are overwritten on purpose when replaced files are kept
+        if (ReplacedFileBehavior::KEEP !== $replacedFileBehavior) {
+            $extension = pathinfo($path, \PATHINFO_EXTENSION);
+            $extension = '' === $extension ? '' : '.'.$extension;
+            $pathWithoutExtension = substr($path, 0, \strlen($path) - \strlen($extension));
+
+            for ($index = 1; isset($submittedPaths[$getPathKey($validatedPath)]); ++$index) {
+                // different names get different paths, so trying one name more than the paths that
+                // are taken is enough (unless a custom callable returns the same path for all of them)
+                if (ReplacedFileBehavior::KEEP_OR_FAIL === $replacedFileBehavior || $index > \count($submittedPaths) + 1) {
+                    throw new TransformationFailedException(sprintf('The file "%s" already exists.', basename($validatedPath)));
+                }
+
+                $validatedPath = $uploadValidate(sprintf('%s_%d%s', $pathWithoutExtension, $index, $extension));
+            }
+        }
+
+        $submittedPaths[$getPathKey($validatedPath)] = true;
+
+        return $validatedPath;
     }
 
     private static function getStoredFileName(File|FlysystemFile $file, string $uploadDir): string

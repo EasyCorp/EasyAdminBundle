@@ -4,6 +4,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Form\Type;
 
 use EasyCorp\Bundle\EasyAdminBundle\Config\Option\ReplacedFileBehavior;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\FileUploadType;
+use League\Flysystem\FilesystemOperator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\Filesystem\Filesystem;
@@ -306,6 +307,128 @@ class FileUploadTypeTest extends TypeTestCase
         $this->assertCount($expectedIsValid ? 0 : 1, $form->get('document')->getErrors(true));
     }
 
+    #[DataProvider('provideFilesUploadedInTheSameSubmission')]
+    public function testFilesUploadedInTheSameSubmissionDontShareTheirName(array $options, array $storedFiles, array $expectedData): void
+    {
+        // the uploaded files are not stored when the form is submitted, so the names given to
+        // the other files of the submission must be considered taken (like the stored ones)
+        foreach ($storedFiles as $storedFile) {
+            touch($this->externalDir.'/'.$storedFile);
+        }
+        $form = $this->factory->createBuilder()
+            ->add('document', FileUploadType::class, $options + ['upload_dir' => $this->externalDir])
+            ->add('signedCopy', FileUploadType::class, $options + ['upload_dir' => $this->externalDir])
+            ->add('attachments', FileUploadType::class, $options + ['upload_dir' => $this->externalDir, 'multiple' => true])
+            ->add('other', FileUploadType::class, $options + ['upload_dir' => $this->projectDir.'/public/uploads/files'])
+            ->getForm();
+
+        $form->submit([
+            'document' => ['file' => $this->createUploadedFile('contract.txt')],
+            'signedCopy' => ['file' => $this->createUploadedFile('contract.txt')],
+            'attachments' => ['file' => [$this->createUploadedFile('contract.txt'), $this->createUploadedFile('contract.txt')]],
+            'other' => ['file' => $this->createUploadedFile('contract.txt')],
+        ]);
+
+        $this->assertSame($expectedData, array_map(static fn (FormInterface $child): mixed => $child->isSynchronized() ? $child->getData() : false, $form->all()));
+    }
+
+    public static function provideFilesUploadedInTheSameSubmission(): iterable
+    {
+        yield 'default behavior' => [
+            [],
+            [],
+            ['document' => 'contract.txt', 'signedCopy' => 'contract_1.txt', 'attachments' => ['contract_2.txt', 'contract_3.txt'], 'other' => 'contract.txt'],
+        ];
+        yield 'default behavior and a stored file with the same name' => [
+            [],
+            ['contract.txt'],
+            ['document' => 'contract_1.txt', 'signedCopy' => 'contract_2.txt', 'attachments' => ['contract_3.txt', 'contract_4.txt'], 'other' => 'contract.txt'],
+        ];
+        yield 'keep or fail' => [
+            ['replaced_file_behavior' => ReplacedFileBehavior::KEEP_OR_FAIL],
+            [],
+            ['document' => 'contract.txt', 'signedCopy' => false, 'attachments' => false, 'other' => 'contract.txt'],
+        ];
+        yield 'keep (files with the same name are overwritten)' => [
+            ['replaced_file_behavior' => ReplacedFileBehavior::KEEP],
+            [],
+            ['document' => 'contract.txt', 'signedCopy' => 'contract.txt', 'attachments' => ['contract.txt', 'contract.txt'], 'other' => 'contract.txt'],
+        ];
+        yield 'custom callable that returns relative paths' => [
+            ['upload_validate' => static fn (string $path): string => basename($path)],
+            [],
+            ['document' => 'contract.txt', 'signedCopy' => 'contract_1.txt', 'attachments' => ['contract_2.txt', 'contract_3.txt'], 'other' => 'contract.txt'],
+        ];
+        yield 'custom callable that always returns the same path' => [
+            ['upload_validate' => static fn (string $path): string => 'contract.txt'],
+            [],
+            ['document' => 'contract.txt', 'signedCopy' => false, 'attachments' => false, 'other' => 'contract.txt'],
+        ];
+    }
+
+    public function testFilesUploadedInTheSameSubmissionDontShareNamesThatOnlyDifferInCase(): void
+    {
+        // in case-insensitive filesystems both names are the same file
+        $form = $this->factory->createBuilder()
+            ->add('document', FileUploadType::class, ['upload_dir' => $this->externalDir])
+            ->add('signedCopy', FileUploadType::class, ['upload_dir' => $this->externalDir])
+            ->getForm();
+
+        $form->submit([
+            'document' => ['file' => $this->createUploadedFile('Contract.txt')],
+            'signedCopy' => ['file' => $this->createUploadedFile('contract.txt')],
+        ]);
+
+        $this->assertSame('Contract.txt', $form->get('document')->getData());
+        $this->assertSame('contract_1.txt', $form->get('signedCopy')->getData());
+    }
+
+    public function testFilesUploadedInTheSameSubmissionDontShareDifferentSpellingsOfAPath(): void
+    {
+        $form = $this->factory->createBuilder()
+            ->add('document', FileUploadType::class, ['upload_dir' => $this->externalDir])
+            ->add('signedCopy', FileUploadType::class, ['upload_dir' => $this->externalDir, 'upload_filename' => static fn (UploadedFile $file): string => './'.$file->getClientOriginalName()])
+            ->getForm();
+
+        $form->submit([
+            'document' => ['file' => $this->createUploadedFile('contract.txt')],
+            'signedCopy' => ['file' => $this->createUploadedFile('contract.txt')],
+        ]);
+
+        $this->assertSame('contract.txt', $form->get('document')->getData());
+        $this->assertSame('./contract_1.txt', $form->get('signedCopy')->getData());
+    }
+
+    public function testFilesUploadedToDifferentFlysystemStoragesCanGetTheSameName(): void
+    {
+        $options = ['upload_dir' => 'documents/', 'replaced_file_behavior' => ReplacedFileBehavior::KEEP_OR_FAIL];
+        $form = $this->factory->createBuilder()
+            ->add('document', FileUploadType::class, $options + ['flysystem_storage' => $this->createStub(FilesystemOperator::class)])
+            ->add('signedCopy', FileUploadType::class, $options + ['flysystem_storage' => $this->createStub(FilesystemOperator::class)])
+            ->getForm();
+
+        $form->submit([
+            'document' => ['file' => $this->createUploadedFile('contract.txt')],
+            'signedCopy' => ['file' => $this->createUploadedFile('contract.txt')],
+        ]);
+
+        $this->assertSame('contract.txt', $form->get('document')->getData());
+        $this->assertSame('contract.txt', $form->get('signedCopy')->getData());
+    }
+
+    public function testFilesUploadedInDifferentSubmissionsCanGetTheSameName(): void
+    {
+        foreach ([1, 2] as $submission) {
+            $form = $this->factory->createBuilder()
+                ->add('document', FileUploadType::class, ['upload_dir' => $this->externalDir])
+                ->getForm();
+
+            $form->submit(['document' => ['file' => $this->createUploadedFile('contract.txt')]]);
+
+            $this->assertSame('contract.txt', $form->get('document')->getData(), sprintf('Submission %d', $submission));
+        }
+    }
+
     public static function provideParentValidationGroups(): iterable
     {
         yield 'no groups' => [null, [], false];
@@ -325,5 +448,13 @@ class FileUploadTypeTest extends TypeTestCase
         yield 'single file, deleted files' => [false, ['deleted_files' => '["foo.txt"]']];
         yield 'multiple files, delete checkbox' => [true, ['delete' => '1']];
         yield 'multiple files, deleted files' => [true, ['deleted_files' => '["foo.txt"]']];
+    }
+
+    private function createUploadedFile(string $clientName): UploadedFile
+    {
+        $filePath = tempnam($this->projectDir, 'upload');
+        file_put_contents($filePath, 'some contents');
+
+        return new UploadedFile($filePath, $clientName, null, null, true);
     }
 }

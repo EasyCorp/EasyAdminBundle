@@ -180,7 +180,6 @@ class FormFactoryTest extends TestCase
         $form = $this->createMock(FormInterface::class);
         $form->method('handleRequest')->with($request)->willReturnSelf();
 
-        $this->adminUrlGenerator->method('setAll')->willReturnSelf();
         $this->adminUrlGenerator->method('setAction')->with(Action::INDEX)->willReturnSelf();
         $this->adminUrlGenerator->method('generateUrl')->willReturn('/admin?action=index');
 
@@ -202,19 +201,17 @@ class FormFactoryTest extends TestCase
         $this->assertInstanceOf(FilterCollection::class, $capturedOptions['ea_filters']);
     }
 
-    public function testCreateFiltersFormPreservesQueryParameters(): void
+    public function testCreateFiltersFormDoesNotCopyTheQueryStringToTheUrlGenerator(): void
     {
         $filters = new FilterCollection();
-        $request = new Request(['crudAction' => 'index', 'page' => 2]);
+        $request = new Request(['crudControllerFqcn' => 'App\Controller\Admin\OtherCrudController', 'page' => 2]);
 
         $form = $this->createMock(FormInterface::class);
         $form->method('handleRequest')->willReturnSelf();
 
-        $this->adminUrlGenerator
-            ->expects($this->once())
-            ->method('setAll')
-            ->with(['crudAction' => 'index', 'page' => 2])
-            ->willReturnSelf();
+        // the URL generator inherits the query string by itself, without the parameters that it must ignore
+        $this->adminUrlGenerator->expects($this->never())->method('setAll');
+        $this->adminUrlGenerator->expects($this->never())->method('set');
         $this->adminUrlGenerator->method('setAction')->willReturnSelf();
         $this->adminUrlGenerator->method('generateUrl')->willReturn('/admin');
 

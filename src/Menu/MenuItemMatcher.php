@@ -105,11 +105,13 @@ readonly class MenuItemMatcher implements MenuItemMatcherInterface
             return $menuItems;
         }
 
-        $currentUrlWithIndexCrudAction = $this->adminUrlGenerator->setAll(array_merge($currentUrlQueryParams, [
+        // the query parameters of the current URL aren't set here because the URL generator
+        // already inherits the ones that are safe to keep
+        $currentUrlWithIndexCrudAction = $this->adminUrlGenerator->setAll([
             EA::DASHBOARD_CONTROLLER_FQCN => $request->attributes->get(EA::DASHBOARD_CONTROLLER_FQCN),
             EA::CRUD_CONTROLLER_FQCN => $crudControllerFqcn,
             EA::CRUD_ACTION => Action::INDEX,
-        ]))->generateUrl();
+        ])->generateUrl();
 
         if ($this->matchUrlInMenuItems($currentUrlWithIndexCrudAction, $menuItems, $request)) {
             return $menuItems;

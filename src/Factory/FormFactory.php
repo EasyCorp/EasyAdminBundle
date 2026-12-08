@@ -59,8 +59,8 @@ final readonly class FormFactory
     public function createFiltersForm(FilterCollection $filters, Request $request): FormInterface
     {
         // filtering always returns to the index page of the same CRUD entity and with the same query parameters
-        $urlQueryParameters = $request->query->all();
-        $actionUrl = $this->adminUrlGenerator->setAll($urlQueryParameters)->setAction(Action::INDEX)->generateUrl();
+        // (the URL generator already inherits the ones that are safe to keep)
+        $actionUrl = $this->adminUrlGenerator->setAction(Action::INDEX)->generateUrl();
 
         $filtersForm = $this->symfonyFormFactory->createNamed('filters', FiltersFormType::class, null, [
             'method' => 'GET',

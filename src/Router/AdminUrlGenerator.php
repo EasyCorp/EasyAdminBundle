@@ -346,7 +346,18 @@ final class AdminUrlGenerator implements \Stringable, AdminUrlGeneratorInterface
             static fn (mixed $value): bool => null !== $value
         );
 
-        $this->routeParameters = array_merge($defaultParameters, $adminContext?->getRequest()->query->all() ?? []);
+        $request = $adminContext?->getRequest();
+        // the query string can't replace what the router resolved for the current request (dashboard, CRUD
+        // controller, action, entity ID, path and host placeholders) nor set the special parameters of the
+        // Symfony URL generator; otherwise a crafted link could point the URLs of the page somewhere else
+        $queryParameters = array_diff_key(
+            $request?->query->all() ?? [],
+            $defaultParameters,
+            $request?->attributes->get('_route_params', []) ?? [],
+            array_flip(['_query', '_fragment', '_locale', EA::DASHBOARD_CONTROLLER_FQCN, EA::CRUD_CONTROLLER_FQCN]),
+        );
+
+        $this->routeParameters = array_merge($defaultParameters, $queryParameters);
 
         $mainRequest = $this->requestStack?->getMainRequest();
         $this->initializedForRequest = null === $mainRequest ? null : \WeakReference::create($mainRequest);

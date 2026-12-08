@@ -1153,8 +1153,10 @@ e.g. when the controller/action parts of the URL are stored in variables and you
 can't know the route name beforehand.
 
 When you generate a URL this way, you don't start from an empty URL. EasyAdmin reuses
-all the query parameters existing in the current request. This is done on purpose
-because generating new URLs based on the current URL is the most common scenario.
+the query parameters existing in the current request, except the ones that would
+replace the dashboard, the CRUD controller, the locale or the route placeholders
+of the current page. This is done on purpose because generating new URLs based on
+the current URL is the most common scenario.
 Use the ``unsetAll()`` method to remove all existing query parameters::
 
     namespace App\Controller\Admin;

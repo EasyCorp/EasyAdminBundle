@@ -293,8 +293,9 @@ The same pages are online at `https://symfony.com/bundles/EasyAdminBundle/curren
 - `Crud::setEntityPermission('ROLE_EDITOR')` is evaluated per entity as
   `is_granted($permission, $entity)`: the index page hides the rows the user
   cannot see, and the detail, edit, new, delete and batch delete actions throw
-  `InsufficientEntityPermissionException`. It does not restrict custom actions
-  or the index page itself. <!-- src/Controller/AbstractCrudController.php::detail; src/Controller/AbstractCrudController.php::edit; src/Controller/AbstractCrudController.php::new; src/Controller/AbstractCrudController.php::delete; src/Controller/AbstractCrudController.php::batchDelete; doc/security.rst:300-340; tests/Functional/Security/EntityPermissionAccessTest.php; tests/Functional/Security/BatchDeleteAccessTest.php -->
+  `InsufficientEntityPermissionException`. Custom entity actions requested with
+  the ID of a denied entity throw `ForbiddenActionException`. It does not
+  restrict the index page itself. <!-- src/Controller/AbstractCrudController.php::detail; src/Controller/AbstractCrudController.php::edit; src/Controller/AbstractCrudController.php::new; src/Controller/AbstractCrudController.php::delete; src/Controller/AbstractCrudController.php::batchDelete; doc/security.rst:300-340; tests/Functional/Security/EntityPermissionAccessTest.php; tests/Functional/Security/BatchDeleteAccessTest.php -->
 - Action permissions and `disable()` are checked per action, on the button and on the URL.
   `setPermission(Action::INDEX, 'ROLE_ADMIN')` blocks index, autocomplete and filters, not detail, edit, new or delete.
   A custom action URL (`linkToCrudAction()`, or `linkToRoute()` to an admin route of the same CRUD controller)

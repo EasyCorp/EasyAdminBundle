@@ -16,6 +16,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Exception\ForbiddenActionException;
 use EasyCorp\Bundle\EasyAdminBundle\Factory\AdminContextFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Factory\ControllerFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminRouteGenerator;
+use EasyCorp\Bundle\EasyAdminBundle\Router\EntityIdReader;
 use EasyCorp\Bundle\EasyAdminBundle\Security\Permission;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Container\ContainerInterface;
@@ -527,7 +528,15 @@ readonly class AdminRouterSubscriber implements EventSubscriberInterface
             return;
         }
 
+        // denied entities have no instance in the context, so their actions would be voted with null
+        // (the subject of new entities); they are never rendered either
+        $isEntityDenied = null !== EntityIdReader::fromRequest($request) && !$adminContext->getEntity()->isAccessible();
+
         foreach ($linkedActions as [$actionDto, $isEntityAction]) {
+            if ($isEntityAction && $isEntityDenied) {
+                continue;
+            }
+
             // use the same subject as when rendering the action (see ActionFactory)
             $entityDto = $isEntityAction ? $adminContext->getEntity() : null;
             if ($this->get(AuthorizationCheckerInterface::class)->isGranted(Permission::EA_EXECUTE_ACTION, ['crud' => $crudDto, 'action' => $actionDto, 'entity' => $entityDto])) {

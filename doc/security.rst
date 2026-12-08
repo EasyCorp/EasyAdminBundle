@@ -364,6 +364,12 @@ to the collection, and the embedded form of an empty association is removed.
 The permissions of the actions of that CRUD controller (configured with
 ``setPermission()``) don't apply to these nested forms.
 
+The entity permission also applies to the :ref:`custom actions <actions-custom>`
+that are displayed for each entity (the ones that use ``linkToCrudAction()``, or
+``linkToRoute()`` with a custom action route of the same CRUD controller). If
+users open the URL of one of those actions for an item that they don't have
+permission to access, they see a "Forbidden Action" error.
+
 .. caution::
 
     The entity permission only applies to the pages and forms of the CRUD

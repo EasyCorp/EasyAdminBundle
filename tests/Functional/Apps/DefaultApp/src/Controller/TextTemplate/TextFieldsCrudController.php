@@ -3,6 +3,7 @@
 namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\TextTemplate;
 
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\FieldDto;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\Field;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
@@ -40,6 +41,7 @@ class TextFieldsCrudController extends AbstractCrudController
             Field::new('author.address', 'Address as textarea')
                 ->setTemplateName('crud/field/textarea')
                 ->formatValue(static fn (Address $value): string => sprintf('Textarea city: %s', $value->getCity())),
+            Field::new('author.favoriteCategory.name')->setCustomOption(FieldDto::OPTION_FORMATTED_VALUE_IS_SAFE_HTML, true),
         ];
     }
 }

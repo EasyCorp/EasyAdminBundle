@@ -6,6 +6,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Generator\LabelGenerator;
 use EasyCorp\Bundle\EasyAdminBundle\Test\AbstractCrudTestCase;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\DashboardController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\TextTemplate\NonTextFieldsCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\TextTemplate\ReplacedValueFieldsCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\TextTemplate\TextFieldsCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\Address;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\BlogPost;
@@ -131,7 +132,11 @@ class TextTemplateEscapingTest extends AbstractCrudTestCase
         $blogPost = BlogPostFactory::createOne([
             'title' => 'Title 1',
             'content' => 'Content 1 <i>italic</i>',
-            'author' => UserFactory::new(['name' => 'Name 1 <s>deleted</s>', 'email' => 'Email 1']),
+            'author' => UserFactory::new([
+                'name' => 'Name 1 <s>deleted</s>',
+                'email' => 'Email 1',
+                'favoriteCategory' => CategoryFactory::new(['name' => 'Category 1 <del>deleted</del>']),
+            ]),
         ]);
 
         foreach ([$this->generateIndexUrl(controllerFqcn: TextFieldsCrudController::class), $this->generateDetailUrl($blogPost->getId(), controllerFqcn: TextFieldsCrudController::class)] as $url) {
@@ -145,6 +150,7 @@ class TextTemplateEscapingTest extends AbstractCrudTestCase
             static::assertCount(1, $body->filter('kbd'), 'Field with formatValue() on a mapped property');
             static::assertCount(1, $body->filter('u'), 'TextField with formatValue()');
             static::assertCount(1, $body->filter('mark'), 'ChoiceField with formatValue() on a null value');
+            static::assertCount(1, $body->filter('del'), 'Field configured with the safe HTML option');
         }
     }
 
@@ -168,6 +174,35 @@ class TextTemplateEscapingTest extends AbstractCrudTestCase
             static::assertNull($formattedValues->eq(1)->attr('title'));
             // the values that can be converted to a string keep their "title" attribute
             static::assertGreaterThan(0, $crawler->filter('.content-body span[title="Title 1"]')->count());
+        }
+    }
+
+    public function testValuesThatReplaceTheOnesMarkedAsSafeHtmlAreEscaped(): void
+    {
+        $blogPost = BlogPostFactory::createOne([
+            'title' => 'Title 1 <b>bold</b>',
+            'slug' => 'Slug 1 <b>bold</b>',
+            'content' => 'Content 1 <b>bold</b>',
+            'author' => UserFactory::new([
+                'name' => 'Name 1 <b>bold</b>',
+                'address' => (new Address())->setCity('City 1 <b>bold</b>'),
+            ]),
+        ]);
+
+        foreach ([$this->generateIndexUrl(controllerFqcn: ReplacedValueFieldsCrudController::class), $this->generateDetailUrl($blogPost->getId(), controllerFqcn: ReplacedValueFieldsCrudController::class)] as $url) {
+            $crawler = $this->client->request('GET', $url);
+
+            static::assertResponseIsSuccessful();
+            $body = $crawler->filter('.content-body');
+            static::assertCount(0, $body->filter('b'));
+            $text = $body->text();
+            static::assertStringContainsString('Title 1 <b>bold</b> (replaced)', $text, 'TextField replaced by a configurator');
+            static::assertStringContainsString('Content 1 <b>bold</b> (replaced)', $text, 'TextareaField replaced by a configurator');
+            static::assertStringContainsString('Name 1 <b>bold</b> (replaced)', $text, 'Field replaced by a configurator');
+            static::assertStringContainsString('City 1 <b>bold</b> (replaced)', $text, 'ChoiceField replaced by a configurator');
+            static::assertMatchesRegularExpression('/Name 1 <b>bold<\/b>(?! \(replaced\))/', $text, 'TextField with a formatValue() that returns an object');
+            // the configurator that replaces a value with HTML contents can still mark them as safe
+            static::assertSame('Slug 1 <b>bold</b>', $body->filter('mark')->text(), 'TextField replaced by a configurator that marks the new value as safe HTML');
         }
     }
 

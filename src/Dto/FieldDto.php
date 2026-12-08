@@ -27,7 +27,8 @@ final class FieldDto
     /**
      * The default templates of the fields print the formatted value without escaping it
      * only when this custom option is TRUE. Field configurators set it after escaping the
-     * value or when the value is HTML that the developer wants to render.
+     * value or when the value is HTML that the developer wants to render. It applies to the
+     * current formatted value only, so replacing that value with setFormattedValue() removes it.
      */
     public const OPTION_FORMATTED_VALUE_IS_SAFE_HTML = 'formattedValueIsSafeHtml';
 
@@ -206,6 +207,12 @@ final class FieldDto
 
     public function setFormattedValue(mixed $formattedValue): void
     {
+        // the code that marked the previous value as safe HTML knows nothing about the
+        // new one, which is escaped unless the code that sets it marks it as safe again
+        if (null !== $this->formattedValue && $formattedValue !== $this->formattedValue) {
+            $this->customOptions->delete(self::OPTION_FORMATTED_VALUE_IS_SAFE_HTML);
+        }
+
         $this->formattedValue = $formattedValue;
     }
 

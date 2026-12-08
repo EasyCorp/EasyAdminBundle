@@ -34,9 +34,15 @@ final readonly class CommonPostConfigurator implements FieldConfiguratorInterfac
         // so we must enable the 'label_html' form option unless a field has configured it explicitly
         $field->setFormTypeOptionIfNotSet('label_html', true);
 
-        if (\in_array($context->getCrud()->getCurrentPage(), [Crud::PAGE_INDEX, Crud::PAGE_DETAIL], true)) {
+        // without a formatValue() callable, the formatted value and its safe HTML option
+        // are kept as the previous configurators left them
+        if (null !== $field->getFormatValueCallable() && \in_array($context->getCrud()->getCurrentPage(), [Crud::PAGE_INDEX, Crud::PAGE_DETAIL], true)) {
             $formattedValue = $this->buildFormattedValueOption($field->getFormattedValue(), $field, $entityDto);
             $field->setFormattedValue($formattedValue);
+            // this option is set after the value because setFormattedValue() removes it
+            if ($formattedValue instanceof Markup) {
+                $field->setCustomOption(FieldDto::OPTION_FORMATTED_VALUE_IS_SAFE_HTML, true);
+            }
         }
 
         $this->updateFieldTemplate($field);
@@ -55,8 +61,6 @@ final readonly class CommonPostConfigurator implements FieldConfiguratorInterfac
 
         // if the callable returns a string, wrap it in a Twig Markup to render the
         // HTML and CSS/JS elements that it might contain
-        $field->setCustomOption(FieldDto::OPTION_FORMATTED_VALUE_IS_SAFE_HTML, true);
-
         return new Markup($formatted, $this->charset);
     }
 

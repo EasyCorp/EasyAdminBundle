@@ -18,6 +18,19 @@ class FieldDtoTest extends TestCase
         $this->assertSame($expected, $dto->getPropertyNameWithSuffix());
     }
 
+    public function testSetFormattedValueRemovesTheSafeHtmlOption(): void
+    {
+        $dto = new FieldDto();
+        $dto->setFormattedValue('&lt;b&gt;escaped&lt;/b&gt;');
+        $dto->setCustomOption(FieldDto::OPTION_FORMATTED_VALUE_IS_SAFE_HTML, true);
+        $dto->setCustomOption('foo', 'bar');
+
+        $dto->setFormattedValue('<b>not escaped</b>');
+
+        $this->assertNull($dto->getCustomOption(FieldDto::OPTION_FORMATTED_VALUE_IS_SAFE_HTML));
+        $this->assertSame('bar', $dto->getCustomOption('foo'));
+    }
+
     public static function propertyNameWithSuffixProvider(): \Generator
     {
         yield ['foo', null, 'foo'];

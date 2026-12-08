@@ -11,10 +11,12 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\Cat
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\UserFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\NestedCrudForm\BlogPostWithActionRestrictedCategoriesCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\NestedCrudForm\BlogPostWithAuthorAndRestrictedFavoriteCategoryCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\NestedCrudForm\BlogPostWithPublisherRestrictedFormsCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\NestedCrudForm\BlogPostWithRestrictedCategoriesCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\NestedCrudForm\CategoryWithBlogPostsAndRestrictedAuthorFavoriteCategoryCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\NestedCrudForm\RestrictedBlogPostCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\NestedCrudForm\RestrictedCategoryCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\NestedCrudForm\UserWithBlogPostsAndPublisherRestrictedFormsCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\NestedCrudForm\UserWithBlogPostsAndRestrictedCategoriesCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\NestedCrudForm\UserWithFavoriteCategoryAndRestrictedBlogPostsCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\NestedCrudForm\UserWithRestrictedBlogPostsCrudController;
@@ -160,6 +162,91 @@ class NestedCrudFormEntityPermissionTest extends AbstractCrudTestCase
         yield 'entries omitted (many-to-many)' => [BlogPostWithRestrictedCategoriesCrudController::class, 'blog_post', 'BlogPost[categories]='];
         yield 'one entry replaced by a new one' => [BlogPostWithRestrictedCategoriesCrudController::class, 'blog_post', 'BlogPost[categories][0][name]=Changed&BlogPost[categories][2][name]=New&BlogPost[categories][2][slug]=new'];
         yield 'embedded association emptied' => [UserWithRestrictedFavoriteCategoryCrudController::class, 'user', 'User[favoriteCategory]='];
+    }
+
+    /**
+     * The nested forms of 'publisher.favoriteCategory' and 'publisher.blogPosts' display (and check) the
+     * entities of the publisher that the blog post has when the form is created, so they can't replace
+     * the ones of the publisher selected in that same form.
+     */
+    public function testDeniedEntitiesAreNotReplacedWhenTheOwnerOfANestedPropertyPathChanges(): void
+    {
+        $publisher = UserFactory::createOne(['name' => 'User 2', 'favoriteCategory' => $this->entityManager->find(Category::class, $this->grantedCategoryId)]);
+        $this->entityManager->find(BlogPost::class, $this->blogPostId)->setPublisher($this->entityManager->find(User::class, $publisher->getId()));
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+
+        $editUrl = $this->generateEditFormUrl($this->blogPostId, controllerFqcn: BlogPostWithPublisherRestrictedFormsCrudController::class);
+
+        // 'User 2' has no blog posts and their favorite category is granted, so both nested forms are displayed
+        $crawler = $this->client->request('GET', $editUrl, [], [], self::USER);
+        static::assertSame('Category Granted', $crawler->filter('input[name="BlogPost[publisher_favoriteCategory][name]"]')->attr('value'));
+        static::assertCount(1, $crawler->filter('[data-ea-collection-field]'));
+
+        // 'User 1' has a denied blog post (removed if it's unlinked) and a denied favorite category
+        $form = $crawler->filter($this->getEntityFormSelector())->form(['BlogPost[publisher]' => (string) $this->userId]);
+        $this->client->submit($form, [], self::USER);
+        static::assertResponseRedirects();
+
+        $this->assertFixturesAreUnchanged();
+        static::assertSame($this->userId, $this->entityManager->find(BlogPost::class, $this->blogPostId)->getPublisher()->getId());
+        static::assertSame($this->grantedCategoryId, $this->entityManager->find(User::class, $publisher->getId())->getFavoriteCategory()->getId());
+    }
+
+    /**
+     * The form of a new collection entry receives no data: its nested property paths display (and check)
+     * nothing, so they can't replace the entities of the publisher selected in that entry.
+     */
+    public function testDeniedEntitiesAreNotReplacedByTheNestedPropertyPathsOfANewCollectionEntry(): void
+    {
+        $author = UserFactory::createOne(['name' => 'User 2']);
+        $editUrl = $this->generateEditFormUrl($author->getId(), controllerFqcn: UserWithBlogPostsAndPublisherRestrictedFormsCrudController::class);
+
+        $crawler = $this->client->request('GET', $editUrl, [], [], self::USER);
+        $formValues = $crawler->filter($this->getEntityFormSelector())->form()->getPhpValues();
+        $formValues['User']['blogPosts'] = [['title' => 'Blog Post New', 'slug' => 'blog-post-new', 'content' => 'Content New', 'publisher' => (string) $this->userId]];
+        $this->client->request('POST', $editUrl, $formValues, [], self::USER);
+        static::assertResponseRedirects();
+
+        $this->entityManager->clear();
+        $newBlogPost = $this->entityManager->getRepository(BlogPost::class)->findOneBy(['title' => 'Blog Post New']);
+        static::assertSame($author->getId(), $newBlogPost->getAuthor()->getId());
+        static::assertSame($this->userId, $newBlogPost->getPublisher()->getId());
+
+        $blogPost = $this->entityManager->find(BlogPost::class, $this->blogPostId);
+        static::assertNotNull($blogPost);
+        static::assertSame($this->userId, $blogPost->getAuthor()->getId());
+        static::assertSame($this->deniedCategoryId, $this->entityManager->find(User::class, $this->userId)->getFavoriteCategory()?->getId());
+    }
+
+    public function testEntitiesOfANestedPropertyPathCanBeChangedWhenItsOwnerIsNotReplaced(): void
+    {
+        $blogPost = BlogPostFactory::createOne(['title' => 'Blog Post 2', 'author' => UserFactory::createOne(['name' => 'User 2']), 'publisher' => $this->entityManager->find(User::class, $this->userId)]);
+        $this->entityManager->clear();
+
+        $editUrl = $this->generateEditFormUrl($blogPost->getId(), controllerFqcn: BlogPostWithPublisherRestrictedFormsCrudController::class);
+
+        $crawler = $this->client->request('GET', $editUrl, [], [], self::ADMIN);
+        $form = $crawler->filter($this->getEntityFormSelector())->form([
+            'BlogPost[publisher_favoriteCategory][name]' => 'Category Changed',
+            'BlogPost[publisher_blogPosts][0][title]' => 'Blog Post Changed',
+        ]);
+        $this->client->submit($form, [], self::ADMIN);
+        static::assertResponseRedirects();
+
+        $this->entityManager->clear();
+        static::assertSame('Category Changed', $this->entityManager->find(Category::class, $this->deniedCategoryId)->getName());
+        static::assertSame('Blog Post Changed', $this->entityManager->find(BlogPost::class, $this->blogPostId)->getTitle());
+
+        $crawler = $this->client->request('GET', $editUrl, [], [], self::ADMIN);
+        $formValues = $crawler->filter($this->getEntityFormSelector())->form()->getPhpValues();
+        unset($formValues['BlogPost']['publisher_blogPosts']);
+        $this->client->request('POST', $editUrl, $formValues, [], self::ADMIN);
+        static::assertResponseRedirects();
+
+        $this->entityManager->clear();
+        static::assertNull($this->entityManager->find(BlogPost::class, $this->blogPostId));
+        static::assertNotNull($this->entityManager->find(BlogPost::class, $blogPost->getId()));
     }
 
     public function testEntriesGrantedByTheEntityPermissionCanBeEdited(): void

@@ -17,6 +17,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Factory\ControllerFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Factory\EntityFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Factory\FieldFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Field\CollectionField;
+use EasyCorp\Bundle\EasyAdminBundle\Form\DataAccessor\NestedPropertyPathAccessors;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\CrudFormType;
 use EasyCorp\Bundle\EasyAdminBundle\Registry\CrudFormControllerFinder;
 use EasyCorp\Bundle\EasyAdminBundle\Security\CrudPermissionChecker;
@@ -26,6 +27,7 @@ use Symfony\Component\Form\Extension\Core\Type\LanguageType;
 use Symfony\Component\Form\Extension\Core\Type\LocaleType;
 use Symfony\Component\Form\Extension\Core\Type\TimezoneType;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\PropertyAccess\PropertyAccessor;
 use function Symfony\Component\String\u;
 
 /**
@@ -42,6 +44,7 @@ final readonly class CollectionConfigurator implements FieldConfiguratorInterfac
         private NestedAssociationResolverInterface $associationResolver,
         private ?CrudPermissionChecker $crudPermissionChecker = null,
         private ?CrudFormControllerFinder $crudFormControllerFinder = null,
+        private ?NestedPropertyPathAccessors $nestedPropertyPathAccessors = null,
     ) {
     }
 
@@ -86,6 +89,10 @@ final readonly class CollectionConfigurator implements FieldConfiguratorInterfac
         $field->setFormTypeOptionIfNotSet('by_reference', false);
         $field->setFormTypeOptionIfNotSet('delete_empty', true);
         $field->setFormTypeOptionIfNotSet('prototype_name', '__'.u($field->getProperty())->replace('.', '_').'name__');
+
+        if (str_contains($rootPropertyName, '.')) {
+            ($this->nestedPropertyPathAccessors ?? new NestedPropertyPathAccessors(new PropertyAccessor()))->configure($field);
+        }
 
         // TODO: check why this label (hidden by default) is not working properly
         // (generated values are always the same for all elements)

@@ -81,6 +81,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Filter\Configurator\NullConfigurator as Null
 use EasyCorp\Bundle\EasyAdminBundle\Filter\Configurator\NumericConfigurator as NumericFilterConfigurator;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\Configurator\TextConfigurator as TextFilterConfigurator;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\Configurator\TimezoneConfigurator as TimezoneFilterConfigurator;
+use EasyCorp\Bundle\EasyAdminBundle\Form\DataAccessor\NestedPropertyPathAccessors;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Extension\CollectionTypeExtension;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Extension\EaCrudFormTypeExtension;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\CrudAutocompleteType;
@@ -440,6 +441,9 @@ return static function (ContainerConfigurator $container) {
 
         ->set(ArrayConfigurator::class)
 
+        ->set(NestedPropertyPathAccessors::class)
+            ->arg(0, service('property_accessor'))
+
         ->set(AssociationConfigurator::class)
             ->arg(0, new Reference(EntityFactory::class))
             ->arg(1, new Reference(AdminUrlGenerator::class))
@@ -451,6 +455,7 @@ return static function (ContainerConfigurator $container) {
             ->arg(7, service(CrudPermissionChecker::class))
             ->arg(8, service(CrudFormControllerFinder::class))
             ->arg(9, service(AutocompleteContextSigner::class))
+            ->arg(10, service(NestedPropertyPathAccessors::class))
 
         ->set(AvatarConfigurator::class)
 
@@ -524,6 +529,7 @@ return static function (ContainerConfigurator $container) {
             ->arg(5, service(EntityRepository::class))
             ->arg(6, service(CrudPermissionChecker::class))
             ->arg(7, service(CrudFormControllerFinder::class))
+            ->arg(8, service(NestedPropertyPathAccessors::class))
 
         ->set(SlugConfigurator::class)
 

@@ -21,6 +21,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Factory\ControllerFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Factory\EntityFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Factory\FieldFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
+use EasyCorp\Bundle\EasyAdminBundle\Form\DataAccessor\NestedPropertyPathAccessors;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\CrudAutocompleteType;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\CrudFormType;
 use EasyCorp\Bundle\EasyAdminBundle\Registry\CrudFormControllerFinder;
@@ -72,6 +73,7 @@ final class AssociationConfigurator implements FieldConfiguratorInterface
         private readonly ?CrudPermissionChecker $entityPermissionChecker = null,
         private readonly ?CrudFormControllerFinder $crudFormControllerFinder = null,
         private readonly ?AutocompleteContextSigner $autocompleteContextSigner = null,
+        private readonly ?NestedPropertyPathAccessors $nestedPropertyPathAccessors = null,
     ) {
         if (null === $autocompleteContextSigner) {
             @trigger_deprecation('easycorp/easyadmin-bundle', '5.11.2', 'Not passing an instance of "%s" as the tenth argument of "%s::__construct()" is deprecated and it will be required in EasyAdmin 6.0.', AutocompleteContextSigner::class, self::class);
@@ -200,6 +202,10 @@ final class AssociationConfigurator implements FieldConfiguratorInterface
                 $entityDto->getClassMetadata()->getAssociationTargetClass($propertyName),
                 $targetCrudControllerFqcn,
             );
+
+            if (str_contains($rootPropertyName, '.')) {
+                ($this->nestedPropertyPathAccessors ?? new NestedPropertyPathAccessors(new PropertyAccessor()))->configure($field);
+            }
 
             return;
         }

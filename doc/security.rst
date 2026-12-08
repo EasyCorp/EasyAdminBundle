@@ -376,6 +376,12 @@ to the collection, and the embedded form of an empty association is removed.
 The permissions of the actions of that CRUD controller (configured with
 ``setPermission()``) don't apply to these nested forms.
 
+When these fields use a nested property path (e.g. ``customer.addresses``),
+their contents are only saved in the entity that they were read from. If another
+field of the same form replaces that entity (e.g. the user selects another
+``customer``), the addresses of the new customer, which were neither displayed
+nor checked, don't change.
+
 The entity permission also applies to the :ref:`custom actions <actions-custom>`
 that are displayed for each entity (the ones that use ``linkToCrudAction()``, or
 ``linkToRoute()`` with a custom action route of the same CRUD controller). If

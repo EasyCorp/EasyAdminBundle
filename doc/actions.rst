@@ -105,8 +105,8 @@ Removing Actions
 
 Removing actions makes them unavailable in the interface, so the user can't
 click on buttons/links to run those actions. However, users can modify the URL
-to run the action. To fully disable an action, use the ``disable()``
-method explained later::
+to run the action (if they have the permission set with ``setPermission()``).
+To fully disable an action, use the ``disable()`` method explained later::
 
     use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
     use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;

@@ -174,6 +174,20 @@ class ActionGroupTest extends TestCase
         $this->assertSame('action3', $actions[1]->getName());
     }
 
+    public function testRemovedActionsAreKept(): void
+    {
+        $group = ActionGroup::new('group_name', 'Action Group 1');
+        $group->addAction(Action::new('action1', 'Action 1')->linkToCrudAction('crudAction1'));
+        $group->addAction(Action::new('action2', 'Action 2')->linkToCrudAction('crudAction2'));
+        $group->removeAction('action2');
+        $group->removeAction('action3');
+
+        $removedActions = $group->getAsDto()->getRemovedActions();
+        $this->assertCount(1, $removedActions);
+        $this->assertSame('action2', $removedActions[0]->getName());
+        $this->assertSame('crudAction2', $removedActions[0]->getCrudActionName());
+    }
+
     public function testAddDivider(): void
     {
         $group = ActionGroup::new('group_name', 'Action Group 3');

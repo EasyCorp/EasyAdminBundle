@@ -518,6 +518,12 @@ readonly class AdminRouterSubscriber implements EventSubscriberInterface
 
         $linkedActions = $this->findActionsLinkedToCrudAction($crudDto->getActionsConfig(), $crudActionName, $request);
         if ([] === $linkedActions) {
+            // removing an action only hides it, so its permission and its disabled state still apply to
+            // the method it was linked to (unless an action that is not removed is linked to that method)
+            $linkedActions = $this->findActionsLinkedToCrudAction($crudDto->getActionsConfig(), $crudActionName, $request, true);
+        }
+
+        if ([] === $linkedActions) {
             return;
         }
 
@@ -537,14 +543,17 @@ readonly class AdminRouterSubscriber implements EventSubscriberInterface
      *
      * @return list<array{ActionDto, bool}>
      */
-    private function findActionsLinkedToCrudAction(ActionConfigDto $actionConfigDto, string $crudActionName, Request $request): array
+    private function findActionsLinkedToCrudAction(ActionConfigDto $actionConfigDto, string $crudActionName, Request $request, bool $includeRemovedActions = false): array
     {
         $actionsPerPage = $actionConfigDto->getActions();
         $actionItems = $actionsPerPage instanceof ActionCollection ? $actionsPerPage->all() : array_merge(...array_values(array_map(array_values(...), $actionsPerPage)));
+        if ($includeRemovedActions) {
+            $actionItems = [...array_values($actionItems), ...$actionConfigDto->getRemovedActions()];
+        }
 
         $linkedActions = [];
         foreach ($actionItems as $actionItem) {
-            $actionDtos = $actionItem instanceof ActionGroupDto ? array_filter([$actionItem->getMainAction(), ...$actionItem->getActions()]) : [$actionItem];
+            $actionDtos = $actionItem instanceof ActionGroupDto ? array_filter([$actionItem->getMainAction(), ...$actionItem->getActions(), ...($includeRemovedActions ? $actionItem->getRemovedActions() : [])]) : [$actionItem];
             foreach ($actionDtos as $actionDto) {
                 if ($crudActionName === $actionDto->getCrudActionName() || (null !== $actionDto->getRouteName() && $this->isRouteOfCrudAction($actionDto->getRouteName(), $crudActionName, $request))) {
                     $linkedActions[] = [$actionDto, $actionItem->isEntityAction()];

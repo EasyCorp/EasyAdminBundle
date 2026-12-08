@@ -25,6 +25,8 @@ final class ActionGroupDto
     private ?ActionDto $mainAction = null;
     /** @var array<int, ActionDto|array{type: string, content?: mixed}> */
     private array $items = [];
+    /** @var list<ActionDto> */
+    private array $removedActions = [];
     /** @var callable|null */
     private $displayCallable;
     private ButtonColor $color = ButtonColor::Default;
@@ -223,11 +225,27 @@ final class ActionGroupDto
 
     public function removeAction(string $actionName): void
     {
+        foreach ($this->items as $item) {
+            if ($item instanceof ActionDto && $item->getName() === $actionName) {
+                $this->removedActions[] = $item;
+            }
+        }
+
         $this->items = array_filter(
             $this->items,
             static fn ($item) => !($item instanceof ActionDto && $item->getName() === $actionName)
         );
         $this->items = array_values($this->items);
+    }
+
+    /**
+     * @internal
+     *
+     * @return list<ActionDto> the actions removed from the group (see ActionConfigDto::getRemovedActions())
+     */
+    public function getRemovedActions(): array
+    {
+        return $this->removedActions;
     }
 
     public function addDivider(): void

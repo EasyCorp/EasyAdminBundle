@@ -22,6 +22,8 @@ final class ActionConfigDto
         Crud::PAGE_INDEX => [],
         Crud::PAGE_NEW => [],
     ];
+    /** @var list<ActionDto|ActionGroupDto> */
+    private array $removedActions = [];
     /** @var string[] */
     private array $disabledActions = [];
     /** @var array<string, string|Expression> */
@@ -70,11 +72,13 @@ final class ActionConfigDto
 
     public function appendAction(string $pageName, ActionDto|ActionGroupDto $item): void
     {
+        $this->rememberRemovedAction($pageName, $item->getName());
         $this->actions[$pageName][$item->getName()] = $item;
     }
 
     public function setAction(string $pageName, ActionDto|ActionGroupDto $item): void
     {
+        $this->rememberRemovedAction($pageName, $item->getName());
         $this->actions[$pageName][$item->getName()] = $item;
     }
 
@@ -106,7 +110,20 @@ final class ActionConfigDto
 
     public function removeAction(string $pageName, string $actionName): void
     {
+        $this->rememberRemovedAction($pageName, $actionName);
         unset($this->actions[$pageName][$actionName]);
+    }
+
+    /**
+     * The actions removed or replaced by another one with the same name: their restrictions still apply to their URLs.
+     *
+     * @internal
+     *
+     * @return list<ActionDto|ActionGroupDto>
+     */
+    public function getRemovedActions(): array
+    {
+        return $this->removedActions;
     }
 
     /**
@@ -174,5 +191,12 @@ final class ActionConfigDto
     public function setUseAutomaticOrdering(bool $useAutomaticOrdering): void
     {
         $this->useAutomaticOrdering = $useAutomaticOrdering;
+    }
+
+    private function rememberRemovedAction(string $pageName, string $actionName): void
+    {
+        if (isset($this->actions[$pageName][$actionName])) {
+            $this->removedActions[] = $this->actions[$pageName][$actionName];
+        }
     }
 }

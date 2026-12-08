@@ -11,6 +11,7 @@ use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FieldCollection;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FilterCollection;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Option\SearchMode;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Option\SortOrder;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Factory\EntityFactoryInterface;
@@ -604,10 +605,11 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
 
     /**
      * Search, sort and filter results reveal the values of the properties they use, so
-     * a property is hidden when all the fields that display it are denied to the current
-     * user. A nested property is also hidden when any association or embeddable of its
-     * path is hidden (e.g. 'author' for 'author.email'). The fields defined inside a tab,
-     * column or fieldset denied to the user are hidden too, as in all the backend pages.
+     * a property is hidden when some of its fields are denied to the current user and
+     * none of the granted ones displays it on the 'index' page. A nested property is also
+     * hidden when any association or embeddable of its path is hidden (e.g. 'author' for
+     * 'author.email'). The fields defined inside a tab, column or fieldset denied to the
+     * user are hidden too, as in all the backend pages.
      */
     private function isPropertyHiddenFromCurrentUser(string $propertyPath, FieldCollection $fields): bool
     {
@@ -627,11 +629,18 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
                     continue;
                 }
 
-                if (!isset($fieldsOfDeniedLayoutContainers[$fieldDto->getUniqueId()]) && $this->authorizationChecker->isGranted(Permission::EA_VIEW_FIELD, $fieldDto)) {
-                    continue 2;
+                if (isset($fieldsOfDeniedLayoutContainers[$fieldDto->getUniqueId()]) || !$this->authorizationChecker->isGranted(Permission::EA_VIEW_FIELD, $fieldDto)) {
+                    $hasDeniedField = true;
+
+                    continue;
                 }
 
-                $hasDeniedField = true;
+                // a granted field only makes the property visible if it's displayed on the 'index'
+                // page; the fields of the other pages may never show the stored values to the user
+                // (e.g. a field of the 'new' form or of a page that the user can't access)
+                if ($fieldDto->isDisplayedOn(Crud::PAGE_INDEX)) {
+                    continue 2;
+                }
             }
 
             if ($hasDeniedField) {

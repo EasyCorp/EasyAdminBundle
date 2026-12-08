@@ -315,7 +315,9 @@ have to repeat it in each field::
 The search, the sort and the filters of the ``index`` page (and the search of
 the autocomplete feature of association fields) ignore the properties of the
 fields that the user isn't allowed to see. Otherwise, the results could reveal
-the values of those properties.
+the values of those properties. If a property has several fields (e.g. each of
+them displayed only on certain pages) and the user isn't allowed to see some of
+them, the property is only used when the user can see it on the ``index`` page.
 
 You can also restrict which items users can see in the ``index`` and ``detail``
 pages thanks to the ``setEntityPermission()`` method of the

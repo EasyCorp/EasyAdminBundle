@@ -995,6 +995,12 @@ abstract class AbstractCrudController extends AbstractController implements Crud
 
     private function handleFormRequest(FormInterface $form, Request $request): void
     {
+        // Symfony marks disabled forms as submitted and valid without checking the CSRF token
+        // or the constraints, and ignores their data, so there's nothing to save
+        if ($form->isDisabled()) {
+            return;
+        }
+
         $form->handleRequest($request);
 
         // browsers don't send disabled fields nor unchecked checkboxes, so a form without a CSRF token

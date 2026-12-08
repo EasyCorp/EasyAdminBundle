@@ -31,6 +31,13 @@ final class ArrayConfigurator implements FieldConfiguratorInterface
         $field->setFormTypeOptionIfNotSet('entry_options.label', false);
 
         $value = $field->getValue();
+        // the 'detail' page displays the formatted value as a list of items. A previous configurator
+        // can replace the items with setValue(), so update the list unless the formatted value
+        // was replaced too with something that is no longer a list (e.g. a string)
+        if (Crud::PAGE_DETAIL === $context->getCrud()->getCurrentPage() && is_iterable($field->getFormattedValue())) {
+            $field->setFormattedValue($value);
+        }
+
         if (!is_countable($value) || 0 === \count($value)) {
             $field->setTemplateName('label/empty');
 

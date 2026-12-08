@@ -96,9 +96,22 @@ When EasyAdmin finds the CRUD controller of an entity automatically (e.g. to
 render the embedded form of an ``AssociationField`` or the entries of a
 ``CollectionField``), it prefers the CRUD controllers available in the current
 dashboard. If the dashboard has none for that entity, EasyAdmin uses a CRUD
-controller excluded from it. Pass the CRUD controller explicitly (e.g.
-``renderAsEmbeddedForm(GuestUserCrudController::class)``) when more than one
-CRUD controller manages the same entity.
+controller excluded from it.
+
+If the dashboard has more than one CRUD controller for that entity, EasyAdmin
+uses the last one registered. Embedded forms are stricter, because a CRUD
+controller can share only some of its actions with a dashboard (via the
+``allowedDashboards`` and ``deniedDashboards`` options of ``#[AdminRoute]``).
+They select the CRUD controller in this order:
+
+#. The one with more form pages (``new`` and ``edit``) available in the
+   dashboard;
+#. The one with an ``index`` page available in the dashboard;
+#. The last one registered.
+
+Pass the CRUD controller explicitly (e.g.
+``renderAsEmbeddedForm(GuestUserCrudController::class)``) when this order
+doesn't select the CRUD controller that you need.
 
 .. _security-menu:
 

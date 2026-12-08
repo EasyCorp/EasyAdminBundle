@@ -22,6 +22,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Factory\FieldFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\CrudAutocompleteType;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\CrudFormType;
+use EasyCorp\Bundle\EasyAdminBundle\Registry\CrudFormControllerFinder;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGeneratorInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Router\EntityIdReader;
 use EasyCorp\Bundle\EasyAdminBundle\Security\CrudPermissionChecker;
@@ -63,6 +64,7 @@ final class AssociationConfigurator implements FieldConfiguratorInterface
         private readonly CrudPermissionCheckerInterface $crudPermissionChecker,
         private readonly NestedAssociationResolverInterface $associationResolver,
         private readonly ?CrudPermissionChecker $entityPermissionChecker = null,
+        private readonly ?CrudFormControllerFinder $crudFormControllerFinder = null,
     ) {
     }
 
@@ -112,11 +114,14 @@ final class AssociationConfigurator implements FieldConfiguratorInterface
             throw new \RuntimeException(sprintf('The "%s" field is not a Doctrine association, so it cannot be used as an association field.', $propertyName));
         }
 
+        $targetEntityFqcn = $entityDto->getClassMetadata()->getAssociationTargetClass($propertyName);
+        $isEmbeddedForm = true === $field->getCustomOption(AssociationField::OPTION_RENDER_AS_EMBEDDED_FORM);
+
         // the target CRUD controller can be NULL; in that case, field value doesn't link to the related entity
         $targetCrudControllerFqcn = $field->getCustomOption(AssociationField::OPTION_EMBEDDED_CRUD_FORM_CONTROLLER)
-            ?? $context->getAdminControllers()->findCrudControllerByEntity($entityDto->getClassMetadata()->getAssociationTargetClass($propertyName));
+            ?? ($isEmbeddedForm ? $this->findCrudFormControllerFqcn($targetEntityFqcn, $context) : $context->getAdminControllers()->findCrudControllerByEntity($targetEntityFqcn));
 
-        if (true === $field->getCustomOption(AssociationField::OPTION_RENDER_AS_EMBEDDED_FORM)) {
+        if ($isEmbeddedForm) {
             if (false === $entityDto->getClassMetadata()->isSingleValuedAssociation($propertyName)) {
                 throw new \RuntimeException(
                     sprintf(
@@ -525,5 +530,19 @@ final class AssociationConfigurator implements FieldConfiguratorInterface
         if (null !== $preferredChoices) {
             $field->setFormTypeOptionIfNotSet('preferred_choices', $preferredChoices);
         }
+    }
+
+    /**
+     * @param class-string $entityFqcn
+     *
+     * @return class-string|null
+     */
+    private function findCrudFormControllerFqcn(string $entityFqcn, AdminContext $context): ?string
+    {
+        if (null === $this->crudFormControllerFinder) {
+            return $context->getAdminControllers()->findCrudControllerByEntity($entityFqcn);
+        }
+
+        return $this->crudFormControllerFinder->findByEntity($entityFqcn, $context);
     }
 }

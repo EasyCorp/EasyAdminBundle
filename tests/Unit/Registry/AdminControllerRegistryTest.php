@@ -236,6 +236,11 @@ class AdminControllerRegistryTest extends TestCase
                 '' => ['' => 'admin_guest'],
                 'App\Controller\GuestUserCrudController' => ['index' => 'admin_guest_guest_user_index'],
             ],
+            'App\Controller\SplitPagesDashboardController' => [
+                '' => ['' => 'admin_split_pages'],
+                'App\Controller\GuestUserCrudController' => ['new' => 'admin_split_pages_guest_user_new', 'edit' => 'admin_split_pages_guest_user_edit'],
+                'App\Controller\UserCrudController' => ['index' => 'admin_split_pages_user_index'],
+            ],
         ]);
         $cache->save($item);
 
@@ -255,6 +260,7 @@ class AdminControllerRegistryTest extends TestCase
         yield 'dashboard with all controllers returns the last registered one' => ['App\Controller\DashboardController', 'App\Entity\User', 'App\Controller\UserCrudController'];
         yield 'restricted dashboard returns its own controller' => ['App\Controller\GuestDashboardController', 'App\Entity\User', 'App\Controller\GuestUserCrudController'];
         yield 'restricted dashboard without a controller for the entity falls back to the application-wide one' => ['App\Controller\GuestDashboardController', 'App\Entity\Invoice', 'App\Controller\InvoiceCrudController'];
+        yield 'the pages available in the dashboard do not change which controller is returned (callers like the menu need other pages than forms)' => ['App\Controller\SplitPagesDashboardController', 'App\Entity\User', 'App\Controller\UserCrudController'];
         yield 'unknown entity returns null' => ['App\Controller\GuestDashboardController', 'App\Entity\Product', null];
         yield 'no current dashboard returns the last registered one' => [null, 'App\Entity\User', 'App\Controller\UserCrudController'];
     }

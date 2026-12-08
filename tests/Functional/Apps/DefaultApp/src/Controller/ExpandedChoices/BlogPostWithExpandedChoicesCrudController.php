@@ -30,6 +30,7 @@ class BlogPostWithExpandedChoicesCrudController extends AbstractCrudController
         yield AssociationField::new('author')->setFormTypeOption('expanded', true);
         yield Field::new('publisher')->setFormType(EntityType::class)->setFormTypeOptions(['class' => User::class, 'expanded' => true, 'placeholder' => '<i>None</i>']);
         yield ChoiceField::new('views')->setChoices(['<b>Choice 1</b>' => 1])->renderExpanded();
+        yield ChoiceField::new('slug')->setChoices(['<b>Choice 2</b>' => 'choice-2'])->renderExpanded()->escapeHtml();
     }
 
     public function configureFilters(Filters $filters): Filters

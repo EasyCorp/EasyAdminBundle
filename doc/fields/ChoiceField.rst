@@ -54,11 +54,12 @@ This is what the autocomplete field looks like when it's expanded:
 
 By default, the HTML contents of the choice labels are escaped in the list of
 possible values of the autocomplete widget, but they are rendered as HTML in the
-``index`` and ``detail`` pages. This allows you to use HTML in the labels that
-you define in your code.
+``index`` and ``detail`` pages and in the checkboxes and radio buttons displayed
+when using the ``renderExpanded`` option. This allows you to use HTML in the
+labels that you define in your code.
 
 If the choice labels come from data stored in the database (e.g. category names
-created by other users), call this option to escape the labels in those pages
+created by other users), call this option to escape the labels in those places
 too::
 
     yield ChoiceField::new('...')->escapeHtml();

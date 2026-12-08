@@ -147,9 +147,10 @@ final class ChoiceField implements FieldInterface
 
     /**
      * By default, the labels are escaped in the autocomplete widget and rendered as
-     * HTML in the index and detail pages. Call this method with true to escape them
-     * in the index and detail pages too (e.g. when labels come from stored data) or
-     * with false to render them as HTML in the autocomplete widget too.
+     * HTML in the index and detail pages and in the checkboxes and radio buttons of
+     * expanded fields. Call this method with true to escape them in those places too
+     * (e.g. when labels come from stored data) or with false to render them as HTML
+     * in the autocomplete widget too.
      */
     public function escapeHtml(bool $escape = true): self
     {

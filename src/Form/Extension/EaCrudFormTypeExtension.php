@@ -7,6 +7,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Contracts\Provider\AdminContextProviderInter
 use EasyCorp\Bundle\EasyAdminBundle\Dto\FieldDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\FormVarsDto;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use Symfony\Bridge\Doctrine\Form\Type\DoctrineType;
 use Symfony\Component\Form\AbstractTypeExtension;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
@@ -45,9 +46,9 @@ class EaCrudFormTypeExtension extends AbstractTypeExtension
 
         $view->vars['ea_addons'] = $this->buildInputAddons($view, $fieldDto);
 
-        if ($this->mustEscapeEntityChoiceLabels($form, $fieldDto, $options)) {
+        if ($this->mustEscapeChoiceLabels($form, $fieldDto, $options)) {
             foreach ($view->children as $name => $choiceView) {
-                // the placeholder of non-required radio buttons is written by the developer, not an entity
+                // the placeholder of non-required radio buttons is written by the developer, it's not stored data
                 $isPlaceholder = 'placeholder' === $name && '' === ($choiceView->vars['value'] ?? null);
                 if (!$isPlaceholder) {
                     $choiceView->vars['label_html'] = false;
@@ -75,11 +76,13 @@ class EaCrudFormTypeExtension extends AbstractTypeExtension
      * CommonPostConfigurator) but Symfony also applies it to the checkboxes and radio
      * buttons of expanded choice fields. When those choices are entities, their labels
      * are stored data (e.g. the result of __toString()), so they must be escaped unless
-     * the field explicitly renders them as HTML.
+     * the field explicitly renders them as HTML. The labels of ChoiceField are usually
+     * written by the developer, so they are only escaped when the field asks for it
+     * explicitly with escapeHtml() (e.g. because its labels come from stored data).
      *
      * @param array<string, mixed> $options
      */
-    private function mustEscapeEntityChoiceLabels(FormInterface $form, ?FieldDto $fieldDto, array $options): bool
+    private function mustEscapeChoiceLabels(FormInterface $form, ?FieldDto $fieldDto, array $options): bool
     {
         if (null === $fieldDto || true !== ($options['expanded'] ?? false)) {
             return false;
@@ -87,6 +90,10 @@ class EaCrudFormTypeExtension extends AbstractTypeExtension
 
         if (false === $fieldDto->getCustomOption(AssociationField::OPTION_ESCAPE_HTML_CONTENTS)) {
             return false;
+        }
+
+        if (ChoiceField::class === $fieldDto->getFieldFqcn() && true === $fieldDto->getCustomOption(ChoiceField::OPTION_ESCAPE_HTML_CONTENTS)) {
+            return true;
         }
 
         for ($formType = $form->getConfig()->getType(); null !== $formType; $formType = $formType->getParent()) {

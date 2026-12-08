@@ -19,6 +19,8 @@ use Symfony\Component\DomCrawler\Crawler;
  * The labels of the checkboxes and radio buttons of expanded fields whose choices
  * are entities display the string representation of those entities, which is
  * stored data, so they must be escaped unless the field renders them as HTML.
+ * The labels of ChoiceField are written by the developer, so they are rendered
+ * as HTML unless the field escapes them.
  */
 class ExpandedChoiceLabelsTest extends AbstractCrudTestCase
 {
@@ -68,6 +70,17 @@ class ExpandedChoiceLabelsTest extends AbstractCrudTestCase
         static::assertSame('<b>Categories</b>', $crawler->filter('.field-association legend')->first()->html());
         static::assertSame('<b>Choice 1</b>', $crawler->filter('label[for="BlogPost_views_0"]')->html());
         static::assertSame('<i>None</i>', $crawler->filter('label[for="BlogPost_publisher_placeholder"]')->html());
+    }
+
+    #[TestWith(['new'])]
+    #[TestWith(['edit'])]
+    public function testDeveloperChoiceLabelsAreEscapedWhenTheFieldEnablesIt(string $pageName): void
+    {
+        $crawler = $this->requestFormPage($pageName, BlogPostWithExpandedChoicesCrudController::class);
+
+        $label = $crawler->filter('label[for="BlogPost_slug_0"]');
+        static::assertSame('<b>Choice 2</b>', $label->text());
+        static::assertCount(0, $label->filter('b'));
     }
 
     #[TestWith(['new'])]

@@ -600,6 +600,12 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
             return false;
         }
 
+        // with setSortProperty() the query orders by that property of the association (e.g. 'author.email'), so check it
+        $associationSortProperty = $fieldDto->getCustomOption(AssociationField::OPTION_SORT_PROPERTY);
+        if (null !== $associationSortProperty) {
+            $sortProperty .= '.'.$associationSortProperty;
+        }
+
         return !$this->isPropertyHiddenFromCurrentUser($sortProperty, $fields);
     }
 

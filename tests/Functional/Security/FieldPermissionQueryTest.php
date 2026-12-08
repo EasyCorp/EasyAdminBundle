@@ -4,8 +4,10 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Security;
 
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\FiltersFormType;
 use EasyCorp\Bundle\EasyAdminBundle\Test\AbstractCrudTestCase;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\BlogPostFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\CategoryFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\UserFactory;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\FieldPermission\FieldPermissionBlogPostCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\FieldPermission\FieldPermissionCategoryCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\FieldPermission\FieldPermissionUserCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\SecuredDashboardController;
@@ -144,6 +146,43 @@ class FieldPermissionQueryTest extends AbstractCrudTestCase
         yield 'user, property of a restricted association' => ['user', 'favoriteCategory.name', 'Category B', ['User 1', 'User 2']];
         yield 'admin, restricted field' => ['admin', 'email', 'email-b', ['User 1']];
         yield 'admin, property of a restricted association' => ['admin', 'favoriteCategory.name', 'Category B', ['User 1']];
+    }
+
+    /**
+     * An association field that defines setSortProperty() sorts by that property of the
+     * associated entity, so the sort is ignored when the user can't see that property.
+     *
+     * @param array<string, string> $sort
+     * @param list<string>          $expectedTitles
+     */
+    #[DataProvider('provideSortsOfAssociationsWithSortProperty')]
+    public function testIndexSortOfAssociationWithSortProperty(string $username, array $sort, array $expectedTitles): void
+    {
+        foreach (['b', 'c', 'a'] as $i => $letter) {
+            $author = UserFactory::createOne([
+                'email' => sprintf('email-%s@example.com', $letter),
+                'favoriteCategory' => CategoryFactory::createOne(['slug' => 'slug-'.$letter]),
+            ]);
+            BlogPostFactory::createOne(['title' => 'Post '.($i + 1), 'author' => $author]);
+        }
+
+        $indexUrl = $this->generateIndexUrl(controllerFqcn: FieldPermissionBlogPostCrudController::class);
+        $crawler = $this->requestAs($username, $indexUrl, ['sort' => $sort]);
+        $titles = $crawler->filter('tbody tr[data-id] td[data-column="title"]')->each(static fn (Crawler $cell): string => trim($cell->text()));
+
+        static::assertSame($expectedTitles, $titles);
+    }
+
+    public static function provideSortsOfAssociationsWithSortProperty(): \Generator
+    {
+        yield 'user, restricted sort property' => ['user', ['author' => 'ASC'], ['Post 1', 'Post 2', 'Post 3']];
+        yield 'user, restricted sort property, reversed' => ['user', ['author' => 'DESC'], ['Post 1', 'Post 2', 'Post 3']];
+        yield 'user, restricted sort property of a nested association' => ['user', ['author.favoriteCategory' => 'ASC'], ['Post 1', 'Post 2', 'Post 3']];
+        yield 'user, restricted sort property of a nested association, reversed' => ['user', ['author.favoriteCategory' => 'DESC'], ['Post 1', 'Post 2', 'Post 3']];
+        yield 'admin, restricted sort property' => ['admin', ['author' => 'ASC'], ['Post 3', 'Post 1', 'Post 2']];
+        yield 'admin, restricted sort property, reversed' => ['admin', ['author' => 'DESC'], ['Post 2', 'Post 1', 'Post 3']];
+        yield 'admin, restricted sort property of a nested association' => ['admin', ['author.favoriteCategory' => 'ASC'], ['Post 3', 'Post 1', 'Post 2']];
+        yield 'admin, restricted sort property of a nested association, reversed' => ['admin', ['author.favoriteCategory' => 'DESC'], ['Post 2', 'Post 1', 'Post 3']];
     }
 
     private function createUsers(): void

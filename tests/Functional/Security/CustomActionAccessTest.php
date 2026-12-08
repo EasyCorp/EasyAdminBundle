@@ -130,6 +130,36 @@ class CustomActionAccessTest extends AbstractCrudTestCase
         static::assertSame('Categories activated (f3a9c1)', $this->client->getResponse()->getContent());
     }
 
+    /**
+     * The method of a custom action has more admin routes than the one used in linkToRoute():
+     * one per dashboard and per #[AdminRoute] attribute, and the ones of the CRUD controllers
+     * that inherit it. The action must be checked on all of them.
+     */
+    #[DataProvider('provideOtherRoutesOfLinkToRouteActions')]
+    public function testLinkToRouteActionIsCheckedOnAllRoutesOfItsMethod(string $url, string $username, bool $isGranted): void
+    {
+        if (!$isGranted) {
+            $this->expectException(ForbiddenActionException::class);
+            $this->client->catchExceptions(false);
+        }
+
+        $this->requestAs($username, 'GET', $url);
+
+        static::assertResponseIsSuccessful();
+    }
+
+    public static function provideOtherRoutesOfLinkToRouteActions(): \Generator
+    {
+        yield 'route of another dashboard, denied' => ['/admin/user-menu/custom-action-access/send-report', 'user', false];
+        yield 'route of another dashboard, granted' => ['/admin/user-menu/custom-action-access/send-report', 'admin', true];
+        yield 'route of another dashboard when using a route alias, denied' => ['/admin/user-menu/custom-action-access/send-reminder', 'user', false];
+        yield 'route of another dashboard when using a route alias, granted' => ['/admin/user-menu/custom-action-access/send-reminder', 'admin', true];
+        yield 'route of another #[AdminRoute] attribute, denied' => ['/admin/custom-action-access/export-report', 'user', false];
+        yield 'route of another #[AdminRoute] attribute, granted' => ['/admin/custom-action-access/export-report', 'admin', true];
+        yield 'route of a CRUD controller that inherits the method, denied' => ['/admin/inherited-custom-action-access/send-report', 'user', false];
+        yield 'route of a CRUD controller that inherits the method, granted' => ['/admin/inherited-custom-action-access/send-report', 'admin', true];
+    }
+
     public function testBatchActionUrlAccessIsDenied(): void
     {
         $this->expectException(ForbiddenActionException::class);

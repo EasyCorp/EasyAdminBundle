@@ -546,7 +546,7 @@ readonly class AdminRouterSubscriber implements EventSubscriberInterface
         foreach ($actionItems as $actionItem) {
             $actionDtos = $actionItem instanceof ActionGroupDto ? array_filter([$actionItem->getMainAction(), ...$actionItem->getActions()]) : [$actionItem];
             foreach ($actionDtos as $actionDto) {
-                if ($crudActionName === $actionDto->getCrudActionName() || (null !== $actionDto->getRouteName() && $this->isRouteOfCurrentRequest($actionDto->getRouteName(), $request))) {
+                if ($crudActionName === $actionDto->getCrudActionName() || (null !== $actionDto->getRouteName() && $this->isRouteOfCrudAction($actionDto->getRouteName(), $crudActionName, $request))) {
                     $linkedActions[] = [$actionDto, $actionItem->isEntityAction()];
                 }
             }
@@ -556,26 +556,54 @@ readonly class AdminRouterSubscriber implements EventSubscriberInterface
     }
 
     /**
-     * The route name of an action can be an alias of the current route, so routes are compared
-     * by the URL they generate with the parameters of the current request instead of by name.
+     * The method of a custom action has several admin routes: one per dashboard and per #[AdminRoute]
+     * attribute and, when the CRUD controller inherits the method, also the ones of its parent
+     * controllers. An action can use any of them in linkToRoute(), so its route is checked against
+     * all of them instead of only against the route of the current request.
      */
-    private function isRouteOfCurrentRequest(string $routeName, Request $request): bool
+    private function isRouteOfCrudAction(string $routeName, string $crudActionName, Request $request): bool
     {
-        $currentRouteName = $request->attributes->get('_route');
-        if (null === $currentRouteName || $routeName === $currentRouteName) {
-            return $routeName === $currentRouteName;
+        $crudControllerFqcn = $request->attributes->get(EA::CRUD_CONTROLLER_FQCN);
+        $adminRoutes = $this->get(CacheItemPoolInterface::class)->getItem(CacheKey::ROUTE_NAME_TO_ATTRIBUTES)->get() ?? [];
+        $isRouteOfCrudAction = static fn (array $attributes): bool => $crudActionName === ($attributes[EA::CRUD_ACTION] ?? null)
+            && null !== ($attributes[EA::CRUD_CONTROLLER_FQCN] ?? null)
+            && is_a($crudControllerFqcn, $attributes[EA::CRUD_CONTROLLER_FQCN], true);
+
+        if (isset($adminRoutes[$routeName])) {
+            return $isRouteOfCrudAction($adminRoutes[$routeName]);
         }
 
-        $currentRouteParams = $request->attributes->get('_route_params', []);
+        // route aliases aren't in the admin routes cache, so they are compared by the URL they generate
+        $routeParams = $request->attributes->get('_route_params', []);
+        $urlGenerator = $this->get(UrlGeneratorInterface::class);
 
         try {
-            $urlGenerator = $this->get(UrlGeneratorInterface::class);
-
-            return $urlGenerator->generate($routeName, $currentRouteParams) === $urlGenerator->generate($currentRouteName, $currentRouteParams);
+            $routeUrl = $urlGenerator->generate($routeName, $routeParams);
         } catch (RouteNotFoundException|MissingMandatoryParametersException|InvalidParameterException) {
-            // the action route doesn't exist or needs other parameters, so it can't be the current route
             return false;
         }
+
+        // without 'strict_requirements', invalid values (e.g. '.' in a placeholder) generate an empty URL,
+        // which would be equal to the empty URL of any other route
+        if ('' === $routeUrl) {
+            return false;
+        }
+
+        foreach ($adminRoutes as $adminRouteName => $attributes) {
+            if (!$isRouteOfCrudAction($attributes)) {
+                continue;
+            }
+
+            try {
+                if ($routeUrl === $urlGenerator->generate($adminRouteName, $routeParams)) {
+                    return true;
+                }
+            } catch (MissingMandatoryParametersException|InvalidParameterException) {
+                // this route of the method needs other parameters, so it can't be the action route
+            }
+        }
+
+        return false;
     }
 
     /**

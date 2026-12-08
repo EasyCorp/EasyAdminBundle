@@ -46,6 +46,7 @@ class CustomActionAccessCrudController extends AbstractCrudController
         $activateSelected = Action::new('activateSelected')->linkToCrudAction('activateCategories');
         $sendReport = Action::new('sendReport')->createAsGlobalAction()->linkToRoute('secured_admin_custom_action_access_send_report');
         $sendReminder = Action::new('sendReminder')->createAsGlobalAction()->linkToRoute('send_reminder_alias');
+        $exportReport = Action::new('exportReport')->createAsGlobalAction()->linkToRoute('secured_admin_custom_action_access_export_report_as', ['format' => 'pdf']);
         $exportGroup = ActionGroup::new('export')
             ->createAsGlobalActionGroup()
             ->addAction(Action::new('exportCsv')->linkToCrudAction('exportCategories'));
@@ -59,6 +60,7 @@ class CustomActionAccessCrudController extends AbstractCrudController
             ->add(Crud::PAGE_INDEX, $exportGroup)
             ->add(Crud::PAGE_INDEX, $sendReport)
             ->add(Crud::PAGE_INDEX, $sendReminder)
+            ->add(Crud::PAGE_INDEX, $exportReport)
             ->addBatchAction($activateSelected)
             ->setPermission('approve', 'ROLE_ADMIN')
             ->setPermission('publishFromIndex', 'ROLE_SUPER_ADMIN')
@@ -68,6 +70,7 @@ class CustomActionAccessCrudController extends AbstractCrudController
             ->setPermission('exportCsv', 'ROLE_ADMIN')
             ->setPermission('sendReport', 'ROLE_ADMIN')
             ->setPermission('sendReminder', 'ROLE_ADMIN')
+            ->setPermission('exportReport', 'ROLE_ADMIN')
             ->disable('archive', Action::NEW);
     }
 
@@ -119,6 +122,13 @@ class CustomActionAccessCrudController extends AbstractCrudController
     public function sendReminder(): Response
     {
         return new Response('Reminder sent');
+    }
+
+    #[AdminRoute('/export-report', name: 'export_report')]
+    #[AdminRoute('/export-report/{format}', name: 'export_report_as')]
+    public function exportReport(string $format = 'csv'): Response
+    {
+        return new Response(sprintf('Report exported as %s', $format));
     }
 
     #[AdminRoute]

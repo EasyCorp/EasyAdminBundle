@@ -4,8 +4,10 @@
 } %}
 {% if field.customOptions.get('showSample') %}
     {# ColorConfigurator sanitizes values before storing them, but for values stored before we
-       introduced this feature, we need to escape the field value to break CSS-declaration injection #}
-    <span class="color-sample" style="background: {{ field.value|e('html_attr') }}; {{ field.customOptions.get('showValue') ? 'margin-right: 5px;' }}" title="{{ field.formattedValue }}">&nbsp;</span>
+       introduced this feature, we need to escape the field value to break CSS-declaration injection.
+       The formatted value must be escaped explicitly too: when formatValue() returns a string,
+       it's a Twig Markup object (HTML contents) that autoescaping doesn't escape inside attributes #}
+    <span class="color-sample" style="background: {{ field.value|e('html_attr') }}; {{ field.customOptions.get('showValue') ? 'margin-right: 5px;' }}" title="{{ field.formattedValue|e('html') }}">&nbsp;</span>
 {% endif %}
 {% if field.customOptions.get('showValue') %}
     {{ field.formattedValue }}

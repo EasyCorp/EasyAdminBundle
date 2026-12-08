@@ -3,6 +3,8 @@
 namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Fields\Special;
 
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\AbstractFieldFunctionalTestCase;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\Synthetic\FieldTestEntityFormattedColorCrudController;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\DomCrawler\Crawler;
 
 class ColorFieldTest extends AbstractFieldFunctionalTestCase
@@ -133,5 +135,31 @@ class ColorFieldTest extends AbstractFieldFunctionalTestCase
 
             static::assertSame($color, $entity->getColorField());
         }
+    }
+
+    #[TestWith(['index'])]
+    #[TestWith(['detail'])]
+    public function testColorFieldEscapesFormattedValueInSampleTitle(string $page): void
+    {
+        // no character of this value is changed by HTML escaping, so it only
+        // stays inside an attribute when the quotes around it are preserved
+        $text = 'Field 1 onfocus=alert(1) ';
+        $entity = $this->createFieldTestEntity([
+            'colorField' => '#ff5733',
+            'textField' => $text,
+        ]);
+
+        $url = 'index' === $page
+            ? $this->generateIndexUrl(controllerFqcn: FieldTestEntityFormattedColorCrudController::class)
+            : $this->generateDetailUrl($entity->getId(), controllerFqcn: FieldTestEntityFormattedColorCrudController::class);
+        $crawler = $this->client->request('GET', $url);
+
+        static::assertResponseIsSuccessful();
+        $colorSample = $crawler->filter('.color-sample');
+        static::assertCount(1, $colorSample);
+        static::assertSame(sprintf('<b title="%s">#ff5733</b>', $text), $colorSample->attr('title'));
+        static::assertNull($colorSample->attr('onfocus'));
+        // the value displayed next to the color sample is still rendered as HTML
+        static::assertSame($text, $crawler->filter('.color-sample + b')->attr('title'));
     }
 }

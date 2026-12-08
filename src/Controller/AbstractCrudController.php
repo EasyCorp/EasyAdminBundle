@@ -983,6 +983,8 @@ abstract class AbstractCrudController extends AbstractController implements Crud
      * The switch doesn't submit the edit form, but it can't change what that form ignores:
      * in Symfony a field is also disabled when its form is (e.g. with Crud::setFormOptions()
      * or in an overridden createEditFormBuilder()) and only the built form knows that.
+     * The same is true for the fields that the built form doesn't contain (e.g. removed in an
+     * overridden createEditFormBuilder() or in a form event listener) or doesn't map.
      *
      * @param EntityDto<TEntity> $entityDto
      */
@@ -993,14 +995,15 @@ abstract class AbstractCrudController extends AbstractController implements Crud
 
         /** @var FormInterface $formField */
         foreach ($editForm as $formField) {
-            // compare properties instead of objects because, when a property is configured more than once, the form keeps the last field
-            if ($field->getProperty() === $formField->getConfig()->getAttribute('ea_field')?->getProperty()) {
-                return $formField->isDisabled();
+            // compare properties instead of objects because, when a property is configured more than once, the form keeps the last field;
+            // forms built without the EasyAdmin form type have no 'ea_field' attribute
+            $formFieldProperty = $formField->getConfig()->getAttribute('ea_field')?->getProperty() ?? (string) $formField->getPropertyPath();
+            if ($field->getProperty() === $formFieldProperty) {
+                return $formField->isDisabled() || !$formField->getConfig()->getMapped();
             }
         }
 
-        // forms built without the EasyAdmin form type have no 'ea_field' attribute
-        return $editForm->isDisabled();
+        return true;
     }
 
     private function handleFormRequest(FormInterface $form, Request $request): void

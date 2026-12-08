@@ -5,12 +5,15 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Security;
 use EasyCorp\Bundle\EasyAdminBundle\Test\AbstractCrudTestCase;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\Category;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\CategoryFactory;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\BooleanSwitch\CustomEditFormCategoryCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\BooleanSwitch\DeniedSaveActionsCategoryCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\BooleanSwitch\DisabledEditFormBuilderCategoryCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\BooleanSwitch\DisabledEditFormCategoryCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\BooleanSwitch\DisabledSaveActionsCategoryCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\BooleanSwitch\NonBooleanFieldCategoryCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\BooleanSwitch\RemovedEditFormFieldCategoryCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\BooleanSwitch\RemovedSaveActionsCategoryCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\BooleanSwitch\UnmappedFieldCategoryCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\SecuredDashboardController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Kernel;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -64,6 +67,25 @@ class BooleanSwitchTest extends AbstractCrudTestCase
         $categoryId = CategoryFactory::createOne(['active' => false])->getId();
 
         $this->toggle($this->getToggleUrl($username, DisabledEditFormBuilderCategoryCrudController::class));
+
+        static::assertResponseStatusCodeSame($expectedStatusCode);
+        static::assertSame($expectedValue, $this->isActive($categoryId));
+    }
+
+    /**
+     * @param class-string $controllerFqcn
+     */
+    #[TestWith([RemovedEditFormFieldCategoryCrudController::class, 'user', Response::HTTP_BAD_REQUEST, false])]
+    #[TestWith([RemovedEditFormFieldCategoryCrudController::class, 'admin', Response::HTTP_OK, true])]
+    #[TestWith([CustomEditFormCategoryCrudController::class, 'user', Response::HTTP_BAD_REQUEST, false])]
+    #[TestWith([CustomEditFormCategoryCrudController::class, 'admin', Response::HTTP_OK, true])]
+    #[TestWith([UnmappedFieldCategoryCrudController::class, 'user', Response::HTTP_BAD_REQUEST, false])]
+    #[TestWith([UnmappedFieldCategoryCrudController::class, 'admin', Response::HTTP_OK, true])]
+    public function testSwitchOfFieldIgnoredByEditForm(string $controllerFqcn, string $username, int $expectedStatusCode, bool $expectedValue): void
+    {
+        $categoryId = CategoryFactory::createOne(['active' => false])->getId();
+
+        $this->toggle($this->getToggleUrl($username, $controllerFqcn));
 
         static::assertResponseStatusCodeSame($expectedStatusCode);
         static::assertSame($expectedValue, $this->isActive($categoryId));

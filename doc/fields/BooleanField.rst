@@ -76,7 +76,10 @@ The switch saves the new value through the ``edit`` action, so it follows the
 same rules as the ``edit`` form. It's rendered as disabled when the user
 can't run the ``edit`` action, when the ``edit`` form is disabled (e.g. with
 ``Crud::setFormOptions()``) or when the user can't run any of the "save"
-actions of the ``edit`` page (see :ref:`security-permissions-actions`).
+actions of the ``edit`` page (see :ref:`security-permissions-actions`). The
+new value is also rejected when the ``edit`` form built for the user disables
+the field, doesn't map it or doesn't contain it (e.g. because it's removed in
+an overridden ``createEditFormBuilder()`` method).
 
 ``renderAsSuccessSwitch``
 ~~~~~~~~~~~~~~~~~~~~~~~~~

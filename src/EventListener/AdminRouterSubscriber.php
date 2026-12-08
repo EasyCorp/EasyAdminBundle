@@ -236,12 +236,11 @@ readonly class AdminRouterSubscriber implements EventSubscriberInterface
                 // Otherwise, the param converter of the controller method doesn't work
                 $event->getRequest()->attributes->set('_controller', $symfonyControllerAsString);
                 // route params must be added as route attribute; otherwise, param converters don't work.
-                // They are the ones matched by the router, like on a direct request, because the
-                // 'routeParams' of the query string can't decide the arguments of the target controller
-                $event->getRequest()->attributes->replace(array_merge(
-                    $targetRouteAttributes,
-                    $event->getRequest()->attributes->all()
-                ));
+                // They are the ones matched by the router, like on a direct request, because neither the
+                // 'routeParams' of the query string nor the placeholders of the current admin URL can
+                // decide the arguments of the target controller
+                $this->removeAdminRouteAttributes($event->getRequest(), true);
+                $event->getRequest()->attributes->add($targetRouteAttributes);
 
                 // this actually makes Symfony to execute the other controller
                 $event->setController($symfonyControllerCallable);
@@ -308,6 +307,9 @@ readonly class AdminRouterSubscriber implements EventSubscriberInterface
         $newRequest = $request->duplicate();
         $newRequest->attributes->remove('_controller');
         $newRequest->attributes->set('_route', $routeName);
+        // the target route is matched and checked like on a direct request, so the
+        // attributes of the current admin URL can't make an access_control rule match
+        $this->removeAdminRouteAttributes($newRequest, false);
 
         // If the application is running behind a proxy under a permanent
         // subpath prefix (AKA sub-folder, sub-url or sub-path) using the HTTP
@@ -388,6 +390,35 @@ readonly class AdminRouterSubscriber implements EventSubscriberInterface
         $attributes['_route_mapping'] = $mapping;
 
         return $attributes;
+    }
+
+    /**
+     * Removes the attributes that the router added to the request for the current admin URL
+     * (the placeholders and defaults of its route). They are not part of the target route of
+     * a '?routeName=' forward, so they can't decide the arguments of its controller nor the
+     * access_control rule that protects it.
+     *
+     * @param bool $keepInternalAttributes keep the attributes that Symfony and EasyAdmin still need for the current request
+     */
+    private function removeAdminRouteAttributes(Request $request, bool $keepInternalAttributes): void
+    {
+        $internalAttributes = [EA::ROUTE_CREATED_BY_EASYADMIN, EA::DASHBOARD_CONTROLLER_FQCN, EA::CRUD_CONTROLLER_FQCN, EA::CRUD_ACTION];
+        /** @var array<string, string|array{string, string}> $routeMapping */
+        $routeMapping = $request->attributes->get('_route_mapping', []);
+
+        foreach (array_keys($request->attributes->get('_route_params', [])) as $parameterName) {
+            // a mapped placeholder (e.g. '{entityId:order.id}') is stored under the name it's mapped to
+            $attributeName = $routeMapping[$parameterName] ?? $parameterName;
+            $attributeName = \is_array($attributeName) ? $attributeName[0] : $attributeName;
+            if ($keepInternalAttributes && (str_starts_with($attributeName, '_') || \in_array($attributeName, $internalAttributes, true))) {
+                continue;
+            }
+
+            $request->attributes->remove($attributeName);
+        }
+
+        // the mapping belongs to the admin route too; the target route adds its own (if any)
+        $request->attributes->remove('_route_mapping');
     }
 
     /**

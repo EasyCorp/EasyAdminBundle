@@ -48,8 +48,8 @@ $configuration = [
     ],
 
     'access_control' => [
-        // no route sets this attribute, so this rule only matches requests whose attributes
-        // were not set by the router
+        // only an admin route of RouteNameSourceCrudController sets this attribute, so for any
+        // other route this rule only matches requests whose attributes were not set by the router
         ['attributes' => ['public_area' => '^yes$'], 'roles' => [AuthenticatedVoter::PUBLIC_ACCESS]],
         // with the default 'affirmative' strategy these rules grant access when any of their
         // attributes is granted; the strategy kernels of this app make them stricter

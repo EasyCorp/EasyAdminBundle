@@ -3,7 +3,9 @@
 namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Security;
 
 use EasyCorp\Bundle\EasyAdminBundle\Test\AbstractCrudTestCase;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\CategoryFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\CategoryCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\RouteNameSourceCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\SecuredDashboardController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\SecureRouteController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Kernel;
@@ -83,6 +85,18 @@ class RouteNameAccessControlBypassTest extends AbstractCrudTestCase
     }
 
     /**
+     * The placeholders of the current admin URL are not attributes of the target route
+     * either, so they can't make another rule match when '?routeName=' is added to it.
+     */
+    public function testAdminUrlPlaceholdersDoNotChangeTheAccessControlRuleOfTheTargetRoute(): void
+    {
+        $this->client->request('GET', '/admin/route-name-source/public-area/yes?routeName=secure_danger_zone', [], [], ['PHP_AUTH_USER' => 'user', 'PHP_AUTH_PW' => '1234']);
+
+        static::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+        static::assertStringNotContainsString(SecureRouteController::SECRET, (string) $this->client->getResponse()->getContent());
+    }
+
+    /**
      * The target controller gets the arguments of the matched route (placeholders and
      * defaults), like on direct access, never the '?routeParams=' values themselves.
      */
@@ -101,6 +115,43 @@ class RouteNameAccessControlBypassTest extends AbstractCrudTestCase
         yield 'route default, overridden in the route params' => ['routeName=route_name_target_with_defaults&routeParams[audience]=internal'];
         yield 'optional argument' => ['routeName=route_name_target_with_optional_argument'];
         yield 'optional argument, set in the route params' => ['routeName=route_name_target_with_optional_argument&routeParams[audience]=internal'];
+    }
+
+    /**
+     * The target controller doesn't get the placeholders of the current admin URL either,
+     * even when they are named like its arguments. Otherwise, access_control would be
+     * checked for one value and the controller would be executed with another one.
+     */
+    #[DataProvider('provideAdminUrlsWithPlaceholdersNamedLikeTargetArguments')]
+    public function testTargetControllerArgumentsDoNotComeFromTheAdminUrl(string $adminUrl, string $expectedContent): void
+    {
+        $this->client->request('GET', $adminUrl, [], [], ['PHP_AUTH_USER' => 'user', 'PHP_AUTH_PW' => '1234']);
+
+        static::assertResponseIsSuccessful();
+        static::assertSame($expectedContent, $this->client->getResponse()->getContent());
+    }
+
+    public static function provideAdminUrlsWithPlaceholdersNamedLikeTargetArguments(): iterable
+    {
+        yield 'no forward (control)' => ['/admin/route-name-source/argument/internal', RouteNameSourceCrudController::CONTENT];
+        yield 'route default' => ['/admin/route-name-source/argument/internal?routeName=route_name_target_with_defaults', 'public'];
+        yield 'optional argument' => ['/admin/route-name-source/argument/internal?routeName=route_name_target_with_optional_argument', 'public'];
+        if (Kernel::VERSION_ID < 70100) {
+            // mapped route parameters require Symfony 7.1 or higher
+            return;
+        }
+
+        yield 'optional argument, mapped placeholder' => ['/admin/route-name-source/mapped-argument/internal?routeName=route_name_target_with_optional_argument', 'public'];
+    }
+
+    public function testMatchedRouteParamsWinOverThePlaceholdersOfTheAdminUrl(): void
+    {
+        $categoryId = CategoryFactory::createOne()->getId();
+
+        $this->client->request('GET', '/admin/id-placeholder/category/'.$categoryId.'?routeName=route_name_target_with_requirements&routeParams[id]=424242', [], [], ['PHP_AUTH_USER' => 'user', 'PHP_AUTH_PW' => '1234']);
+
+        static::assertResponseIsSuccessful();
+        static::assertSame('424242', $this->client->getResponse()->getContent());
     }
 
     /**

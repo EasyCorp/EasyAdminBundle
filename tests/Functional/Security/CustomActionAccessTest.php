@@ -10,6 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\SecuredDashboardController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Kernel;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\DomCrawler\Crawler;
 
 /**
@@ -65,6 +66,29 @@ class CustomActionAccessTest extends AbstractCrudTestCase
         yield 'route alias used in linkToRoute(), denied' => ['sendReminder', false, 'user', false];
         yield 'route alias used in linkToRoute(), granted' => ['sendReminder', false, 'admin', true];
         yield 'method not linked to any action stays reachable' => ['showStats', false, 'user', true];
+    }
+
+    /**
+     * When the route of a custom action defines both a mapped '{entityId:...}' placeholder and
+     * an '{id}' placeholder, the permission must be checked on the entity of 'entityId', which
+     * is the entity injected in the controller method, and not on the entity of 'id'.
+     */
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function testCustomActionPermissionIsCheckedOnTheEntityOfTheEntityIdPlaceholder(bool $isActive): void
+    {
+        if (Kernel::VERSION_ID < 70300) {
+            $this->markTestSkipped('Mapped route parameters with a property path require Symfony 7.3 or higher.');
+        }
+
+        $categoryId = CategoryFactory::createOne(['active' => $isActive])->getId();
+        $otherCategoryId = CategoryFactory::createOne(['active' => !$isActive])->getId();
+
+        $this->requestAs('user', 'GET', $this->getCrudUrl('moveCategoryAfter', $categoryId, ['id' => $otherCategoryId]));
+
+        static::assertStringEndsWith(sprintf('/%d/move-after/%d', $categoryId, $otherCategoryId), $this->client->getRequest()->getPathInfo());
+        // ActiveCategoryVoter only grants the action on active categories
+        static::assertResponseStatusCodeSame($isActive ? 200 : 403);
     }
 
     /**

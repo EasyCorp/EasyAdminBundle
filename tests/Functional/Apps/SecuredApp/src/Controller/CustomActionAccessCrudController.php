@@ -11,6 +11,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\Category;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Security\ActiveCategoryVoter;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -41,6 +42,7 @@ class CustomActionAccessCrudController extends AbstractCrudController
         $archive = Action::new('archive')->linkToCrudAction('archiveCategory');
         $publishFromIndex = Action::new('publishFromIndex')->linkToCrudAction('publishCategory');
         $publishFromDetail = Action::new('publishFromDetail')->linkToCrudAction('publishCategory');
+        $moveAfter = Action::new('moveAfter')->linkToCrudAction('moveCategoryAfter');
         $activateSelected = Action::new('activateSelected')->linkToCrudAction('activateCategories');
         $sendReport = Action::new('sendReport')->createAsGlobalAction()->linkToRoute('secured_admin_custom_action_access_send_report');
         $sendReminder = Action::new('sendReminder')->createAsGlobalAction()->linkToRoute('send_reminder_alias');
@@ -53,6 +55,7 @@ class CustomActionAccessCrudController extends AbstractCrudController
             ->add(Crud::PAGE_INDEX, $archive)
             ->add(Crud::PAGE_INDEX, $publishFromIndex)
             ->add(Crud::PAGE_DETAIL, $publishFromDetail)
+            ->add(Crud::PAGE_DETAIL, $moveAfter)
             ->add(Crud::PAGE_INDEX, $exportGroup)
             ->add(Crud::PAGE_INDEX, $sendReport)
             ->add(Crud::PAGE_INDEX, $sendReminder)
@@ -60,6 +63,7 @@ class CustomActionAccessCrudController extends AbstractCrudController
             ->setPermission('approve', 'ROLE_ADMIN')
             ->setPermission('publishFromIndex', 'ROLE_SUPER_ADMIN')
             ->setPermission('publishFromDetail', 'ROLE_ADMIN')
+            ->setPermission('moveAfter', ActiveCategoryVoter::ACTIVE_CATEGORY)
             ->setPermission('activateSelected', 'ROLE_ADMIN')
             ->setPermission('exportCsv', 'ROLE_ADMIN')
             ->setPermission('sendReport', 'ROLE_ADMIN')
@@ -83,6 +87,14 @@ class CustomActionAccessCrudController extends AbstractCrudController
     public function publishCategory(): Response
     {
         return new Response('Category published');
+    }
+
+    // the mapped "{entityId}" placeholder is the category to move (the one that Symfony injects)
+    // and "{id}" is the category after which it's moved
+    #[AdminRoute('/{entityId:category.id}/move-after/{id?}')]
+    public function moveCategoryAfter(Category $category): Response
+    {
+        return new Response(sprintf('Category %d moved', $category->getId()));
     }
 
     #[AdminRoute]

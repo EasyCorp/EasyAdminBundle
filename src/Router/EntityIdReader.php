@@ -27,9 +27,10 @@ final class EntityIdReader
         /** @var array<string, mixed> $routeParams */
         $routeParams = $request->attributes->get('_route_params', []);
 
+        // a mapped '{entityId:...}' placeholder is only stored in '_route_params', and it still wins over the 'id' alias
         return $request->attributes->get(EA::ENTITY_ID)
-            ?? $request->attributes->get('id')
             ?? ($routeParams[EA::ENTITY_ID] ?? null)
+            ?? $request->attributes->get('id')
             ?? ($routeParams['id'] ?? null)
             ?? $request->query->get(EA::ENTITY_ID);
     }

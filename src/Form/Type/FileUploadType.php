@@ -29,6 +29,7 @@ use Symfony\Component\Uid\Ulid;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Constraints\All;
+use Symfony\Component\Validator\Constraints\File as FileConstraint;
 use Symfony\Component\Validator\Constraints\GroupSequence;
 
 /**
@@ -179,6 +180,30 @@ class FileUploadType extends AbstractType implements DataMapperInterface
         }
 
         return $flattenedGroups;
+    }
+
+    /**
+     * @param Constraint[] $constraints
+     */
+    private static function getStoredExtension(UploadedFile $file, array $constraints): ?string
+    {
+        $clientExtension = strtolower($file->getClientOriginalExtension());
+        foreach ($constraints as $constraint) {
+            if (!$constraint instanceof FileConstraint) {
+                continue;
+            }
+
+            // extensions are defined as ['pdf', ...] or as ['pdf' => 'application/pdf', ...]
+            foreach ((array) $constraint->extensions as $key => $value) {
+                // the constraint only accepts files with this extension in their name, while the
+                // guessed one comes from contents that the constraint might not have checked
+                if ($clientExtension === (\is_string($key) ? $key : $value)) {
+                    return $clientExtension;
+                }
+            }
+        }
+
+        return $file->guessExtension();
     }
 
     private static function getStoredFileName(File|FlysystemFile $file, string $uploadDir): string
@@ -352,7 +377,8 @@ class FileUploadType extends AbstractType implements DataMapperInterface
             return $value;
         });
         $resolver->setNormalizer('upload_filename', static function (Options $options, $fileNamePatternOrCallable) {
-            $resolvePatternPlaceholders = static function (string $filename, UploadedFile $file): string {
+            $fileConstraints = $options['file_constraints'];
+            $resolvePatternPlaceholders = static function (string $filename, UploadedFile $file) use ($fileConstraints): string {
                 $uuid = Uuid::v4();
                 $name = pathinfo($file->getClientOriginalName(), \PATHINFO_FILENAME);
                 // '[name]' only removes the last extension of the client file name, so when nothing
@@ -366,7 +392,7 @@ class FileUploadType extends AbstractType implements DataMapperInterface
                     '[contenthash]' => str_contains($filename, '[contenthash]') ? sha1_file($file->getRealPath()) : '',
                     '[DD]' => date('d'),
                     '[day]' => date('d'),
-                    '[extension]' => $file->guessExtension(),
+                    '[extension]' => self::getStoredExtension($file, $fileConstraints),
                     '[hh]' => date('H'),
                     '[mm]' => date('i'),
                     '[MM]' => date('m'),

@@ -216,6 +216,11 @@ the file name, not the file contents, and the ``[extension]`` placeholder of the
 file name pattern uses that extension. To check the contents too, use MIME types
 instead of those extensions.
 
+The ``[extension]`` placeholder also uses the extension of the file name (in
+lowercase) when that extension is listed in the ``extensions`` option of a
+``File`` constraint passed to ``setFileConstraints()``. Constraints nested inside
+other constraints (e.g. ``Sequentially``) are not considered.
+
 Replaced File Behavior
 ~~~~~~~~~~~~~~~~~~~~~~
 

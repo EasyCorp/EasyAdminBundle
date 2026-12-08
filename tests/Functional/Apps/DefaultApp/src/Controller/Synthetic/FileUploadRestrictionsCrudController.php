@@ -8,6 +8,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\FileField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ImageField;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\Synthetic\FieldTestEntity;
+use Symfony\Component\Validator\Constraints\File;
 
 /**
  * Restricts the uploaded files with the options of FileField and ImageField. The query
@@ -38,6 +39,7 @@ class FileUploadRestrictionsCrudController extends AbstractCrudController
         $mimeTypes = $query?->get('mimeTypes');
         $maxSize = $query?->get('maxSize');
         $fileNamePattern = $query?->get('fileNamePattern');
+        $allowedExtensions = $query?->get('allowedExtensions');
 
         yield IdField::new('id')->hideOnForm();
 
@@ -56,6 +58,10 @@ class FileUploadRestrictionsCrudController extends AbstractCrudController
 
             if (null !== $fileNamePattern) {
                 $field->setUploadedFileNamePattern($fileNamePattern);
+            }
+
+            if (null !== $allowedExtensions) {
+                $field->setFileConstraints(new File(extensions: explode(',', $allowedExtensions)));
             }
 
             yield $field->setUploadDir('public/uploads/')->setRequired(false);

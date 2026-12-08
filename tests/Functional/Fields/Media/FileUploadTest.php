@@ -311,6 +311,28 @@ class FileUploadTest extends AbstractFieldFunctionalTestCase
         static::assertSame([$storedName], array_values(array_diff(scandir($storedDir), ['.', '..'])));
     }
 
+    #[TestWith(['fileField', 'OFXHEADER:100', 'txt'])]
+    #[TestWith(['fileField', '<!DOCTYPE html><html><body>File 1</body></html>', 'html'])]
+    #[TestWith(['multipleFileField', '<!DOCTYPE html><html><body>File 1</body></html>', 'html'])]
+    public function testExtensionsConstraintStoresFilesWithTheAllowedExtension(string $property, string $contents, string $guessedExtension): void
+    {
+        $uploadedPath = $this->uploadDir.$this->caseDirectory.'/'.$this->caseDirectory.'.ofx';
+        file_put_contents($uploadedPath, $contents);
+        $storedPath = $this->uploadDir.$this->caseDirectory.'.ofx';
+        $guessedPath = $this->uploadDir.$this->caseDirectory.'.'.$guessedExtension;
+        $this->uploadedPaths = [$storedPath, $guessedPath];
+
+        $crawler = $this->client->request('GET', $this->getCrudUrl(Action::NEW, null, ['allowedExtensions' => 'pdf,ofx'], controllerFqcn: FileUploadRestrictionsCrudController::class));
+        $form = $crawler->filter('form[name="FieldTestEntity"]')->form();
+        $form['FieldTestEntity['.$property.'][file]'.('multipleFileField' === $property ? '[0]' : '')]->upload($uploadedPath);
+        $this->client->submit($form);
+
+        static::assertResponseRedirects();
+        static::assertSame(1, $this->fieldTestEntities->count([]));
+        static::assertFileExists($storedPath);
+        static::assertFileDoesNotExist($guessedPath);
+    }
+
     private function assertUploadIsRejected(string $property, array $query, string $uploadedFileName, string $expectedError): void
     {
         $uploadedPath = $this->uploadDir.$this->caseDirectory.'/'.$uploadedFileName;

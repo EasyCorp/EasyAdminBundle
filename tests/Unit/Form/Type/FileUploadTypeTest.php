@@ -130,6 +130,39 @@ class FileUploadTypeTest extends TypeTestCase
         $this->assertSame(sha1('some contents').'-report.txt', $form->getConfig()->getOption('upload_filename')($file));
     }
 
+    #[DataProvider('provideFileConstraintsAndStoredExtensions')]
+    public function testExtensionPlaceholderUsesTheExtensionAllowedByFileConstraints(array $fileConstraints, string $clientFileName, string $expectedFileName): void
+    {
+        $form = $this->factory->create(FileUploadType::class, null, [
+            'upload_dir' => 'public/uploads/files',
+            'upload_filename' => '[name].[extension]',
+            'file_constraints' => $fileConstraints,
+        ]);
+
+        $filePath = $this->externalDir.'/upload.tmp';
+        file_put_contents($filePath, '<!DOCTYPE html><html><body>Document 1</body></html>');
+        $uploadFilename = $form->getConfig()->getOption('upload_filename');
+
+        $this->assertSame($expectedFileName, $uploadFilename(new UploadedFile($filePath, $clientFileName, null, null, true)));
+    }
+
+    public static function provideFileConstraintsAndStoredExtensions(): iterable
+    {
+        // Symfony doesn't know the MIME types of '.ofx' files, so it only checks the extension of
+        // the file name; the extension guessed from the unchecked contents would be '.html'
+        yield 'extension without MIME types' => [[new File(extensions: ['pdf', 'ofx'])], 'statement.ofx', 'statement.ofx'];
+        yield 'extension in uppercase' => [[new File(extensions: ['ofx'])], 'statement.OFX', 'statement.ofx'];
+        yield 'extension with an empty list of MIME types' => [[new File(extensions: ['ofx' => []])], 'statement.ofx', 'statement.ofx'];
+        yield 'extension in another constraint' => [[new File(maxSize: '1M'), new File(extensions: ['ofx'])], 'statement.ofx', 'statement.ofx'];
+        yield 'extension with explicit MIME types' => [[new File(extensions: ['ofx' => ['text/*']])], 'statement.ofx', 'statement.ofx'];
+        yield 'extension and MIME types options' => [[new File(extensions: ['pdf', 'csv'], mimeTypes: ['application/pdf', 'text/*'])], 'statement.csv', 'statement.csv'];
+        yield 'extension with known MIME types' => [[new File(extensions: ['pdf', 'ofx'])], 'statement.pdf', 'statement.pdf'];
+
+        yield 'no constraints' => [[], 'statement.ofx', 'statement.html'];
+        yield 'constraint without extensions' => [[new File(maxSize: '1M')], 'statement.ofx', 'statement.html'];
+        yield 'extension that is not allowed' => [[new File(extensions: ['ofx'])], 'statement.cfg', 'statement.html'];
+    }
+
     public function testAbsoluteUploadDirOutsideProjectDirIsKeptAsIs(): void
     {
         // absolute paths outside the project dir must not be re-rooted under it. See issue #7459.

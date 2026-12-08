@@ -980,6 +980,57 @@ class AdminRouteTest extends WebTestCase
         $this->assertResponseStatusCodeSame(404);
     }
 
+    public function testDashboardRequirementsWinOverTheInlineOnesOfItsPath(): void
+    {
+        $client = static::createClient();
+        $routes = $client->getContainer()->get('router')->getRouteCollection();
+
+        // as in Symfony, the requirement of the route options overrides the one defined inline in the dashboard path
+        $this->assertSame(['region' => 'eu|us'], $routes->get('overridden_admin')->getRequirements());
+
+        // CRUD routes, a custom CRUD action, an invokable #[AdminRoute] controller and a method #[AdminRoute]: their paths
+        // start with the dashboard path, but its inline requirement must not replace the one that the dashboard applies
+        foreach (['overridden_admin_multiple_route_index', 'overridden_admin_multiple_route_new', 'overridden_admin_multiple_route_action1', 'overridden_admin_custom_invokable', 'overridden_admin_overridden_report_inherited', 'overridden_admin_overridden_report_yearly'] as $routeName) {
+            $route = $routes->get($routeName);
+            $this->assertNotNull($route, sprintf('Route "%s" should exist', $routeName));
+            $this->assertSame('eu|us', $route->getRequirement('region'), $routeName);
+        }
+
+        // the requirements that #[AdminRoute] defines in its own options still win over the ones of the dashboard
+        $this->assertSame('ap', $routes->get('overridden_admin_overridden_report_own')->getRequirement('region'));
+
+        $client->request('GET', '/overridden-admin/eu');
+        $this->assertResponseIsSuccessful();
+        $this->assertSame('Overridden Requirement Dashboard', $client->getResponse()->getContent());
+
+        $client->request('GET', '/overridden-admin/us/multiple-route/action1');
+        $this->assertResponseIsSuccessful();
+        $this->assertSame('Custom Action 1', $client->getResponse()->getContent());
+
+        $client->request('GET', '/overridden-admin/eu/overridden-report/inherited');
+        $this->assertResponseIsSuccessful();
+        $this->assertSame('Inherited Report: eu', $client->getResponse()->getContent());
+
+        $client->request('GET', '/overridden-admin/ap/overridden-report/own');
+        $this->assertResponseIsSuccessful();
+        $this->assertSame('Own Report: ap', $client->getResponse()->getContent());
+
+        // values accepted by the inline requirement but rejected by the dashboard route are also rejected by its other routes
+        foreach ([
+            '/overridden-admin/fr',
+            '/overridden-admin/fr/multiple-route',
+            '/overridden-admin/fr/multiple-route/new',
+            '/overridden-admin/fr/multiple-route/action1',
+            '/overridden-admin/fr/custom-invokable',
+            '/overridden-admin/fr/overridden-report/inherited',
+            '/overridden-admin/fr/overridden-report/yearly/2026',
+            '/overridden-admin/eu/overridden-report/own',
+        ] as $url) {
+            $client->request('GET', $url);
+            $this->assertResponseStatusCodeSame(404, $url);
+        }
+    }
+
     public function testUrlsOfRoutesThatInheritTheDashboardHost(): void
     {
         $client = static::createClient();

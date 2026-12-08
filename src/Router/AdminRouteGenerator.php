@@ -253,7 +253,7 @@ final class AdminRouteGenerator implements AdminRouteGeneratorInterface
                     $routeOptions = $this->mergeRouteOptions($crudControllerRouteConfig['routeOptions'], $actionRouteConfig['routeOptions'] ?? []);
 
                     $adminRoute = $this->createCrudRoute($adminRoutePath, $routeOptions, $actionRouteConfig['methods'], $defaults);
-                    $this->applyDashboardRouteRestrictions($adminRoute, $dashboardRoutes[$dashboardFqcn]);
+                    $this->applyDashboardRouteRestrictions($adminRoute, $dashboardRoutes[$dashboardFqcn], $routeOptions['requirements'] ?? []);
                     $adminRoutes[$adminRouteName] = $adminRoute;
                     $addedRouteNames[$adminRouteName] = ['type' => 'crud', 'controllerFqcn' => $crudControllerFqcn, 'actionName' => $actionRouteConfig['actionName']];
                 }
@@ -321,7 +321,7 @@ final class AdminRouteGenerator implements AdminRouteGeneratorInterface
                             }
 
                             $adminRoute = $this->createRouteForAdminAttribute($currentClassAdminRoute, $adminRoutePath, $dashboardFqcn, $controllerFqcn, '__invoke');
-                            $this->applyDashboardRouteRestrictions($adminRoute, $dashboardRoutes[$dashboardFqcn]);
+                            $this->applyDashboardRouteRestrictions($adminRoute, $dashboardRoutes[$dashboardFqcn], $currentClassAdminRoute->options['requirements'] ?? []);
 
                             $adminRoutes[$adminRouteName] = $adminRoute;
                             $addedRouteNames[$adminRouteName] = ['type' => 'admin_route', 'controllerFqcn' => $controllerFqcn, 'actionName' => '__invoke'];
@@ -410,7 +410,7 @@ final class AdminRouteGenerator implements AdminRouteGeneratorInterface
                         );
 
                         $adminRoute = $this->createRouteForAdminAttribute($mergedAdminRoute, $adminRoutePath, $dashboardFqcn, $controllerFqcn, $method->name);
-                        $this->applyDashboardRouteRestrictions($adminRoute, $dashboardRoutes[$dashboardFqcn]);
+                        $this->applyDashboardRouteRestrictions($adminRoute, $dashboardRoutes[$dashboardFqcn], $mergedRouteOptions['requirements'] ?? []);
 
                         $adminRoutes[$adminRouteName] = $adminRoute;
                         $addedRouteNames[$adminRouteName] = ['type' => 'admin_route', 'controllerFqcn' => $controllerFqcn, 'actionName' => $method->name];
@@ -581,10 +581,23 @@ final class AdminRouteGenerator implements AdminRouteGeneratorInterface
      * of the dashboard because they are more specific, but the conditions are combined, so a route
      * condition never removes the dashboard condition. The HTTP methods are not inherited because each
      * route defines its own (and other defaults don't restrict which requests are matched).
+     *
+     * The route path starts with the dashboard path, so the route also gets the inline requirements of
+     * that path (e.g. '/{_locale<[a-z]{2}>}/admin'), which the dashboard route options may have replaced.
+     * For those placeholders, only the options of the route can replace the requirement of the dashboard.
+     *
+     * @param array<string, string|\Stringable> $routeRequirements the requirements defined in the options of the route (not the inline ones of its path)
      */
-    private function applyDashboardRouteRestrictions(Route $route, Route $dashboardRoute): void
+    private function applyDashboardRouteRestrictions(Route $route, Route $dashboardRoute, array $routeRequirements): void
     {
-        $route->setRequirements(array_merge($dashboardRoute->getRequirements(), $route->getRequirements()));
+        $dashboardRequirements = $dashboardRoute->getRequirements();
+        $requirements = array_merge($dashboardRequirements, $route->getRequirements());
+        foreach ($dashboardRoute->compile()->getPathVariables() as $pathVariable) {
+            if (isset($dashboardRequirements[$pathVariable]) && !isset($routeRequirements[$pathVariable])) {
+                $requirements[$pathVariable] = $dashboardRequirements[$pathVariable];
+            }
+        }
+        $route->setRequirements($requirements);
 
         if ('' === $route->getHost() && '' !== $dashboardRoute->getHost()) {
             $route->setHost($dashboardRoute->getHost());

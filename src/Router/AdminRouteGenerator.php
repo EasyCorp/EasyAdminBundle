@@ -880,7 +880,7 @@ final class AdminRouteGenerator implements AdminRouteGeneratorInterface
         $route = new Route($routePath);
 
         if (isset($routeOptions['requirements'])) {
-            $route->setRequirements($routeOptions['requirements']);
+            $route->addRequirements($routeOptions['requirements']);
         }
         if (isset($routeOptions['host'])) {
             $route->setHost($routeOptions['host']);

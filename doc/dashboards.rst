@@ -134,6 +134,10 @@ additional validation, so you can use any of the following options:
         // ...
     }
 
+The ``requirements`` of ``routeOptions`` are added to the ones that ``routePath``
+defines inline (e.g. ``/admin/{_locale<en|es|fr>}``); for the placeholders defined
+in both, the values of ``routeOptions`` win.
+
 The ``requirements``, ``host``, ``schemes`` and ``condition`` options also
 restrict all the other routes of the dashboard (the routes of its CRUD controllers
 and of the ``#[AdminRoute]`` attributes), so they only match the requests that the

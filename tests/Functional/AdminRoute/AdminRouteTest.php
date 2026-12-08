@@ -1031,6 +1031,40 @@ class AdminRouteTest extends WebTestCase
         }
     }
 
+    public function testInlineRequirementsOfRoutePathsAreKept(): void
+    {
+        $client = static::createClient();
+        $routes = $client->getContainer()->get('router')->getRouteCollection();
+
+        // the requirements of the route options are added to the ones defined inline in the dashboard path
+        $dashboardRoute = $routes->get('inline_admin');
+        $this->assertNotNull($dashboardRoute);
+        $this->assertSame(['region' => 'eu|us', 'subdomain' => 'admin|backoffice'], $dashboardRoute->getRequirements());
+
+        // the same happens in #[AdminRoute], for the inline requirements of both its path and the dashboard path
+        $reportRoute = $routes->get('inline_admin_inline_report');
+        $this->assertNotNull($reportRoute);
+        $this->assertSame(['region' => 'eu|us', 'subdomain' => 'admin|backoffice', 'page' => '\d+', 'year' => '\d{4}'], $reportRoute->getRequirements());
+
+        $client->request('GET', 'http://admin.example.com/inline-admin/us');
+        $this->assertResponseIsSuccessful();
+        $this->assertSame('Inline Requirements Dashboard', $client->getResponse()->getContent());
+
+        $client->request('GET', 'http://admin.example.com/inline-admin/us/inline-report/2026/3');
+        $this->assertResponseIsSuccessful();
+        $this->assertSame('Inline Report: 2026 3', $client->getResponse()->getContent());
+
+        // values rejected by the inline requirements don't match the routes
+        foreach ([
+            'http://admin.example.com/inline-admin/asia',
+            'http://admin.example.com/inline-admin/asia/inline-report/2026/3',
+            'http://admin.example.com/inline-admin/eu/inline-report/2026/last',
+        ] as $url) {
+            $client->request('GET', $url);
+            $this->assertResponseStatusCodeSame(404, $url);
+        }
+    }
+
     public function testUrlsOfRoutesThatInheritTheDashboardHost(): void
     {
         $client = static::createClient();

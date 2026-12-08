@@ -1325,7 +1325,8 @@ backends. Instead of defining it repeatedly, you can create a reusable package
         // the current backend request
         public function supports(AdminContext $context): bool
         {
-            // enable the extension only on some pages
+            // DON'T DO THIS: requests that run an action (e.g. 'delete')
+            // have no current page, so the extension is skipped in them
             return $context->getCrud()->getCurrentPage() === Crud::PAGE_DETAIL;
 
             // enable it on all except some entities
@@ -1341,6 +1342,7 @@ backends. Instead of defining it repeatedly, you can create a reusable package
                 ->linkToCrudAction('duplicate')
                 ->asSuccessAction();
 
+            // the page name decides where the action is displayed
             $actions->add(Crud::PAGE_DETAIL, $duplicate);
 
             // you can add single actions, groups of actions, etc.
@@ -1350,7 +1352,17 @@ backends. Instead of defining it repeatedly, you can create a reusable package
 
 Both methods receive the :ref:`admin context <admin-context>` of the current
 request, so you can decide what to do based on the dashboard, the CRUD
-controller, the current page, or the logged in user.
+controller, or the logged in user.
+
+.. caution::
+
+    Requests that don't render a page (running a custom action, ``delete``,
+    ``batchDelete``, ``autocomplete``, ``renderFilters``) have no current page,
+    and EasyAdmin checks them against the actions defined in that request.
+    If ``supports()`` depends on the current page, the actions, permissions
+    and disabled actions that the extension adds are not checked when their
+    URLs are requested. Make ``supports()`` independent of the page and use
+    the page name passed to ``add()`` to choose where buttons are displayed.
 
 Extensions are registered automatically thanks to Symfony's autoconfiguration.
 If autoconfiguration is disabled (which is common inside bundles), add the

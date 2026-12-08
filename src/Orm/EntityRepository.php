@@ -19,6 +19,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Contracts\Orm\EntityRepositoryInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Orm\NestedAssociationResolverInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Provider\AdminContextProviderInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\FieldDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\FilterDataDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\ResolvedPropertyDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\SearchDto;
@@ -226,7 +227,7 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
                     // an AssociationField with a nested property (e.g. 'customer.country') sorts by the
                     // property defined with setSortProperty() or, by default, by the foreign key of the
                     // leaf association on its parent (mirroring the 'entity.assoc' single-level behavior)
-                    $associationSortProperty = $fields->getByProperty($sortProperty)?->getCustomOption(AssociationField::OPTION_SORT_PROPERTY);
+                    $associationSortProperty = $this->getSortField($sortProperty, $fields)?->getCustomOption(AssociationField::OPTION_SORT_PROPERTY);
                     if (null !== $associationSortProperty) {
                         $pathToResolve = $sortProperty.'.'.$associationSortProperty;
                         $pathEndsInAssociation = false;
@@ -280,7 +281,7 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
                 return $entityDto->getClassMetadata()->getSingleIdentifierFieldName();
             }
 
-            $field = $fields->getByProperty($sortProperty);
+            $field = $this->getSortField($sortProperty, $fields);
             $associationSortProperty = $field?->getCustomOption(AssociationField::OPTION_SORT_PROPERTY);
 
             if (null === $associationSortProperty) {
@@ -595,7 +596,7 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
             return false;
         }
 
-        $fieldDto = $fields->getByProperty($sortProperty);
+        $fieldDto = $this->getSortField($sortProperty, $fields);
         if (null === $fieldDto || false === $fieldDto->isSortable()) {
             return false;
         }
@@ -607,6 +608,27 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
         }
 
         return !$this->isPropertyHiddenFromCurrentUser($sortProperty, $fields);
+    }
+
+    /**
+     * A property can be configured in several fields (e.g. one for the forms and another
+     * one for the listings). Its sort options are those of the field that the current user
+     * sees in the 'index' page, which is the column that displays (or not) the sort link.
+     */
+    private function getSortField(string $sortProperty, FieldCollection $fields): ?FieldDto
+    {
+        $fieldsOfDeniedLayoutContainers = null === $this->authorizationChecker ? [] : FieldFactory::getFieldsOfDeniedLayoutContainers($fields, $this->authorizationChecker);
+
+        foreach ($fields as $fieldDto) {
+            if ($sortProperty === $fieldDto->getProperty() && $fieldDto->isDisplayedOn(Crud::PAGE_INDEX)
+                && !isset($fieldsOfDeniedLayoutContainers[$fieldDto->getUniqueId()])
+                && false !== $this->authorizationChecker?->isGranted(Permission::EA_VIEW_FIELD, $fieldDto)) {
+                return $fieldDto;
+            }
+        }
+
+        // the sort defined by the developer with Crud::setDefaultSort() still needs the options of the property
+        return $fields->getByProperty($sortProperty);
     }
 
     /**

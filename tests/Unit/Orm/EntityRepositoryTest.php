@@ -12,6 +12,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Contracts\Factory\EntityFactoryInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Field\FieldInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Provider\AdminContextProviderInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\FieldDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\SearchDto;
 use EasyCorp\Bundle\EasyAdminBundle\Factory\FormFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
@@ -301,6 +302,63 @@ class EntityRepositoryTest extends TestCase
         $this->stubEntityManager($queryBuilder);
 
         $this->entityRepository->createQueryBuilder($searchDto, $entityDto, $fields, new FilterCollection());
+    }
+
+    public function testCustomSortUsesTheOptionsOfTheFieldDisplayedOnIndex(): void
+    {
+        // the first field of the property is displayed only on forms, so the
+        // column of the 'index' page (which has no sort link) is the second one
+        $entityDto = $this->createEntityDto(['displayedField' => ['type' => 'string']]);
+        $fields = new FieldCollection([
+            Field::new('displayedField')->onlyOnForms(),
+            Field::new('displayedField')->hideOnForm()->setSortable(false),
+        ]);
+        $searchDto = $this->createSearchDtoForSort(customSort: ['displayedField' => 'ASC']);
+
+        $queryBuilder = $this->createSortingQueryBuilder();
+        $queryBuilder->expects($this->never())->method('addOrderBy');
+
+        $this->stubEntityManager($queryBuilder);
+
+        $this->entityRepository->createQueryBuilder($searchDto, $entityDto, $fields, new FilterCollection());
+    }
+
+    public function testCustomSortIgnoresTheOptionsOfTheFieldsDeniedToTheUser(): void
+    {
+        // the user is denied the first column of the 'index' page, so the sort
+        // options are those of the second one
+        $entityDto = $this->createEntityDto(['displayedField' => ['type' => 'string']]);
+        $fields = new FieldCollection([
+            Field::new('displayedField')->setPermission('ROLE_ADMIN'),
+            Field::new('displayedField')->setSortable(false),
+        ]);
+        $searchDto = $this->createSearchDtoForSort(customSort: ['displayedField' => 'ASC']);
+
+        $queryBuilder = $this->createSortingQueryBuilder();
+        $queryBuilder->expects($this->never())->method('addOrderBy');
+
+        $this->stubEntityManager($queryBuilder);
+
+        $this->createEntityRepositoryDenyingFieldsWithPermission()->createQueryBuilder($searchDto, $entityDto, $fields, new FilterCollection());
+    }
+
+    public function testDefaultSortUsesTheSortPropertyOfFieldsDeniedToTheUser(): void
+    {
+        // the default sort is defined by the developer, so it keeps the sort property
+        // of the association even when the user is denied all the fields that display it
+        $entityDto = $this->createEntityDto([], ['customer' => 'App\Entity\Customer']);
+        $fields = new FieldCollection([AssociationField::new('customer')->setPermission('ROLE_ADMIN')->setSortProperty('name')]);
+        $searchDto = $this->createSearchDtoForSort(defaultSort: ['customer' => 'ASC']);
+
+        $queryBuilder = $this->createSortingQueryBuilder();
+        $queryBuilder->method('leftJoin')->willReturnSelf();
+        $queryBuilder->expects($this->once())
+            ->method('addOrderBy')
+            ->with('customer.name', self::expectedSortOrder('ASC'));
+
+        $this->stubEntityManager($queryBuilder);
+
+        $this->createEntityRepositoryDenyingFieldsWithPermission()->createQueryBuilder($searchDto, $entityDto, $fields, new FilterCollection());
     }
 
     public function testCustomSortKeyContainingCommaIsIgnored(): void
@@ -849,6 +907,17 @@ class EntityRepositoryTest extends TestCase
         $metadata->fieldMappings = $mappedFields;
 
         return new EntityDto($fqcn, $metadata);
+    }
+
+    /**
+     * Creates a repository for a user who is denied the fields restricted with setPermission().
+     */
+    private function createEntityRepositoryDenyingFieldsWithPermission(): EntityRepository
+    {
+        $authorizationChecker = $this->createStub(AuthorizationCheckerInterface::class);
+        $authorizationChecker->method('isGranted')->willReturnCallback(static fn (mixed $attribute, mixed $subject = null): bool => !$subject instanceof FieldDto || null === $subject->getPermission());
+
+        return new EntityRepository($this->adminContextProvider, $this->doctrine, $this->entityFactory, $this->createFormFactoryStub(), $this->eventDispatcher, $authorizationChecker);
     }
 
     private function createField(string $property, bool $sortable): FieldInterface

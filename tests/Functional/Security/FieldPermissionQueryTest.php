@@ -9,6 +9,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\Cat
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\UserFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\FieldPermission\FieldPermissionBlogPostCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\FieldPermission\FieldPermissionCategoryCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\FieldPermission\FieldPermissionSeveralFieldsUserCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\FieldPermission\FieldPermissionUserCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\SecuredDashboardController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Kernel;
@@ -183,6 +184,33 @@ class FieldPermissionQueryTest extends AbstractCrudTestCase
         yield 'admin, restricted sort property, reversed' => ['admin', ['author' => 'DESC'], ['Post 2', 'Post 1', 'Post 3']];
         yield 'admin, restricted sort property of a nested association' => ['admin', ['author.favoriteCategory' => 'ASC'], ['Post 3', 'Post 1', 'Post 2']];
         yield 'admin, restricted sort property of a nested association, reversed' => ['admin', ['author.favoriteCategory' => 'DESC'], ['Post 2', 'Post 1', 'Post 3']];
+    }
+
+    /**
+     * When a property has several fields, the sort options are those of the field that the
+     * user sees in the 'index' page, and not those of the first field of the property.
+     *
+     * @param array<string, string> $sort
+     * @param list<string>          $expectedNames
+     */
+    #[DataProvider('provideSortsOfPropertyWithSeveralFields')]
+    public function testSortOfPropertyWithSeveralFields(string $username, array $sort, array $expectedNames): void
+    {
+        $this->createUsers();
+
+        $crawler = $this->requestAs($username, $this->generateIndexUrl(controllerFqcn: FieldPermissionSeveralFieldsUserCrudController::class), ['sort' => $sort]);
+
+        static::assertSame(0, $crawler->filter('thead th[data-column="email"] a')->count());
+        static::assertSame($expectedNames, $this->getNamesOfRows($crawler));
+    }
+
+    public static function provideSortsOfPropertyWithSeveralFields(): \Generator
+    {
+        yield 'user, sortable field' => ['user', ['name' => 'DESC'], ['User 2', 'User 1']];
+        yield 'user, field not sortable in index' => ['user', ['email' => 'ASC'], ['User 1', 'User 2']];
+        yield 'admin, field not sortable in index' => ['admin', ['email' => 'ASC'], ['User 1', 'User 2']];
+        // the sort property ('name') of the field of the forms would return 'User 1' first
+        yield 'user, association sorted by its ID in index' => ['user', ['favoriteCategory' => 'DESC'], ['User 2', 'User 1']];
     }
 
     private function createUsers(): void

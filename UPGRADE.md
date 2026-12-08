@@ -19,6 +19,24 @@ one (`lg` keeps the 48px default of the `detail` page):
 yield AvatarField::new('avatar')->setHeight(Crud::PAGE_INDEX === $pageName ? 'md' : 'lg');
 ```
 
+### `AdminUrlGeneratorInterface` Announces the `setFragment()` Method
+
+The new `setFragment()` method of `AdminUrlGenerator` is declared in
+`AdminUrlGeneratorInterface` with a `@method` annotation, and it will be a real
+method of the interface in EasyAdmin 6.0. If your application has its own
+implementation of this interface (e.g. a decorator of the URL generator), Symfony
+reports a deprecation for it until you add the method:
+
+```php
+public function setFragment(string $fragment): self
+{
+    // e.g. in a decorator
+    $this->inner->setFragment($fragment);
+
+    return $this;
+}
+```
+
 ## EasyAdmin 5.10.5
 
 ### Route Requirements and Defaults of a Class Are No Longer Replaced by the Ones of Its Actions

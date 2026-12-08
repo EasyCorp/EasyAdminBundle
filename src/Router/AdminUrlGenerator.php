@@ -18,6 +18,8 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
  */
 final class AdminUrlGenerator implements \Stringable, AdminUrlGeneratorInterface
 {
+    private const FRAGMENT_PARAMETER = '_fragment';
+
     private bool $isInitialized = false;
     private ?string $dashboardRoute = null;
     /** @var array<string, mixed> */
@@ -86,6 +88,21 @@ final class AdminUrlGenerator implements \Stringable, AdminUrlGeneratorInterface
     public function setId(mixed $id): self
     {
         $this->setEntityId($id);
+
+        return $this;
+    }
+
+    /**
+     * Sets the fragment of the generated URL (e.g. "tab-contact-information" to link to
+     * a form tab). Pass it without the leading "#"; an empty string removes the fragment.
+     *
+     * Note: this method is declared in AdminUrlGeneratorInterface only with a "@method"
+     * annotation (to avoid a BC break); it will be a real method of the interface in the
+     * next major version of EasyAdmin.
+     */
+    public function setFragment(string $fragment): self
+    {
+        $this->setRouteParameter(self::FRAGMENT_PARAMETER, $fragment);
 
         return $this;
     }
@@ -225,7 +242,12 @@ final class AdminUrlGenerator implements \Stringable, AdminUrlGeneratorInterface
         if (null !== $routeName = $this->get(EA::ROUTE_NAME)) {
             $adminRoutes = $this->cache->getItem(CacheKey::ROUTE_NAME_TO_ATTRIBUTES)->get();
             if (null !== $adminRoutes && \array_key_exists($routeName, $adminRoutes)) {
-                return $this->urlGenerator->generate($routeName, $canonicalRouteParameters[EA::ROUTE_PARAMS] ?? [], $urlType);
+                $adminRouteParameters = $canonicalRouteParameters[EA::ROUTE_PARAMS] ?? [];
+                if (\array_key_exists(self::FRAGMENT_PARAMETER, $canonicalRouteParameters)) {
+                    $adminRouteParameters[self::FRAGMENT_PARAMETER] = $canonicalRouteParameters[self::FRAGMENT_PARAMETER];
+                }
+
+                return $this->urlGenerator->generate($routeName, $adminRouteParameters, $urlType);
             }
 
             return $this->urlGenerator->generate($this->dashboardRoute, $canonicalRouteParameters, $urlType);

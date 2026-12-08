@@ -1039,6 +1039,17 @@ class AdminRouteTest extends WebTestCase
         $this->assertStringEndsWith('/admin/multiple-route/789/edit', $url);
         $this->assertStringNotContainsString('entityId', $url);
 
+        // setFragment() can be called at any point of the chain, also after the setters that
+        // return the interface, and the fragment is added after the path and the query string
+        $url = $urlGenerator
+            ->setDashboard(DashboardController::class)
+            ->setController(MultipleRouteCrudController::class)
+            ->setAction('edit')
+            ->setEntityId(123)
+            ->setFragment('tab-inventory')
+            ->generateUrl();
+        $this->assertStringEndsWith('/admin/multiple-route/123/edit#tab-inventory', $url);
+
         // on an "{id}" route, the entity ID wins over an "id" parameter (e.g. one that comes from
         // the query string of the current request)
         $url = $urlGenerator

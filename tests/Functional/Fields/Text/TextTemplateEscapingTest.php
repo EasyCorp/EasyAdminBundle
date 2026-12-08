@@ -142,6 +142,7 @@ class TextTemplateEscapingTest extends AbstractCrudTestCase
             static::assertCount(1, $body->filter('i'), 'TextareaField with renderAsHtml()');
             static::assertCount(1, $body->filter('s'), 'TextField with renderAsHtml() on a nested property');
             static::assertCount(1, $body->filter('em'), 'Field with formatValue()');
+            static::assertCount(1, $body->filter('kbd'), 'Field with formatValue() on a mapped property');
             static::assertCount(1, $body->filter('u'), 'TextField with formatValue()');
             static::assertCount(1, $body->filter('mark'), 'ChoiceField with formatValue() on a null value');
         }

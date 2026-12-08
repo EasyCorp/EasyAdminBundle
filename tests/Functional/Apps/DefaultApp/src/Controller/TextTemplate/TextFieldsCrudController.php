@@ -31,6 +31,7 @@ class TextFieldsCrudController extends AbstractCrudController
             TextareaField::new('content')->renderAsHtml(),
             TextField::new('author.name')->renderAsHtml(),
             Field::new('author.email')->formatValue(static fn (?string $value): string => sprintf('<em>%s</em>', $value)),
+            Field::new('views')->formatValue(static fn (int $value): string => sprintf('<kbd>%d</kbd>', $value)),
             TextField::new('displayTitle')->formatValue(static fn (?string $value): string => sprintf('<u>%s</u>', $value)),
             ChoiceField::new('author.address.city')
                 ->setChoices(['City 1' => 'city1'])

@@ -363,7 +363,8 @@ denied items still count for the pagination and for the message about hidden
 results, and the search terms, the sort order and the filters still consider
 their values.
 
-The entity permission also applies when the form of the CRUD controller is
+The entity permission (and the voters of ``Permission::EA_ACCESS_ENTITY``
+explained below) also applies when the form of the CRUD controller is
 nested in the form of another CRUD controller (with the
 ``renderAsEmbeddedForm()`` option of ``AssociationField`` or with the entries
 of a ``CollectionField``). If the user doesn't have permission to access the
@@ -479,7 +480,8 @@ are defined as constants in the ``EasyCorp\Bundle\EasyAdminBundle\Security\Permi
 class:
 
 * ``Permission::EA_ACCESS_ENTITY``: checked before displaying an entity in the
-  ``index`` and ``detail`` pages;
+  ``index`` and ``detail`` pages, and before editing it in a form (including
+  the forms nested in the form of another CRUD controller);
 * ``Permission::EA_EXECUTE_ACTION``: checked before displaying and running an action;
 * ``Permission::EA_VIEW_MENU_ITEM``: checked before displaying a menu item;
 * ``Permission::EA_VIEW_FIELD``: checked before displaying a field;

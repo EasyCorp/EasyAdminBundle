@@ -1054,16 +1054,19 @@ abstract class AbstractCrudController extends AbstractController implements Crud
             } catch (EntityNotFoundException) {
                 return false;
             }
+
+            // the entities denied by a voter of Permission::EA_ACCESS_ENTITY have no instance, so
+            // the checks below would be done as if the page had no entity
+            if (!$entityDto->isAccessible()) {
+                return false;
+            }
         }
 
         // these pages check the entity permission even without an entity (with a NULL subject), as
         // CrudPermissionCheckerInterface::isGranted() only checks it when an entity is given
-        if (\in_array($pageName, [Crud::PAGE_DETAIL, Crud::PAGE_EDIT, Crud::PAGE_NEW], true)) {
-            $crudPermissionChecker = $this->container->get(CrudPermissionChecker::class);
-            $entityPermission = $crudPermissionChecker->getEntityPermission($context, $crudControllerFqcn);
-            if (null !== $entityPermission && !$crudPermissionChecker->isEntityPermissionGranted($entityPermission, $entityDto?->getInstance())) {
-                return false;
-            }
+        if (\in_array($pageName, [Crud::PAGE_DETAIL, Crud::PAGE_EDIT, Crud::PAGE_NEW], true)
+            && !$this->container->get(CrudPermissionChecker::class)->isEntityAccessGranted($context, $crudControllerFqcn, $entityDto?->getInstance())) {
+            return false;
         }
 
         return $this->container->get(CrudPermissionCheckerInterface::class)->isGranted($context, $crudControllerFqcn, $pageName, $entityDto);

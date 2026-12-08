@@ -12,11 +12,13 @@ use EasyCorp\Bundle\EasyAdminBundle\Dto\CrudDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
 use EasyCorp\Bundle\EasyAdminBundle\Factory\AdminContextFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Factory\ControllerFactory;
+use EasyCorp\Bundle\EasyAdminBundle\Factory\EntityFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Security\CrudPermissionChecker;
 use EasyCorp\Bundle\EasyAdminBundle\Security\Permission;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\CategoryCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\DashboardController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\Category;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
@@ -83,6 +85,33 @@ class CrudPermissionCheckerTest extends KernelTestCase
         $this->assertFalse($checker->isGranted($this->buildContext(), CategoryCrudController::class, Action::DETAIL, $this->buildCategoryDto()));
     }
 
+    #[DataProvider('provideEntityInstances')]
+    public function testEntityAccessIsVotedAsThePagesOfTheTargetControllerDo(?Category $entityInstance, bool $isGranted): void
+    {
+        $targetCrud = new CrudDto();
+        $targetCrud->setEntityPermission('ROLE_TARGET');
+
+        $authChecker = $this->createMock(AuthorizationCheckerInterface::class);
+        $authChecker->expects($this->once())->method('isGranted')
+            ->with(Permission::EA_ACCESS_ENTITY, $this->callback(
+                static fn (EntityDto $subject) => Category::class === $subject->getFqcn() && 'ROLE_TARGET' === $subject->getPermission() && $entityInstance === $subject->getInstance(),
+            ))
+            ->willReturn($isGranted);
+
+        $checker = $this->buildChecker($authChecker);
+        $this->primeTargetCrudDtoCache($checker, CategoryCrudController::class, Action::EDIT, $targetCrud);
+
+        $this->assertSame($isGranted, $checker->isEntityAccessGranted($this->buildContext(), CategoryCrudController::class, $entityInstance));
+    }
+
+    public static function provideEntityInstances(): \Generator
+    {
+        yield 'existing entity, granted' => [new Category(), true];
+        yield 'existing entity, denied' => [new Category(), false];
+        yield 'no entity (e.g. the new page), granted' => [null, true];
+        yield 'no entity (e.g. the new page), denied' => [null, false];
+    }
+
     public function testSkipsEntityPermissionWithoutEntityInstance(): void
     {
         $targetCrud = new CrudDto();
@@ -123,16 +152,17 @@ class CrudPermissionCheckerTest extends KernelTestCase
         $checker = $this->buildChecker($authChecker);
         $checker->isGranted($this->buildContext(), CategoryCrudController::class, Action::DETAIL, $this->buildCategoryDto());
 
-        $cache = (new \ReflectionProperty($checker, 'targetCrudDtoCache'))->getValue($checker);
+        $cache = (new \ReflectionProperty($checker, 'targetCache'))->getValue($checker);
 
         $key = DashboardController::class.'::'.CategoryCrudController::class.'::'.Action::DETAIL;
         $this->assertArrayHasKey($key, $cache);
-        $this->assertInstanceOf(CrudDto::class, $cache[$key]);
-        $this->assertSame(CategoryCrudController::class, $cache[$key]->getControllerFqcn());
+        $this->assertInstanceOf(CrudDto::class, $cache[$key][0]);
+        $this->assertSame(CategoryCrudController::class, $cache[$key][0]->getControllerFqcn());
+        $this->assertSame(Category::class, $cache[$key][1]->getFqcn());
 
         $checker->reset();
 
-        $this->assertSame([], (new \ReflectionProperty($checker, 'targetCrudDtoCache'))->getValue($checker));
+        $this->assertSame([], (new \ReflectionProperty($checker, 'targetCache'))->getValue($checker));
     }
 
     private function buildChecker(AuthorizationCheckerInterface $authChecker): CrudPermissionChecker
@@ -174,9 +204,11 @@ class CrudPermissionCheckerTest extends KernelTestCase
      */
     private function primeTargetCrudDtoCache(CrudPermissionChecker $checker, string $crudControllerFqcn, string $crudAction, CrudDto $crudDto): void
     {
-        $property = new \ReflectionProperty($checker, 'targetCrudDtoCache');
+        $entityDto = new EntityDto(Category::class, static::getContainer()->get(EntityFactory::class)->getEntityMetadata(Category::class), $crudDto->getEntityPermission());
+
+        $property = new \ReflectionProperty($checker, 'targetCache');
         $cache = $property->getValue($checker);
-        $cache[DashboardController::class.'::'.$crudControllerFqcn.'::'.$crudAction] = $crudDto;
+        $cache[DashboardController::class.'::'.$crudControllerFqcn.'::'.$crudAction] = [$crudDto, $entityDto];
         $property->setValue($checker, $cache);
     }
 }

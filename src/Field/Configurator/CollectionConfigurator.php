@@ -255,15 +255,16 @@ final readonly class CollectionConfigurator implements FieldConfiguratorInterfac
      */
     private function applyEntityPermission(FieldDto $fieldDto, AdminContext $context, string $targetCrudControllerFqcn): void
     {
-        if (null === $this->crudPermissionChecker
-            || null === $entityPermission = $this->crudPermissionChecker->getEntityPermission($context, $targetCrudControllerFqcn)) {
+        if (null === $this->crudPermissionChecker) {
             return;
         }
 
+        // this is checked even if the target controller defines no entity permission, because the
+        // voters of the application can deny the entries too, as they do in the pages of that controller
         $crudPermissionChecker = $this->crudPermissionChecker;
-        $fieldDto->setCustomOption(CrudFormType::FIELD_OPTION_IS_ENTITY_GRANTED, static function (mixed $entries) use ($crudPermissionChecker, $entityPermission): bool {
+        $fieldDto->setCustomOption(CrudFormType::FIELD_OPTION_IS_ENTITY_GRANTED, static function (mixed $entries) use ($crudPermissionChecker, $context, $targetCrudControllerFqcn): bool {
             foreach (is_iterable($entries) ? $entries : [] as $entry) {
-                if (\is_object($entry) && !$crudPermissionChecker->isEntityPermissionGranted($entityPermission, $entry)) {
+                if (\is_object($entry) && !$crudPermissionChecker->isEntityAccessGranted($context, $targetCrudControllerFqcn, $entry)) {
                     return false;
                 }
             }
@@ -271,7 +272,7 @@ final readonly class CollectionConfigurator implements FieldConfiguratorInterfac
             return true;
         });
 
-        if (!$crudPermissionChecker->isEntityPermissionGranted($entityPermission, null)) {
+        if (!$crudPermissionChecker->isEntityAccessGranted($context, $targetCrudControllerFqcn, null)) {
             $fieldDto->setFormTypeOption('allow_add', false);
         }
     }

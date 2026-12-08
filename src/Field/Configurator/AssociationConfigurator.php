@@ -534,15 +534,16 @@ final class AssociationConfigurator implements FieldConfiguratorInterface
      */
     private function applyEntityPermission(FieldDto $field, AdminContext $context, string $targetCrudControllerFqcn): void
     {
-        if (null === $this->entityPermissionChecker
-            || null === $entityPermission = $this->entityPermissionChecker->getEntityPermission($context, $targetCrudControllerFqcn)) {
+        if (null === $this->entityPermissionChecker) {
             return;
         }
 
+        // this is checked even if the target controller defines no entity permission, because the
+        // voters of the application can deny the entity too, as they do in the pages of that controller
         $entityPermissionChecker = $this->entityPermissionChecker;
         $field->setCustomOption(
             CrudFormType::FIELD_OPTION_IS_ENTITY_GRANTED,
-            static fn (mixed $associatedEntity): bool => $entityPermissionChecker->isEntityPermissionGranted($entityPermission, \is_object($associatedEntity) ? $associatedEntity : null),
+            static fn (mixed $associatedEntity): bool => $entityPermissionChecker->isEntityAccessGranted($context, $targetCrudControllerFqcn, \is_object($associatedEntity) ? $associatedEntity : null),
         );
     }
 

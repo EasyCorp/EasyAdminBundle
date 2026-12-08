@@ -10,6 +10,10 @@ use Symfony\Component\HttpFoundation\Request;
  */
 final class SearchDto
 {
+    // the query comes from the request and each of its terms adds a condition
+    // per searchable property to the database query, so their number is limited
+    private const MAX_QUERY_TERMS = 32;
+
     /**
      * @internal
      *
@@ -106,6 +110,8 @@ final class SearchDto
      * For example:
      *  'foo bar' => ['foo', 'bar']
      *  'foo "bar baz" qux' => ['foo', 'bar baz', 'qux'].
+     * Repeated terms are returned only once and the terms beyond the first
+     * MAX_QUERY_TERMS different ones are ignored.
      *
      * @return array<string>
      */
@@ -127,7 +133,7 @@ final class SearchDto
             }
         }
 
-        return $terms;
+        return \array_slice(array_unique($terms), 0, self::MAX_QUERY_TERMS);
     }
 
     /**

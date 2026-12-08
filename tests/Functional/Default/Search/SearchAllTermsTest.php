@@ -208,5 +208,15 @@ class SearchAllTermsTest extends AbstractCrudTestCase
             '"web" security CSRF',
             1, // only the first post matches all terms
         ];
+
+        yield 'the same term repeated thousands of times' => [
+            [
+                ['title' => 'Database Design Patterns', 'content' => 'Repository and unit of work.'],
+                ['title' => 'Database Indexes', 'content' => 'How to make queries faster.'],
+                ['title' => 'Testing Best Practices', 'content' => 'PHPUnit is the standard testing framework.'],
+            ],
+            str_repeat('Database ', 2000),
+            2, // repeated terms are searched only once
+        ];
     }
 }

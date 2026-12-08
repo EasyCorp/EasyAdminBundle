@@ -99,5 +99,10 @@ class SearchAnyTermsTest extends AbstractCrudTestCase
             '"alice@company.org"',
             1, // Alice Johnson's post
         ];
+
+        yield 'search with thousands of different terms' => [
+            'Alice '.implode(' ', range(1, 2000)).' John',
+            1, // Alice Johnson's post; the terms beyond the limit (including "John") are ignored
+        ];
     }
 }

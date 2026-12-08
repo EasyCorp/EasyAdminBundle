@@ -551,6 +551,11 @@ Search, Order, and Pagination Options
     query with quotes to make an exact search: ``"foo bar"`` only returns
     items with that exact content, including the middle white space.
 
+.. note::
+
+    A search query can contain up to 32 different terms (a quoted string counts
+    as one term). The rest of the terms are ignored.
+
 ::
 
     public function configureCrud(Crud $crud): Crud

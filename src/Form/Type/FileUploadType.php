@@ -354,6 +354,13 @@ class FileUploadType extends AbstractType implements DataMapperInterface
         $resolver->setNormalizer('upload_filename', static function (Options $options, $fileNamePatternOrCallable) {
             $resolvePatternPlaceholders = static function (string $filename, UploadedFile $file): string {
                 $uuid = Uuid::v4();
+                $name = pathinfo($file->getClientOriginalName(), \PATHINFO_FILENAME);
+                // '[name]' only removes the last extension of the client file name, so when nothing
+                // after it defines the extension of the stored file, the client would choose it
+                // (e.g. 'page.php.png' would be stored as 'page.php' by the '[name]' pattern)
+                if (1 === preg_match('#\[name\][^./]*$#', $filename)) {
+                    $name = str_replace('.', '-', $name);
+                }
 
                 return strtr($filename, [
                     '[contenthash]' => str_contains($filename, '[contenthash]') ? sha1_file($file->getRealPath()) : '',
@@ -364,7 +371,7 @@ class FileUploadType extends AbstractType implements DataMapperInterface
                     '[mm]' => date('i'),
                     '[MM]' => date('m'),
                     '[month]' => date('m'),
-                    '[name]' => pathinfo($file->getClientOriginalName(), \PATHINFO_FILENAME),
+                    '[name]' => $name,
                     '[randomhash]' => bin2hex(random_bytes(20)),
                     '[slug]' => (new AsciiSlugger())
                         ->slug(pathinfo($file->getClientOriginalName(), \PATHINFO_FILENAME))

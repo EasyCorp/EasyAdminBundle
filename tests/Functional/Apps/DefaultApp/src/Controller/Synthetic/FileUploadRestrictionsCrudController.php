@@ -11,7 +11,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\Synt
 
 /**
  * Restricts the uploaded files with the options of FileField and ImageField. The query
- * string defines the restrictions and the validation groups of the form.
+ * string defines the restrictions, the file name pattern and the validation groups of the form.
  *
  * @extends AbstractCrudController<FieldTestEntity>
  */
@@ -37,6 +37,7 @@ class FileUploadRestrictionsCrudController extends AbstractCrudController
         $query = $this->getContext()?->getRequest()->query;
         $mimeTypes = $query?->get('mimeTypes');
         $maxSize = $query?->get('maxSize');
+        $fileNamePattern = $query?->get('fileNamePattern');
 
         yield IdField::new('id')->hideOnForm();
 
@@ -51,6 +52,10 @@ class FileUploadRestrictionsCrudController extends AbstractCrudController
 
             if (null !== $maxSize) {
                 $field->maxSize((int) $maxSize);
+            }
+
+            if (null !== $fileNamePattern) {
+                $field->setUploadedFileNamePattern($fileNamePattern);
             }
 
             yield $field->setUploadDir('public/uploads/')->setRequired(false);

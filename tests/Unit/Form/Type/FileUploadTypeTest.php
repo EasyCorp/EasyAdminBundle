@@ -5,6 +5,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Form\Type;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Option\ReplacedFileBehavior;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\FileUploadType;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Extension\HttpFoundation\HttpFoundationExtension;
@@ -91,6 +92,29 @@ class FileUploadTypeTest extends TypeTestCase
         ]);
 
         $this->assertSame('report', $form->getConfig()->getOption('upload_filename')($file));
+    }
+
+    #[TestWith(['[name]', 'page.php.png', 'page-php'])]
+    #[TestWith(['[name]', 'page.PHP..png', 'page-PHP-'])]
+    #[TestWith(['[name]', '.htaccess.png', '-htaccess'])]
+    #[TestWith(['[name]', 'page.png', 'page'])]
+    #[TestWith(['uploads.v2/[name]-[slug]', 'page.php.png', 'uploads.v2/page-php-page-php'])]
+    #[TestWith(['[name].[extension]', 'page.v2.png', 'page.v2.png'])]
+    #[TestWith(['[name]/photo.[extension]', 'page.v2.png', 'page.v2/photo.png'])]
+    public function testNamePlaceholderDoesNotTakeTheStoredExtensionFromTheClientFileName(string $pattern, string $clientName, string $expectedName): void
+    {
+        $filePath = $this->externalDir.'/uploaded';
+        file_put_contents($filePath, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII='));
+        $file = new UploadedFile($filePath, $clientName, null, null, true);
+
+        foreach ([$pattern, static fn (UploadedFile $file): string => $pattern] as $patternOrCallable) {
+            $form = $this->factory->create(FileUploadType::class, null, [
+                'upload_dir' => 'public/uploads/files',
+                'upload_filename' => $patternOrCallable,
+            ]);
+
+            $this->assertSame($expectedName, $form->getConfig()->getOption('upload_filename')($file));
+        }
     }
 
     public function testCallableUploadFilenameCanRequestContentHash(): void

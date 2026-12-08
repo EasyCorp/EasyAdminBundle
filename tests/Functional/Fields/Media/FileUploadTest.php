@@ -286,6 +286,31 @@ class FileUploadTest extends AbstractFieldFunctionalTestCase
         static::assertFileDoesNotExist($guessedPath);
     }
 
+    #[TestWith(['imageField', [], '[name]', 'page.php.png', 'page-php'])]
+    #[TestWith(['imageField', ['mimeTypes' => '.png,.jpg'], '[name]', 'page.php.png', 'page-php'])]
+    #[TestWith(['imageField', ['mimeTypes' => '.png,.jpg'], '[name]', 'page.png', 'page'])]
+    #[TestWith(['imageField', ['mimeTypes' => '.png,.jpg'], '[name].[extension]', 'page.v2.png', 'page.v2.png'])]
+    #[TestWith(['fileField', ['mimeTypes' => 'image/png'], '[name]', 'page.html.png', 'page-html'])]
+    #[TestWith(['multipleFileField', ['mimeTypes' => '.png'], '[name]', 'page.php.png', 'page-php'])]
+    #[TestWith(['fileField', ['mimeTypes' => '.ofx'], '[name]', 'page.php.ofx', 'page-php'])]
+    public function testNamePlaceholderDoesNotTakeTheStoredExtensionFromTheClientFileName(string $property, array $restrictions, string $pattern, string $uploadedFileName, string $storedName): void
+    {
+        $uploadedPath = $this->uploadDir.$this->caseDirectory.'/'.$uploadedFileName;
+        file_put_contents($uploadedPath, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII='));
+        $storedDir = $this->uploadDir.$this->caseDirectory.'/stored/';
+
+        $crawler = $this->client->request('GET', $this->getCrudUrl(Action::NEW, null, ['fileNamePattern' => $this->caseDirectory.'/stored/'.$pattern] + $restrictions, controllerFqcn: FileUploadRestrictionsCrudController::class));
+        static::assertResponseIsSuccessful();
+        $form = $crawler->filter('form[name="FieldTestEntity"]')->form();
+        $isMultiple = 'multipleFileField' === $property;
+        $form['FieldTestEntity['.$property.'][file]'.($isMultiple ? '[0]' : '')]->upload($uploadedPath);
+        $this->client->submit($form);
+
+        static::assertResponseRedirects();
+        static::assertSame(1, $this->fieldTestEntities->count([]));
+        static::assertSame([$storedName], array_values(array_diff(scandir($storedDir), ['.', '..'])));
+    }
+
     private function assertUploadIsRejected(string $property, array $query, string $uploadedFileName, string $expectedError): void
     {
         $uploadedPath = $this->uploadDir.$this->caseDirectory.'/'.$uploadedFileName;

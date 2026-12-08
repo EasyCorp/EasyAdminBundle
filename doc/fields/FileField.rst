@@ -83,7 +83,10 @@ The string pattern passed as argument can include the following special values:
 * ``[mm]``, the minutes of the current time (with leading zeros, obtained as ``date('i')``)
 * ``[ss]``, the seconds of the current time (with leading zeros, obtained as ``date('s')``)
 * ``[timestamp]``, the current timestamp (obtained as ``time()``; e.g. ``1773256492``)
-* ``[name]``, the original name of the uploaded file
+* ``[name]``, the original name of the uploaded file without its last extension
+  (when the pattern defines no extension after it, e.g. ``[name]`` instead of
+  ``[name].[extension]``, the dots of the name are replaced by ``-``, so a file
+  named ``photo.php.jpg`` is stored as ``photo-php`` and not as ``photo.php``)
 * ``[slug]``, the slug of the original name of the uploaded file generated with Symfony's
   String component (all lowercase and using ``-`` as the separator)
 * ``[extension]``, the original extension of the uploaded file (without the leading dot, e.g. ``png``)

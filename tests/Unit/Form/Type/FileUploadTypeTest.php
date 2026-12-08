@@ -2,6 +2,7 @@
 
 namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Form\Type;
 
+use EasyCorp\Bundle\EasyAdminBundle\Config\Option\ReplacedFileBehavior;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\FileUploadType;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Filesystem\Filesystem;
@@ -185,6 +186,47 @@ class FileUploadTypeTest extends TypeTestCase
         $this->assertTrue($form->isSynchronized());
         $this->assertSame($multiple ? [] : null, $form->getData());
         $this->assertTrue($form->getConfig()->getAttribute('state')->isModified());
+    }
+
+    #[DataProvider('provideGeneratedNamesOfExistingFiles')]
+    public function testUploadedFileIsNotWrittenOverAnExistingFileThatMustBeKept(string $generatedName, ?string $expectedStoredName): void
+    {
+        $uploadDir = $this->projectDir.'/public/uploads/files/';
+        mkdir($uploadDir.'docs');
+        file_put_contents($uploadDir.'pricing.txt', 'existing');
+        file_put_contents($uploadDir.'docs/pricing.txt', 'existing');
+        $form = $this->factory->create(FileUploadType::class, null, [
+            'upload_dir' => 'public/uploads/files',
+            'upload_filename' => static fn (UploadedFile $file): string => $generatedName,
+            'replaced_file_behavior' => ReplacedFileBehavior::KEEP_OR_FAIL,
+        ]);
+
+        $filePath = $this->externalDir.'/pricing.txt';
+        file_put_contents($filePath, 'new');
+        $file = new UploadedFile($filePath, 'pricing.txt', null, null, true);
+        $form->submit(['file' => $file]);
+
+        $this->assertSame(null !== $expectedStoredName, $form->isSynchronized());
+        $this->assertSame($expectedStoredName, $form->getData());
+
+        if (null !== $expectedStoredName) {
+            $form->getConfig()->getOption('upload_new')($file, $uploadDir, $form->getData());
+            $this->assertStringEqualsFile($uploadDir.$expectedStoredName, 'new');
+        }
+
+        $this->assertStringEqualsFile($uploadDir.'pricing.txt', 'existing');
+        $this->assertStringEqualsFile($uploadDir.'docs/pricing.txt', 'existing');
+    }
+
+    public static function provideGeneratedNamesOfExistingFiles(): iterable
+    {
+        yield 'existing file' => ['docs/pricing.txt', null];
+        yield 'existing file, backslash as separator' => ['docs\\pricing.txt', null];
+        yield 'existing file, backslash before the separator' => ['docs\\/pricing.txt', null];
+        yield 'existing file, trailing slash' => ['docs/pricing.txt/', null];
+        yield 'existing file, trailing backslash' => ['docs/pricing.txt\\', null];
+        yield 'new file in a subdirectory' => ['other/pricing.txt', 'other/pricing.txt'];
+        yield 'new file in a subdirectory, backslash as separator' => ['other\\pricing.txt', 'other/pricing.txt'];
     }
 
     #[DataProvider('provideParentValidationGroups')]

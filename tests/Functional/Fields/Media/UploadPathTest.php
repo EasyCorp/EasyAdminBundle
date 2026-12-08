@@ -219,6 +219,27 @@ class UploadPathTest extends AbstractFieldFunctionalTestCase
         static::assertStringEqualsFile($uploadDir.$expectedPath, 'Existing file');
     }
 
+    public function testBackslashInTheGeneratedNameCannotOverwriteAnExistingFile(): void
+    {
+        [$sourcePath, $hash] = $this->createSourceFile('notes.txt');
+        $uploadDir = $this->projectDir.'/'.EntityPropertyDirectoryUploadCrudController::UPLOAD_DIR;
+        $existingPath = 'directory1/'.$hash.'.txt';
+        (new Filesystem())->dumpFile($uploadDir.$existingPath, 'Existing file');
+        // the file is written with File::move(), which considers the backslash a directory
+        // separator on all platforms, so the name must be checked and stored in the same way
+        $entity = $this->createFieldTestEntity(['textField' => 'directory1\\']);
+
+        $form = $this->getForm(EntityPropertyDirectoryUploadCrudController::class, Action::EDIT, $entity->getId());
+        $form[$this->getFileInputName('fileField')]->upload($sourcePath);
+        $this->client->submit($form);
+
+        static::assertResponseRedirects();
+        static::assertStringEqualsFile($uploadDir.$existingPath, 'Existing file');
+        $renamedPath = 'directory1/'.$hash.'_1.txt';
+        static::assertSame($renamedPath, $this->findEntityById($entity->getId())->getFileField());
+        static::assertFileExists($uploadDir.$renamedPath);
+    }
+
     public function testDefaultNamePatternKeepsUnusualClientFileNames(): void
     {
         [$sourcePath] = $this->createSourceFile('...txt');

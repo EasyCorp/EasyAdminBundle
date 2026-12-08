@@ -146,6 +146,10 @@ class StringToFileTransformer implements DataTransformerInterface
 
     private static function getSafeStoredPath(string $path): string
     {
+        // File::move() and Flysystem consider "\" a directory separator on all platforms, but
+        // file_exists() doesn't on non-Windows systems, so the checked and written paths would differ
+        $path = preg_replace('#/{2,}#', '/', str_replace('\\', '/', $path));
+
         if (self::isUnsafeStoredPath($path)) {
             throw new TransformationFailedException(sprintf('The name "%s" generated for the uploaded file is not a relative path inside the upload directory.', $path));
         }

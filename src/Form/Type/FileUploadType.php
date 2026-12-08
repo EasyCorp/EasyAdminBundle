@@ -233,6 +233,9 @@ class FileUploadType extends AbstractType implements DataMapperInterface
         //   * no Windows drive letters
         //   * no null bytes
         //
+        // "\" is always considered a directory separator and the name is stored with "/",
+        // so upload_validate and upload_new receive the same path on all platforms.
+        //
         // values that violate this contract are rejected on upload with a form
         // error, before the file is written (see StringToFileTransformer::doReverseTransform),
         // and on read, where the form behaves as if no file were stored (see

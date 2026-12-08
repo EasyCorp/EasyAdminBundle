@@ -136,7 +136,8 @@ substitution described above, so you can combine both mechanisms (as in the
 The final file name must be a relative path inside the upload directory.
 Otherwise (e.g. if it's an absolute path, it contains a ``..`` part or it
 doesn't end with a file name), the file is not uploaded and the form shows a
-validation error.
+validation error. Backslashes are always considered directory separators, so
+they are replaced by ``/`` in the stored file name.
 
 ``isDeletable``
 ~~~~~~~~~~~~~~~

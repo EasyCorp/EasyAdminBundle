@@ -76,6 +76,7 @@ class StringToFileTransformerTest extends TestCase
         yield 'subdirectory' => ['subdir/'];
         yield 'subdirectory itself' => ['subdir/.'];
         yield 'backslash subdirectory itself' => ['subdir\\.'];
+        yield 'trailing backslash' => ['subdir\\normal.txt\\'];
     }
 
     #[DataProvider('emptyValueProvider')]
@@ -210,6 +211,38 @@ class StringToFileTransformerTest extends TestCase
         );
 
         self::assertSame('2026/11/...txt', $transformer->reverseTransform($this->createUploadedFile()));
+    }
+
+    public function testReverseTransformUsesSlashesAsDirectorySeparators(): void
+    {
+        // File::move() and Flysystem consider the backslash a directory separator on all platforms,
+        // so the validator must receive the path where the file will be written
+        $receivedByValidate = null;
+        $transformer = new StringToFileTransformer(
+            $this->uploadDir,
+            static fn (UploadedFile $file): string => 'subdir\\normal.txt',
+            static function (string $filename) use (&$receivedByValidate): string {
+                $receivedByValidate = $filename;
+
+                return \dirname($filename).'\\renamed.txt';
+            },
+            false,
+        );
+
+        self::assertSame('subdir/renamed.txt', $transformer->reverseTransform($this->createUploadedFile()));
+        self::assertSame($this->uploadDir.'subdir/normal.txt', $receivedByValidate);
+    }
+
+    public function testReverseTransformCollapsesRepeatedDirectorySeparators(): void
+    {
+        $transformer = new StringToFileTransformer(
+            $this->uploadDir,
+            static fn (UploadedFile $file): string => 'subdir\\/normal.txt',
+            static fn (string $filename): string => $filename,
+            false,
+        );
+
+        self::assertSame('subdir/normal.txt', $transformer->reverseTransform($this->createUploadedFile()));
     }
 
     private function createUploadedFile(): UploadedFile

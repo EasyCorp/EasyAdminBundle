@@ -71,6 +71,11 @@ class StringToFileTransformerTest extends TestCase
         yield 'backslash parent traversal' => ['sub\\..\\..\\etc'];
         yield 'null byte' => ["file\0.txt"];
         yield 'leading backslash' => ['\\etc\\passwd'];
+        yield 'upload dir itself' => ['.'];
+        yield 'upload dir itself with trailing slash' => ['./'];
+        yield 'subdirectory' => ['subdir/'];
+        yield 'subdirectory itself' => ['subdir/.'];
+        yield 'backslash subdirectory itself' => ['subdir\\.'];
     }
 
     #[DataProvider('emptyValueProvider')]

@@ -228,6 +228,7 @@ class FileUploadType extends AbstractType implements DataMapperInterface
 
         // the return value MUST be a safe relative path:
         //   * no ".." segments
+        //   * a file name as the last segment (not empty, not ".")
         //   * no leading "/" or "\"
         //   * no Windows drive letters
         //   * no null bytes

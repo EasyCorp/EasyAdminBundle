@@ -126,8 +126,16 @@ class StringToFileTransformer implements DataTransformerInterface
             return true;
         }
 
+        $segments = explode('/', $normalized);
+
+        // reject paths that don't end with a file name (e.g. `.`, `subdir/` or `subdir/.`):
+        // storages resolve them to the upload dir itself or to one of its subdirectories
+        if (\in_array(end($segments), ['', '.'], true)) {
+            return true;
+        }
+
         // reject any `..` segment anywhere in the path
-        foreach (explode('/', $normalized) as $segment) {
+        foreach ($segments as $segment) {
             if ('..' === $segment) {
                 return true;
             }

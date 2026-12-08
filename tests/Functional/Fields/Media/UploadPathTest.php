@@ -6,6 +6,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\AbstractFieldFunctionalTestCase;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\Upload\DatedDirectoryUploadCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\Upload\EntityPropertyDirectoryUploadCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\Upload\FlysystemDefaultNamePatternUploadCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\Upload\FlysystemNameAsDirectoryUploadCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\Upload\NameAsDirectoryUploadCrudController;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -161,6 +162,26 @@ class UploadPathTest extends AbstractFieldFunctionalTestCase
         $this->client->submit($form);
 
         static::assertFileDoesNotExist($this->flysystemRoot.'/'.$hash.'.txt');
+        static::assertResponseStatusCodeSame(422);
+        static::assertSelectorExists('.invalid-feedback');
+        $this->entityManager->clear();
+        static::assertCount(0, $this->fieldTestEntities->findAll());
+    }
+
+    // contents without known extension, so the default pattern '[name].[extension]' generates '.',
+    // which Flysystem resolves to the path of the upload dir itself
+    #[TestWith(['fileField', '.php', '<?php echo 1;'])]
+    #[TestWith(['imageField', '.bpg', "BPG\xFB"])]
+    public function testDefaultNamePatternCannotStoreTheUploadAsTheFlysystemUploadDir(string $property, string $clientFileName, string $contents): void
+    {
+        $sourcePath = $this->sourceDir.'/'.$clientFileName;
+        file_put_contents($sourcePath, $contents);
+
+        $form = $this->getForm(FlysystemDefaultNamePatternUploadCrudController::class, Action::NEW);
+        $form[$this->getFileInputName($property)]->upload($sourcePath);
+        $this->client->submit($form);
+
+        static::assertFileDoesNotExist($this->flysystemRoot.'/'.rtrim(FlysystemDefaultNamePatternUploadCrudController::UPLOAD_DIR, '/'));
         static::assertResponseStatusCodeSame(422);
         static::assertSelectorExists('.invalid-feedback');
         $this->entityManager->clear();

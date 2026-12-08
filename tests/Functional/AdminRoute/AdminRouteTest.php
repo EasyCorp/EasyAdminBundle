@@ -80,6 +80,43 @@ class AdminRouteTest extends WebTestCase
         $this->assertResponseStatusCodeSame(404);
     }
 
+    public function testMappedParametersDefinedInTheRoutePathAreKept(): void
+    {
+        if (Kernel::VERSION_ID < 70100) {
+            $this->markTestSkipped('Mapped route parameters require Symfony 7.1 or higher.');
+        }
+
+        $client = static::createClient();
+        $routes = $client->getContainer()->get('router')->getRouteCollection();
+
+        // the mapped parameter tells Symfony which entity property must be used to load the entity
+        $entityRoute = $routes->get('admin_inline_options_entity');
+        $this->assertNotNull($entityRoute);
+        $this->assertSame('/admin/inline-options/entity/{name}', $entityRoute->getPath());
+        $this->assertSame(['name' => 'entity'], $entityRoute->getDefault('_route_mapping'));
+    }
+
+    public function testRequirementsAndDefaultsDefinedInTheRoutePathAreKept(): void
+    {
+        $client = static::createClient();
+        $routes = $client->getContainer()->get('router')->getRouteCollection();
+
+        // the options of the attribute are added to the inline ones
+        $reportRoute = $routes->get('admin_inline_options_report');
+        $this->assertNotNull($reportRoute);
+        $this->assertSame('\d+', $reportRoute->getRequirement('page'));
+        $this->assertSame('csv|xlsx', $reportRoute->getRequirement('format'));
+        $this->assertSame('1', $reportRoute->getDefault('page'));
+        $this->assertSame('reports', $reportRoute->getDefault('section'));
+
+        $client->request('GET', '/admin/inline-options/report/csv');
+        $this->assertResponseIsSuccessful();
+        $this->assertSame('Report: csv 1', $client->getResponse()->getContent());
+
+        $client->request('GET', '/admin/inline-options/report/csv/invalid');
+        $this->assertResponseStatusCodeSame(404);
+    }
+
     public function testInvokableControllerRoute(): void
     {
         $client = static::createClient();

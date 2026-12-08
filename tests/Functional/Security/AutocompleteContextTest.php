@@ -148,6 +148,21 @@ class AutocompleteContextTest extends AbstractCrudTestCase
             'originatingPage' => 'NEW',
         ]];
 
+        yield 'fields of a page that the user cannot access' => ['user', SecuredDashboardController::class, ProtectedUserCrudController::class, [
+            EA::CRUD_CONTROLLER_FQCN => RestrictedFormBlogPostCrudController::class,
+            'propertyName' => 'author',
+            'originatingPage' => 'index',
+            'crudControllerPageName' => 'new',
+        ]];
+
+        yield 'fields of a custom page name that is not signed' => ['user', SecuredDashboardController::class, ProtectedUserCrudController::class, [
+            EA::CRUD_CONTROLLER_FQCN => RestrictedFormBlogPostCrudController::class,
+            'propertyName' => 'author',
+            'originatingPage' => 'index',
+            'crudControllerPageName' => 'custom_page_name',
+            'signature' => 'invalid',
+        ]];
+
         yield 'CRUD controller that is not available in the current dashboard' => ['admin', GuestDashboardController::class, GuestUserCrudController::class, [
             EA::CRUD_CONTROLLER_FQCN => RestrictedFormBlogPostCrudController::class,
             'propertyName' => 'author',
@@ -245,6 +260,22 @@ class AutocompleteContextTest extends AbstractCrudTestCase
             ['<em>Category &lt;1&gt;</em>'],
             $this->requestAutocompleteResults('admin', $this->getAutocompleteUrl($crawler, 'BlogPost[publisher][favoriteCategory][autocomplete]')),
         );
+    }
+
+    public function testSignatureOfEmbeddedFormIsNotValidForAnotherContext(): void
+    {
+        CategoryFactory::createOne(['name' => 'Category <1>']);
+
+        $crawler = $this->request('admin', $this->generateNewFormUrl(controllerFqcn: EmbeddedAuthorBlogPostCrudController::class));
+        $autocompleteUrl = $this->getAutocompleteUrl($crawler, 'BlogPost[publisher][favoriteCategory][autocomplete]');
+        static::assertStringContainsString('autocompleteContext%5BcrudControllerPageName%5D=new_user_inside_a_blog_post', $autocompleteUrl);
+        static::assertStringContainsString('autocompleteContext%5Bsignature%5D=', $autocompleteUrl);
+
+        $this->request('admin', str_replace('%5BcrudControllerPageName%5D=new_user_inside_a_blog_post', '%5BcrudControllerPageName%5D=edit', $autocompleteUrl));
+        static::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+
+        $this->request('admin', str_replace('%5BoriginatingPage%5D=new', '%5BoriginatingPage%5D=edit', $autocompleteUrl));
+        static::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
     }
 
     public function testWidgetOfCollectionEntryAppliesTheOptionsOfTheEntryField(): void

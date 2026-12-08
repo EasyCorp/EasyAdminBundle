@@ -61,6 +61,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Provider\FieldProvider;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminRouteGenerator;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGeneratorInterface;
+use EasyCorp\Bundle\EasyAdminBundle\Security\AutocompleteContextSigner;
 use EasyCorp\Bundle\EasyAdminBundle\Security\CrudPermissionChecker;
 use EasyCorp\Bundle\EasyAdminBundle\Security\Permission;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -132,6 +133,7 @@ abstract class AbstractCrudController extends AbstractController implements Crud
             AdminContextProviderInterface::class => '?'.AdminContextProviderInterface::class,
             AdminRouteGeneratorInterface::class => '?'.AdminRouteGenerator::class,
             AdminUrlGeneratorInterface::class => '?'.AdminUrlGeneratorInterface::class,
+            AutocompleteContextSigner::class => '?'.AutocompleteContextSigner::class,
             ControllerFactory::class => '?'.ControllerFactory::class,
             CrudPermissionChecker::class => '?'.CrudPermissionChecker::class,
             CrudPermissionCheckerInterface::class => '?'.CrudPermissionCheckerInterface::class,
@@ -637,8 +639,16 @@ abstract class AbstractCrudController extends AbstractController implements Crud
         $propertyName = $autocompleteContext['propertyName'];
         $crudControllerPageName = $autocompleteContext[AssociationConfigurator::AUTOCOMPLETE_CONTEXT_PAGE_NAME] ?? $originatingPage;
         $originatingEntityId = $autocompleteContext[EA::ENTITY_ID] ?? null;
-        if (!\is_string($originatingPage) || !\is_string($propertyName) || !\is_string($crudControllerPageName) || (null !== $originatingEntityId && !\is_string($originatingEntityId))) {
+        $signature = $autocompleteContext[AssociationConfigurator::AUTOCOMPLETE_CONTEXT_SIGNATURE] ?? '';
+        if (!\is_string($originatingPage) || !\is_string($propertyName) || !\is_string($crudControllerPageName) || !\is_string($signature) || (null !== $originatingEntityId && !\is_string($originatingEntityId))) {
             throw new BadRequestHttpException('Invalid autocomplete context: its values must be strings.');
+        }
+
+        // custom page names of embedded CRUD forms have no permission to check, so a page name
+        // other than the checked one is only accepted when EasyAdmin signed it
+        if ($crudControllerPageName !== $originatingPage
+            && !$this->container->get(AutocompleteContextSigner::class)->isValid($signature, $crudControllerFqcn, $propertyName, $originatingPage, $crudControllerPageName)) {
+            throw new ForbiddenActionException($context);
         }
 
         // the autocomplete context comes from the query string, so the options of the field that it

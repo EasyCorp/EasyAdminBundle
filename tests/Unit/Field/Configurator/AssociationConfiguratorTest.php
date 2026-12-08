@@ -15,6 +15,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\Configurator\AssociationConfigurator;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Orm\EntityRepository;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGeneratorInterface;
+use EasyCorp\Bundle\EasyAdminBundle\Security\AutocompleteContextSigner;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\BlogPostCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\CategoryCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\BlogPost;
@@ -46,6 +47,7 @@ class AssociationConfiguratorTest extends AbstractFieldTestCase
             static::getContainer()->get(FieldFactory::class),
             static::getContainer()->get(CrudPermissionCheckerInterface::class),
             static::getContainer()->get(EntityRepository::class),
+            autocompleteContextSigner: new AutocompleteContextSigner(static::getContainer()->get('parameter_bag')),
         );
     }
 
@@ -228,6 +230,7 @@ class AssociationConfiguratorTest extends AbstractFieldTestCase
             static::getContainer()->get(FieldFactory::class),
             $permissionChecker,
             static::getContainer()->get(EntityRepository::class),
+            autocompleteContextSigner: new AutocompleteContextSigner(static::getContainer()->get('parameter_bag')),
         );
     }
 

@@ -26,6 +26,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Form\Type\CrudFormType;
 use EasyCorp\Bundle\EasyAdminBundle\Registry\CrudFormControllerFinder;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGeneratorInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Router\EntityIdReader;
+use EasyCorp\Bundle\EasyAdminBundle\Security\AutocompleteContextSigner;
 use EasyCorp\Bundle\EasyAdminBundle\Security\CrudPermissionChecker;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\PropertyAccess\Exception\UnexpectedTypeException;
@@ -48,6 +49,10 @@ final class AssociationConfigurator implements FieldConfiguratorInterface
      *           custom page name of an embedded CRUD form)
      */
     public const AUTOCOMPLETE_CONTEXT_PAGE_NAME = 'crudControllerPageName';
+    /**
+     * @internal the proof that the page name above was added by EasyAdmin and not by the user
+     */
+    public const AUTOCOMPLETE_CONTEXT_SIGNATURE = 'signature';
 
     /**
      * The embedded CRUD forms (controller FQCN and page name) whose fields are being configured.
@@ -66,7 +71,11 @@ final class AssociationConfigurator implements FieldConfiguratorInterface
         private readonly NestedAssociationResolverInterface $associationResolver,
         private readonly ?CrudPermissionChecker $entityPermissionChecker = null,
         private readonly ?CrudFormControllerFinder $crudFormControllerFinder = null,
+        private readonly ?AutocompleteContextSigner $autocompleteContextSigner = null,
     ) {
+        if (null === $autocompleteContextSigner) {
+            @trigger_deprecation('easycorp/easyadmin-bundle', '5.11.2', 'Not passing an instance of "%s" as the tenth argument of "%s::__construct()" is deprecated and it will be required in EasyAdmin 6.0.', AutocompleteContextSigner::class, self::class);
+        }
     }
 
     public function supports(FieldDto $field, EntityDto $entityDto): bool
@@ -312,7 +321,18 @@ final class AssociationConfigurator implements FieldConfiguratorInterface
     {
         $embeddedCrudFormContext = $field->getCustomOption(self::OPTION_EMBEDDED_CRUD_FORM_AUTOCOMPLETE_CONTEXT);
         if (\is_array($embeddedCrudFormContext)) {
-            return ['propertyName' => $rootPropertyName] + $embeddedCrudFormContext;
+            $autocompleteContext = ['propertyName' => $rootPropertyName] + $embeddedCrudFormContext;
+
+            if (isset($autocompleteContext[self::AUTOCOMPLETE_CONTEXT_PAGE_NAME]) && null !== $this->autocompleteContextSigner) {
+                $autocompleteContext[self::AUTOCOMPLETE_CONTEXT_SIGNATURE] = $this->autocompleteContextSigner->sign(
+                    $autocompleteContext[EA::CRUD_CONTROLLER_FQCN],
+                    $rootPropertyName,
+                    $autocompleteContext['originatingPage'],
+                    $autocompleteContext[self::AUTOCOMPLETE_CONTEXT_PAGE_NAME],
+                );
+            }
+
+            return $autocompleteContext;
         }
 
         $autocompleteContext = [

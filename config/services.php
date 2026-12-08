@@ -104,6 +104,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Router\AdminRouteLoader;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGeneratorInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Security\AuthorizationChecker;
+use EasyCorp\Bundle\EasyAdminBundle\Security\AutocompleteContextSigner;
 use EasyCorp\Bundle\EasyAdminBundle\Security\CrudPermissionChecker;
 use EasyCorp\Bundle\EasyAdminBundle\Security\SecurityVoter;
 use EasyCorp\Bundle\EasyAdminBundle\Translation\EntityTranslationIdGenerator;
@@ -425,6 +426,9 @@ return static function (ContainerConfigurator $container) {
             ->tag('kernel.reset', ['method' => 'reset'])
         ->alias(CrudPermissionCheckerInterface::class, CrudPermissionChecker::class)
 
+        ->set(AutocompleteContextSigner::class)
+            ->arg(0, service('parameter_bag'))
+
         ->set(CrudFormType::class)
             ->arg(0, service('form.type_guesser.doctrine'))
             ->tag('form.type', ['alias' => 'ea_crud'])
@@ -445,6 +449,7 @@ return static function (ContainerConfigurator $container) {
             ->arg(6, service(EntityRepository::class))
             ->arg(7, service(CrudPermissionChecker::class))
             ->arg(8, service(CrudFormControllerFinder::class))
+            ->arg(9, service(AutocompleteContextSigner::class))
 
         ->set(AvatarConfigurator::class)
 

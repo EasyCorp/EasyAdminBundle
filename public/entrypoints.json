@@ -2,10 +2,10 @@
   "entrypoints": {
     "app": {
       "css": [
-        "/app.a47da21c.css"
+        "/app.593a354b.css"
       ],
       "js": [
-        "/app.0b222536.js"
+        "/app.d7ee191f.js"
       ]
     },
     "form": {
@@ -25,7 +25,7 @@
     },
     "field-boolean": {
       "js": [
-        "/field-boolean.fff5e0d0.js"
+        "/field-boolean.283fb663.js"
       ]
     },
     "field-code-editor": {

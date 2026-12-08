@@ -54,6 +54,21 @@ class BatchDeleteTest extends AbstractCrudTestCase
         self::assertCount(2, $crawler->filter('.form-batch-checkbox'), 'Each row should have its own checkbox');
     }
 
+    public function testBatchActionCheckboxIdsUseTheEntityId(): void
+    {
+        $categories = CategoryFactory::createMany(2);
+
+        $crawler = $this->client->request('GET', $this->generateIndexUrl());
+        self::assertResponseIsSuccessful();
+
+        // the ids can't depend on the position of the row, because they would repeat when
+        // the rows of another page are added to the table with JavaScript
+        foreach ($categories as $category) {
+            $checkbox = $crawler->filter(sprintf('.form-batch-checkbox[value="%d"]', $category->getId()));
+            self::assertSame(sprintf('form-batch-checkbox-row-%d', $category->getId()), $checkbox->attr('id'));
+        }
+    }
+
     public function testBatchDeleteActionButtonExists(): void
     {
         $crawler = $this->client->request('GET', $this->generateIndexUrl());

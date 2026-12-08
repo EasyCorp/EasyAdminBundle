@@ -1,18 +1,22 @@
-document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('.field-boolean .ea-switch input[type="checkbox"]').forEach((toggleField) => {
-        new ToggleSwitch(toggleField);
-    });
-});
+const toggleFieldSelector = '.field-boolean .ea-switch input[type="checkbox"]';
 
-class ToggleSwitch {
-    constructor(field) {
-        this.field = field;
-        this.field.addEventListener('change', this.#updateFieldValue.bind(this));
-    }
+const disableField = (field) => {
+    field.checked = !field.checked;
+    field.disabled = true;
+    field.closest('.ea-switch').classList.add('ea-switch-disabled');
+};
 
-    #updateFieldValue() {
-        const newValue = this.field.checked;
-        const toggleUrl = `${this.field.getAttribute('data-toggle-url')}&newValue=${newValue.toString()}`;
+// the listener is delegated to also handle the switches of the rows added to the page after it loads;
+// it uses the capture phase because the 'change' events dispatched from scripts don't bubble by default
+document.addEventListener(
+    'change',
+    (event) => {
+        const field = event.target.closest(toggleFieldSelector);
+        if (null === field) {
+            return;
+        }
+
+        const toggleUrl = `${field.getAttribute('data-toggle-url')}&newValue=${field.checked.toString()}`;
 
         fetch(toggleUrl, {
             method: 'PATCH',
@@ -21,17 +25,12 @@ class ToggleSwitch {
         })
             .then((response) => {
                 if (!response.ok) {
-                    this.#disableField();
+                    disableField(field);
                 }
 
                 return response.text();
             })
-            .catch(() => this.#disableField());
-    }
-
-    #disableField() {
-        this.field.checked = !this.field.checked;
-        this.field.disabled = true;
-        this.field.closest('.ea-switch').classList.add('ea-switch-disabled');
-    }
-}
+            .catch(() => disableField(field));
+    },
+    true
+);

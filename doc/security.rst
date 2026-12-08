@@ -196,6 +196,13 @@ To require the same permission no matter which action runs the method, set that
 permission on all those actions, or add the ``#[IsGranted]`` attribute to the
 controller method.
 
+The URLs of the built-in actions (``index``, ``detail``, ``edit``, ``new``
+and ``delete``) are checked against the permission of the built-in action,
+even when a custom action with another name links to them (e.g.
+``Action::new('viewProfile')->linkToCrudAction(Action::DETAIL)``). To
+restrict those pages, also set the permission of the built-in action
+(``->setPermission(Action::DETAIL, 'ROLE_ADMIN')``).
+
 .. caution::
 
     Permissions only hide the buttons of the actions that use ``linkToUrl()``,

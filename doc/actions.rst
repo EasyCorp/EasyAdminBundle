@@ -324,6 +324,9 @@ Disabling an action means that it's not displayed in the interface and the user
 can't run the action even if they modify the URL. If they try to do that, they
 will see a "Forbidden Action" exception. This applies both to built-in actions
 and to :ref:`custom actions <actions-custom>` that use ``linkToCrudAction()``.
+Disabling a custom action that links to a built-in action (e.g.
+``linkToCrudAction(Action::DETAIL)``) doesn't close that page: disable the
+built-in action instead.
 
 Actions are disabled globally, so you cannot disable them per page::
 

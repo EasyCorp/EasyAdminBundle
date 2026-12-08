@@ -227,8 +227,8 @@ final class AssetsDto
         $this->repriseAssets = array_merge($this->repriseAssets, $assetsDto->getRepriseAssets());
         $this->cssAssets = array_merge($this->cssAssets, $assetsDto->getCssAssets());
         $this->jsAssets = array_merge($this->jsAssets, $assetsDto->getJsAssets());
-        $this->headContents = array_merge($this->headContents, $assetsDto->getHeadContents());
-        $this->bodyContents = array_merge($this->bodyContents, $assetsDto->getBodyContents());
+        $this->headContents = array_values(array_unique(array_merge($this->headContents, $assetsDto->getHeadContents())));
+        $this->bodyContents = array_values(array_unique(array_merge($this->bodyContents, $assetsDto->getBodyContents())));
 
         return $this;
     }

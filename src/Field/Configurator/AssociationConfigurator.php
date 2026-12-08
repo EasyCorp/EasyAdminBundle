@@ -14,6 +14,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Field\FieldConfiguratorInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Orm\NestedAssociationResolverInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Security\CrudPermissionCheckerInterface;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\AssetsDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\FieldDto;
 use EasyCorp\Bundle\EasyAdminBundle\Factory\ControllerFactory;
@@ -89,6 +90,44 @@ final class AssociationConfigurator implements FieldConfiguratorInterface
     }
 
     /**
+     * The page only loads the assets of its own fields, so a field that nests CRUD forms
+     * must also carry the assets of the fields of those forms.
+     *
+     * @internal
+     */
+    public static function addAssetsOfNestedCrudForms(FieldDto $field, EntityDto $entityDto, AdminContext $context, EntityDto ...$nestedEntityDtos): void
+    {
+        // fields are also configured on pages that don't render the form, which must not load its assets
+        $pageName = $context->getCrud()->getCurrentPage();
+        if (!\in_array($pageName, [Crud::PAGE_EDIT, Crud::PAGE_NEW], true)) {
+            return;
+        }
+
+        // CrudFormType removes the field when the entity permission of the nested forms denies its value,
+        // which is only known here for the fields of the outer form (nested fields are configured without an entity)
+        $isEntityGranted = $field->getCustomOption(CrudFormType::FIELD_OPTION_IS_ENTITY_GRANTED);
+        if (null !== $isEntityGranted && null !== $entityDto->getInstance() && !$isEntityGranted($field->getValue())) {
+            return;
+        }
+
+        $nestedAssets = new AssetsDto();
+        foreach ($nestedEntityDtos as $nestedEntityDto) {
+            foreach ($nestedEntityDto->getFields() ?? [] as $nestedField) {
+                // filtered before merging because the forms that edit and create an entity
+                // can limit the same asset to different pages and the last one would win
+                $nestedAssets->mergeWith($nestedField->getAssets()->loadedOn($pageName));
+            }
+        }
+
+        // the own assets of the field are merged twice: before the nested ones to keep their order and
+        // after them to keep their configuration when a nested field adds them too (only the ones that
+        // this page loads; otherwise they would replace nested assets that the page needs)
+        $fieldAssets = $field->getAssets();
+        $ownAssets = $fieldAssets->loadedOn($pageName);
+        $fieldAssets->mergeWith($nestedAssets)->mergeWith($ownAssets);
+    }
+
+    /**
      * @internal
      */
     public static function setEmbeddedCrudFormAutocompleteContext(FieldCollection $fields, string $crudControllerFqcn, string $crudPageName, string $crudControllerPageName): void
@@ -138,14 +177,15 @@ final class AssociationConfigurator implements FieldConfiguratorInterface
                 );
             }
 
+            $this->applyEntityPermission($field, $context, $targetCrudControllerFqcn);
             $this->configureCrudForm(
                 $field,
                 $entityDto,
+                $context,
                 $propertyName,
                 $entityDto->getClassMetadata()->getAssociationTargetClass($propertyName),
                 $targetCrudControllerFqcn,
             );
-            $this->applyEntityPermission($field, $context, $targetCrudControllerFqcn);
 
             return;
         }
@@ -416,7 +456,7 @@ final class AssociationConfigurator implements FieldConfiguratorInterface
      * @param class-string $targetEntityFqcn
      * @param class-string $targetCrudControllerFqcn
      */
-    private function configureCrudForm(FieldDto $field, EntityDto $entityDto, string $propertyName, string $targetEntityFqcn, string $targetCrudControllerFqcn): void
+    private function configureCrudForm(FieldDto $field, EntityDto $entityDto, AdminContext $context, string $propertyName, string $targetEntityFqcn, string $targetCrudControllerFqcn): void
     {
         $field->setFormType(CrudFormType::class);
         $propertyAccessor = new PropertyAccessor();
@@ -439,20 +479,8 @@ final class AssociationConfigurator implements FieldConfiguratorInterface
             $crudPageName = Crud::PAGE_EDIT;
         }
 
-        $embeddedEntityDto = $this->createEntityDto($targetEntityFqcn, $targetCrudControllerFqcn, $targetCrudControllerAction, $targetCrudControllerPageName, $crudPageName);
-        $field->setFormTypeOption('entityDto', $embeddedEntityDto);
-
-        // The assets declared by the embedded controller's fields (e.g. TextEditorField,
-        // FileField, a nested CollectionField...) live on the embedded EntityDto, not on
-        // the parent AssociationField. Propagate them up so that
-        // AbstractCrudController::getFieldAssets(), which only walks top-level fields,
-        // picks them up and outputs the required CSS/JS on the form page that hosts the
-        // embedded CRUD form. See #6127.
-        $assets = $field->getAssets();
-        foreach ($embeddedEntityDto->getFields() ?? [] as $embeddedField) {
-            $assets = $assets->mergeWith($embeddedField->getAssets());
-        }
-        $field->setAssets($assets);
+        $nestedEntityDtos = [$this->createEntityDto($targetEntityFqcn, $targetCrudControllerFqcn, $targetCrudControllerAction, $targetCrudControllerPageName, $crudPageName)];
+        $field->setFormTypeOption('entityDto', $nestedEntityDtos[0]);
 
         // the fields of nested CRUD forms (e.g. collection entries or other embedded forms) are configured
         // without the entity that they edit, so it's not possible to know here if the associated entity exists;
@@ -468,7 +496,10 @@ final class AssociationConfigurator implements FieldConfiguratorInterface
                 : $this->createEntityDto($targetEntityFqcn, $targetCrudControllerFqcn, Action::EDIT, $editPageName, Crud::PAGE_EDIT);
 
             $field->setFormTypeOption('editEntityDto', $editEntityDto);
+            $nestedEntityDtos[] = $editEntityDto;
         }
+
+        self::addAssetsOfNestedCrudForms($field, $entityDto, $context, ...$nestedEntityDtos);
     }
 
     /**

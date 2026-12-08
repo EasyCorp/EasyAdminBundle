@@ -16,6 +16,8 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Security\Ac
  */
 class RestrictedCategoryCrudController extends AbstractCrudController
 {
+    public const BODY_CONTENT = '<template data-test-body-content="restricted-category"></template>';
+
     public static function getEntityFqcn(): string
     {
         return Category::class;
@@ -28,7 +30,8 @@ class RestrictedCategoryCrudController extends AbstractCrudController
 
     public function configureFields(string $pageName): iterable
     {
-        yield TextField::new('name');
+        yield TextField::new('name')
+            ->addHtmlContentsToBody(self::BODY_CONTENT);
         yield TextField::new('slug');
     }
 }

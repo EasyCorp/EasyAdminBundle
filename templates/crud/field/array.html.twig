@@ -2,9 +2,11 @@
     field: '\\EasyCorp\\Bundle\\EasyAdminBundle\\Dto\\FieldDto',
     entity: '\\EasyCorp\\Bundle\\EasyAdminBundle\\Dto\\EntityDto',
 } %}
-{% if ea().crud.currentAction == 'detail' %}
+{# field configurators and formatValue() can replace the items with any other value
+   (e.g. a string), so the formatted value must be displayed instead of the stored value #}
+{% if ea().crud.currentAction == 'detail' and field.formattedValue is iterable %}
     <ul>
-        {% for item in field.value %}
+        {% for item in field.formattedValue %}
             <li>{{ item }}</li>
         {% endfor %}
     </ul>

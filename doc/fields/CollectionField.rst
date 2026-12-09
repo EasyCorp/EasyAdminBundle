@@ -116,6 +116,10 @@ option if you prefer to not allow that::
 
     yield CollectionField::new('...')->allowDelete(false);
 
+Items added in the browser can still be removed until they are saved. This
+allows you to undo adding an item by mistake or to discard a new item that
+doesn't pass validation.
+
 ``renderExpanded``
 ~~~~~~~~~~~~~~~~~~
 

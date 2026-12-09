@@ -249,6 +249,7 @@ final class FieldFactory
         $newField->setDisplayedOn($fieldDto->getDisplayedOn());
         $newField->setValue($fieldDto->getValue());
         $newField->setFormattedValue($fieldDto->getFormattedValue());
+        $newField->setFormatValueCallable($fieldDto->getFormatValueCallable());
         $newField->setCssClass(trim($newField->getCssClass().' '.$fieldDto->getCssClass()));
         $newField->setColumns($fieldDto->getColumns());
         $newField->setTranslationParameters($fieldDto->getTranslationParameters());

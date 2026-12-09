@@ -174,6 +174,18 @@ class FieldFactoryTest extends KernelTestCase
         yield [BlogPost::class, 'categories', Field\AssociationField::class];
     }
 
+    public function testGenericFieldsKeepTheFormatValueCallable(): void
+    {
+        $callable = static fn (mixed $value): string => 'Formatted';
+        $fieldCollection = new FieldCollection([Field\Field::new('name')->formatValue($callable)]);
+
+        $this->fieldFactory->processFields($this->categoryDto, $fieldCollection, Crud::PAGE_INDEX);
+
+        $fieldDto = $fieldCollection->getByProperty('name');
+        $this->assertSame(Field\TextField::class, $fieldDto?->getFieldFqcn());
+        $this->assertSame($callable, $fieldDto->getFormatValueCallable());
+    }
+
     /**
      * @param array<FieldInterface> $fields
      * @param array<string>         $expectedProperties

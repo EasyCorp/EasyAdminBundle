@@ -53,6 +53,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\Configurator\AssociationConfigurator;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\FileUploadType;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\FiltersFormType;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\Model\FileUploadState;
+use EasyCorp\Bundle\EasyAdminBundle\Form\Type\Model\FlysystemFile;
 use EasyCorp\Bundle\EasyAdminBundle\Orm\EntityRepository;
 use EasyCorp\Bundle\EasyAdminBundle\Orm\EntityUpdater;
 use EasyCorp\Bundle\EasyAdminBundle\Provider\AdminContextProvider;
@@ -65,6 +66,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Security\Permission;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -86,6 +88,16 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  */
 abstract class AbstractCrudController extends AbstractController implements CrudControllerInterface
 {
+    /**
+     * The file changes made by processUploadedFiles() while the "edit" and "new" actions
+     * save the entity: the files to delete after the entity is saved and the paths of the
+     * new files. It's null when processUploadedFiles() runs from anywhere else, and then
+     * files are deleted right away.
+     *
+     * @var array{deleted: list<array{callable, File|FlysystemFile}>, storedPaths: list<string>}|null
+     */
+    private ?array $pendingFileChanges = null;
+
     public function configureCrud(Crud $crud): Crud
     {
         return $crud;
@@ -296,13 +308,22 @@ abstract class AbstractCrudController extends AbstractController implements Crud
         $editForm = $this->createEditForm($context->getEntity(), $context->getCrud()->getEditFormOptions(), $context);
         $this->handleFormRequest($editForm, $context->getRequest());
         if ($editForm->isSubmitted() && $editForm->isValid()) {
-            $this->processUploadedFiles($editForm);
+            $this->pendingFileChanges = ['deleted' => [], 'storedPaths' => []];
+            try {
+                $this->processUploadedFiles($editForm);
 
-            $event = new BeforeEntityUpdatedEvent($entityInstance);
-            $this->container->get('event_dispatcher')->dispatch($event);
-            $entityInstance = $event->getEntityInstance();
+                $event = new BeforeEntityUpdatedEvent($entityInstance);
+                $this->container->get('event_dispatcher')->dispatch($event);
+                $entityInstance = $event->getEntityInstance();
 
-            $this->updateEntity($this->container->get('doctrine')->getManagerForClass($context->getEntity()->getFqcn()), $entityInstance);
+                $this->updateEntity($this->container->get('doctrine')->getManagerForClass($context->getEntity()->getFqcn()), $entityInstance);
+            } catch (\Throwable $exception) {
+                // the entity was not saved, so it still refers to the files that the form removed
+                $this->pendingFileChanges = null;
+
+                throw $exception;
+            }
+            $this->deleteFilesAfterSave();
 
             $event = new AfterEntityUpdatedEvent($entityInstance);
             $this->container->get('event_dispatcher')->dispatch($event);
@@ -367,13 +388,22 @@ abstract class AbstractCrudController extends AbstractController implements Crud
                 throw new \LogicException(sprintf('The "new" form of the "%s" entity has no data after submitting it. When "%s::createEntity()" returns null, define the "empty_data" option of the form (e.g. with "Crud::setFormOptions()") to create the entity using the submitted values.', $entityFqcn, static::class));
             }
 
-            $this->processUploadedFiles($newForm);
+            $this->pendingFileChanges = ['deleted' => [], 'storedPaths' => []];
+            try {
+                $this->processUploadedFiles($newForm);
 
-            $event = new BeforeEntityPersistedEvent($entityInstance);
-            $this->container->get('event_dispatcher')->dispatch($event);
-            $entityInstance = $event->getEntityInstance();
+                $event = new BeforeEntityPersistedEvent($entityInstance);
+                $this->container->get('event_dispatcher')->dispatch($event);
+                $entityInstance = $event->getEntityInstance();
 
-            $this->persistEntity($this->container->get('doctrine')->getManagerForClass($context->getEntity()->getFqcn()), $entityInstance);
+                $this->persistEntity($this->container->get('doctrine')->getManagerForClass($context->getEntity()->getFqcn()), $entityInstance);
+            } catch (\Throwable $exception) {
+                // the entity was not saved, so it still refers to the files that the form removed
+                $this->pendingFileChanges = null;
+
+                throw $exception;
+            }
+            $this->deleteFilesAfterSave();
 
             $event = new AfterEntityPersistedEvent($entityInstance);
             $this->container->get('event_dispatcher')->dispatch($event);
@@ -857,14 +887,14 @@ abstract class AbstractCrudController extends AbstractController implements Crud
             $replacedFileBehavior = $config->getOption('replaced_file_behavior');
 
             foreach ($state->getRemovedFiles() as $file) {
-                $uploadDelete($file);
+                $this->deleteFile($uploadDelete, $file);
             }
             $state->setCurrentFiles($state->getRemainingFiles());
 
             if ($state->hasCurrentFiles() && ($state->isDelete() || (!$state->isAddAllowed() && $state->hasUploadedFiles()))) {
                 if ($state->isDelete() || ReplacedFileBehavior::DELETE === $replacedFileBehavior) {
                     foreach ($state->getCurrentFiles() as $file) {
-                        $uploadDelete($file);
+                        $this->deleteFile($uploadDelete, $file);
                     }
                 }
                 $state->setCurrentFiles([]);
@@ -879,6 +909,10 @@ abstract class AbstractCrudController extends AbstractController implements Crud
             // a safe path into one that leaves the upload dir)
             foreach ($state->getUploadedFiles() as $index => $file) {
                 $uploadNew($file, $uploadDir, $filePaths[$index]);
+
+                if (null !== $this->pendingFileChanges) {
+                    $this->pendingFileChanges['storedPaths'][] = $uploadDir.$filePaths[$index];
+                }
             }
         }
     }
@@ -1014,5 +1048,34 @@ abstract class AbstractCrudController extends AbstractController implements Crud
         }
 
         return $this->container->get(CrudPermissionCheckerInterface::class)->isGranted($context, $crudControllerFqcn, $pageName, $entityDto);
+    }
+
+    /**
+     * In the "edit" and "new" actions, the files removed or replaced in the form are
+     * deleted only after the entity is saved, so they still exist if saving it fails.
+     */
+    private function deleteFile(callable $uploadDelete, File|FlysystemFile $file): void
+    {
+        if (null === $this->pendingFileChanges) {
+            $uploadDelete($file);
+
+            return;
+        }
+
+        $this->pendingFileChanges['deleted'][] = [$uploadDelete, $file];
+    }
+
+    private function deleteFilesAfterSave(): void
+    {
+        $fileChanges = $this->pendingFileChanges;
+        $this->pendingFileChanges = null;
+
+        foreach ($fileChanges['deleted'] ?? [] as [$uploadDelete, $file]) {
+            // a new file stored at the same path (e.g. with ReplacedFileBehavior::KEEP) replaced
+            // this file, so deleting it would delete the new file
+            if (!\in_array($file->getPathname(), $fileChanges['storedPaths'] ?? [], true)) {
+                $uploadDelete($file);
+            }
+        }
     }
 }

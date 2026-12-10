@@ -331,11 +331,63 @@ readonly class AdminRouterSubscriber implements EventSubscriberInterface
 
         // access_control rules can match on the attributes that RouterListener adds to the
         // request ('attributes' and 'route' options), so the target request needs the same
-        // ones; '_route' becomes the matched name, not the given one, which can be an alias
-        $newRequest->attributes->add($parameters);
-        $newRequest->attributes->set('_route_params', array_diff_key($parameters, ['_route' => true, '_controller' => true]));
+        // ones; '_route' becomes the matched name, not the given one, which can be an alias.
+        // The target controller gets them too: with mapped route parameters ('{id:post}'),
+        // its argument resolvers look for the mapped attribute ('post'), not the parameter
+        $attributes = self::applyRouteMapping($parameters);
+        $newRequest->attributes->add($attributes);
+        $newRequest->attributes->set('_route_params', array_diff_key($parameters, ['_route' => true, '_controller' => true, '_route_mapping' => true]));
 
-        return ['url' => $url, 'request' => $newRequest, 'parameters' => $parameters];
+        return ['url' => $url, 'request' => $newRequest, 'parameters' => $attributes];
+    }
+
+    /**
+     * Turns the parameters matched for a route with mapped parameters ('{id:post}',
+     * '{slug:post.slug}') into the request attributes, as RouterListener does on a
+     * direct request.
+     *
+     * @param array<string, mixed> $parameters
+     *
+     * @return array<string, mixed>
+     */
+    private static function applyRouteMapping(array $parameters): array
+    {
+        $mapping = $parameters['_route_mapping'] ?? null;
+        if (!\is_array($mapping) || [] === $mapping) {
+            return $parameters;
+        }
+
+        unset($parameters['_route_mapping']);
+        $mappedAttributes = [];
+        $attributes = [];
+
+        foreach ($parameters as $parameter => $value) {
+            if (!isset($mapping[$parameter])) {
+                $attribute = $parameter;
+            } elseif (\is_array($mapping[$parameter])) {
+                [$attribute, $parameter] = $mapping[$parameter];
+                $mappedAttributes[$attribute] = '';
+            } else {
+                $attribute = $mapping[$parameter];
+            }
+
+            if (!isset($mappedAttributes[$attribute])) {
+                $attributes[$attribute] = $value;
+                $mappedAttributes[$attribute] = $parameter;
+            } elseif ('' !== $mappedAttributes[$attribute]) {
+                $attributes[$attribute] = [
+                    $mappedAttributes[$attribute] => $attributes[$attribute],
+                    $parameter => $value,
+                ];
+                $mappedAttributes[$attribute] = '';
+            } else {
+                $attributes[$attribute][$parameter] = $value;
+            }
+        }
+
+        $attributes['_route_mapping'] = $mapping;
+
+        return $attributes;
     }
 
     /**

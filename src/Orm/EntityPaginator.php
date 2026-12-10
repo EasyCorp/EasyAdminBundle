@@ -47,10 +47,12 @@ final class EntityPaginator implements EntityPaginatorInterface
         $this->pageSize = $paginatorDto->getPageSize();
         $this->rangeSize = $paginatorDto->getRangeSize();
         $this->rangeEdgeSize = $paginatorDto->getRangeEdgeSize();
-        $this->currentPage = max(1, $paginatorDto->getPageNumber());
+        // the page number comes from the URL: limit it so that the offset, the result
+        // numbers and the previous/next page numbers always fit in an integer
+        $this->currentPage = max(1, min($paginatorDto->getPageNumber(), intdiv(\PHP_INT_MAX - 1, $this->pageSize)));
         $firstResult = ($this->currentPage - 1) * $this->pageSize;
-        $this->rangeFirstResultNumber = $this->pageSize * ($this->currentPage - 1) + 1;
-        $this->rangeLastResultNumber = $this->rangeFirstResultNumber + $this->pageSize - 1;
+        $this->rangeFirstResultNumber = $firstResult + 1;
+        $this->rangeLastResultNumber = $firstResult + $this->pageSize;
 
         $query = $queryBuilder
             ->setFirstResult($firstResult)

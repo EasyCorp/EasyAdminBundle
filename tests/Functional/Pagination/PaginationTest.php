@@ -7,6 +7,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\Pagination\CustomRangeSizeCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\Pagination\DefaultPaginationCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\Pagination\NoPaginationRangeCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\Pagination\SevenPerPageCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\Pagination\SmallPageSizeCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\CategoryFactory;
 use Symfony\Component\DomCrawler\Crawler;
@@ -249,6 +250,44 @@ class PaginationTest extends AbstractCrudTestCase
 
         // when an out of range page is requested, EasyAdmin uses the last valid page number
         $this->assertSelectorTextSame('.page-item.active .page-link', '2');
+    }
+
+    public function testHugePageParameterRedirectsToTheLastPage(): void
+    {
+        $this->createCategories(21);
+
+        // the first result number of this page doesn't fit in an integer
+        $url = $this->getCrudUrl(
+            'index',
+            options: ['page' => \PHP_INT_MAX]
+        );
+        $this->client->request('GET', $url);
+
+        $this->assertResponseIsSuccessful();
+
+        $this->assertSelectorTextSame('.page-item.active .page-link', '2');
+        $this->assertIndexPageEntityCount(1);
+    }
+
+    public function testHugePageParameterWithPageSizeThatDividesMaxInt(): void
+    {
+        $this->createCategories(15);
+
+        // PHP_INT_MAX is a multiple of 7: the last result number of the last
+        // integer page would be PHP_INT_MAX and the next one would overflow
+        foreach ([\PHP_INT_MAX, intdiv(\PHP_INT_MAX, 7)] as $page) {
+            $url = $this->getCrudUrl(
+                'index',
+                options: ['page' => $page],
+                controllerFqcn: SevenPerPageCrudController::class
+            );
+            $this->client->request('GET', $url);
+
+            $this->assertResponseIsSuccessful();
+
+            $this->assertSelectorTextSame('.page-item.active .page-link', '3');
+            $this->assertIndexPageEntityCount(1);
+        }
     }
 
     private function createCategories(int $count): void

@@ -86,15 +86,18 @@ final class ArrayFilter implements FilterInterface
         if (null === $value || [] === $value) {
             $queryBuilder->andWhere(sprintf('%s.%s %s', $alias, $property, $comparison));
         } else {
-            $clause = ComparisonType::CONTAINS_ALL === $comparison ? new Andx() : new Orx();
-            $comparison = ComparisonType::CONTAINS_ALL === $comparison ? 'LIKE' : $comparison;
+            $isContainsAll = ComparisonType::CONTAINS_ALL === $comparison;
+            $isNotContains = ComparisonType::NOT_CONTAINS === $comparison;
+            // "contains all" and "does not contain" both require every per-value condition to hold
+            $clause = $isContainsAll || $isNotContains ? new Andx() : new Orx();
+            $comparison = $isContainsAll ? 'LIKE' : $comparison;
             foreach ($value as $key => $item) {
                 $itemParameterName = sprintf('%s_%s', $parameterName, $key);
                 $clause->add(sprintf('%s %s :%s', $propertyExpression, $comparison, $itemParameterName));
                 $queryBuilder->setParameter($itemParameterName, sprintf($itemPattern, $item));
             }
-            if (ComparisonType::NOT_CONTAINS === $comparison) {
-                $clause->add(sprintf('%s.%s IS NULL', $alias, $property));
+            if ($isNotContains) {
+                $clause = (new Orx())->add($clause)->add(sprintf('%s.%s IS NULL', $alias, $property));
             }
             $queryBuilder->andWhere($clause);
         }

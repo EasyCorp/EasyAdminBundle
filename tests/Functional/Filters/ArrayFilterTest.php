@@ -70,6 +70,22 @@ class ArrayFilterTest extends FilterFunctionalTestCase
         $this->assertVisibleEntities(['tag2+tag3', 'tag3', 'no tags']);
     }
 
+    public function testFilterNotContainsSeveralValues(): void
+    {
+        // an entity must be hidden if it contains ANY of the selected values
+        $url = $this->generateFilteredIndexUrl([
+            'arrayFilter' => [
+                'comparison' => ComparisonType::NOT_CONTAINS,
+                'value' => ['tag1', 'tag2'],
+            ],
+        ]);
+
+        $this->client->request('GET', $url);
+
+        $this->assertFilteredCount(2);
+        $this->assertVisibleEntities(['tag3', 'no tags']);
+    }
+
     /**
      * @param list<string> $tags
      * @param list<string> $expectedEntities

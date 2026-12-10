@@ -1,0 +1,9 @@
+---------------------------------------------------------------------------
+
+by kremnyi at 2026-12-10T13:47:19Z
+
+The CI failure here is not related to this change. `AssetsControllerTest::testCssAssets` also fails on a clean `5.x` with Symfony 7.4.26 (the same failure is in #7998).
+
+Cause: FrameworkBundle used the wrong package name (`symfony/weblink`) to decide if `framework.web_link` is enabled by default. That was fixed in symfony/framework-bundle@201053fe. `symfony/web-link` is a dev dependency of this bundle, so Symfony no longer enables it in the test apps. The `preload()` Twig function is then missing, and `{% guard function preload %}` skips the assets that use it.
+
+Adding `'web_link' => true` to `tests/Functional/Apps/CustomizationApp/config/packages/framework.php` makes the full suite pass for me on Symfony 7.4.26. I can send that as a separate PR if you want.

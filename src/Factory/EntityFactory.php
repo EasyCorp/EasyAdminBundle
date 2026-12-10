@@ -2,6 +2,8 @@
 
 namespace EasyCorp\Bundle\EasyAdminBundle\Factory;
 
+use Doctrine\DBAL\Types\ConversionException;
+use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\Persistence\ManagerRegistry;
 use Doctrine\Persistence\ObjectManager;
@@ -128,13 +130,42 @@ final readonly class EntityFactory implements EntityFactoryInterface
     private function getEntityInstance(string $entityFqcn, mixed $entityIdValue): object
     {
         $entityManager = $this->getEntityManager($entityFqcn);
-        if (null === $entityInstance = $entityManager->getRepository($entityFqcn)->find($entityIdValue)) {
+        if (!$this->canBeEntityId($entityManager, $entityFqcn, $entityIdValue) || null === $entityInstance = $entityManager->getRepository($entityFqcn)->find($entityIdValue)) {
             $entityIdName = $entityManager->getClassMetadata($entityFqcn)->getIdentifierFieldNames()[0];
 
             throw new EntityNotFoundException(['entity_name' => $entityFqcn, 'entity_id_name' => $entityIdName, 'entity_id_value' => $entityIdValue]);
         }
 
         return $entityInstance;
+    }
+
+    /**
+     * The ID comes from the URL, so it can be a value that the Doctrine type of the ID can't convert
+     * (e.g. 'foo' for a UUID). Such a value can't match any entity, so it's handled like an unknown ID.
+     * Only the conversion of the ID is checked here: errors while loading the entity still bubble up.
+     *
+     * @param class-string $entityFqcn
+     */
+    private function canBeEntityId(ObjectManager $entityManager, string $entityFqcn, mixed $entityIdValue): bool
+    {
+        if (!$entityManager instanceof EntityManagerInterface || !\is_scalar($entityIdValue)) {
+            return true;
+        }
+
+        $entityMetadata = $entityManager->getClassMetadata($entityFqcn);
+        $entityIdNames = $entityMetadata->getIdentifierFieldNames();
+        // IDs that are associations have no field type; composite IDs are not supported by EasyAdmin
+        if (1 !== \count($entityIdNames) || null === $entityIdType = $entityMetadata->getTypeOfField($entityIdNames[0])) {
+            return true;
+        }
+
+        try {
+            $entityManager->getConnection()->convertToDatabaseValue($entityIdValue, $entityIdType);
+        } catch (ConversionException) {
+            return false;
+        }
+
+        return true;
     }
 
     /**

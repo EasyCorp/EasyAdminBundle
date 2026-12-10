@@ -26,6 +26,11 @@ $configuration = [
         'enabled' => true,
         'collect' => false,
     ],
+    // symfony/web-link is a dev dependency of this bundle, so FrameworkBundle
+    // doesn't enable it by default and Twig lacks the preload() function
+    'web_link' => [
+        'enabled' => true,
+    ],
 ];
 
 if (Symfony\Component\HttpKernel\Kernel::VERSION_ID < 80100) {

@@ -11,6 +11,8 @@ use EasyCorp\Bundle\EasyAdminBundle\Contracts\Registry\AdminControllerRegistryIn
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Router\AdminRouteGeneratorInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
 use Psr\Cache\CacheItemPoolInterface;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
@@ -19,6 +21,8 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 final class AdminUrlGenerator implements \Stringable, AdminUrlGeneratorInterface
 {
     private bool $isInitialized = false;
+    /** @var \WeakReference<Request>|null */
+    private ?\WeakReference $initializedForRequest = null;
     private ?string $dashboardRoute = null;
     /** @var array<string, mixed> */
     private array $routeParameters = [];
@@ -29,6 +33,7 @@ final class AdminUrlGenerator implements \Stringable, AdminUrlGeneratorInterface
         private readonly AdminControllerRegistryInterface $adminControllers,
         private readonly AdminRouteGeneratorInterface $adminRouteGenerator,
         private readonly CacheItemPoolInterface $cache,
+        private readonly ?RequestStack $requestStack = null,
     ) {
     }
 
@@ -92,18 +97,14 @@ final class AdminUrlGenerator implements \Stringable, AdminUrlGeneratorInterface
 
     public function get(string $paramName): mixed
     {
-        if (false === $this->isInitialized) {
-            $this->initialize();
-        }
+        $this->initializeIfNeeded();
 
         return $this->routeParameters[$paramName] ?? null;
     }
 
     public function set(string $paramName, mixed $paramValue): AdminUrlGeneratorInterface
     {
-        if (false === $this->isInitialized) {
-            $this->initialize();
-        }
+        $this->initializeIfNeeded();
 
         $this->setRouteParameter($paramName, $paramValue);
 
@@ -128,9 +129,7 @@ final class AdminUrlGenerator implements \Stringable, AdminUrlGeneratorInterface
 
     public function unsetAll(): AdminUrlGeneratorInterface
     {
-        if (false === $this->isInitialized) {
-            $this->initialize();
-        }
+        $this->initializeIfNeeded();
 
         $this->routeParameters = [];
 
@@ -139,9 +138,7 @@ final class AdminUrlGenerator implements \Stringable, AdminUrlGeneratorInterface
 
     public function unsetAllExcept(string ...$namesOfParamsToKeep): AdminUrlGeneratorInterface
     {
-        if (false === $this->isInitialized) {
-            $this->initialize();
-        }
+        $this->initializeIfNeeded();
 
         $this->routeParameters = array_intersect_key($this->routeParameters, array_flip($namesOfParamsToKeep));
 
@@ -167,9 +164,7 @@ final class AdminUrlGenerator implements \Stringable, AdminUrlGeneratorInterface
 
     private function doGenerateUrl(): string
     {
-        if (false === $this->isInitialized) {
-            $this->initialize();
-        }
+        $this->initializeIfNeeded();
 
         // this avoids forcing users to always be explicit about the action to execute
         if (null !== $this->get(EA::CRUD_CONTROLLER_FQCN) && null === $this->get(EA::CRUD_ACTION)) {
@@ -256,9 +251,7 @@ final class AdminUrlGenerator implements \Stringable, AdminUrlGeneratorInterface
 
     private function setRouteParameter(string $parameterName, mixed $parameterValue): void
     {
-        if (false === $this->isInitialized) {
-            $this->initialize();
-        }
+        $this->initializeIfNeeded();
 
         if (\is_resource($parameterValue)) {
             throw new \InvalidArgumentException(sprintf('The value of the "%s" parameter is a PHP resource, which is not supported as a route parameter.', $parameterName));
@@ -277,15 +270,44 @@ final class AdminUrlGenerator implements \Stringable, AdminUrlGeneratorInterface
 
     private function unsetRouteParameter(string $parameterName): void
     {
-        if (false === $this->isInitialized) {
-            $this->initialize();
-        }
+        $this->initializeIfNeeded();
 
         unset($this->routeParameters[$parameterName]);
     }
 
+    private function initializeIfNeeded(): void
+    {
+        if (false === $this->isInitialized || $this->isInitializedForAnotherRequest()) {
+            $this->initialize();
+        }
+    }
+
+    /**
+     * The services that get this URL generator injected keep their instance while the
+     * kernel is alive. In long-running runtimes (FrankenPHP worker mode, RoadRunner, Swoole)
+     * a URL that was started but never generated (e.g. because of an exception) would
+     * otherwise add the state of that request to the first URL of the next request.
+     */
+    private function isInitializedForAnotherRequest(): bool
+    {
+        if (null === $this->requestStack) {
+            return false;
+        }
+
+        $mainRequest = $this->requestStack->getMainRequest();
+        if (null === $this->initializedForRequest) {
+            return null !== $mainRequest;
+        }
+
+        $initializedForRequest = $this->initializedForRequest->get();
+
+        return null === $initializedForRequest || $initializedForRequest !== $mainRequest;
+    }
+
     private function initialize(): void
     {
+        $this->isInitialized = false;
+
         $adminContext = $this->adminContextProvider->getContext();
 
         $this->dashboardRoute = $adminContext?->getDashboardRouteName();
@@ -304,6 +326,8 @@ final class AdminUrlGenerator implements \Stringable, AdminUrlGeneratorInterface
 
         $this->routeParameters = array_merge($defaultParameters, $adminContext?->getRequest()->query->all() ?? []);
 
+        $mainRequest = $this->requestStack?->getMainRequest();
+        $this->initializedForRequest = null === $mainRequest ? null : \WeakReference::create($mainRequest);
         $this->isInitialized = true;
     }
 }

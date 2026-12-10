@@ -257,6 +257,7 @@ return static function (ContainerConfigurator $container) {
             ->arg(2, service(AdminControllerRegistry::class))
             ->arg(3, service(AdminRouteGenerator::class))
             ->arg(4, service('cache.easyadmin'))
+            ->arg(5, service('request_stack'))
 
         ->alias(AdminUrlGeneratorInterface::class, AdminUrlGenerator::class)
 

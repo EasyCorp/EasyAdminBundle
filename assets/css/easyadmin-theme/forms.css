@@ -531,6 +531,10 @@ label.form-check-label {
     border-radius: var(--form-control-border-radius);
     box-shadow: var(--form-fieldset-panel-shadow);
     display: grid;
+    /* without this, the row sits in an 'auto' column that grows to the min-content
+       width of the fields (e.g. a long autocomplete item) and spills into the
+       neighbor column */
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 1fr;
     overflow: clip;
     padding: var(--form-fieldset-spacing) var(--form-fieldset-spacing) 0;
@@ -571,13 +575,10 @@ label.form-check-label {
     min-block-size: 0;
     overflow: clip;
 }
-/* expanded panels let dropdowns overflow downward, but not sideways into the
-   neighbor columns (physical properties because overflow-inline/-block need
-   Chrome 135 and Safari 26) */
-.form-fieldset-body.show:not(.collapsing) {
-    overflow-x: clip;
-    overflow-y: visible;
-}
+/* expanded panels don't clip at all, so dropdowns can overflow them; clipping only
+   the inline axis ('overflow-x: clip' + 'overflow-y: visible') isn't an option because
+   Safari then clips both axes */
+.form-fieldset-body.show:not(.collapsing),
 .form-fieldset-body.show:not(.collapsing) > .row {
     overflow: visible;
 }

@@ -1251,6 +1251,25 @@ its ``{id}`` alias):
     be added in the next major version of EasyAdmin). If you generate URLs in PHP code
     and type-hint the ``AdminUrlGeneratorInterface``, use ``setEntityId()`` instead.
 
+Use the ``setFragment()`` method to add a fragment (the part after the ``#``
+character) to the URL. Pass the fragment without the leading ``#``. This is
+the way to link to a specific tab of a form, because the selected tab is read
+from the URL fragment (the ID of a tab is ``tab-`` followed by the slug of its
+label, unless you set your own ID with the ``setTabId()`` method):
+
+.. code-block:: twig
+
+    {# the URL ends with '#tab-contact-information' #}
+    {% set url = ea_url()
+        .setController('App\\Controller\\Admin\\CustomerCrudController')
+        .setAction('edit')
+        .setId(customer.id)
+        .setFragment('tab-contact-information') %}
+
+.. versionadded:: 5.11
+
+    The ``setFragment()`` method was introduced in EasyAdmin 5.11.
+
 Generating CRUD URLs From Outside EasyAdmin
 ...........................................
 

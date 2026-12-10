@@ -1663,6 +1663,7 @@ setAll(array $parameters): AdminUrlGeneratorInterface
 setController(string $crudControllerFqcn): AdminUrlGeneratorInterface
 setDashboard(string $dashboardControllerFqcn): AdminUrlGeneratorInterface
 setEntityId(mixed $entityId): AdminUrlGeneratorInterface
+setFragment(string $fragment): self
 setId(mixed $id): self
 setRoute(string $routeName, array $routeParameters = []): AdminUrlGeneratorInterface
 unset(string $paramName): AdminUrlGeneratorInterface

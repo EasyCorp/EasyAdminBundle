@@ -101,6 +101,12 @@ class SearchAllTermsTest extends AbstractCrudTestCase
      */
     public static function provideSearchTests(): iterable
     {
+        yield 'quoted phrase containing escaped quotes' => [
+            [['title' => 'The "best" city', 'content' => 'Travel guide']],
+            '"The \"best\" city"',
+            1,
+        ];
+
         yield 'search all posts containing PHP' => [
             [
                 ['title' => 'Introduction to PHP Programming', 'content' => 'A popular scripting language.'],

@@ -156,6 +156,24 @@ class SearchAllTermsTest extends AbstractCrudTestCase
             1,
         ];
 
+        yield 'percent sign in the search term' => [
+            [
+                ['title' => '50% off', 'content' => 'Sale'],
+                ['title' => '500 off', 'content' => 'Sale'],
+            ],
+            '50%',
+            1,
+        ];
+
+        yield 'underscore next to the escape character' => [
+            [
+                ['title' => 'Item!_1', 'content' => 'Sale'],
+                ['title' => 'Item!A1', 'content' => 'Sale'],
+            ],
+            'Item!_1',
+            1,
+        ];
+
         yield 'multiple quoted terms' => [
             [
                 ['title' => 'REST API Development', 'content' => 'This article covers HTTP methods and status codes.'],

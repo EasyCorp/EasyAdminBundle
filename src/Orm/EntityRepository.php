@@ -2,6 +2,7 @@
 
 namespace EasyCorp\Bundle\EasyAdminBundle\Orm;
 
+use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
@@ -79,9 +80,8 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
             } catch (\Throwable) {
                 $databasePlatform = null;
             }
-            $databasePlatformFqcn = null !== $databasePlatform ? $databasePlatform::class : '';
 
-            $this->addSearchClause($queryBuilder, $searchDto, $entityDto, $databasePlatformFqcn, $fields);
+            $this->addSearchClause($queryBuilder, $searchDto, $entityDto, $databasePlatform, $fields);
         }
 
         $appliedFilters = $searchDto->getAppliedFilters();
@@ -94,9 +94,9 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
         return $queryBuilder;
     }
 
-    private function addSearchClause(QueryBuilder $queryBuilder, SearchDto $searchDto, EntityDto $entityDto, string $databasePlatformFqcn, FieldCollection $fields): void
+    private function addSearchClause(QueryBuilder $queryBuilder, SearchDto $searchDto, EntityDto $entityDto, ?AbstractPlatform $databasePlatform, FieldCollection $fields): void
     {
-        $isPostgreSql = PostgreSQLPlatform::class === $databasePlatformFqcn || is_subclass_of($databasePlatformFqcn, PostgreSQLPlatform::class);
+        $isPostgreSql = $databasePlatform instanceof PostgreSQLPlatform;
         $searchablePropertiesConfig = $this->getSearchablePropertiesConfig($queryBuilder, $searchDto, $entityDto, $fields);
 
         $queryTerms = $searchDto->getQueryTerms();
@@ -115,7 +115,7 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
                 // adding '0' turns the string into a numeric value
                 'numeric_query' => is_numeric($queryTerm) ? 0 + $queryTerm : $queryTerm,
                 'uuid_query' => $queryTerm,
-                'text_query' => '%'.$lowercaseQueryTerm.'%',
+                'text_query' => '%'.($databasePlatform?->escapeStringForLike($lowercaseQueryTerm, '!') ?? $lowercaseQueryTerm).'%',
             ];
 
             $queryTermConditions = new Orx();
@@ -142,12 +142,12 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
                 } elseif ($propertyConfig['is_text']) {
                     $parameterName = sprintf('query_for_text_%d', $queryTermIndex);
                     // concatenating an empty string is needed to avoid issues on PostgreSQL databases (https://github.com/EasyCorp/EasyAdminBundle/issues/6290)
-                    $queryTermConditions->add(sprintf('LOWER(CONCAT(%s.%s, \'\')) LIKE :%s', $entityName, $propertyConfig['property_name'], $parameterName));
+                    $queryTermConditions->add(sprintf('LOWER(CONCAT(%s.%s, \'\')) LIKE :%s ESCAPE \'!\'', $entityName, $propertyConfig['property_name'], $parameterName));
                     $queryBuilder->setParameter($parameterName, $dqlParameters['text_query']);
                 } elseif ($propertyConfig['is_json'] && !$isPostgreSql) {
                     // neither LOWER() nor LIKE() are supported for JSON columns by all PostgreSQL installations
                     $parameterName = sprintf('query_for_text_%d', $queryTermIndex);
-                    $queryTermConditions->add(sprintf('LOWER(%s.%s) LIKE :%s', $entityName, $propertyConfig['property_name'], $parameterName));
+                    $queryTermConditions->add(sprintf('LOWER(%s.%s) LIKE :%s ESCAPE \'!\'', $entityName, $propertyConfig['property_name'], $parameterName));
                     $queryBuilder->setParameter($parameterName, $dqlParameters['text_query']);
                 }
             }

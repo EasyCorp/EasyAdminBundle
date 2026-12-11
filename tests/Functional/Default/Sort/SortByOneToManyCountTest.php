@@ -6,6 +6,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Test\AbstractCrudTestCase;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\DashboardController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\Sort\UserSortCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\BlogPostFactory;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\CategoryFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\UserFactory;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -44,10 +45,14 @@ class SortByOneToManyCountTest extends AbstractCrudTestCase
         foreach (self::BLOG_POST_COUNT_BY_USER_NAME as $name => $blogPostCount) {
             // created from the user side because, with ['author' => $user], Foundry < 2.11.1
             // leaves only the last blog post in the in-memory collection of the user
-            UserFactory::createOne([
+            $user = UserFactory::createOne([
                 'name' => $name,
                 'blogPosts' => BlogPostFactory::new()->many($blogPostCount),
             ]);
+            if ('User Cherry' === $name) {
+                $user->followedCategories->add(CategoryFactory::createOne());
+                $this->entityManager->flush();
+            }
         }
     }
 
@@ -87,6 +92,11 @@ class SortByOneToManyCountTest extends AbstractCrudTestCase
         yield 'ascending by blogPosts count' => [
             ['sort' => ['blogPosts' => 'ASC']],
             ['User Apple', 'User Banana', 'User Zebra', 'User Cherry', 'User Mango'],
+        ];
+
+        yield 'equal counts sorted by another collection count' => [
+            ['sort' => ['blogPosts' => 'ASC', 'followedCategories' => 'DESC']],
+            ['User Apple', 'User Banana', 'User Cherry', 'User Zebra', 'User Mango'],
         ];
 
         yield 'equal counts sorted by name' => [

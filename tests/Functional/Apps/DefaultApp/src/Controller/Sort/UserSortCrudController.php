@@ -33,6 +33,7 @@ class UserSortCrudController extends AbstractCrudController
         // property of the embedded Address; sortable by default
         yield TextField::new('address.city');
         // one-to-many association, sorted by count
+        yield AssociationField::new('followedCategories')->hideOnForm();
         yield AssociationField::new('blogPosts')
             ->hideOnForm();
     }

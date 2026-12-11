@@ -245,24 +245,26 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
                 /** @var EntityManagerInterface $entityManager */
                 $entityManager = $this->doctrine->getManagerForClass($entityDto->getFqcn());
                 $countQueryBuilder = $entityManager->createQueryBuilder();
+                $subQueryAlias = 'subQueryEntity_'.$sortProperty;
+                $countAlias = 'sub_query_sort_'.$sortProperty;
 
                 if (ClassMetadata::MANY_TO_MANY === $entityDto->getClassMetadata()->getAssociationMapping($sortProperty)['type']) {
                     // many-to-many relation
                     $countQueryBuilder
-                        ->select($queryBuilder->expr()->count('subQueryEntity'))
-                        ->from($entityDto->getFqcn(), 'subQueryEntity')
-                        ->join(sprintf('subQueryEntity.%s', $sortProperty), 'relatedEntity')
-                        ->where('subQueryEntity = entity');
+                        ->select($queryBuilder->expr()->count($subQueryAlias))
+                        ->from($entityDto->getFqcn(), $subQueryAlias)
+                        ->join($subQueryAlias.'.'.$sortProperty, 'relatedEntity_'.$sortProperty)
+                        ->where($subQueryAlias.' = entity');
                 } else {
                     // one-to-many relation
                     $countQueryBuilder
-                        ->select($queryBuilder->expr()->count('subQueryEntity'))
-                        ->from($entityDto->getClassMetadata()->getAssociationTargetClass($sortProperty), 'subQueryEntity')
-                        ->where(sprintf('subQueryEntity.%s = entity', $entityDto->getClassMetadata()->getAssociationMapping($sortProperty)['mappedBy']));
+                        ->select($queryBuilder->expr()->count($subQueryAlias))
+                        ->from($entityDto->getClassMetadata()->getAssociationTargetClass($sortProperty), $subQueryAlias)
+                        ->where(sprintf('%s.%s = entity', $subQueryAlias, $entityDto->getClassMetadata()->getAssociationMapping($sortProperty)['mappedBy']));
                 }
 
-                $queryBuilder->addSelect(sprintf('(%s) as HIDDEN sub_query_sort', $countQueryBuilder->getDQL()));
-                $queryBuilder->addOrderBy('sub_query_sort', $sortOrder);
+                $queryBuilder->addSelect(sprintf('(%s) as HIDDEN %s', $countQueryBuilder->getDQL(), $countAlias));
+                $queryBuilder->addOrderBy($countAlias, $sortOrder);
 
                 return $entityDto->getClassMetadata()->getSingleIdentifierFieldName();
             }

@@ -82,7 +82,7 @@ final class ArrayFilter implements FilterInterface
             default => sprintf('%s.%s', $alias, $property),
         };
         $platform = $queryBuilder->getEntityManager()->getConnection()->getDatabasePlatform();
-        $hasChoices = !empty($filterDataDto->getFormTypeOption('value_type_options.choices'));
+        $hasChoices = [] !== ($filterDataDto->getFormTypeOption('value_type_options.choices') ?? []);
         $itemPattern = Types::SIMPLE_ARRAY === $propertyType ? '%%,%s,%%' : '%%%s%%';
 
         if (null === $value || [] === $value) {

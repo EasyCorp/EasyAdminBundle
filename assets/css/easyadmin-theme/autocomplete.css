@@ -479,6 +479,10 @@
     inset-inline-start: calc(-1 * var(--border-width));
     margin-block-start: calc(var(--ea-sp-2) + var(--border-width));
 }
+.ts-dropdown.ea-dropdown-above {
+    inset-block-start: auto;
+    inset-block-end: calc(100% + var(--ea-sp-2));
+}
 .ts-dropdown-content {
     max-block-size: 200px;
     /* overflow-inline/-block need Chrome 135 and Safari 26 */

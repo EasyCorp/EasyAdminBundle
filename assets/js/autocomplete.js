@@ -189,12 +189,39 @@ export default class Autocomplete {
         );
 
         const tomSelect = new TomSelect(element, config);
+        if (!tomSelect.settings.dropdownParent) {
+            // Tom Select also calls positionDropdown() on window scroll and resize.
+            tomSelect.hook('after', 'positionDropdown', () => this.#positionDropdown(tomSelect));
+            tomSelect.on('load', () => this.#positionDropdown(tomSelect));
+        }
+
 
         element.dispatchEvent(
             new CustomEvent('ea.autocomplete.connect', { detail: { tomSelect, config, prefix: 'autocomplete' }, bubbles: true })
         );
 
         return tomSelect;
+    }
+
+    #positionDropdown(tomSelect) {
+        if (!tomSelect.isOpen) {
+            return;
+        }
+
+        const { wrapper, dropdown, dropdown_content: content } = tomSelect;
+        const { top, bottom } = wrapper.getBoundingClientRect();
+        const below = window.innerHeight - bottom;
+        const gap = parseFloat(getComputedStyle(dropdown).marginBlockStart);
+        content.style.removeProperty('max-block-size');
+        const height = dropdown.offsetHeight;
+        const above = height + gap > below && top > below;
+        const available = (above ? top : below) - gap;
+
+        dropdown.classList.toggle('ea-dropdown-above', above);
+        if (height > available) {
+            // leave room for the search input and borders
+            content.style.maxBlockSize = `${Math.max(0, content.offsetHeight - (height - available))}px`;
+        }
     }
 
     #stripTags(string) {

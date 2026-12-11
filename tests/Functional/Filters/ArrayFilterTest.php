@@ -90,6 +90,27 @@ class ArrayFilterTest extends FilterFunctionalTestCase
         $this->assertVisibleEntities($expectedEntities);
     }
 
+    public function testFilterMatchesWholeJsonStrings(): void
+    {
+        FilterTestEntityFactory::createOne(['arrayFilter' => ['tag10']]);
+        $this->entities['numeric'] = FilterTestEntityFactory::createOne(['arrayFilter' => ['1']]);
+        FilterTestEntityFactory::createOne(['arrayFilter' => ['10']]);
+        $this->entities['special'] = FilterTestEntityFactory::createOne(['arrayFilter' => ['café/50%']]);
+        FilterTestEntityFactory::createOne(['arrayFilter' => ['café/500']]);
+
+        $url = $this->generateFilteredIndexUrl([
+            'arrayFilter' => [
+                'comparison' => ComparisonType::CONTAINS,
+                'value' => ['tag1', 'café/50%', '1'],
+            ],
+        ]);
+
+        $this->client->request('GET', $url);
+
+        $this->assertFilteredCount(5);
+        $this->assertVisibleEntities(['tag1+tag2', 'tag1', 'tag1+tag2+tag3', 'numeric', 'special']);
+    }
+
     public function testFilterWithChoicesIsMultipleByDefault(): void
     {
         $this->client->request('GET', $this->generateFilterRenderUrl());

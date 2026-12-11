@@ -18,10 +18,61 @@ EasyAdmin 5.11.0 makes these changes:
 - `EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGeneratorInterface` declares
   `setFragment(string $fragment)` with a `@method` annotation. Symfony reports a
   deprecation for each class that implements the interface without that method.
+- the timezone set with `Crud::setTimezone()` or `DateTimeField::setTimezone()` is
+  also used in the form fields of `DateTimeField` and in the `DateTimeFilter` of
+  `datetime` properties (as the `view_timezone` form option, only when that option
+  is not set). Before, they used the default PHP timezone. `DateField`, `TimeField`
+  and the filters of `date` and `time` properties don't change.
+- when both the `#[AdminRoute]` attribute of a controller class and the one of an
+  action define the `requirements`, `defaults` or `options` key in their `options`
+  argument, it merges them key by key and the values of the action win for the keys
+  defined in both. Before, the array of the action replaced the array of the class
+  entirely.
+
+Search the project (PHP) and apply what's relevant. Skip what doesn't apply.
 
 ## Required changes
 
-None.
+1. Find `->setTimezone(` calls in `configureCrud()` methods and on `DateTimeField`
+   fields. The forms and filters of the `datetime` properties of those CRUD
+   controllers now read and show values in that timezone. If a form field must keep
+   using the default PHP timezone, set the option on the field (replace `'UTC'` with
+   the value of `date_default_timezone_get()` in the application):
+
+   ```php
+   // before
+   yield DateTimeField::new('createdAt');
+   // after
+   yield DateTimeField::new('createdAt')->setFormTypeOption('view_timezone', 'UTC');
+   ```
+
+   If a filter must keep it, set the same option on the filter:
+
+   ```php
+   // before
+   $filters->add(DateTimeFilter::new('createdAt'));
+   // after
+   $filters->add(DateTimeFilter::new('createdAt')->setFormTypeOption('value_type_options.view_timezone', 'UTC'));
+   ```
+
+2. Find the classes with an `#[AdminRoute(` attribute whose `options:` argument
+   defines `requirements`, `defaults` or `options`, and that have methods with an
+   `#[AdminRoute(` attribute whose `options:` argument defines the same key. The
+   routes of those methods now also get the class values of that key. If a method
+   needs a route without one of them, redefine that key in the attribute of the
+   method:
+
+   ```php
+   #[AdminRoute(path: '/report/{kind}', name: 'report', options: ['requirements' => ['kind' => 'a|b']])]
+   class ReportController
+   {
+       // before: '{kind}' accepted any value in this route
+       #[AdminRoute(path: '/{id}', name: 'show', options: ['requirements' => ['id' => '\d+']])]
+
+       // after, to keep accepting any value
+       #[AdminRoute(path: '/{id}', name: 'show', options: ['requirements' => ['id' => '\d+', 'kind' => '[^/]+']])]
+   }
+   ```
 
 ## Optional changes
 
@@ -54,48 +105,7 @@ None.
    In any other implementation, store the fragment and append `#` plus the fragment
    to the URL that `generateUrl()` returns when the fragment is not an empty string.
 
-</upgrade-prompt>
-
-## EasyAdmin 5.10.5
-
-Use this prompt to upgrade backends for the route change made in EasyAdmin 5.10.5.
-
-<upgrade-prompt version="5.10.5">
-
-EasyAdmin 5.10.5 makes this change:
-
-- when both the `#[AdminRoute]` attribute of a controller class and the one of an
-  action define the `requirements`, `defaults` or `options` key in their `options`
-  argument, it merges them key by key and the values of the action win for the keys
-  defined in both. Before, the array of the action replaced the array of the class
-  entirely.
-
-Search the project (PHP) and apply what's relevant. Skip what doesn't apply.
-
-## Required changes
-
-1. Find the classes with an `#[AdminRoute(` attribute whose `options:` argument
-   defines `requirements`, `defaults` or `options`, and that have methods with an
-   `#[AdminRoute(` attribute whose `options:` argument defines the same key. The
-   routes of those methods now also get the class values of that key. If a method
-   needs a route without one of them, redefine that key in the attribute of the
-   method:
-
-   ```php
-   #[AdminRoute(path: '/report/{kind}', name: 'report', options: ['requirements' => ['kind' => 'a|b']])]
-   class ReportController
-   {
-       // before: '{kind}' accepted any value in this route
-       #[AdminRoute(path: '/{id}', name: 'show', options: ['requirements' => ['id' => '\d+']])]
-
-       // after, to keep accepting any value
-       #[AdminRoute(path: '/{id}', name: 'show', options: ['requirements' => ['id' => '\d+', 'kind' => '[^/]+']])]
-   }
-   ```
-
-## Optional changes
-
-1. Remove the class requirements and defaults that methods repeat in their own
+3. Remove the class requirements and defaults that methods repeat in their own
    `#[AdminRoute(` attribute only to keep them: they are inherited now.
 
 </upgrade-prompt>

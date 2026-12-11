@@ -35,14 +35,13 @@ final readonly class BooleanConfigurator implements FieldConfiguratorInterface
     public function configure(FieldDto $field, EntityDto $entityDto, AdminContext $context): void
     {
         $isRenderedAsSwitch = true === $field->getCustomOption(BooleanField::OPTION_RENDER_AS_SWITCH);
+        $crudDto = $context->getCrud();
 
-        if ($isRenderedAsSwitch) {
-            $crudDto = $context->getCrud();
-
+        if ($isRenderedAsSwitch && Action::INDEX === $crudDto?->getCurrentAction()) {
             $canBeToggled = $this->authChecker->isGranted(Permission::EA_EXECUTE_ACTION, ['action' => Action::EDIT, 'entity' => $entityDto])
-                && (null === $crudDto || $this->canSaveEditForm($crudDto, $entityDto));
+                && $this->canSaveEditForm($crudDto, $entityDto);
 
-            if ($canBeToggled && null !== $crudDto && null !== $entityDto->getPrimaryKeyValue()) {
+            if ($canBeToggled && null !== $entityDto->getPrimaryKeyValue()) {
                 // the toggle URL doesn't need anything from the query string of the current page,
                 // and inheriting it would let a crafted link change the request sent by the switch
                 $toggleUrl = $this->adminUrlGenerator
@@ -58,10 +57,12 @@ final readonly class BooleanConfigurator implements FieldConfiguratorInterface
                 $field->setCustomOption(BooleanField::OPTION_TOGGLE_URL, $toggleUrl);
             }
 
-            if (!$canBeToggled && Action::INDEX === $crudDto->getCurrentAction()) {
+            if (!$canBeToggled) {
                 $field->setFormTypeOptionIfNotSet('disabled', true);
             }
+        }
 
+        if ($isRenderedAsSwitch) {
             $labelClass = 'checkbox-switch';
             if (null !== ($switchVariant = $field->getCustomOption(BooleanField::OPTION_SWITCH_VARIANT))) {
                 $labelClass .= ' checkbox-switch-'.$switchVariant;

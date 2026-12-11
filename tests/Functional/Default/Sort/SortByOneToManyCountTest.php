@@ -89,6 +89,16 @@ class SortByOneToManyCountTest extends AbstractCrudTestCase
             ['User Apple', 'User Banana', 'User Zebra', 'User Cherry', 'User Mango'],
         ];
 
+        yield 'equal counts sorted by name' => [
+            ['sort' => ['blogPosts' => 'ASC', 'name' => 'ASC']],
+            ['User Apple', 'User Banana', 'User Cherry', 'User Zebra', 'User Mango'],
+        ];
+
+        yield 'equal counts sorted by explicit id direction' => [
+            ['sort' => ['blogPosts' => 'ASC', 'id' => 'DESC']],
+            ['User Apple', 'User Banana', 'User Cherry', 'User Zebra', 'User Mango'],
+        ];
+
         yield 'descending by blogPosts count' => [
             ['sort' => ['blogPosts' => 'DESC']],
             ['User Mango', 'User Cherry', 'User Zebra', 'User Banana', 'User Apple'],

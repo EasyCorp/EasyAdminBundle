@@ -180,12 +180,28 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
 
         // array union preserves keys from the left operand, so customSort wins
         // over defaultSort for the same property — same precedence as SearchDto::getSort()
+        $tieBreaker = [];
         foreach ($validatedCustomSort + $searchDto->getDefaultSort() as $sortProperty => $sortOrder) {
-            $this->applyOrderClause($queryBuilder, $entityDto, $fields, $sortProperty, $sortOrder);
+            if (isset($tieBreaker[$sortProperty])) {
+                continue;
+            }
+
+            $identifier = $this->applyOrderClause($queryBuilder, $entityDto, $fields, $sortProperty, $sortOrder);
+            if (null !== $identifier && !isset($validatedCustomSort[$identifier])) {
+                $tieBreaker[$identifier] ??= $sortOrder;
+            }
+        }
+
+        // sorting by the unique id earlier would make subsequent sort columns ineffective
+        foreach ($tieBreaker as $property => $order) {
+            $queryBuilder->addOrderBy('entity.'.$property, $this->normalizeSortOrder($order));
         }
     }
 
-    private function applyOrderClause(QueryBuilder $queryBuilder, EntityDto $entityDto, FieldCollection $fields, string $sortProperty, string $sortOrder): void
+    /**
+     * @return string|null the identifier to use as a tie-breaker when sorting by collection size
+     */
+    private function applyOrderClause(QueryBuilder $queryBuilder, EntityDto $entityDto, FieldCollection $fields, string $sortProperty, string $sortOrder): ?string
     {
         $sortOrder = $this->normalizeSortOrder($sortOrder);
         $sortFieldIsDoctrineAssociation = $this->isAssociation($entityDto, $sortProperty);
@@ -209,7 +225,7 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
                 $resolvedProperty = $this->resolveNestedAssociations($queryBuilder, $entityDto, $pathToResolve, $pathEndsInAssociation);
                 $queryBuilder->addOrderBy($resolvedProperty->getEntityAlias().'.'.$resolvedProperty->getPropertyName(), $sortOrder);
 
-                return;
+                return null;
             }
 
             // check if join has been added once before.
@@ -247,20 +263,22 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
 
                 $queryBuilder->addSelect(sprintf('(%s) as HIDDEN sub_query_sort', $countQueryBuilder->getDQL()));
                 $queryBuilder->addOrderBy('sub_query_sort', $sortOrder);
-                $queryBuilder->addOrderBy('entity.'.$entityDto->getClassMetadata()->getSingleIdentifierFieldName(), $sortOrder);
-            } else {
-                $field = $fields->getByProperty($sortProperty);
-                $associationSortProperty = $field?->getCustomOption(AssociationField::OPTION_SORT_PROPERTY);
 
-                if (null === $associationSortProperty) {
-                    $queryBuilder->addOrderBy('entity.'.$sortProperty, $sortOrder);
-                } else {
-                    $queryBuilder->addOrderBy($sortProperty.'.'.$associationSortProperty, $sortOrder);
-                }
+                return $entityDto->getClassMetadata()->getSingleIdentifierFieldName();
+            }
+            $field = $fields->getByProperty($sortProperty);
+            $associationSortProperty = $field?->getCustomOption(AssociationField::OPTION_SORT_PROPERTY);
+
+            if (null === $associationSortProperty) {
+                $queryBuilder->addOrderBy('entity.'.$sortProperty, $sortOrder);
+            } else {
+                $queryBuilder->addOrderBy($sortProperty.'.'.$associationSortProperty, $sortOrder);
             }
         } else {
             $queryBuilder->addOrderBy('entity.'.$sortProperty, $sortOrder);
         }
+
+        return null;
     }
 
     private function normalizeSortOrder(string $sortOrder): \SortDirection|string

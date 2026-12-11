@@ -27,6 +27,24 @@ class SimpleArrayFilterTest extends FilterFunctionalTestCase
         }
     }
 
+    public function testFilterMatchesLiteralWildcards(): void
+    {
+        $this->entities['special'] = FilterTestEntityFactory::createOne(['simpleArrayFilter' => ['state!_50%']]);
+        FilterTestEntityFactory::createOne(['simpleArrayFilter' => ['state!Y500']]);
+
+        $url = $this->generateFilteredIndexUrl([
+            'simpleArrayFilter' => [
+                'comparison' => ComparisonType::CONTAINS,
+                'value' => ['state!_50%'],
+            ],
+        ]);
+
+        $this->client->request('GET', $url);
+
+        $this->assertFilteredCount(1);
+        $this->assertVisibleEntities(['special']);
+    }
+
     /**
      * @param list<string> $values
      * @param list<string> $expectedEntities

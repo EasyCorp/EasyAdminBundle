@@ -10,6 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Dto\FilterDataDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\ResolvedPropertyDto;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\EntityFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\ComparisonType;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class EntityFilterTest extends TestCase
@@ -98,5 +99,36 @@ class EntityFilterTest extends TestCase
             'WHERE ea_books_0_holder.tenant = entity.tenant AND ea_books_0_holder.code = entity.code AND ea_books_0 IN (:books_0)',
             (string) $queryBuilder->getDQLPart('where')
         );
+    }
+
+    /**
+     * @return iterable<string, array{string, mixed, string}>
+     */
+    public static function notEqualOnToOneAssociationProvider(): iterable
+    {
+        yield 'single value' => [ComparisonType::NEQ, 42, 'entity.author != (:author_0) OR entity.author IS NULL'];
+        yield 'multiple values' => ['NOT IN', [42, 43], 'entity.author NOT IN (:author_0) OR entity.author IS NULL'];
+    }
+
+    #[DataProvider('notEqualOnToOneAssociationProvider')]
+    public function testApplyNotEqualOnToOneAssociationKeepsEntitiesWithoutRelation(string $comparison, mixed $value, string $expectedCondition): void
+    {
+        $queryBuilder = new QueryBuilder($this->createMock(EntityManagerInterface::class));
+        $queryBuilder->select('entity')->from(\stdClass::class, 'entity');
+
+        $classMetadata = new ClassMetadata(\stdClass::class);
+        $classMetadata->mapField(['fieldName' => 'id', 'type' => 'integer', 'id' => true]);
+        $classMetadata->mapManyToOne(['fieldName' => 'author', 'targetEntity' => \stdClass::class]);
+        $entityDto = new EntityDto(\stdClass::class, $classMetadata);
+
+        $filter = EntityFilter::new('author');
+        $filterDataDto = FilterDataDto::new(0, $filter->getAsDto(), 'entity', [
+            'comparison' => $comparison,
+            'value' => $value,
+        ]);
+
+        $filter->apply($queryBuilder, $filterDataDto, null, $entityDto);
+
+        $this->assertStringContainsString($expectedCondition, (string) $queryBuilder->getDQLPart('where'));
     }
 }

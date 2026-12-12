@@ -112,7 +112,18 @@ final class SearchDto
     public function getQueryTerms(): array
     {
         preg_match_all('/"(?:\\\\.|[^\\\\"])*"|\S+/', $this->query, $matches);
-        $terms = array_map(static fn ($match) => trim($match, '" '), $matches[0]);
+        $terms = [];
+        foreach ($matches[0] as $match) {
+            if (str_starts_with($match, '"') && str_ends_with($match, '"')) {
+                $term = strtr(trim(substr($match, 1, -1)), ['\\"' => '"', '\\\\' => '\\']);
+            } else {
+                $term = trim($match, '" ');
+            }
+
+            if ('' !== $term) {
+                $terms[] = $term;
+            }
+        }
 
         return $terms;
     }

@@ -60,6 +60,11 @@ class SearchAnyTermsTest extends AbstractCrudTestCase
     public static function provideSearchTests(): iterable
     {
         // the CRUD controller only searches in author.name and author.email
+        yield 'empty quoted phrase does not match every post' => [
+            'missing ""',
+            0,
+        ];
+
         yield 'search by title yields no results (not in search fields)' => [
             'PHP Programming',
             0,

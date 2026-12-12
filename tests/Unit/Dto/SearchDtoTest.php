@@ -232,7 +232,12 @@ class SearchDtoTest extends TestCase
 
         yield 'query with quoted terms and escaped quotes' => [
             'foo "bar \\"baz"',
-            ['foo', 'bar \\"baz'],
+            ['foo', 'bar "baz'],
+        ];
+
+        yield 'empty quoted terms are ignored' => [
+            '"" 0 "   " "foo"',
+            ['0', 'foo'],
         ];
 
         yield 'query with quoted terms and extra spaces' => [

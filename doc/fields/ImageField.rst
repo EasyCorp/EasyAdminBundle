@@ -251,6 +251,9 @@ These behaviors only apply to replaced files. When a user explicitly deletes an
 image (with the delete checkbox or the delete button of each image), the file is
 always deleted from disk.
 
+Files are deleted only after the entity is saved, so they are kept if saving the
+entity fails.
+
 Serving Uploaded Images Safely
 ------------------------------
 

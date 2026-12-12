@@ -106,8 +106,9 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
 
             $lowercaseQueryTerm = mb_strtolower($queryTerm);
             $isNumericQueryTerm = is_numeric($queryTerm);
-            $isSmallIntegerQueryTerm = ctype_digit($queryTerm) && $queryTerm >= -32768 && $queryTerm <= 32767;
-            $isIntegerQueryTerm = ctype_digit($queryTerm) && $queryTerm >= -2147483648 && $queryTerm <= 2147483647;
+            $isInteger = 1 === preg_match('/^[+-]?[0-9]+$/D', $queryTerm);
+            $isSmallIntegerQueryTerm = $isInteger && $queryTerm >= -32768 && $queryTerm <= 32767;
+            $isIntegerQueryTerm = $isInteger && $queryTerm >= -2147483648 && $queryTerm <= 2147483647;
             $isUuidQueryTerm = Uuid::isValid($queryTerm);
             $isUlidQueryTerm = Ulid::isValid($queryTerm);
 

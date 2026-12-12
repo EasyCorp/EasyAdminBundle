@@ -165,12 +165,17 @@ table.datagrid:not(.datagrid-empty) tr:not(.empty-row) td.actions {
     cursor: pointer;
 }
 .datagrid tr.ea-clickable-row td.actions,
-.datagrid tr.ea-clickable-row td.batch-actions-selector {
+.datagrid tr.ea-clickable-row td.batch-actions-selector,
+.datagrid tr[data-default-action-url] td.actions,
+.datagrid tr[data-default-action-url] td.batch-actions-selector {
     cursor: default;
 }
 .datagrid tr.ea-clickable-row td.actions a,
 .datagrid tr.ea-clickable-row td.actions button,
-.datagrid tr.ea-clickable-row td.batch-actions-selector .form-check {
+.datagrid tr.ea-clickable-row td.batch-actions-selector .form-check,
+.datagrid tr[data-default-action-url] td.actions a,
+.datagrid tr[data-default-action-url] td.actions button,
+.datagrid tr[data-default-action-url] td.batch-actions-selector .form-check {
     cursor: pointer;
 }
 

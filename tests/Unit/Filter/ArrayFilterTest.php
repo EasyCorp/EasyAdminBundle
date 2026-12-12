@@ -2,6 +2,8 @@
 
 namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Filter;
 
+use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
@@ -69,7 +71,7 @@ class ArrayFilterTest extends TestCase
 
         $filter->apply($queryBuilder, $filterDataDto, null, $this->createEntityDto());
 
-        $this->assertSame('CONCAT(\',\', author.tags, \',\') like :author_tags_0_0', (string) $queryBuilder->getDQLPart('where'));
+        $this->assertSame('CONCAT(\',\', author.tags, \',\') like :author_tags_0_0 ESCAPE \'!\'', (string) $queryBuilder->getDQLPart('where'));
         $parameters = $queryBuilder->getParameters();
         $this->assertCount(1, $parameters);
         $this->assertSame('%,foo,%', $parameters->first()->getValue());
@@ -77,7 +79,12 @@ class ArrayFilterTest extends TestCase
 
     private function createQueryBuilder(): QueryBuilder
     {
-        return new QueryBuilder($this->createMock(EntityManagerInterface::class));
+        $connection = $this->createMock(Connection::class);
+        $connection->method('getDatabasePlatform')->willReturn(new PostgreSQLPlatform());
+        $entityManager = $this->createMock(EntityManagerInterface::class);
+        $entityManager->method('getConnection')->willReturn($connection);
+
+        return new QueryBuilder($entityManager);
     }
 
     /**

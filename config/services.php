@@ -98,6 +98,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Provider\AdminContextProvider;
 use EasyCorp\Bundle\EasyAdminBundle\Provider\ComponentDefaultsProvider;
 use EasyCorp\Bundle\EasyAdminBundle\Provider\FieldProvider;
 use EasyCorp\Bundle\EasyAdminBundle\Registry\AdminControllerRegistry;
+use EasyCorp\Bundle\EasyAdminBundle\Registry\CrudFormControllerFinder;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminRouteGenerator;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminRouteLoader;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
@@ -275,6 +276,9 @@ return static function (ContainerConfigurator $container) {
             ->arg(0, service('cache.easyadmin'))
             ->arg(1, service(AdminContextProvider::class))
 
+        ->set(CrudFormControllerFinder::class)
+            ->arg(0, service('cache.easyadmin'))
+
         ->set(AdminRouteGenerator::class)
             ->arg(0, tagged_iterator(EasyAdminExtension::TAG_DASHBOARD_CONTROLLER))
             ->arg(1, tagged_iterator(EasyAdminExtension::TAG_CRUD_CONTROLLER))
@@ -439,6 +443,7 @@ return static function (ContainerConfigurator $container) {
             ->arg(5, service(CrudPermissionCheckerInterface::class))
             ->arg(6, service(EntityRepository::class))
             ->arg(7, service(CrudPermissionChecker::class))
+            ->arg(8, service(CrudFormControllerFinder::class))
 
         ->set(AvatarConfigurator::class)
 
@@ -511,6 +516,7 @@ return static function (ContainerConfigurator $container) {
             ->arg(4, service(AdminContextProvider::class))
             ->arg(5, service(EntityRepository::class))
             ->arg(6, service(CrudPermissionChecker::class))
+            ->arg(7, service(CrudFormControllerFinder::class))
 
         ->set(SlugConfigurator::class)
 

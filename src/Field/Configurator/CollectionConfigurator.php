@@ -18,6 +18,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Factory\EntityFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Factory\FieldFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Field\CollectionField;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\CrudFormType;
+use EasyCorp\Bundle\EasyAdminBundle\Registry\CrudFormControllerFinder;
 use EasyCorp\Bundle\EasyAdminBundle\Security\CrudPermissionChecker;
 use Symfony\Component\Form\Extension\Core\Type\CountryType;
 use Symfony\Component\Form\Extension\Core\Type\CurrencyType;
@@ -40,6 +41,7 @@ final readonly class CollectionConfigurator implements FieldConfiguratorInterfac
         private AdminContextProviderInterface $adminContextProvider,
         private NestedAssociationResolverInterface $associationResolver,
         private ?CrudPermissionChecker $crudPermissionChecker = null,
+        private ?CrudFormControllerFinder $crudFormControllerFinder = null,
     ) {
     }
 
@@ -173,14 +175,14 @@ final readonly class CollectionConfigurator implements FieldConfiguratorInterfac
             }
 
             $targetCrudControllerFqcn = $fieldDto->getCustomOption(CollectionField::OPTION_ENTRY_CRUD_CONTROLLER_FQCN)
-                ?? $context->getAdminControllers()->findCrudControllerByEntity($entityDto->getClassMetadata()->getAssociationTargetClass($fieldDto->getProperty()));
+                ?? $this->findCrudFormControllerFqcn($entityDto->getClassMetadata()->getAssociationTargetClass($fieldDto->getProperty()), $context);
 
             if (null === $targetCrudControllerFqcn) {
                 throw new \RuntimeException(sprintf('The "%s" collection field of "%s" wants to render its entries using an EasyAdmin CRUD form. However, no CRUD form was found related to this field. You can either create a CRUD controller for the entity "%s" or pass the CRUD controller to use as the first argument of the "useEntryCrudForm()" method.', $rootPropertyName, $context->getCrud()?->getControllerFqcn(), $entityDto->getClassMetadata()->getAssociationTargetClass($fieldDto->getProperty())));
             }
         } elseif (null === $fieldDto->getFormTypeOption('entry_type')
             && $entityDto->getClassMetadata()->hasAssociation($fieldDto->getProperty())) {
-            $targetCrudControllerFqcn = $context->getAdminControllers()->findCrudControllerByEntity($entityDto->getClassMetadata()->getAssociationTargetClass($fieldDto->getProperty()));
+            $targetCrudControllerFqcn = $this->findCrudFormControllerFqcn($entityDto->getClassMetadata()->getAssociationTargetClass($fieldDto->getProperty()), $context);
 
             if (null === $targetCrudControllerFqcn) {
                 return;
@@ -308,5 +310,19 @@ final readonly class CollectionConfigurator implements FieldConfiguratorInterfac
         }
 
         return $entityDto;
+    }
+
+    /**
+     * @param class-string $entityFqcn
+     *
+     * @return class-string|null
+     */
+    private function findCrudFormControllerFqcn(string $entityFqcn, AdminContext $context): ?string
+    {
+        if (null === $this->crudFormControllerFinder) {
+            return $context->getAdminControllers()->findCrudControllerByEntity($entityFqcn);
+        }
+
+        return $this->crudFormControllerFinder->findByEntity($entityFqcn, $context);
     }
 }

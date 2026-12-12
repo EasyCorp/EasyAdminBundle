@@ -522,34 +522,41 @@ abstract class AbstractCrudController extends AbstractController implements Crud
             $authorizedEntityIds[] = $entityId;
         }
 
-        // the authorized entities stay managed until they are deleted, which makes each flush()
-        // of deleteEntity() slower as the batch grows; detaching them is not an option because
-        // other managed objects (e.g. collections loaded by listeners or voters) may reference them
-        foreach ($authorizedEntityIds as $entityId) {
-            $entityInstance = $repository->find($entityId);
-            if (null === $entityInstance) {
-                continue;
+        $response = $entityManager->getConnection()->transactional(function () use ($authorizedEntityIds, $repository, $context, $entityManager): ?Response {
+            // the authorized entities stay managed until they are deleted, which makes each flush()
+            // of deleteEntity() slower as the batch grows; detaching them is not an option because
+            // other managed objects (e.g. collections loaded by listeners or voters) may reference them
+            foreach ($authorizedEntityIds as $entityId) {
+                $entityInstance = $repository->find($entityId);
+                if (null === $entityInstance) {
+                    continue;
+                }
+
+                $entityDto = $context->getEntity()->newWithInstance($entityInstance);
+                $event = new BeforeEntityDeletedEvent($entityInstance);
+                $this->container->get('event_dispatcher')->dispatch($event);
+                if ($event->isPropagationStopped()) {
+                    return $event->getResponse();
+                }
+                $entityInstance = $event->getEntityInstance();
+
+                try {
+                    $this->deleteEntity($entityManager, $entityInstance);
+                } catch (ForeignKeyConstraintViolationException $e) {
+                    throw new EntityRemoveException(['entity_name' => (string) $entityDto, 'message' => $e->getMessage()], $e);
+                }
+
+                $event = new AfterEntityDeletedEvent($entityInstance);
+                $this->container->get('event_dispatcher')->dispatch($event);
+                if ($event->isPropagationStopped()) {
+                    return $event->getResponse();
+                }
             }
 
-            $entityDto = $context->getEntity()->newWithInstance($entityInstance);
-            $event = new BeforeEntityDeletedEvent($entityInstance);
-            $this->container->get('event_dispatcher')->dispatch($event);
-            if ($event->isPropagationStopped()) {
-                return $event->getResponse();
-            }
-            $entityInstance = $event->getEntityInstance();
-
-            try {
-                $this->deleteEntity($entityManager, $entityInstance);
-            } catch (ForeignKeyConstraintViolationException $e) {
-                throw new EntityRemoveException(['entity_name' => (string) $entityDto, 'message' => $e->getMessage()], $e);
-            }
-
-            $event = new AfterEntityDeletedEvent($entityInstance);
-            $this->container->get('event_dispatcher')->dispatch($event);
-            if ($event->isPropagationStopped()) {
-                return $event->getResponse();
-            }
+            return null;
+        });
+        if (null !== $response) {
+            return $response;
         }
 
         $responseParameters = $this->configureResponseParameters(KeyValueStore::new([

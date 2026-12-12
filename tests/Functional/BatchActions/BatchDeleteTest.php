@@ -3,6 +3,8 @@
 namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\BatchActions;
 
 use Doctrine\ORM\EntityRepository;
+use Doctrine\ORM\Event\PreRemoveEventArgs;
+use Doctrine\ORM\Events;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Test\AbstractCrudTestCase;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\Actions\BatchActionsCrudController;
@@ -79,6 +81,36 @@ class BatchDeleteTest extends AbstractCrudTestCase
             self::assertNull($this->repository->find($id), sprintf('Entity with ID %s should have been deleted', $id));
         }
         self::assertNotNull($this->repository->find($keptEntity->getId()));
+    }
+
+    public function testBatchDeleteRollsBackWhenADeletionFails(): void
+    {
+        [$first, $second] = CategoryFactory::createMany(2);
+        $ids = [$first->getId(), $second->getId()];
+        $this->client->disableReboot();
+        $this->client->catchExceptions(false);
+        $this->entityManager->getEventManager()->addEventListener([Events::preRemove], new class($ids[1]) {
+            public function __construct(private int $id)
+            {
+            }
+
+            public function preRemove(PreRemoveEventArgs $event): void
+            {
+                if ($event->getObject() instanceof Category && $this->id === $event->getObject()->getId()) {
+                    throw new \RuntimeException('Cannot delete the second category.');
+                }
+            }
+        });
+
+        try {
+            $this->submitBatchDelete($ids);
+            self::fail('Expected the second deletion to fail.');
+        } catch (\RuntimeException $e) {
+            self::assertSame('Cannot delete the second category.', $e->getMessage());
+        }
+
+        $this->entityManager->clear();
+        self::assertSame(2, $this->repository->count([]));
     }
 
     public function testBatchDeleteWithInvalidCsrfTokenDoesNotDelete(): void

@@ -54,6 +54,10 @@ final class EntityPaginator implements EntityPaginatorInterface
         $this->rangeFirstResultNumber = $firstResult + 1;
         $this->rangeLastResultNumber = $firstResult + $this->pageSize;
 
+        // this is not done when creating the query builder because the application
+        // can add its own order to it, which would come after the identifier
+        EntityRepository::addIdentifierSort($queryBuilder);
+
         $query = $queryBuilder
             ->setFirstResult($firstResult)
             ->setMaxResults($this->pageSize)

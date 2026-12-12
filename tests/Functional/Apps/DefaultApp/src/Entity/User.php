@@ -30,9 +30,16 @@ class User implements \Stringable
     #[ORM\ManyToOne(targetEntity: Category::class)]
     private ?Category $favoriteCategory = null;
 
+    /**
+     * @var Collection<int, Category>
+     */
+    #[ORM\ManyToMany(targetEntity: Category::class)]
+    public Collection $followedCategories;
+
     public function __construct()
     {
         $this->blogPosts = new ArrayCollection();
+        $this->followedCategories = new ArrayCollection();
         $this->address = new Address();
     }
 

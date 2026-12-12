@@ -12,6 +12,8 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\Blog
  */
 class RestrictedBlogPostCrudController extends AbstractCrudController
 {
+    public const BODY_CONTENT = '<template data-test-body-content="restricted-blog-post"></template>';
+
     public static function getEntityFqcn(): string
     {
         return BlogPost::class;
@@ -24,6 +26,7 @@ class RestrictedBlogPostCrudController extends AbstractCrudController
 
     public function configureFields(string $pageName): iterable
     {
-        yield TextField::new('title');
+        yield TextField::new('title')
+            ->addHtmlContentsToBody(self::BODY_CONTENT);
     }
 }

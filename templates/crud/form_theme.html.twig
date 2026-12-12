@@ -252,6 +252,13 @@
     </div>
 {% endblock collection_entry_row %}
 
+{# Symfony 7.1 and 7.2 render the entries of a collection nested in an embedded CRUD form
+   with 'form_row' instead of 'collection_entry_row' (they reuse for the entries the block
+   found for the embedded form); defining this block makes all versions pick the right one #}
+{% block ea_crud_row %}
+    {{ block('collection_entry' in block_prefixes ? 'collection_entry_row' : 'form_row') }}
+{% endblock ea_crud_row %}
+
 {% block form_widget_compound %}
     <div class="form-widget-compound">
         {% if 'collection' in block_prefixes %}

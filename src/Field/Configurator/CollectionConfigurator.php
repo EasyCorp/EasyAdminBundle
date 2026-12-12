@@ -243,6 +243,8 @@ final readonly class CollectionConfigurator implements FieldConfiguratorInterfac
             $fieldDto->setFormTypeOptionIfNotSet('prototype_data', $prototypeEntity);
             $fieldDto->setFormTypeOptionIfNotSet('entry_options.empty_data', $createEntryEntity);
         }
+
+        AssociationConfigurator::addAssetsOfNestedCrudForms($fieldDto, $entityDto, $context, $editEntityDto, $newEntityDto);
     }
 
     /**

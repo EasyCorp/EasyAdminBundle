@@ -13,6 +13,8 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\NestedCrudForm\BlogPostWithAuthorAndRestrictedFavoriteCategoryCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\NestedCrudForm\BlogPostWithRestrictedCategoriesCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\NestedCrudForm\CategoryWithBlogPostsAndRestrictedAuthorFavoriteCategoryCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\NestedCrudForm\RestrictedBlogPostCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\NestedCrudForm\RestrictedCategoryCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\NestedCrudForm\UserWithBlogPostsAndRestrictedCategoriesCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\NestedCrudForm\UserWithFavoriteCategoryAndRestrictedBlogPostsCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\NestedCrudForm\UserWithRestrictedBlogPostsCrudController;
@@ -107,6 +109,30 @@ class NestedCrudFormEntityPermissionTest extends AbstractCrudTestCase
         yield 'collection entries inside collection entries' => [UserWithBlogPostsAndRestrictedCategoriesCrudController::class, 'user', 'Category Denied', 'User[blogPosts][0][categories][0][name]'];
         yield 'embedded association inside an embedded association' => [BlogPostWithAuthorAndRestrictedFavoriteCategoryCrudController::class, 'blog_post', 'Category Denied', 'BlogPost[author][favoriteCategory][name]'];
         yield 'embedded association inside collection entries' => [CategoryWithBlogPostsAndRestrictedAuthorFavoriteCategoryCrudController::class, 'granted_category', 'Category Denied', 'Category[blogPosts][0][author][favoriteCategory][name]'];
+    }
+
+    /**
+     * @param class-string $controllerFqcn
+     */
+    #[DataProvider('provideDeniedFieldsOfTheOuterForm')]
+    public function testAssetsOfDeniedNestedFormsAreNotLoaded(string $controllerFqcn, string $rootEntity, string $bodyContent): void
+    {
+        $editUrl = $this->generateEditFormUrl($this->getRootEntityId($rootEntity), controllerFqcn: $controllerFqcn);
+
+        $this->client->request('GET', $editUrl, [], [], self::ADMIN);
+        static::assertResponseIsSuccessful();
+        static::assertSame(1, substr_count($this->client->getResponse()->getContent(), $bodyContent));
+
+        $this->client->request('GET', $editUrl, [], [], self::USER);
+        static::assertResponseIsSuccessful();
+        static::assertSame(0, substr_count($this->client->getResponse()->getContent(), $bodyContent));
+    }
+
+    public static function provideDeniedFieldsOfTheOuterForm(): \Generator
+    {
+        yield 'embedded association' => [UserWithRestrictedFavoriteCategoryCrudController::class, 'user', RestrictedCategoryCrudController::BODY_CONTENT];
+        yield 'collection entries' => [BlogPostWithRestrictedCategoriesCrudController::class, 'blog_post', RestrictedCategoryCrudController::BODY_CONTENT];
+        yield 'collection entries with orphan removal' => [UserWithRestrictedBlogPostsCrudController::class, 'user', RestrictedBlogPostCrudController::BODY_CONTENT];
     }
 
     /**

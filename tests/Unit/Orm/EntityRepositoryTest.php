@@ -708,6 +708,50 @@ final class EntityRepositoryTest extends TestCase
         $this->entityRepository->createQueryBuilder($searchDto, $entityDto, $fields, new FilterCollection());
     }
 
+    /**
+     * @param string[] $identifiers
+     */
+    #[DataProvider('provideIdentifierSorts')]
+    public function testAddIdentifierSort(?string $orderBy, string $expectedOrderBy, array $identifiers = ['id']): void
+    {
+        $queryBuilder = $this->createQueryBuilderWithIdentifiers($identifiers);
+        if (null !== $orderBy) {
+            $queryBuilder->add('orderBy', $orderBy);
+        }
+
+        EntityRepository::addIdentifierSort($queryBuilder);
+
+        self::assertSame($expectedOrderBy, implode(', ', $queryBuilder->getDQLPart('orderBy')));
+    }
+
+    /**
+     * @return iterable<string, array{0: string|null, 1: string, 2?: string[]}>
+     */
+    public static function provideIdentifierSorts(): iterable
+    {
+        yield 'no sort' => [null, 'e.id ASC'];
+        yield 'without direction' => ['e.name', 'e.name, e.id ASC'];
+        yield 'lowercase direction' => ['e.name desc', 'e.name desc, e.id DESC'];
+        yield 'several columns' => ['e.name DESC, e.slug ASC', 'e.name DESC, e.slug ASC, e.id ASC'];
+        yield 'identifier among several columns' => ['e.name ASC, e.id DESC', 'e.name ASC, e.id DESC'];
+        yield 'identifier before other columns' => ['e.id, e.name DESC', 'e.id, e.name DESC'];
+        yield 'property that starts like the identifier' => ['e.idCard ASC', 'e.idCard ASC, e.id ASC'];
+        yield 'identifier of another entity' => ['category.id DESC', 'category.id DESC, e.id DESC'];
+        yield 'identifier inside a function' => ['MOD(e.id, 2) ASC', 'MOD(e.id, 2) ASC, e.id ASC'];
+        yield 'composite identifier' => ['e.year DESC', 'e.year DESC, e.number DESC', ['year', 'number']];
+        yield 'composite identifier with an association' => ['e.name ASC', 'e.name ASC, e.number ASC', ['association', 'number']];
+    }
+
+    public function testAddIdentifierSortIgnoresGroupedQueries(): void
+    {
+        $queryBuilder = $this->createQueryBuilderWithIdentifiers(['id']);
+        $queryBuilder->groupBy('e.name');
+
+        EntityRepository::addIdentifierSort($queryBuilder);
+
+        self::assertSame([], $queryBuilder->getDQLPart('orderBy'));
+    }
+
     public function testResolveNestedAssociationsWithSimpleProperty(): void
     {
         $rootEntityDto = $this->createEntityDto(['title' => ['type' => 'string']], [], 'App\Entity\Post');
@@ -962,6 +1006,21 @@ final class EntityRepositoryTest extends TestCase
         $queryBuilder->method('getAllAliases')->willReturn(['entity']);
 
         return $queryBuilder;
+    }
+
+    /**
+     * @param string[] $identifiers an identifier called 'association' is mapped as an association
+     */
+    private function createQueryBuilderWithIdentifiers(array $identifiers): QueryBuilder
+    {
+        $metadata = $this->createStub(ClassMetadata::class);
+        $metadata->method('getIdentifierFieldNames')->willReturn($identifiers);
+        $metadata->method('hasAssociation')->willReturnCallback(static fn (string $name): bool => 'association' === $name);
+
+        $entityManager = $this->createStub(EntityManagerInterface::class);
+        $entityManager->method('getClassMetadata')->willReturn($metadata);
+
+        return (new QueryBuilder($entityManager))->select('e')->from('App\Entity\Product', 'e');
     }
 
     private function stubEntityManager(QueryBuilder $queryBuilder): void

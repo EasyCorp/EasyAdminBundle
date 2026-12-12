@@ -9,7 +9,9 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\Pagination\NoPaginationRangeCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\Pagination\SevenPerPageCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\Pagination\SmallPageSizeCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\Category;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\CategoryFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\DomCrawler\Crawler;
 
 final class PaginationTest extends AbstractCrudTestCase
@@ -288,6 +290,37 @@ final class PaginationTest extends AbstractCrudTestCase
             $this->assertSelectorTextSame('.page-item.active .page-link', '3');
             $this->assertIndexPageEntityCount(1);
         }
+    }
+
+    /**
+     * @param array<string, string> $sort
+     */
+    #[DataProvider('provideSortsWithTies')]
+    public function testEveryEntityIsOnOnePageWhenSortingHasTies(array $sort, bool $isDescending): void
+    {
+        CategoryFactory::createMany(30, ['name' => 'Category', 'slug' => 'category']);
+
+        $ids = [];
+        for ($page = 1; $page <= 6; ++$page) {
+            $crawler = $this->client->request('GET', $this->generateIndexUrl(controllerFqcn: SmallPageSizeCrudController::class).'?'.http_build_query(['page' => $page, 'sort' => $sort]));
+            $ids = [...$ids, ...array_map(intval(...), $crawler->filter('tbody tr[data-id]')->extract(['data-id']))];
+        }
+
+        $expectedIds = array_map(static fn (Category $category): int => $category->getId(), CategoryFactory::repository()->findBy([], ['id' => $isDescending ? 'DESC' : 'ASC']));
+
+        $this->assertSame($expectedIds, $ids);
+    }
+
+    /**
+     * @return iterable<string, array{array<string, string>, bool}>
+     */
+    public static function provideSortsWithTies(): iterable
+    {
+        yield 'no sort' => [[], false];
+        yield 'ascending' => [['name' => 'ASC'], false];
+        yield 'descending' => [['name' => 'DESC'], true];
+        yield 'two columns' => [['name' => 'ASC', 'slug' => 'DESC'], true];
+        yield 'sorted by the identifier' => [['name' => 'ASC', 'id' => 'DESC'], true];
     }
 
     private function createCategories(int $count): void

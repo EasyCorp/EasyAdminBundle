@@ -88,6 +88,7 @@ return [
         'title' => 'Filteren',
         'button.clear' => 'Zerécksetzen',
         'button.apply' => 'Uwenden',
+        'invalid_filters' => 'Some filters are not valid and were not applied', // TODO: translate
         'label.is_equal_to' => 'ass gläich',
         'label.is_not_equal_to' => 'ass net gläich',
         'label.is_greater_than' => 'ass gréisser wéi',

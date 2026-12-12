@@ -88,6 +88,7 @@ return [
         'title' => 'Filtreler',
         'button.clear' => 'Temizle',
         'button.apply' => 'Uygula',
+        'invalid_filters' => 'Bazı filtreler geçerli değil ve uygulanmadı',
         'label.is_equal_to' => 'Eşittir',
         'label.is_not_equal_to' => 'Eşit değildir',
         'label.is_greater_than' => 'Büyüktür',

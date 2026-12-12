@@ -88,6 +88,7 @@ return [
         'title' => 'Филтри',
         'button.clear' => 'Откажи ги филтрите',
         'button.apply' => 'Примени',
+        'invalid_filters' => 'Some filters are not valid and were not applied', // TODO: translate
         'label.is_equal_to' => 'е еднакво на',
         'label.is_not_equal_to' => 'не е еднакво на',
         'label.is_greater_than' => 'е поголемо од',

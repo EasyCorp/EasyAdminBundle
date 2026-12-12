@@ -88,6 +88,7 @@ return [
         'title' => 'Φίλτρα',
         'button.clear' => 'Καθαρισμός',
         'button.apply' => 'Εφαρμογή',
+        'invalid_filters' => 'Ορισμένα φίλτρα δεν είναι έγκυρα και δεν εφαρμόστηκαν',
         'label.is_equal_to' => 'είναι ίσο με',
         'label.is_not_equal_to' => 'δεν είναι ίσο με',
         'label.is_greater_than' => 'είναι μεγαλύτερο από',

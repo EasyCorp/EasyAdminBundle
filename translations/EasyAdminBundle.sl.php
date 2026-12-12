@@ -88,6 +88,7 @@ return [
         'title' => 'Filtri',
         'button.clear' => 'Počisti',
         'button.apply' => 'Uporabi',
+        'invalid_filters' => 'Nekateri filtri niso veljavni in niso bili uporabljeni',
         'label.is_equal_to' => 'je enako',
         'label.is_not_equal_to' => 'ni enako',
         'label.is_greater_than' => 'je večje od',

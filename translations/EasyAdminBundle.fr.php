@@ -88,6 +88,7 @@ return [
         'title' => 'Filtres',
         'button.clear' => 'Effacer',
         'button.apply' => 'Appliquer',
+        'invalid_filters' => 'Certains filtres ne sont pas valides et n\'ont pas été appliqués',
         'label.is_equal_to' => 'est égal(e) à',
         'label.is_not_equal_to' => 'est différent(e) de',
         'label.is_greater_than' => 'est supérieur(e) à',

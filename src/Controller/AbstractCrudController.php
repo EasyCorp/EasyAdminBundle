@@ -53,6 +53,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\Configurator\AssociationConfigurator;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\FileUploadType;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\FiltersFormType;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\Model\FileUploadState;
+use EasyCorp\Bundle\EasyAdminBundle\Generator\LabelGenerator;
 use EasyCorp\Bundle\EasyAdminBundle\Orm\EntityRepository;
 use EasyCorp\Bundle\EasyAdminBundle\Orm\EntityUpdater;
 use EasyCorp\Bundle\EasyAdminBundle\Provider\AdminContextProvider;
@@ -60,10 +61,12 @@ use EasyCorp\Bundle\EasyAdminBundle\Provider\FieldProvider;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminRouteGenerator;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGeneratorInterface;
+use EasyCorp\Bundle\EasyAdminBundle\Security\AuthorizationChecker;
 use EasyCorp\Bundle\EasyAdminBundle\Security\CrudPermissionChecker;
 use EasyCorp\Bundle\EasyAdminBundle\Security\Permission;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -76,6 +79,8 @@ use Symfony\Component\PropertyAccess\PropertyPathInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Core\Exception\InvalidCsrfTokenException;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
+use Symfony\Contracts\Translation\TranslatableInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * @author Javier Eguiluz <javier.eguiluz@gmail.com>
@@ -120,6 +125,7 @@ abstract class AbstractCrudController extends AbstractController implements Crud
             AdminContextProviderInterface::class => '?'.AdminContextProviderInterface::class,
             AdminRouteGeneratorInterface::class => '?'.AdminRouteGenerator::class,
             AdminUrlGeneratorInterface::class => '?'.AdminUrlGeneratorInterface::class,
+            AuthorizationChecker::class => '?'.AuthorizationChecker::class,
             ControllerFactory::class => '?'.ControllerFactory::class,
             CrudPermissionChecker::class => '?'.CrudPermissionChecker::class,
             CrudPermissionCheckerInterface::class => '?'.CrudPermissionCheckerInterface::class,
@@ -131,6 +137,7 @@ abstract class AbstractCrudController extends AbstractController implements Crud
             FormFactory::class => '?'.FormFactory::class,
             PaginatorFactory::class => '?'.PaginatorFactory::class,
             FieldFactory::class => '?'.FieldFactory::class,
+            TranslatorInterface::class => '?'.TranslatorInterface::class,
             // the following keys are kept for BC reasons (they were replaced by the corresponding interfaces)
             AdminContextProvider::class => '?'.AdminContextProviderInterface::class,
             AdminUrlGenerator::class => '?'.AdminUrlGeneratorInterface::class,
@@ -181,6 +188,7 @@ abstract class AbstractCrudController extends AbstractController implements Crud
             'global_actions' => $actions->getGlobalActions(),
             'batch_actions' => $actions->getBatchActions(),
             'filters' => $filters,
+            'invalid_filters' => $this->getInvalidAppliedFilters($context, $filters, $fields),
         ]));
 
         $event = new AfterCrudActionEvent($context, $responseParameters);
@@ -914,6 +922,52 @@ abstract class AbstractCrudController extends AbstractController implements Crud
         }
 
         return $fieldAssetsDto;
+    }
+
+    /**
+     * Returns the filters applied via the query string that are ignored when querying
+     * the entities because their values are not valid or they have no comparison. The
+     * index page lists them to not show unfiltered results without any explanation.
+     * The filters of the properties hidden from the user are ignored whatever their
+     * values, so they aren't listed. The rules are shared with EntityRepository::addFilterClause().
+     *
+     * @param AdminContext<TEntity> $context
+     *
+     * @return list<array{label: TranslatableInterface|string, errors: list<string>}>
+     */
+    private function getInvalidAppliedFilters(AdminContext $context, FilterCollection $filters, FieldCollection $fields): array
+    {
+        $searchDto = $context->getSearch();
+        if (null === $searchDto || [] === ($searchDto->getAppliedFilters() ?? []) || [] === $filters->all()) {
+            return [];
+        }
+
+        $filtersForm = $this->container->get(FormFactory::class)->createFiltersForm($filters, $context->getRequest());
+        $appliedFilterForms = EntityRepository::getAppliedFilterForms($filtersForm, $searchDto, $fields, $this->container->get(AuthorizationChecker::class));
+
+        $invalidFilters = [];
+        foreach ($appliedFilterForms as $propertyPath => $filterForm) {
+            if (!$filterForm->isValid()) {
+                $errors = array_map(
+                    static fn (FormError $error): string => $error->getMessage(),
+                    iterator_to_array($filterForm->getErrors(true), false),
+                );
+            } elseif (null === EntityRepository::getSubmittedFilterData($filterForm)) {
+                // the comparison is missing, so reuse the generic message of the Symfony validator
+                $errors = [$this->container->get(TranslatorInterface::class)->trans('This value should not be blank.', [], 'validators')];
+            } else {
+                continue;
+            }
+
+            // the label is false when the filter is configured to not display it
+            $label = $filters->get($propertyPath)?->getLabel();
+            $invalidFilters[] = [
+                'label' => $label instanceof TranslatableInterface || (\is_string($label) && '' !== $label) ? $label : LabelGenerator::humanize($propertyPath),
+                'errors' => $errors,
+            ];
+        }
+
+        return $invalidFilters;
     }
 
     /**

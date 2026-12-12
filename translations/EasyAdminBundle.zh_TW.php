@@ -88,6 +88,7 @@ return [
         'title' => '篩選器',
         'button.clear' => '清除',
         'button.apply' => '套用',
+        'invalid_filters' => '部分篩選器無效，未被套用',
         'label.is_equal_to' => '等於',
         'label.is_not_equal_to' => '不等於',
         'label.is_greater_than' => '大於',

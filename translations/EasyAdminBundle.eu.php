@@ -88,6 +88,7 @@ return [
         'title' => 'Iragazi',
         'button.clear' => 'Ezabatu',
         'button.apply' => 'Ezarri',
+        'invalid_filters' => 'Some filters are not valid and were not applied', // TODO: translate
         'label.is_equal_to' => 'berdina da',
         'label.is_not_equal_to' => 'ez da berdina',
         'label.is_greater_than' => 'baina handiagoa da',

@@ -88,6 +88,7 @@ return [
         'title' => 'Filter',
         'button.clear' => 'Rensa',
         'button.apply' => 'Tillämpa',
+        'invalid_filters' => 'Vissa filter är ogiltiga och tillämpades inte',
         'label.is_equal_to' => 'är lika med',
         'label.is_not_equal_to' => 'är inte lika med',
         'label.is_greater_than' => 'är större än',

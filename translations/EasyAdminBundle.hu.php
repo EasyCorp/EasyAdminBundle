@@ -88,6 +88,7 @@ return [
         'title' => 'Szűrők',
         'button.clear' => 'Töröl',
         'button.apply' => 'Alkalmaz',
+        'invalid_filters' => 'Néhány szűrő érvénytelen, ezért nem lett alkalmazva',
         'label.is_equal_to' => 'egyenlő',
         'label.is_not_equal_to' => 'nem egyenlő',
         'label.is_greater_than' => 'nagyobb',

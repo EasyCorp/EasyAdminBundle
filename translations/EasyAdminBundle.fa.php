@@ -88,6 +88,7 @@ return [
         'title' => 'فیلترها',
         'button.clear' => 'پاک کردن',
         'button.apply' => 'درخواست دادن',
+        'invalid_filters' => 'برخی از فیلترها معتبر نیستند و اعمال نشدند',
         'label.is_equal_to' => 'مساوی با',
         'label.is_not_equal_to' => 'نامساوی با',
         'label.is_greater_than' => 'بزرگتر از',

@@ -88,6 +88,7 @@ return [
         'title' => 'Filteri',
         'button.clear' => 'Poništi postojeće filtere',
         'button.apply' => 'Primeni',
+        'invalid_filters' => 'Some filters are not valid and were not applied', // TODO: translate
         'label.is_equal_to' => 'je jednako',
         'label.is_not_equal_to' => 'nije jednako',
         'label.is_greater_than' => 'je veće od',

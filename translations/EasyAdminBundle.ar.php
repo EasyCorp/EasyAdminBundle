@@ -88,6 +88,7 @@ return [
         'title' => 'عوامل التصفية',
         'button.clear' => 'أعادة التعيين',
         'button.apply' => 'تطبيق',
+        'invalid_filters' => 'بعض عوامل التصفية غير صالحة ولم يتم تطبيقها',
         'label.is_equal_to' => 'يساوي',
         'label.is_not_equal_to' => 'لا يساوي ',
         'label.is_greater_than' => 'اكبر من',

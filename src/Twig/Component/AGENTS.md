@@ -21,6 +21,8 @@ Complex components can be split into **sub-components in a subdirectory** of `te
 
 **⚠️ No Live Components.** Don't use Symfony UX LiveComponent — it doesn't work in a reusable third-party bundle like this one. Stick to plain TwigComponents; add interactivity with Stimulus or Bootstrap instead.
 
+**JavaScript listeners on `document`.** Entry scripts are body scripts, so with Turbo they can run again on each visit. A listener added to `document` must install only once even if its script runs twice (guard it with a flag), and must find its elements from the event target (`event.target.closest(...)`), so it also works for elements added to the page later.
+
 ## Conventions
 
 **Naming & usage.** All components use the `ea` prefix: a class/template named `Alert` is used as `<twig:ea:Alert>`. This is configured once in `EasyAdminBundle::prependExtension()` (`name_prefix: ea`, `template_directory: @EasyAdmin/components/`) — you don't annotate classes with `#[AsTwigComponent]`.
@@ -44,6 +46,30 @@ Complex components can be split into **sub-components in a subdirectory** of `te
   ⚠️ Never write a `<twig:...>` tag inside a `##` prop comment: the TwigComponent pre-lexer doesn't treat it as a comment and parses the tag as a component. Name the sub-component instead (`ItemGroup` sub-components).
 - Document every block (`<twig:block>` or `{% block %}`) with `{## ... -#}` on the line above it (or `{##- ... -#}` before `{%-`), so the output doesn't change. Free-form comments (usage examples, design notes) stay as `{# ... #}`.
 - `ComponentDocumentationTest` fails when a prop or block of `templates/components/` or a public property of a component class has no documentation, and the UI Kit (`/_ea_ui_kit`) renders these docs as the props and blocks tables of each component.
+
+**Shared prop names.** A concept has the same prop name in every component. Use these names; don't invent a synonym:
+
+| Prop | Meaning |
+| --- | --- |
+| `disabled` | The control can't be used (not `inactive`) |
+| `href` | The URL when the component is, or contains, a link (not `url`) |
+| `icon` / `endIcon` | The icon before / after the content (not a `withTrailingIcon` flag) |
+| `size` | A step of the shared `Size` scale (accept the string or the enum case) |
+| `radius` | A step of the shared `Radius` scale |
+| `variant` | The visual style (`solid`, `outline`, `light`...), never a color |
+| `color` | The semantic color (`primary`, `success`, `warning`, `danger`, `info`...) |
+| `dismissible` | The component shows a button to remove it (not `withDismissButton`) |
+| `label` | The visible text of a control or item |
+| `orientation` | `horizontal` or `vertical` |
+
+- Boolean props are plain adjectives or participles (`disabled`, `loading`, `dismissible`, `selected`), with no `is`/`with`/`has`/`show` prefix.
+- Text props are escaped. Content that may need HTML goes in a block (the `content` block for the main content).
+- Text props accept `string|TranslatableInterface`. Translate them before they reach an attribute or the page: `x.trans is defined ? x|trans : x` (see `templates/crud/action_group.html.twig`), because the attributes bag doesn't translate values.
+- A released prop that doesn't follow these names keeps working: add the new name, deprecate the old one and remove it in the next major version.
+- Known exceptions (released, so they stay; don't copy them in new components):
+  - To deprecate in 5.12.0 for the names above: `inactive` and `withTrailingIcon` (Button), `withDismissButton` (Alert), the colors in the `variant` of Switch.
+  - No plan yet, rename them when their component is reworked: `isBlock`/`isInvisible` (Button), the colors in the `variant` of Alert, `showName` (Flag), the `show*` toggles (Pagination), `url` (ActionMenu items), `hasSubmenu`/`keepOpen` (Sidebar items), `hasSubmenus`, `showBlankIcons`, `renderLabelRaw`, `renderAsForm`, `wrapInListItem` and `withoutDropdownToggleMarker` (ActionMenu parts), `ariaLabel` (Switch, a name only for screen readers), `size` of Modal (Bootstrap `sm`/`lg`/`xl`) and of Pagination (string only, no enum).
+  - Text props that render HTML: `title`/`description` (Modal), `label` (Tabs items, Sidebar groups, submenus and items, ActionMenu items with `renderLabelRaw`). No released component accepts a `TranslatableInterface` in its text props yet (Alert `title`, Modal `title` and Switch `ariaLabel` throw an error): new components must.
 
 **Variants via backed enums.** Put option enums in `src/Twig/Component/Option/` (e.g. `AlertVariant`, `ButtonVariant`). ⚠️ **TwigComponent does NOT auto-coerce string props to enums.** Accept `string|Enum` in `mount()` and coerce with `tryFrom()`, falling back to a default (see `Alert::mount()`):
 ```php

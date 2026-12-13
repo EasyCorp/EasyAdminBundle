@@ -3,6 +3,108 @@ AI Upgrade Guide
 
 This guide is for AI agents. If you are a human, read [UPGRADE.md](UPGRADE.md) instead.
 
+## EasyAdmin 5.11.2
+
+Use this prompt to upgrade backends for the route, permission, search, upload and nested form changes made in EasyAdmin 5.11.2.
+
+<upgrade-prompt version="5.11.2">
+
+EasyAdmin 5.11.2 makes these changes:
+
+- requirements written inside the path of a dashboard (`/{tenant<\d+>}/admin`) are
+  kept when the `requirements` option of the dashboard route is also defined, and
+  the routes created inside the dashboard use the resulting requirements;
+- the controller of a Symfony route reached through a `?routeName=` admin URL no
+  longer gets the placeholders of that admin URL as request attributes;
+- the autocomplete URLs of `AssociationField` inside embedded CRUD forms with a
+  custom page name are signed with `framework.secret`. The constructor of
+  `EasyCorp\Bundle\EasyAdminBundle\Field\Configurator\AssociationConfigurator` gets
+  a tenth argument (`EasyCorp\Bundle\EasyAdminBundle\Security\AutocompleteContextSigner`);
+  not passing it is deprecated;
+- the `BooleanField` switch of the `index` page returns a 400 error when the
+  `edit` form of the current user has no enabled and mapped field for the property;
+- the URL of a custom action removed with `Actions::remove()` keeps the
+  `setPermission()` and `disable()` restrictions of that action;
+- custom entity actions return a 403 error for the IDs of entities denied by
+  `Crud::setEntityPermission()`;
+- the search, sort and filters of the `index` page ignore a property that has a
+  field restricted with `setPermission()` unless the user can see the property in
+  a field displayed on `index`. `configureFields()` is also called with the
+  `detail`, `edit` and `new` page names in `index` and autocomplete requests. The
+  constructor of `EasyCorp\Bundle\EasyAdminBundle\Orm\EntityRepository` gets a
+  seventh argument (`EasyCorp\Bundle\EasyAdminBundle\Factory\ControllerFactory`);
+  not passing it is deprecated;
+- when the pattern of `setUploadedFileNamePattern()` has no extension after
+  `[name]`, the dots of the original file name are replaced by `-`;
+- `[extension]` uses the (lowercased) extension of the uploaded file name when a
+  `File` constraint of `setFileConstraints()` lists it in `extensions`;
+- custom voters of `Permission::EA_ACCESS_ENTITY` are also asked for the entities
+  of nested CRUD forms (`renderAsEmbeddedForm()`, `useEntryCrudForm()`) and of
+  the autocomplete context, sometimes with an `EntityDto` without instance;
+- a `CollectionField` or embedded `AssociationField` with a nested property path
+  (`customer.addresses`) ignores its changes when another field of the same form
+  replaces the entity it was read from (`customer`);
+- `FieldDto::setFormattedValue()` removes the
+  `FieldDto::OPTION_FORMATTED_VALUE_IS_SAFE_HTML` custom option when it replaces
+  an existing formatted value with a different one.
+
+Search the project (PHP, config) and apply what's relevant. Skip what doesn't apply.
+
+## Required changes
+
+1. Find the classes that implement `FieldConfiguratorInterface` and call
+   `setFormattedValue(`. If the new value is HTML that must be rendered (or it's
+   built from `getFormattedValue()` of a `TextField` or `TextareaField`), escape
+   the entity data with `htmlspecialchars()` and set the safe HTML option after
+   the value, not before:
+
+   ```php
+   $field->setFormattedValue(sprintf('<del>%s</del>', htmlspecialchars($field->getValue())));
+   $field->setCustomOption(FieldDto::OPTION_FORMATTED_VALUE_IS_SAFE_HTML, true);
+   ```
+
+2. Find the `setUploadedFileNamePattern(` calls whose pattern has no `.` after
+   the last `[name]` (e.g. `'[name]'`, `'[year]/[name]-[timestamp]'`). If the
+   stored files must have an extension, append `.[extension]`:
+   `'[name]'` -> `'[name].[extension]'`.
+
+3. Find the voters that support `Permission::EA_ACCESS_ENTITY` (or the
+   `'EA_ACCESS_ENTITY'` string). Make them handle an `EntityDto` subject whose
+   `getInstance()` returns `null`, and decide on `getInstance()`, not on `getFqcn()`.
+
+4. Find the code that creates `EntityRepository` or `AssociationConfigurator`
+   with `new` (e.g. tests, decorators). Pass the new last argument:
+   `ControllerFactory` as the seventh argument of `EntityRepository` and
+   `AutocompleteContextSigner` as the tenth argument of `AssociationConfigurator`.
+
+5. If the project uses `renderAsEmbeddedForm()` or `useEntryCrudForm()`, check
+   that `framework.secret` is not empty (`APP_SECRET` in `.env`).
+
+6. Find the controllers of Symfony routes linked with `linkToRoute(` or opened
+   with `?routeName=` that read admin URL placeholders (`entityId`, a dashboard
+   path placeholder such as `tenant`) from the request attributes or arguments.
+   Add those placeholders to the path of their route or pass them as route parameters.
+
+7. Find the `AbstractCrudController` classes that remove a field of a
+   `BooleanField` property from the edit form (e.g. in `createEditFormBuilder()`)
+   while `configureFields()` shows it on `index`. Add `->renderAsSwitch(false)`
+   to that field or keep it in the form.
+
+8. Find the properties used in `setSearchFields(`, `configureFilters(` or sorted
+   on `index` that have a field with `->setPermission(`. If users without that
+   permission must search, sort or filter by the property, yield a field for it
+   that they can see and that is displayed on `index`.
+
+9. Find the custom actions removed with `->remove(` whose controller method must
+   stay available to all users. Add an action without `setPermission()` that
+   links to that method with `linkToCrudAction()`.
+
+## Optional changes
+
+None.
+
+</upgrade-prompt>
+
 ## EasyAdmin 5.11.0
 
 Use this prompt to upgrade backends for the changes made in EasyAdmin 5.11.0.

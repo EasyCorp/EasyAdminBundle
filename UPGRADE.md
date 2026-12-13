@@ -3,6 +3,127 @@ Upgrade Guide
 
 This guide is for humans. If you are an AI agent, read [UPGRADE-AI.md](UPGRADE-AI.md) instead.
 
+## EasyAdmin 5.11.2
+
+### Inline Requirements of Dashboard Route Paths Are No Longer Dropped
+
+A requirement written inside the path of a dashboard (`/{tenant<\d+>}/admin`) was
+dropped when the `requirements` option of the dashboard route was also defined.
+Both are applied now (for the same placeholder, the option wins over the inline
+requirement). The CRUD and `#[AdminRoute]` routes of the dashboard now use that same
+requirement; before, they used the inline one. A route that defines the placeholder
+in its own `requirements` option still overrides it.
+
+URLs that only matched because a requirement was missing now return a 404 error.
+Relax the requirement if those URLs must keep working.
+
+### `?routeName=` Controllers No Longer Get the Placeholders of the Admin URL
+
+The controller of a Symfony route reached through a `?routeName=` admin URL no
+longer gets the placeholders of the admin URL that forwarded the request (e.g.
+`entityId`, or the `{tenant}` of a dashboard path) as request attributes. Define
+those placeholders in the route of the controller or pass them with `routeParams`.
+
+### Autocomplete Fields of Embedded CRUD Forms Need `framework.secret`
+
+The autocomplete URLs of `AssociationField` fields displayed inside embedded CRUD
+forms (`renderAsEmbeddedForm()`, `useEntryCrudForm()`) with a custom page name are
+now signed, so the `framework.secret` option must not be empty.
+
+The constructor of `AssociationConfigurator` has a new optional tenth argument
+(`AutocompleteContextSigner`); not passing it is deprecated. This only matters if
+you create that service yourself.
+
+### Boolean Switches Need Their Field in the `edit` Form
+
+The switch that `BooleanField` displays on the `index` page now returns a 400
+error when the `edit` form built for the current user doesn't have an enabled and
+mapped field for that property (e.g. because `createEditFormBuilder()` removes
+it). Keep the field in that form or call `renderAsSwitch(false)`.
+
+### Removed Custom Actions Keep Protecting Their URL
+
+The `setPermission()` and `disable()` restrictions of a custom action still
+apply to its URL after removing the action with `remove()` or replacing it with
+another action of the same name. Before, the URL of the removed action became
+available to all users. If the URL must stay open, link an action without
+restrictions to it.
+
+### Custom Entity Actions Check the Entity Permission
+
+Custom actions displayed for each entity (`linkToCrudAction()`, or `linkToRoute()`
+with a custom action route of the same CRUD controller) now return a 403 error
+when their URL contains the ID of an entity denied by `setEntityPermission()`,
+even if the action defines no permission.
+
+### Search, Sort and Filters Only Use the Fields Visible on `index`
+
+When a property has a field restricted with `setPermission()`, the search, the
+sort and the filters of the `index` page ignore that property unless the user
+can see it in a field displayed on `index`. Fields granted to the user on other
+pages (`onlyOnDetail()`, `onlyOnForms()`, etc.) no longer count, and the
+restricted fields that `configureFields()` only returns for the `detail`,
+`edit` or `new` pages are checked too. Display a field that the user can see on
+`index` if they must search, sort or filter by that property.
+
+For that check, `configureFields()` is now also called with the `detail`, `edit`
+and `new` page names in the requests of the `index` page and of the autocomplete.
+The constructor of `EntityRepository` has a new optional seventh argument
+(`ControllerFactory`); not passing it is deprecated.
+
+### `[name]` Doesn't Define the Extension of Uploaded Files
+
+When the pattern of `setUploadedFileNamePattern()` defines no extension after
+`[name]` (e.g. `[name]` or `[name]-[timestamp]`), the dots of the original file
+name are replaced by `-` (`archive.tar.gz` is stored as `archive-tar`). Before, the
+stored extension was the one before the last one (`photo.php.jpg` was stored as
+`photo.php`). Add `.[extension]` to the pattern to store an extension.
+
+### `[extension]` Uses the Extensions Allowed by `File` Constraints
+
+When a `File` constraint passed to `setFileConstraints()` lists the extension of
+the uploaded file name in its `extensions` option, the `[extension]` placeholder
+uses that extension in lowercase instead of the one guessed from the file
+contents (e.g. `photo.jpeg` is stored as `.jpeg` instead of `.jpg`).
+
+### Nested CRUD Forms Ask the Voters of `EA_ACCESS_ENTITY`
+
+Custom voters of `Permission::EA_ACCESS_ENTITY` now also decide on the entities
+edited in nested CRUD forms (`renderAsEmbeddedForm()`, `useEntryCrudForm()`) and
+on the entity of the page that an autocomplete request comes from, as they do in
+the pages of the CRUD controller of those entities. If a voter denies an entity,
+the whole nested field is removed from the form. Those voters can get an
+`EntityDto` without instance (`getInstance()` returns `null`), as in the `new` page.
+
+### Fields With Nested Property Paths Only Change the Entity They Display
+
+A `CollectionField`, or an `AssociationField` rendered as an embedded form, that
+uses a nested property path (e.g. `customer.addresses`) only saves its changes in
+the entity that it read its value from. If another field of the same form replaces
+that entity (e.g. the user selects another `customer`), the changes of the nested
+field are ignored. Before, they replaced the addresses of the new customer.
+
+### Replacing the Formatted Value of a Field Removes Its Safe HTML Option
+
+`TextField`, `TextareaField` and `ChoiceField` mark their formatted value as safe
+HTML with the `FieldDto::OPTION_FORMATTED_VALUE_IS_SAFE_HTML` custom option. When a
+custom field configurator that runs after the built-in ones replaced that value,
+the option stayed and the new value was rendered as HTML too. Now
+`FieldDto::setFormattedValue()` removes the option when it replaces an existing
+value, so the new value is escaped.
+
+If a custom field configurator sets HTML contents as the formatted value, escape
+the values that come from the entity and set the option after the value:
+
+```php
+$field->setFormattedValue(sprintf('<del>%s</del>', htmlspecialchars($field->getValue())));
+$field->setCustomOption(FieldDto::OPTION_FORMATTED_VALUE_IS_SAFE_HTML, true);
+```
+
+Set the option too when the new value is built from `$field->getFormattedValue()`,
+which `TextField` and `TextareaField` have already escaped. Otherwise, it's
+escaped twice.
+
 ## EasyAdmin 5.11.0
 
 ### The Default Size of `AvatarField` on the `index` Page Is Now 28px

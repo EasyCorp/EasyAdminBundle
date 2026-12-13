@@ -30,6 +30,17 @@ class SearchAllTermsTest extends AbstractCrudTestCase
         $this->client->followRedirects();
     }
 
+    public function testSearchForNegativeInteger(): void
+    {
+        BlogPostFactory::createOne(['views' => -12, 'title' => 'First', 'slug' => 'first', 'content' => 'First post']);
+        BlogPostFactory::createOne(['views' => 12, 'title' => 'Second', 'slug' => 'second', 'content' => 'Second post']);
+
+        $this->client->request('GET', $this->generateIndexUrl('-12'));
+
+        static::assertIndexFullEntityCount(1);
+        static::assertSelectorTextContains('tbody', 'First');
+    }
+
     public function testDefaultEmptySearchForm(): void
     {
         $crawler = $this->client->request('GET', $this->generateIndexUrl());

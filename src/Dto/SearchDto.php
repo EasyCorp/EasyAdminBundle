@@ -112,7 +112,20 @@ final class SearchDto
     public function getQueryTerms(): array
     {
         preg_match_all('/"(?:\\\\.|[^\\\\"])*"|\S+/', $this->query, $matches);
-        $terms = array_map(static fn ($match) => trim($match, '" '), $matches[0]);
+        $terms = [];
+        foreach ($matches[0] as $match) {
+            if (str_starts_with($match, '"') && str_ends_with($match, '"')) {
+                // only quotes are unescaped: terms are used in LIKE patterns, where MySQL and
+                // PostgreSQL need the double backslash to match a literal backslash
+                $term = str_replace('\\"', '"', trim(substr($match, 1, -1)));
+            } else {
+                $term = trim($match, '" ');
+            }
+
+            if ('' !== $term) {
+                $terms[] = $term;
+            }
+        }
 
         return $terms;
     }

@@ -232,7 +232,27 @@ class SearchDtoTest extends TestCase
 
         yield 'query with quoted terms and escaped quotes' => [
             'foo "bar \\"baz"',
-            ['foo', 'bar \\"baz'],
+            ['foo', 'bar "baz'],
+        ];
+
+        yield 'query with a quoted term that ends with an escaped quote' => [
+            '"foo \\"bar\\""',
+            ['foo "bar"'],
+        ];
+
+        yield 'backslashes that do not escape quotes are kept' => [
+            '"App\\Entity" "App\\\\Entity" "foo\\\\"',
+            ['App\\Entity', 'App\\\\Entity', 'foo\\\\'],
+        ];
+
+        yield 'empty quoted terms are ignored' => [
+            '"" 0 "   " "foo"',
+            ['0', 'foo'],
+        ];
+
+        yield 'query with only empty terms' => [
+            '"" "   " "',
+            [],
         ];
 
         yield 'query with quoted terms and extra spaces' => [

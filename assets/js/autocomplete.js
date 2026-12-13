@@ -189,12 +189,48 @@ export default class Autocomplete {
         );
 
         const tomSelect = new TomSelect(element, config);
+        if (!tomSelect.settings.dropdownParent) {
+            // TomSelect calls positionDropdown() when opening the dropdown and on window scroll and resize...
+            tomSelect.hook('after', 'positionDropdown', () => this.#positionDropdown(tomSelect));
+            // ...but not when the list changes its height (e.g. searching or loading remote results)
+            tomSelect.hook('after', 'refreshOptions', () => this.#positionDropdown(tomSelect));
+            tomSelect.on('dropdown_close', () => tomSelect.dropdown.classList.remove('ea-dropdown-above'));
+        }
 
         element.dispatchEvent(
             new CustomEvent('ea.autocomplete.connect', { detail: { tomSelect, config, prefix: 'autocomplete' }, bubbles: true })
         );
 
         return tomSelect;
+    }
+
+    #positionDropdown(tomSelect) {
+        if (!tomSelect.isOpen) {
+            return;
+        }
+
+        const { wrapper, dropdown, dropdown_content: content } = tomSelect;
+        const { top, bottom } = wrapper.getBoundingClientRect();
+        const below = window.innerHeight - bottom;
+        const gap = Number.parseFloat(getComputedStyle(dropdown).marginBlockStart);
+        const scrollTop = content.scrollTop;
+        content.style.removeProperty('max-block-size');
+        const height = dropdown.offsetHeight;
+        // once displayed above, keep it there so it doesn't jump while typing in the search input
+        const isAbove = dropdown.classList.contains('ea-dropdown-above');
+        const above = top > below && (isAbove || height + gap > below);
+        const available = (above ? top : below) - gap;
+
+        dropdown.classList.toggle('ea-dropdown-above', above);
+        if (height > available) {
+            // leave room for the search input and borders
+            content.style.maxBlockSize = `${Math.max(0, content.offsetHeight - (height - available))}px`;
+        }
+
+        // measuring the list at its full height can change its scroll position
+        if (content.scrollTop !== scrollTop) {
+            content.scrollTo({ top: scrollTop, behavior: 'instant' });
+        }
     }
 
     #stripTags(string) {

@@ -2,7 +2,9 @@
 
 namespace EasyCorp\Bundle\EasyAdminBundle\Factory;
 
+use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Types\ConversionException;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\Persistence\ManagerRegistry;
@@ -165,7 +167,14 @@ final readonly class EntityFactory implements EntityFactoryInterface
             return false;
         }
 
-        return true;
+        // Doctrine doesn't check the integers. Most databases don't find any row for a text or
+        // for a number that is out of the range of the column, but PostgreSQL returns an error
+        $maxInteger = [Types::SMALLINT => 32767, Types::INTEGER => 2147483647, Types::BIGINT => \PHP_INT_MAX][$entityIdType] ?? null;
+        if (null === $maxInteger || !$entityManager->getConnection()->getDatabasePlatform() instanceof PostgreSQLPlatform) {
+            return true;
+        }
+
+        return false !== filter_var($entityIdValue, \FILTER_VALIDATE_INT, ['options' => ['min_range' => -$maxInteger - 1, 'max_range' => $maxInteger]]);
     }
 
     /**

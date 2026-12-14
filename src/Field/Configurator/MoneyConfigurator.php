@@ -68,21 +68,17 @@ final class MoneyConfigurator implements FieldConfiguratorInterface
         $field->setFormTypeOption('currency', $currencyCode);
         $field->setFormTypeOption('ea_money_object', true);
 
-        $numDecimals = $field->getCustomOption(MoneyField::OPTION_NUM_DECIMALS);
-        $field->setFormTypeOption('scale', $numDecimals);
-
-        // Money objects store amounts in the smallest unit of their currency; the scale of that
-        // unit depends on the currency (e.g. 2 fraction digits for USD/EUR, 0 for JPY, 3 for BHD)
-        $divisor = null !== $currencyCode && CurrencyField::CURRENCY_NONE !== $currencyCode
-            ? 10 ** Currencies::getFractionDigits($currencyCode)
-            : self::DEFAULT_DIVISOR;
-        $field->setFormTypeOptionIfNotSet('divisor', $divisor);
+        // Money stores amounts in the smallest currency unit (e.g. 0 digits for JPY, 3 for BHD)
+        $fractionDigits = null !== $currencyCode && Currencies::exists($currencyCode) ? Currencies::getFractionDigits($currencyCode) : 2;
+        $currencyDivisor = 10 ** $fractionDigits;
+        $field->setFormTypeOptionIfNotSet('divisor', $currencyDivisor);
+        $divisor = $field->getFormTypeOption('divisor');
+        $numDecimals = $this->configureScale($field, $divisor === $currencyDivisor ? $fractionDigits : 2);
 
         if (null === $value) {
             return;
         }
 
-        $divisor = $field->getFormTypeOption('divisor');
         $amount = (int) $value->getAmount() / $divisor;
         $field->setFormattedValue($this->formatAmount($amount, $currencyCode, $numDecimals));
     }
@@ -92,8 +88,7 @@ final class MoneyConfigurator implements FieldConfiguratorInterface
         $currencyCode = $this->getCurrency($field, $entityDto);
         $field->setFormTypeOption('currency', $currencyCode);
 
-        $numDecimals = $field->getCustomOption(MoneyField::OPTION_NUM_DECIMALS);
-        $field->setFormTypeOption('scale', $numDecimals);
+        $numDecimals = $this->configureScale($field, 2);
 
         $isStoredAsCents = true === $field->getCustomOption(MoneyField::OPTION_STORED_AS_CENTS);
         $field->setFormTypeOptionIfNotSet('divisor', $isStoredAsCents ? self::DEFAULT_DIVISOR : 1);
@@ -105,6 +100,15 @@ final class MoneyConfigurator implements FieldConfiguratorInterface
         $divisor = $field->getFormTypeOption('divisor');
         $amount = $field->getValue() / $divisor;
         $field->setFormattedValue($this->formatAmount($amount, $currencyCode, $numDecimals));
+    }
+
+    private function configureScale(FieldDto $field, int $default): int
+    {
+        $numDecimals = $field->getCustomOption(MoneyField::OPTION_NUM_DECIMALS) ?? $field->getFormTypeOption('scale') ?? $default;
+        $field->setCustomOption(MoneyField::OPTION_NUM_DECIMALS, $numDecimals);
+        $field->setFormTypeOption('scale', $numDecimals);
+
+        return $numDecimals;
     }
 
     private function formatAmount(int|float $amount, string $currencyCode, int $numDecimals): string

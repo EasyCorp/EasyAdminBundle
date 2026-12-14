@@ -144,8 +144,7 @@ final class ChoiceConfigurator implements FieldConfiguratorInterface
         $translationParameters = $context->getI18n()->getTranslationParameters();
         $translationDomain = $context->getI18n()->getTranslationDomain();
         $choiceMessages = [];
-        // Translatable choice don't need to get flipped
-        $flippedChoices = $areChoicesTranslatable ? $choices : array_flip($this->flatten($choices));
+        $labelsByValue = $areChoicesTranslatable ? $choices : iterator_to_array($this->getLabelsByValue($choices));
         foreach ((array) $fieldValue as $selectedValue) {
             $selectedValue = match (true) {
                 // We check if $allChoicesAreEnums is true for enum's and choices array is generated using ->name as index
@@ -153,7 +152,7 @@ final class ChoiceConfigurator implements FieldConfiguratorInterface
                 $selectedValue instanceof \UnitEnum => $selectedValue->name,
                 default => $selectedValue,
             };
-            if (null !== $selectedLabel = $flippedChoices[$selectedValue] ?? null) {
+            if (null !== $selectedLabel = $labelsByValue[$selectedValue] ?? null) {
                 if ($selectedLabel instanceof TranslatableInterface) {
                     $choiceMessage = $selectedLabel;
                 } else {
@@ -229,17 +228,13 @@ final class ChoiceConfigurator implements FieldConfiguratorInterface
     /**
      * @param array<mixed> $choices
      *
-     * @return array<mixed>
+     * @return \Generator<array-key, array-key>
      */
-    private function flatten(array $choices): array
+    private function getLabelsByValue(array $choices): \Generator
     {
-        $flattened = [];
-
         foreach ($choices as $label => $choice) {
             if (\is_array($choice)) {
-                foreach ($this->flatten($choice) as $subLabel => $subChoice) {
-                    $flattened[$subLabel] = $subChoice;
-                }
+                yield from $this->getLabelsByValue($choice);
 
                 continue;
             }
@@ -250,9 +245,9 @@ final class ChoiceConfigurator implements FieldConfiguratorInterface
                 $choice = $choice instanceof \BackedEnum ? $choice->value : $choice->name;
             }
 
-            $flattened[$label] = $choice;
+            if (\is_int($choice) || \is_string($choice)) {
+                yield $choice => $label;
+            }
         }
-
-        return $flattened;
     }
 }

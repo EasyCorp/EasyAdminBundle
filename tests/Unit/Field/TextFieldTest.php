@@ -38,6 +38,13 @@ class TextFieldTest extends AbstractFieldTestCase
         self::assertNull($fieldDto->getValue());
     }
 
+    public function testIntegerBackedEnumValue(): void
+    {
+        $field = TextField::new('status')->setValue(Fixtures\ChoiceField\IntegerStatus::Draft);
+
+        self::assertSame('0', $this->configure($field)->getFormattedValue());
+    }
+
     public function testFieldWithStringValue(): void
     {
         $field = TextField::new('foo');

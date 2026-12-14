@@ -34,7 +34,7 @@ final class TextConfigurator implements FieldConfiguratorInterface
 
         // if it's an enum, transform it into its text form
         if ($value instanceof \UnitEnum) {
-            $value = $value instanceof \BackedEnum ? $value->value : $value->name;
+            $value = $value instanceof \BackedEnum ? (string) $value->value : $value->name;
         }
 
         if (!\is_string($value) && !$value instanceof \Stringable) {

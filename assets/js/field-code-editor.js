@@ -16,8 +16,15 @@ import 'codemirror/mode/yaml-frontmatter/yaml-frontmatter';
 import 'codemirror/mode/yaml/yaml';
 import 'codemirror/addon/display/autorefresh';
 
-document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('[data-ea-code-editor-field]').forEach((codeBlock) => {
+const initializedEditors = new WeakSet();
+
+function initializeCodeEditors(container) {
+    container.querySelectorAll('[data-ea-code-editor-field]').forEach((codeBlock) => {
+        if (initializedEditors.has(codeBlock)) {
+            return;
+        }
+
+        initializedEditors.add(codeBlock);
         const editor = CodeMirror.fromTextArea(codeBlock, {
             autocapitalize: false,
             autocorrect: false,
@@ -72,4 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
     });
-});
+}
+
+document.addEventListener('DOMContentLoaded', () => initializeCodeEditors(document));
+document.addEventListener('ea.collection.item-added', (event) => initializeCodeEditors(event.detail.newElement));

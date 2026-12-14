@@ -4,8 +4,10 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Default\Sort;
 
 use EasyCorp\Bundle\EasyAdminBundle\Test\AbstractCrudTestCase;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\DashboardController;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\Sort\UserDefaultCountSortCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\Sort\UserSortCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\BlogPostFactory;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\CategoryFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\UserFactory;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -47,6 +49,8 @@ class SortByOneToManyCountTest extends AbstractCrudTestCase
             UserFactory::createOne([
                 'name' => $name,
                 'blogPosts' => BlogPostFactory::new()->many($blogPostCount),
+                // breaks the tie with 'User Zebra' when sorting by two collection counts
+                'followedCategories' => 'User Cherry' === $name ? [CategoryFactory::createOne()] : [],
             ]);
         }
     }
@@ -67,14 +71,15 @@ class SortByOneToManyCountTest extends AbstractCrudTestCase
         $this->assertResponseIsSuccessful();
         $this->assertSelectorTextSame('th.header-for-field-association[data-column="blogPosts"] > a', 'Blog Posts');
         $this->assertSelectorExists('th.header-for-field-association[data-column="blogPosts"] span.icon svg');
-        $this->assertSelectorCount(\count(self::BLOG_POST_COUNT_BY_USER_NAME), 'tbody tr');
+        $this->assertUsersInOrder($expectedNames);
+    }
 
-        foreach ($expectedNames as $index => $name) {
-            $row = $index + 1;
-            $blogPostCount = (string) self::BLOG_POST_COUNT_BY_USER_NAME[$name];
-            $this->assertSelectorTextSame('tbody tr:nth-child('.$row.') td[data-column="name"]', $name, sprintf('Expected "%s" in row %d', $name, $row));
-            $this->assertSelectorTextSame('tbody tr:nth-child('.$row.') td[data-column="blogPosts"]', $blogPostCount, sprintf('Expected "%s" in row %d', $blogPostCount, $row));
-        }
+    public function testDefaultSortRespectsTheExplicitIdDirection(): void
+    {
+        $this->client->request('GET', $this->generateIndexUrl(controllerFqcn: UserDefaultCountSortCrudController::class));
+
+        $this->assertResponseIsSuccessful();
+        $this->assertUsersInOrder(['User Mango', 'User Zebra', 'User Cherry', 'User Banana', 'User Apple']);
     }
 
     public static function sorting(): \Generator
@@ -89,9 +94,39 @@ class SortByOneToManyCountTest extends AbstractCrudTestCase
             ['User Apple', 'User Banana', 'User Zebra', 'User Cherry', 'User Mango'],
         ];
 
+        yield 'equal counts sorted by another collection count' => [
+            ['sort' => ['blogPosts' => 'ASC', 'followedCategories' => 'DESC']],
+            ['User Apple', 'User Banana', 'User Cherry', 'User Zebra', 'User Mango'],
+        ];
+
+        yield 'equal counts sorted by name' => [
+            ['sort' => ['blogPosts' => 'ASC', 'name' => 'ASC']],
+            ['User Apple', 'User Banana', 'User Cherry', 'User Zebra', 'User Mango'],
+        ];
+
+        yield 'equal counts sorted by explicit id direction' => [
+            ['sort' => ['blogPosts' => 'ASC', 'id' => 'DESC']],
+            ['User Apple', 'User Banana', 'User Cherry', 'User Zebra', 'User Mango'],
+        ];
+
         yield 'descending by blogPosts count' => [
             ['sort' => ['blogPosts' => 'DESC']],
             ['User Mango', 'User Cherry', 'User Zebra', 'User Banana', 'User Apple'],
         ];
+    }
+
+    /**
+     * @param list<string> $expectedNames
+     */
+    private function assertUsersInOrder(array $expectedNames): void
+    {
+        $this->assertSelectorCount(\count(self::BLOG_POST_COUNT_BY_USER_NAME), 'tbody tr');
+
+        foreach ($expectedNames as $index => $name) {
+            $row = $index + 1;
+            $blogPostCount = (string) self::BLOG_POST_COUNT_BY_USER_NAME[$name];
+            $this->assertSelectorTextSame('tbody tr:nth-child('.$row.') td[data-column="name"]', $name, sprintf('Expected "%s" in row %d', $name, $row));
+            $this->assertSelectorTextSame('tbody tr:nth-child('.$row.') td[data-column="blogPosts"]', $blogPostCount, sprintf('Expected "%s" in row %d', $blogPostCount, $row));
+        }
     }
 }

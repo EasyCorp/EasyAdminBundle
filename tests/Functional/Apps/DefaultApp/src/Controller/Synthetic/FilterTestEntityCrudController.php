@@ -98,8 +98,9 @@ class FilterTestEntityCrudController extends AbstractCrudController
                     'Tag 1' => 'tag1',
                     'Tag 2' => 'tag2',
                     'Tag 3' => 'tag3',
+                    'Special tag' => 'café/50%',
+                    'Numeric string' => '1',
                 ])
-                ->canSelectMultiple()
             )
             ->add(ArrayFilter::new('simpleArrayFilter'))
 

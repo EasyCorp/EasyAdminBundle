@@ -62,4 +62,22 @@ class AssetsDtoTest extends TestCase
         $this->assertArrayHasKey('a-entry', $a->getRepriseAssets());
         $this->assertArrayHasKey('b-entry', $a->getRepriseAssets());
     }
+
+    public function testMergeWithDoesNotRepeatHtmlContents(): void
+    {
+        $a = new AssetsDto();
+        $a->addHtmlContentToHead('<meta name="a">');
+        $a->addHtmlContentToBody('<script>a</script>');
+
+        $b = new AssetsDto();
+        $b->addHtmlContentToHead('<meta name="b">');
+        $b->addHtmlContentToHead('<meta name="a">');
+        $b->addHtmlContentToBody('<script>a</script>');
+        $b->addHtmlContentToBody('<script>b</script>');
+
+        $a->mergeWith($b);
+
+        $this->assertSame(['<meta name="a">', '<meta name="b">'], $a->getHeadContents());
+        $this->assertSame(['<script>a</script>', '<script>b</script>'], $a->getBodyContents());
+    }
 }

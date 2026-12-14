@@ -27,6 +27,39 @@ class DateTimeFilterTypeTest extends TypeTestCase
         }
     }
 
+    public function testCustomValueTypeOptionsKeepTheSingleTextWidget(): void
+    {
+        $form = $this->factory->create(DateTimeFilterType::class, null, [
+            'value_type_options' => ['view_timezone' => 'America/New_York'],
+        ]);
+
+        $this->assertSame(['view_timezone' => 'America/New_York', 'widget' => 'single_text'], $form->getConfig()->getOption('value_type_options'));
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     * @param array<string, mixed> $dataToSubmit
+     */
+    #[DataProvider('malformedData')]
+    public function testMalformedDataMakesTheFilterInvalid(array $options, array $dataToSubmit): void
+    {
+        $form = $this->factory->create(DateTimeFilterType::class, null, $options);
+        $form->submit($dataToSubmit);
+
+        $this->assertFalse($form->isSynchronized());
+        $this->assertFalse($form->isValid());
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, array<string, mixed>}>
+     */
+    public static function malformedData(): iterable
+    {
+        yield 'unknown comparison' => [[], ['comparison' => 'bogus']];
+        yield 'text value' => [[], ['comparison' => ComparisonType::EQ, 'value' => 'abc']];
+        yield 'text second value' => [[], ['comparison' => ComparisonType::BETWEEN, 'value' => '2024-01-01T10:00', 'value2' => 'abc']];
+    }
+
     public static function submit(): iterable
     {
         yield [

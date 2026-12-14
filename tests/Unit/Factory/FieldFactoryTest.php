@@ -3,6 +3,8 @@
 namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Factory;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Mapping\ClassMetadata;
+use Doctrine\ORM\Mapping\FieldMapping;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FieldCollection;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Field\FieldInterface;
@@ -170,6 +172,130 @@ class FieldFactoryTest extends KernelTestCase
         yield [User::class, 'blogPosts', Field\CollectionField::class];
         yield [Category::class, 'blogPosts', Field\AssociationField::class];
         yield [BlogPost::class, 'categories', Field\AssociationField::class];
+    }
+
+    public function testGenericFieldsKeepTheFormatValueCallable(): void
+    {
+        $callable = static fn (mixed $value): string => 'Formatted';
+        $fieldCollection = new FieldCollection([Field\Field::new('name')->formatValue($callable)]);
+
+        $this->fieldFactory->processFields($this->categoryDto, $fieldCollection, Crud::PAGE_INDEX);
+
+        $fieldDto = $fieldCollection->getByProperty('name');
+        $this->assertSame(Field\TextField::class, $fieldDto?->getFieldFqcn());
+        $this->assertSame($callable, $fieldDto->getFormatValueCallable());
+    }
+
+    /**
+     * @param array<FieldInterface> $fields
+     * @param array<string>         $expectedProperties
+     */
+    #[DataProvider('fieldsInsideDeniedLayoutContainers')]
+    public function testRemovesFieldsInsideDeniedLayoutContainers(string $pageName, array $fields, array $expectedProperties): void
+    {
+        $authorizationChecker = $this->createStub(AuthorizationCheckerInterface::class);
+        $authorizationChecker->method('isGranted')->willReturnCallback(
+            static fn (mixed $attribute, mixed $fieldDto): bool => 'ROLE_ADMIN' !== $fieldDto->getPermission()
+        );
+        $fieldFactory = new FieldFactory(
+            $this->createStub(AdminContextProviderInterface::class),
+            $authorizationChecker,
+            [],
+            new FormLayoutFactory(new IdentityTranslator()),
+        );
+        $fieldCollection = new FieldCollection($fields);
+
+        $fieldFactory->processFields($this->categoryDto, $fieldCollection, $pageName);
+
+        $properties = [];
+        foreach ($fieldCollection as $fieldDto) {
+            if (!$fieldDto->isFormLayoutField()) {
+                $properties[] = $fieldDto->getProperty();
+            }
+        }
+        $this->assertSame($expectedProperties, $properties);
+    }
+
+    public static function fieldsInsideDeniedLayoutContainers(): \Generator
+    {
+        foreach ([Crud::PAGE_INDEX, Crud::PAGE_DETAIL, Crud::PAGE_EDIT, Crud::PAGE_NEW] as $pageName) {
+            yield 'tabs on '.$pageName => [$pageName, [
+                Field\FormField::addTab('Tab 1')->setPermission('ROLE_ADMIN'),
+                Field\TextField::new('field1'),
+                Field\FormField::addTab('Tab 2'),
+                Field\TextField::new('field2'),
+                Field\FormField::addTab('Tab 3')->setPermission('ROLE_ADMIN'),
+                Field\TextField::new('field3'),
+                Field\FormField::addColumn(),
+                Field\FormField::addFieldset(),
+                Field\TextField::new('field4'),
+                Field\FormField::addTab('Tab 4'),
+                Field\TextField::new('field5'),
+            ], ['field2', 'field5']];
+
+            yield 'columns on '.$pageName => [$pageName, [
+                Field\FormField::addTab('Tab 1'),
+                Field\FormField::addColumn(),
+                Field\TextField::new('field1'),
+                Field\FormField::addColumn()->setPermission('ROLE_ADMIN'),
+                Field\TextField::new('field2'),
+                Field\FormField::addFieldset(),
+                Field\TextField::new('field3'),
+                Field\FormField::addColumn(),
+                Field\TextField::new('field4'),
+                Field\FormField::addColumn()->setPermission('ROLE_ADMIN'),
+                Field\TextField::new('field5'),
+                Field\FormField::addTab('Tab 2'),
+                Field\TextField::new('field6'),
+            ], ['field1', 'field4', 'field6']];
+
+            yield 'fieldsets on '.$pageName => [$pageName, [
+                Field\FormField::addColumn(),
+                Field\FormField::addFieldset(),
+                Field\TextField::new('field1'),
+                Field\FormField::addFieldset()->setPermission('ROLE_ADMIN'),
+                Field\TextField::new('field2'),
+                Field\FormField::addRow(),
+                Field\TextField::new('field3'),
+                Field\FormField::addFieldset(),
+                Field\TextField::new('field4'),
+                Field\FormField::addFieldset()->setPermission('ROLE_ADMIN'),
+                Field\TextField::new('field5'),
+                Field\FormField::addColumn(),
+                Field\TextField::new('field6'),
+            ], ['field1', 'field4', 'field6']];
+        }
+    }
+
+    #[DataProvider('utcDateTimeTypes')]
+    public function testUtcDateTimeTypesAreTurnedIntoDateTimeFields(string $doctrineType): void
+    {
+        // Doctrine ORM 2.x uses arrays, Doctrine ORM 3.x uses FieldMapping objects
+        $fieldMapping = class_exists(FieldMapping::class)
+            ? new FieldMapping($doctrineType, 'createdAt', 'created_at')
+            : ['fieldName' => 'createdAt', 'type' => $doctrineType, 'columnName' => 'created_at'];
+
+        $classMetadata = $this->createStub(ClassMetadata::class);
+        $classMetadata->method('getSingleIdentifierFieldName')->willReturn('id');
+        $classMetadata->method('hasAssociation')->willReturn(false);
+        $classMetadata->method('getFieldMapping')->willReturn($fieldMapping);
+        $classMetadata->fieldMappings = ['createdAt' => $fieldMapping];
+
+        $fieldCollection = new FieldCollection(['createdAt']);
+
+        $this->fieldFactory->processFields(new EntityDto(\stdClass::class, $classMetadata), $fieldCollection, Crud::PAGE_INDEX);
+
+        $this->assertSame(Field\DateTimeField::class, $fieldCollection->getByProperty('createdAt')?->getFieldFqcn());
+    }
+
+    /**
+     * The metadata of these types is stubbed (instead of adding columns to a test entity)
+     * because they need Doctrine DBAL 4.5 and the test suite also runs with older versions.
+     */
+    public static function utcDateTimeTypes(): \Generator
+    {
+        yield ['datetime_utc'];
+        yield ['datetime_utc_immutable'];
     }
 
     /**

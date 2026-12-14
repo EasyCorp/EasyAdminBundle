@@ -15,6 +15,9 @@ use EasyCorp\Bundle\EasyAdminBundle\Form\Type\Layout\EaFormTabPaneOpenType;
 use Symfony\Bridge\Doctrine\Form\DoctrineOrmTypeGuesser;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormEvent;
+use Symfony\Component\Form\FormEvents;
+use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
@@ -26,6 +29,15 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  */
 class CrudFormType extends AbstractType
 {
+    /**
+     * Custom option of the fields that edit other entities with nested CRUD forms: a callable that
+     * receives the value of the field and returns FALSE when the entity permission of the CRUD
+     * controller of those forms denies any of those entities to the current user.
+     *
+     * @internal
+     */
+    public const FIELD_OPTION_IS_ENTITY_GRANTED = 'isEntityGranted';
+
     public function __construct(private readonly DoctrineOrmTypeGuesser $doctrineOrmTypeGuesser)
     {
     }
@@ -34,6 +46,75 @@ class CrudFormType extends AbstractType
     {
         /** @var EntityDto $entityDto */
         $entityDto = $options['entityDto'];
+
+        foreach ($this->createFormFields($builder->getFormFactory(), $entityDto) as $formField) {
+            $builder->add($formField);
+        }
+
+        // a CRUD form embedded in another nested CRUD form (e.g. a collection entry) can't know if it creates
+        // or edits an entity until it receives its data, so its fields are configured for both cases: it
+        // shows the fields of 'entityDto' by default and replaces them by the ones of 'editEntityDto' when editing
+        if (null !== $editEntityDto = $options['editEntityDto']) {
+            $builder->addEventListener(FormEvents::PRE_SET_DATA, function (FormEvent $event) use ($editEntityDto): void {
+                if (null === $event->getData()) {
+                    return;
+                }
+
+                $form = $event->getForm();
+                foreach ($form->all() as $name => $child) {
+                    if (null !== $child->getConfig()->getAttribute('ea_entity')) {
+                        $form->remove((string) $name);
+                    }
+                }
+
+                foreach ($this->createFormFields($form->getConfig()->getFormFactory(), $editEntityDto) as $formField) {
+                    $form->add($formField->setAutoInitialize(false)->getForm());
+                }
+            });
+        }
+
+        // the entities edited by nested CRUD forms are only known when the form receives its data (the
+        // nested forms are configured without an entity instance), so they are checked here at every level;
+        // the whole field is removed because a removed field leaves its property untouched on submit, while
+        // removing single collection entries would unlink (or orphan-remove) the denied entities
+        $builder->addEventListener(FormEvents::POST_SET_DATA, static function (FormEvent $event): void {
+            $form = $event->getForm();
+            foreach ($form->all() as $name => $child) {
+                $isEntityGranted = $child->getConfig()->getAttribute('ea_field')?->getCustomOption(self::FIELD_OPTION_IS_ENTITY_GRANTED);
+                if (null !== $isEntityGranted && !$isEntityGranted($child->getData())) {
+                    $form->remove((string) $name);
+                }
+            }
+        });
+
+        $builder->addEventSubscriber(new FormLayoutSubscriber());
+    }
+
+    public function configureOptions(OptionsResolver $resolver): void
+    {
+        $resolver
+            ->setDefaults([
+                'allow_extra_fields' => true,
+                // the EntityDto with the fields to use instead of the ones of 'entityDto' when the form receives an entity to edit
+                'editEntityDto' => null,
+                'data_class' => static fn (Options $options, $dataClass) => $dataClass ?? $options['entityDto']->getFqcn(),
+            ])
+            ->setDefined(['entityDto'])
+            ->setRequired(['entityDto'])
+            ->setAllowedTypes('editEntityDto', ['null', EntityDto::class]);
+    }
+
+    public function getBlockPrefix(): string
+    {
+        return 'ea_crud';
+    }
+
+    /**
+     * @return list<FormBuilderInterface>
+     */
+    private function createFormFields(FormFactoryInterface $formFactory, EntityDto $entityDto): array
+    {
+        $formFields = [];
 
         /** @var FieldDto $fieldDto */
         foreach ($entityDto->getFields() as $fieldDto) {
@@ -57,30 +138,14 @@ class CrudFormType extends AbstractType
 
             $name = $this->isTypeFormField($formFieldType) ? $fieldDto->getPropertyNameWithSuffix() : $name;
 
-            $formField = $builder->getFormFactory()->createNamedBuilder($name, $formFieldType, null, $formFieldOptions);
+            $formField = $formFactory->createNamedBuilder($name, $formFieldType, null, $formFieldOptions);
             $formField->setAttribute('ea_entity', $entityDto);
             $formField->setAttribute('ea_field', $fieldDto);
 
-            $builder->add($formField);
+            $formFields[] = $formField;
         }
 
-        $builder->addEventSubscriber(new FormLayoutSubscriber());
-    }
-
-    public function configureOptions(OptionsResolver $resolver): void
-    {
-        $resolver
-            ->setDefaults([
-                'allow_extra_fields' => true,
-                'data_class' => static fn (Options $options, $dataClass) => $dataClass ?? $options['entityDto']->getFqcn(),
-            ])
-            ->setDefined(['entityDto'])
-            ->setRequired(['entityDto']);
-    }
-
-    public function getBlockPrefix(): string
-    {
-        return 'ea_crud';
+        return $formFields;
     }
 
     private function isTypeFormField(?string $type): bool

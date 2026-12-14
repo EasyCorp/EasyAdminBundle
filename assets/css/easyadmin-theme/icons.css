@@ -1,0 +1,22 @@
+.ea-icon-filetype-base-fill {
+    fill: oklch(55.4% 0.046 257.417);
+}
+.ea-icon-filetype-secondary-fill {
+    fill: oklch(70.4% 0.04 256.788);
+}
+.ea-icon-filetype-base-stroke {
+    stroke: oklch(55.4% 0.046 257.417);
+}
+.ea-icon-filetype-secondary-stroke {
+    stroke: oklch(70.4% 0.04 256.788);
+}
+.ea-icon-filetype-yellow-fill {
+    fill: oklch(55.4% 0.135 66.442);
+}
+
+.ea-dark-scheme .ea-icon-filetype-base-fill {
+    fill: oklch(20.5% 0 0);
+}
+.ea-dark-scheme .ea-icon-filetype-base-stroke {
+    stroke: oklch(20.5% 0 0);
+}

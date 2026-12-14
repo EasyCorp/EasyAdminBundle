@@ -37,10 +37,8 @@ function persistSelectedTab() {
         setTabAsActive(selectedTabId);
     }
 
-    // update the page anchor when the selected tab changes
     document.querySelectorAll(TAB_SELECTOR).forEach((tabElement) => {
         tabElement.addEventListener('shown.bs.tab', (event) => {
-            // don't push state when navigating through browser history (back/forward)
             if (isNavigatingHistory) {
                 return;
             }
@@ -49,7 +47,6 @@ function persistSelectedTab() {
         });
     });
 
-    // handle browser back/forward navigation to restore the correct tab
     window.addEventListener('popstate', () => {
         isNavigatingHistory = true;
         const urlHash = window.location.hash;
@@ -76,15 +73,19 @@ function linkActionsToSelectedTab(actionNames = ['edit', 'detail']) {
     const actionSelector = actionNames
         .map((actionName) => `a[data-action-name="${actionName}"][href]:not([data-ea-action-form-id])`)
         .join(', ');
-    const actionLinks = document.querySelectorAll(actionSelector);
+    // a link that already has a fragment points to a tab (or to any other anchor) chosen
+    // by the developer, so it must not follow the selected tab
+    const actionLinks = Array.from(document.querySelectorAll(actionSelector)).filter(
+        (actionLink) => !actionLink.getAttribute('href').includes('#')
+    );
     if (0 === actionLinks.length) {
         return;
     }
 
-    // store the original URLs (without hash) so changing tabs replaces the hash instead of appending more hashes
+    // store the original URLs so changing tabs replaces the hash instead of appending more hashes
     const actionUrls = new Map();
     actionLinks.forEach((actionLink) => {
-        actionUrls.set(actionLink, actionLink.getAttribute('href').split('#')[0]);
+        actionUrls.set(actionLink, actionLink.getAttribute('href'));
     });
 
     // the href is rewritten (instead of using a click event listener) so middle-click,

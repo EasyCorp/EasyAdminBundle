@@ -30,6 +30,17 @@ class SearchAllTermsTest extends AbstractCrudTestCase
         $this->client->followRedirects();
     }
 
+    public function testSearchForNegativeInteger(): void
+    {
+        BlogPostFactory::createOne(['views' => -12, 'title' => 'First', 'slug' => 'first', 'content' => 'First post']);
+        BlogPostFactory::createOne(['views' => 12, 'title' => 'Second', 'slug' => 'second', 'content' => 'Second post']);
+
+        $this->client->request('GET', $this->generateIndexUrl('-12'));
+
+        static::assertIndexFullEntityCount(1);
+        static::assertSelectorTextContains('tbody', 'First');
+    }
+
     public function testDefaultEmptySearchForm(): void
     {
         $crawler = $this->client->request('GET', $this->generateIndexUrl());
@@ -101,6 +112,12 @@ class SearchAllTermsTest extends AbstractCrudTestCase
      */
     public static function provideSearchTests(): iterable
     {
+        yield 'quoted phrase containing escaped quotes' => [
+            [['title' => 'The "best" city', 'content' => 'Travel guide']],
+            '"The \"best\" city"',
+            1,
+        ];
+
         yield 'search all posts containing PHP' => [
             [
                 ['title' => 'Introduction to PHP Programming', 'content' => 'A popular scripting language.'],
@@ -153,6 +170,24 @@ class SearchAllTermsTest extends AbstractCrudTestCase
                 ['title' => 'Unrelated Article', 'content' => 'Nothing in common.'],
             ],
             '"foo "bar"',
+            1,
+        ];
+
+        yield 'percent sign in the search term' => [
+            [
+                ['title' => '50% off', 'content' => 'Sale'],
+                ['title' => '500 off', 'content' => 'Sale'],
+            ],
+            '50%',
+            1,
+        ];
+
+        yield 'underscore next to the escape character' => [
+            [
+                ['title' => 'Item!_1', 'content' => 'Sale'],
+                ['title' => 'Item!A1', 'content' => 'Sale'],
+            ],
+            'Item!_1',
             1,
         ];
 

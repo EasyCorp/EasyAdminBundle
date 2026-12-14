@@ -133,6 +133,10 @@ The string returned by the closure still goes through the placeholder
 substitution described above, so you can combine both mechanisms (as in the
 ``'[name].[extension]'`` part of the previous example).
 
+The final file name must be a relative path inside the upload directory.
+Otherwise (e.g. if it's an absolute path or it contains a ``..`` part), the
+file is not uploaded and the form shows a validation error.
+
 ``isDeletable``
 ~~~~~~~~~~~~~~~
 
@@ -140,6 +144,9 @@ By default, the file upload widget shows a "delete" checkbox that allows users
 to remove the uploaded file. Use this option to hide that checkbox::
 
     yield FileField::new('...')->isDeletable(false);
+
+When this option is disabled, the field also ignores any deletion sent in the
+submitted form data, so users can't remove the stored files of this field.
 
 ``isDownloadable``
 ~~~~~~~~~~~~~~~~~~
@@ -198,6 +205,12 @@ The available placeholders for the error message are: ``{{ file }}`` (the absolu
 file path), ``{{ name }}`` (the base file name), ``{{ type }}`` (the MIME type of
 the uploaded file) and ``{{ types }}`` (the list of allowed MIME types).
 
+Symfony doesn't know the MIME types of some extensions (e.g. ``.ofx``). When
+all the values are extensions like that, EasyAdmin only checks the extension of
+the file name, not the file contents, and the ``[extension]`` placeholder of the
+file name pattern uses that extension. To check the contents too, use MIME types
+instead of those extensions.
+
 Replaced File Behavior
 ~~~~~~~~~~~~~~~~~~~~~~
 
@@ -233,6 +246,9 @@ These behaviors only apply to replaced files. When a user explicitly deletes a
 file (with the delete checkbox or the delete button of each file), the file is
 always deleted from disk.
 
+Files are deleted only after the entity is saved, so they are kept if saving the
+entity fails.
+
 Serving Uploaded Files Safely
 -----------------------------
 
@@ -244,10 +260,13 @@ same origin as the backend, that script executes in the session of the user who
 opens it (a stored `XSS`_ attack).
 
 To prevent this, EasyAdmin **forces a download** (instead of opening the file
-inline) for uploaded files whose type the browser would render and could
-execute scripts from, such as ``.html``, ``.svg``, ``.xhtml`` and ``.xml``.
-Safe types (images, PDFs, office documents, etc.) keep opening inline as usual.
-You can change this default behavior with the following option.
+inline) for all uploaded files except those of well-known types that browsers
+can't execute scripts from: raster images (``.png``, ``.jpg``, ``.gif``,
+``.webp``, etc.), PDFs, plain text files and common audio and video files.
+Files with other types (``.html``, ``.svg``, ``.xml``, etc.), with an
+unknown extension or without an extension are always downloaded, because web
+servers can send them with a type that browsers render as a document. You can
+change this default behavior with the following option.
 
 ``allowRiskyInlineRender``
 ~~~~~~~~~~~~~~~~~~~~~~~~~~

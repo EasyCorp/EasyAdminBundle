@@ -6,8 +6,13 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Option\EA;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controller\AllowedDashboardsCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controller\DashboardController;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controller\IdAliasDashboardController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controller\MultipleRouteCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controller\RouteOptionsCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controller\SecondDashboardController;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controller\TenantDashboardController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Entity\Synthetic\AdminRouteTestEntity;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Kernel;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -26,6 +31,90 @@ class AdminRouteTest extends WebTestCase
         $client = static::createClient();
 
         self::ensureKernelShutdown();
+    }
+
+    public function testStringableRouteRequirement(): void
+    {
+        $client = static::createClient();
+        $router = $client->getContainer()->get('router');
+
+        // like in the #[Route] attribute of Symfony, a requirement can be a Stringable object
+        $route = $router->getRouteCollection()->get('admin_stringable_requirement');
+        $this->assertNotNull($route);
+        $this->assertSame('csv|xlsx', $route->getRequirement('format'));
+
+        $client->request('GET', '/admin/stringable-requirement/csv');
+        $this->assertResponseIsSuccessful();
+        $this->assertSame('Format: csv', $client->getResponse()->getContent());
+
+        $client->request('GET', '/admin/stringable-requirement/pdf');
+        $this->assertResponseStatusCodeSame(404);
+    }
+
+    public function testClassAndActionRequirementsAndDefaultsAreMerged(): void
+    {
+        $client = static::createClient();
+        $routes = $client->getContainer()->get('router')->getRouteCollection();
+
+        // the action adds its requirements and defaults to the ones of the class
+        $showRoute = $routes->get('admin_merged_options_show');
+        $this->assertNotNull($showRoute);
+        $this->assertSame('/admin/merged-options/{kind}/{id}', $showRoute->getPath());
+        $this->assertSame(['kind' => 'a|b', 'id' => '\d+'], $showRoute->getRequirements());
+        $this->assertSame('reports', $showRoute->getDefault('section'));
+
+        // for a key defined in both, the action wins
+        $this->assertSame('2', $showRoute->getDefault('page'));
+
+        $redefinedRoute = $routes->get('admin_merged_options_redefined');
+        $this->assertNotNull($redefinedRoute);
+        $this->assertSame(['kind' => 'c'], $redefinedRoute->getRequirements());
+        $this->assertSame('1', $redefinedRoute->getDefault('page'));
+
+        $client->request('GET', '/admin/merged-options/a/12');
+        $this->assertResponseIsSuccessful();
+        $this->assertSame('Merged Options: a 12', $client->getResponse()->getContent());
+
+        // the requirement of the placeholder of the class path is still applied
+        $client->request('GET', '/admin/merged-options/other/12');
+        $this->assertResponseStatusCodeSame(404);
+    }
+
+    public function testMappedParametersDefinedInTheRoutePathAreKept(): void
+    {
+        if (Kernel::VERSION_ID < 70100) {
+            $this->markTestSkipped('Mapped route parameters require Symfony 7.1 or higher.');
+        }
+
+        $client = static::createClient();
+        $routes = $client->getContainer()->get('router')->getRouteCollection();
+
+        // the mapped parameter tells Symfony which entity property must be used to load the entity
+        $entityRoute = $routes->get('admin_inline_options_entity');
+        $this->assertNotNull($entityRoute);
+        $this->assertSame('/admin/inline-options/entity/{name}', $entityRoute->getPath());
+        $this->assertSame(['name' => 'entity'], $entityRoute->getDefault('_route_mapping'));
+    }
+
+    public function testRequirementsAndDefaultsDefinedInTheRoutePathAreKept(): void
+    {
+        $client = static::createClient();
+        $routes = $client->getContainer()->get('router')->getRouteCollection();
+
+        // the options of the attribute are added to the inline ones
+        $reportRoute = $routes->get('admin_inline_options_report');
+        $this->assertNotNull($reportRoute);
+        $this->assertSame('\d+', $reportRoute->getRequirement('page'));
+        $this->assertSame('csv|xlsx', $reportRoute->getRequirement('format'));
+        $this->assertSame('1', $reportRoute->getDefault('page'));
+        $this->assertSame('reports', $reportRoute->getDefault('section'));
+
+        $client->request('GET', '/admin/inline-options/report/csv');
+        $this->assertResponseIsSuccessful();
+        $this->assertSame('Report: csv 1', $client->getResponse()->getContent());
+
+        $client->request('GET', '/admin/inline-options/report/csv/invalid');
+        $this->assertResponseStatusCodeSame(404);
     }
 
     public function testInvokableControllerRoute(): void
@@ -601,6 +690,313 @@ class AdminRouteTest extends WebTestCase
         );
     }
 
+    public function testCrudControllerRouteOptions(): void
+    {
+        $client = static::createClient();
+        $routes = $client->getContainer()->get('router')->getRouteCollection();
+
+        // class-level options reach the built-in actions and the custom actions that don't override them
+        foreach (['index', 'new', 'batch_delete', 'autocomplete', 'render_filters', 'edit', 'delete', 'detail', 'inherited'] as $routeName) {
+            $route = $routes->get('admin_route_options_'.$routeName);
+            $this->assertNotNull($route, sprintf('Route "admin_route_options_%s" should exist', $routeName));
+            $this->assertSame('intranet.example.com', $route->getHost());
+            $this->assertSame(['https'], $route->getSchemes());
+            $this->assertSame('sales', $route->getDefault('department'));
+            $this->assertStringStartsWith(RouteOptionsCrudController::class.'::', $route->getDefault('_controller'), 'The defaults set by EasyAdmin cannot be overridden.');
+        }
+
+        $this->assertSame('intranet.example.com', $routes->get('second_admin_route_options_index')->getHost());
+
+        // the class-level 'methods' option is ignored: each CRUD action keeps its own HTTP methods
+        $this->assertSame(['GET'], $routes->get('admin_route_options_index')->getMethods());
+        $this->assertSame(['GET', 'POST', 'PATCH'], $routes->get('admin_route_options_edit')->getMethods());
+        $this->assertSame(['POST'], $routes->get('admin_route_options_delete')->getMethods());
+        $this->assertSame(['GET', 'POST'], $routes->get('admin_route_options_inherited')->getMethods());
+
+        // the requirements and defaults defined inline in the route path are kept
+        $inheritedRoute = $routes->get('admin_route_options_inherited');
+        $this->assertSame('/admin/route-options/inherited/{page}', $inheritedRoute->getPath());
+        $this->assertSame('\d+', $inheritedRoute->getRequirement('page'));
+        $this->assertSame('1', $inheritedRoute->getDefault('page'));
+
+        // action-level options override the class-level ones
+        $exportRoute = $routes->get('admin_route_options_export');
+        $this->assertSame('reports.example.com', $exportRoute->getHost());
+        $this->assertSame(['https'], $exportRoute->getSchemes());
+        $this->assertSame(['GET'], $exportRoute->getMethods());
+        $this->assertSame('csv|xlsx', $exportRoute->getRequirement('format'));
+        $this->assertSame('request.headers.get("X-Internal") == "1"', $exportRoute->getCondition());
+
+        // except the defaults (and requirements), which are merged with the class-level ones
+        $this->assertSame('emea', $exportRoute->getDefault('region'));
+        $this->assertSame('sales', $exportRoute->getDefault('department'));
+
+        // CRUD controllers that don't define route options are not restricted
+        $route = $routes->get('admin_built_in_action_list');
+        $this->assertSame('', $route->getHost());
+        $this->assertSame([], $route->getSchemes());
+        $this->assertSame('', $route->getCondition());
+    }
+
+    public function testCrudControllerRouteOptionsRestrictTheMatchedRequests(): void
+    {
+        $client = static::createClient();
+
+        $client->request('GET', 'https://intranet.example.com/admin/route-options/inherited');
+        $this->assertResponseIsSuccessful();
+        $this->assertSame('Inherited Options', $client->getResponse()->getContent());
+
+        $client->request('GET', 'https://www.example.com/admin/route-options/inherited');
+        $this->assertResponseStatusCodeSame(404);
+
+        $client->request('GET', 'https://www.example.com/admin/route-options');
+        $this->assertResponseStatusCodeSame(404);
+
+        // the '?routeName=' forward matches the target route again, so it's restricted too
+        $client->request('GET', 'https://www.example.com/admin?routeName=admin_route_options_inherited');
+        $this->assertResponseStatusCodeSame(404);
+
+        // the action that overrides the host also has to meet its own requirements and condition
+        $client->request('GET', 'https://reports.example.com/admin/route-options/export/csv', server: ['HTTP_X_INTERNAL' => '1']);
+        $this->assertResponseIsSuccessful();
+        $this->assertSame('Overridden Options: csv', $client->getResponse()->getContent());
+
+        $client->request('GET', 'https://intranet.example.com/admin/route-options/export/csv', server: ['HTTP_X_INTERNAL' => '1']);
+        $this->assertResponseStatusCodeSame(404);
+
+        $client->request('GET', 'https://reports.example.com/admin/route-options/export/exe', server: ['HTTP_X_INTERNAL' => '1']);
+        $this->assertResponseStatusCodeSame(404);
+
+        $client->request('GET', 'https://reports.example.com/admin/route-options/export/csv');
+        $this->assertResponseStatusCodeSame(404);
+    }
+
+    public function testDashboardRestrictionsOfCrudControllers(): void
+    {
+        $client = static::createClient();
+        $routes = $client->getContainer()->get('router')->getRouteCollection();
+
+        // the class-level restriction applies to the built-in actions and to the custom actions that don't override it
+        foreach (['index', 'new', 'edit', 'delete', 'batch_delete', 'autocomplete', 'render_filters', 'inherited'] as $routeName) {
+            $this->assertNull($routes->get('admin_allowed_dashboards_'.$routeName), sprintf('Route "admin_allowed_dashboards_%s" should not exist', $routeName));
+            $this->assertNotNull($routes->get('second_admin_allowed_dashboards_'.$routeName), sprintf('Route "second_admin_allowed_dashboards_%s" should exist', $routeName));
+        }
+
+        // a built-in action with its own restriction doesn't get its default route in the other dashboards
+        $this->assertNotNull($routes->get('admin_allowed_dashboards_show'));
+        $this->assertNull($routes->get('second_admin_allowed_dashboards_show'));
+        $this->assertNull($routes->get('admin_allowed_dashboards_detail'));
+        $this->assertNull($routes->get('second_admin_allowed_dashboards_detail'));
+
+        // action-level options override the class-level ones
+        $this->assertNotNull($routes->get('admin_allowed_dashboards_only_first'));
+        $this->assertNull($routes->get('second_admin_allowed_dashboards_only_first'));
+        $this->assertNotNull($routes->get('admin_allowed_dashboards_everywhere'));
+        $this->assertNotNull($routes->get('second_admin_allowed_dashboards_everywhere'));
+        $this->assertNotNull($routes->get('admin_allowed_dashboards_not_in_second'));
+        $this->assertNull($routes->get('second_admin_allowed_dashboards_not_in_second'));
+
+        // 'deniedDashboards' at the class level; each option is inherited on its own, so allowing
+        // a dashboard in an action doesn't remove the class-level denial of that dashboard
+        foreach (['index', 'new', 'edit', 'delete', 'detail', 'batch_delete', 'autocomplete', 'render_filters'] as $routeName) {
+            $this->assertNull($routes->get('admin_denied_dashboards_'.$routeName), sprintf('Route "admin_denied_dashboards_%s" should not exist', $routeName));
+            $this->assertNotNull($routes->get('second_admin_denied_dashboards_'.$routeName), sprintf('Route "second_admin_denied_dashboards_%s" should exist', $routeName));
+        }
+        $this->assertNull($routes->get('admin_denied_dashboards_still_denied'));
+        $this->assertNull($routes->get('second_admin_denied_dashboards_still_denied'));
+        $this->assertNotNull($routes->get('admin_denied_dashboards_not_denied'));
+        $this->assertNotNull($routes->get('second_admin_denied_dashboards_not_denied'));
+
+        // 'allowedDashboards: []' allows no dashboard
+        foreach ($routes->all() as $routeName => $route) {
+            $this->assertStringNotContainsString('no_dashboards', $routeName);
+        }
+
+        // the 'allowedControllers' option of the dashboard is checked first and can't be overridden
+        $this->assertNull($routes->get('id_alias_admin_allowed_dashboards_everywhere'));
+        $this->assertNull($routes->get('advanced_admin_allowed_dashboards_everywhere'));
+    }
+
+    public function testDashboardRestrictionsOfCrudControllersRestrictTheMatchedRequests(): void
+    {
+        $client = static::createClient();
+
+        $client->request('GET', '/second-admin/allowed-dashboards/inherited');
+        $this->assertResponseIsSuccessful();
+        $this->assertSame('Inherited', $client->getResponse()->getContent());
+
+        $client->request('GET', '/admin/allowed-dashboards/inherited');
+        $this->assertResponseStatusCodeSame(404);
+
+        $client->request('GET', '/admin/allowed-dashboards');
+        $this->assertResponseStatusCodeSame(404);
+
+        $client->request('GET', '/admin/allowed-dashboards/only-first');
+        $this->assertResponseIsSuccessful();
+        $this->assertSame('Only First', $client->getResponse()->getContent());
+
+        $client->request('GET', '/second-admin/allowed-dashboards/only-first');
+        $this->assertResponseStatusCodeSame(404);
+
+        $client->request('GET', '/admin/denied-dashboards/still-denied');
+        $this->assertResponseStatusCodeSame(404);
+
+        $client->request('GET', '/admin/denied-dashboards/not-denied');
+        $this->assertResponseIsSuccessful();
+
+        $client->request('GET', '/admin/no-dashboards/custom');
+        $this->assertResponseStatusCodeSame(404);
+        $client->request('GET', '/second-admin/no-dashboards/custom');
+        $this->assertResponseStatusCodeSame(404);
+
+        // the query string parameters can't select a CRUD controller that isn't routed in the dashboard:
+        // the dashboard index() runs instead (it fails because this app doesn't have its template)
+        $client->request('GET', '/admin', [EA::CRUD_CONTROLLER_FQCN => AllowedDashboardsCrudController::class, EA::CRUD_ACTION => 'inherited']);
+        $this->assertNotSame('Inherited', $client->getResponse()->getContent());
+        $this->assertStringContainsString('page/dashboard.html.twig', urldecode((string) $client->getResponse()->headers->get('X-Debug-Exception')));
+    }
+
+    public function testUrlsOfCrudActionsNotRoutedInTheDashboard(): void
+    {
+        $client = static::createClient();
+        $client->getContainer()->get('router')->getRouteCollection();
+
+        /** @var AdminUrlGenerator $urlGenerator */
+        $urlGenerator = static::getContainer()->get(AdminUrlGenerator::class);
+
+        $url = $urlGenerator
+            ->setDashboard(SecondDashboardController::class)
+            ->setController(AllowedDashboardsCrudController::class)
+            ->setAction('inherited')
+            ->generateUrl();
+        $this->assertStringEndsWith('/second-admin/allowed-dashboards/inherited', $url);
+
+        // like for the controllers excluded by 'allowedControllers', the URL points to the dashboard
+        $url = $urlGenerator
+            ->setDashboard(DashboardController::class)
+            ->setController(AllowedDashboardsCrudController::class)
+            ->setAction('inherited')
+            ->generateUrl();
+        $this->assertSame('http://localhost/admin', $url);
+    }
+
+    public function testDashboardRouteRestrictionsApplyToAllItsRoutes(): void
+    {
+        $client = static::createClient();
+        $routes = $client->getContainer()->get('router')->getRouteCollection();
+
+        // CRUD routes, a custom CRUD action, an invokable #[AdminRoute] controller and a method #[AdminRoute]
+        foreach (['tenant_admin_multiple_route_index', 'tenant_admin_multiple_route_delete', 'tenant_admin_multiple_route_action1', 'tenant_admin_custom_invokable', 'tenant_admin_standalone_action1'] as $routeName) {
+            $route = $routes->get($routeName);
+            $this->assertNotNull($route, sprintf('Route "%s" should exist', $routeName));
+            $this->assertSame('acme|globex', $route->getRequirement('tenant'), $routeName);
+            $this->assertSame('{subdomain}.example.com', $route->getHost(), $routeName);
+            $this->assertSame('admin|backoffice', $route->getRequirement('subdomain'), $routeName);
+            $this->assertSame('admin', $route->getDefault('subdomain'), $routeName);
+            $this->assertSame(['https'], $route->getSchemes(), $routeName);
+            $this->assertSame('request.headers.get("X-Admin") == "1"', $route->getCondition(), $routeName);
+        }
+
+        // the HTTP methods are not inherited: each route keeps its own
+        $this->assertSame(['POST'], $routes->get('tenant_admin_multiple_route_delete')->getMethods());
+
+        // the options of #[AdminRoute] win over the ones of the dashboard, except the conditions, which are combined
+        $exportRoute = $routes->get('tenant_admin_route_options_export');
+        $this->assertSame('reports.example.com', $exportRoute->getHost());
+        $this->assertSame('acme|globex', $exportRoute->getRequirement('tenant'));
+        $this->assertSame('csv|xlsx', $exportRoute->getRequirement('format'));
+        $this->assertSame('(request.headers.get("X-Admin") == "1") and (request.headers.get("X-Internal") == "1")', $exportRoute->getCondition());
+
+        $reportRoute = $routes->get('tenant_admin_tenant_report');
+        $this->assertSame(['tenant' => 'acme|globex', 'subdomain' => 'admin|backoffice', 'year' => '\d{4}'], $reportRoute->getRequirements());
+        $this->assertSame('(request.headers.get("X-Admin") == "1") and (request.query.has("token"))', $reportRoute->getCondition());
+
+        // the requirements and schemes of #[AdminRoute] replace the ones of the dashboard, even for its placeholders
+        $httpReportRoute = $routes->get('tenant_admin_tenant_report_http');
+        $this->assertSame('initech', $httpReportRoute->getRequirement('tenant'));
+        $this->assertSame(['http'], $httpReportRoute->getSchemes());
+        $this->assertSame('{subdomain}.example.com', $httpReportRoute->getHost());
+        $this->assertSame('request.headers.get("X-Admin") == "1"', $httpReportRoute->getCondition());
+
+        // the routes of the other dashboards are not affected
+        $route = $routes->get('admin_multiple_route_index');
+        $this->assertSame('', $route->getHost());
+        $this->assertSame([], $route->getSchemes());
+        $this->assertSame('', $route->getCondition());
+    }
+
+    public function testDashboardRouteRestrictionsRestrictTheMatchedRequests(): void
+    {
+        $client = static::createClient();
+        $adminHeaders = ['HTTP_X_ADMIN' => '1'];
+
+        $client->request('GET', 'https://admin.example.com/tenant-admin/acme', server: $adminHeaders);
+        $this->assertResponseIsSuccessful();
+        $this->assertSame('Tenant Dashboard', $client->getResponse()->getContent());
+
+        $client->request('GET', 'https://admin.example.com/tenant-admin/acme/multiple-route/action1', server: $adminHeaders);
+        $this->assertResponseIsSuccessful();
+        $this->assertSame('Custom Action 1', $client->getResponse()->getContent());
+
+        $client->request('GET', 'https://backoffice.example.com/tenant-admin/globex/custom-invokable', server: $adminHeaders);
+        $this->assertResponseIsSuccessful();
+        $this->assertSame('Invokable Controller Response', $client->getResponse()->getContent());
+
+        // requests rejected by the dashboard route are also rejected by its other routes...
+        foreach ([
+            'https://admin.example.com/tenant-admin/initech/multiple-route/action1',
+            'https://admin.example.com/tenant-admin/ACME/multiple-route/action1',
+            'https://www.example.com/tenant-admin/acme/multiple-route/action1',
+            'https://admin.example.com/tenant-admin/initech/custom-invokable',
+            'https://www.example.com/tenant-admin/acme/custom-invokable',
+        ] as $url) {
+            $client->request('GET', $url, server: $adminHeaders);
+            $this->assertResponseStatusCodeSame(404, $url);
+        }
+
+        // ...when the condition is not met...
+        $client->request('GET', 'https://admin.example.com/tenant-admin/acme/multiple-route/action1');
+        $this->assertResponseStatusCodeSame(404);
+        $client->request('GET', 'https://admin.example.com/tenant-admin/acme/custom-invokable');
+        $this->assertResponseStatusCodeSame(404);
+
+        // ...and with other schemes
+        $client->request('GET', 'http://admin.example.com/tenant-admin/acme/multiple-route/action1', server: $adminHeaders);
+        $this->assertResponseRedirects('https://admin.example.com/tenant-admin/acme/multiple-route/action1', 301);
+
+        // the conditions of the dashboard and of the #[AdminRoute] attribute must be both met
+        $client->request('GET', 'https://admin.example.com/tenant-admin/acme/tenant-report/2026?token=1', server: $adminHeaders);
+        $this->assertResponseIsSuccessful();
+        $this->assertSame('Tenant Report: 2026', $client->getResponse()->getContent());
+
+        $client->request('GET', 'https://admin.example.com/tenant-admin/acme/tenant-report/2026?token=1');
+        $this->assertResponseStatusCodeSame(404);
+        $client->request('GET', 'https://admin.example.com/tenant-admin/initech/tenant-report/2026?token=1', server: $adminHeaders);
+        $this->assertResponseStatusCodeSame(404);
+
+        $client->request('GET', 'https://reports.example.com/tenant-admin/acme/route-options/export/csv', server: $adminHeaders + ['HTTP_X_INTERNAL' => '1']);
+        $this->assertResponseIsSuccessful();
+        $client->request('GET', 'https://reports.example.com/tenant-admin/acme/route-options/export/csv', server: ['HTTP_X_INTERNAL' => '1']);
+        $this->assertResponseStatusCodeSame(404);
+    }
+
+    public function testUrlsOfRoutesThatInheritTheDashboardHost(): void
+    {
+        $client = static::createClient();
+        $client->getContainer()->get('router')->getRouteCollection();
+
+        /** @var AdminUrlGenerator $urlGenerator */
+        $urlGenerator = static::getContainer()->get(AdminUrlGenerator::class);
+
+        $url = $urlGenerator
+            ->setDashboard(TenantDashboardController::class)
+            ->setController(MultipleRouteCrudController::class)
+            ->setAction('index')
+            ->set('tenant', 'acme')
+            ->generateUrl();
+        $this->assertSame('https://admin.example.com/tenant-admin/acme/multiple-route', $url);
+    }
+
     public function testEntityIdAliasRoutesAreGenerated(): void
     {
         $client = static::createClient();
@@ -679,6 +1075,28 @@ class AdminRouteTest extends WebTestCase
             ->generateUrl();
         $this->assertStringEndsWith('/admin/multiple-route/789/edit', $url);
         $this->assertStringNotContainsString('entityId', $url);
+
+        // setFragment() can be called at any point of the chain, also after the setters that
+        // return the interface, and the fragment is added after the path and the query string
+        $url = $urlGenerator
+            ->setDashboard(DashboardController::class)
+            ->setController(MultipleRouteCrudController::class)
+            ->setAction('edit')
+            ->setEntityId(123)
+            ->setFragment('tab-inventory')
+            ->generateUrl();
+        $this->assertStringEndsWith('/admin/multiple-route/123/edit#tab-inventory', $url);
+
+        // on an "{id}" route, the entity ID wins over an "id" parameter (e.g. one that comes from
+        // the query string of the current request)
+        $url = $urlGenerator
+            ->setDashboard(IdAliasDashboardController::class)
+            ->setController(MultipleRouteCrudController::class)
+            ->setAction('edit')
+            ->set('id', 999)
+            ->setEntityId(123)
+            ->generateUrl();
+        $this->assertStringEndsWith('/id-alias-admin/multiple-route/123/edit', $url);
     }
 
     public function testEntityIdAliasResolvesTheEntity(): void
@@ -692,7 +1110,7 @@ class AdminRouteTest extends WebTestCase
         // the test app uses an in-memory SQLite database with no schema, so create it on the fly
         $metadata = $entityManager->getMetadataFactory()->getAllMetadata();
         $schemaTool = new SchemaTool($entityManager);
-        $schemaTool->dropSchema($metadata);
+        $schemaTool->dropDatabase();
         $schemaTool->createSchema($metadata);
 
         $entity = new AdminRouteTestEntity();

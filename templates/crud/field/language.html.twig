@@ -1,8 +1,9 @@
-{# @var ea \EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext #}
-{# @var field \EasyCorp\Bundle\EasyAdminBundle\Dto\FieldDto #}
-{# @var entity \EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto #}
+{% types {
+    field: '\\EasyCorp\\Bundle\\EasyAdminBundle\\Dto\\FieldDto',
+    entity: '\\EasyCorp\\Bundle\\EasyAdminBundle\\Dto\\EntityDto',
+} %}
 {% if field.customOptions.get('showCode') %}
-    <twig:ea:Badge color="language" title="{{ field.formattedValue }}">{{ field.value }}</twig:ea:Badge>
+    <twig:ea:Badge color="language" variant="{{ field.customOptions.get('badgeVariant') }}" title="{{ field.formattedValue }}">{{ field.value }}</twig:ea:Badge>
 {% endif %}
 {% if field.customOptions.get('showName') %}
     {{ field.formattedValue ?? '' }}

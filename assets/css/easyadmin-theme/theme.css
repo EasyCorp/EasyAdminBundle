@@ -1,11 +1,14 @@
 /* This file is imported into the 'ea' layer (see app.css), so these sublayers
-   become ea.tokens, ea.base, ea.components and ea.utilities (their order is
-   defined in layers.css) */
+   become ea.tokens, ea.base, ea.prose, ea.components and ea.utilities (their
+   order is defined in layers.css) */
+@import "./fonts.css" layer(tokens);
 @import "./color-palette.css" layer(tokens);
 @import "./design-tokens.css" layer(tokens);
 @import "./variables-theme.css" layer(tokens);
 
 @import "./base.css" layer(base);
+
+@import "./prose.css" layer(prose);
 
 @import "./action-menu.css" layer(components);
 @import "./pagination.css" layer(components);
@@ -14,6 +17,7 @@
 @import "./datagrids.css" layer(components);
 @import "./detail-page.css" layer(components);
 @import "./fields.css" layer(components);
+@import "./icons.css" layer(components);
 @import "./images.css" layer(components);
 @import "./forms.css" layer(components);
 @import "./tabs.css" layer(components);

@@ -1,5 +1,9 @@
-{# @var ea \EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext #}
-{# @var entity \EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto #}
+{% types {
+    pageName: 'string',
+    templateName: 'string',
+    entity: '\\EasyCorp\\Bundle\\EasyAdminBundle\\Dto\\EntityDto',
+    new_form: '\\Symfony\\Component\\Form\\FormView',
+} %}
 {% set ea = ea() %}
 {% extends ea().templatePath('layout') %}
 {% form_theme new_form with ea.crud.formThemes only %}
@@ -69,4 +73,8 @@
     {% block new_form %}
         {{ form(new_form) }}
     {% endblock new_form %}
+
+    {% block action_confirmation_modal %}
+        {{ include('@EasyAdmin/crud/includes/_action_confirmation_modal.html.twig', with_context: false) }}
+    {% endblock action_confirmation_modal %}
 {% endblock %}

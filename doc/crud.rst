@@ -211,6 +211,76 @@ The ``index()`` action of this controller will no longer use the ``admin_product
 route name and the ``/admin/product`` path in the URL. Instead, the route name
 will be ``admin_product_latest`` and the path will be ``/admin/product/latest-products``.
 
+The ``options`` defined in the ``#[AdminRoute]`` attribute of the CRUD controller
+class (e.g. ``host``, ``schemes`` or ``condition``) are applied to the routes of
+all its actions. The ``options`` defined in the ``#[AdminRoute]`` attribute of an
+action override the class-level options with the same name, except ``requirements``,
+``defaults`` and ``options``, which are merged with the class-level ones (the
+values of the action win for the keys defined in both)::
+
+    use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
+    use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
+    use Symfony\Component\HttpFoundation\Response;
+    // ...
+
+    // all the routes of this controller are only available in this host
+    #[AdminRoute(options: ['host' => 'intranet.example.com'])]
+    class ProductCrudController extends AbstractCrudController
+    {
+        // ...
+
+        // this route also requires HTTPS and only accepts some formats
+        #[AdminRoute(path: '/export/{format}', name: 'export', options: [
+            'schemes' => ['https'],
+            'requirements' => ['format' => 'csv|xlsx'],
+        ])]
+        public function export(string $format): Response
+        {
+            // ...
+        }
+    }
+
+.. note::
+
+    The ``methods`` option is the exception: each CRUD action defines its own
+    HTTP methods (e.g. the ``delete`` action only allows ``POST``), so this
+    option is ignored in the attribute of the CRUD controller class. Define it
+    in the attribute of each action instead.
+
+The ``allowedDashboards`` and ``deniedDashboards`` options of the CRUD controller
+class apply to the routes of all its actions, including the built-in ones. The
+same options in the attribute of an action override the class-level options
+(each option on its own) as explained in :ref:`actions-integrating-symfony`::
+
+    use App\Controller\Admin\DashboardController;
+    use App\Controller\Admin\GuestDashboardController;
+    use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
+    use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
+    use Symfony\Component\HttpFoundation\Response;
+    // ...
+
+    // the routes of this controller are only generated in the main dashboard
+    #[AdminRoute(allowedDashboards: [DashboardController::class])]
+    class InvoiceCrudController extends AbstractCrudController
+    {
+        // ...
+
+        // this route is also generated in the guest dashboard
+        #[AdminRoute(path: '/summary', name: 'summary', allowedDashboards: [
+            DashboardController::class,
+            GuestDashboardController::class,
+        ])]
+        public function summary(): Response
+        {
+            // ...
+        }
+    }
+
+The ``allowedControllers`` and ``deniedControllers`` options of the
+``#[AdminDashboard]`` attribute are checked first: if a dashboard excludes a CRUD
+controller, none of its routes are generated in that dashboard, whatever the
+``#[AdminRoute]`` attributes of the controller and its actions say.
+
 .. tip::
 
     You can combine the ``#[AdminDashboard]`` and ``#[AdminRoute]``
@@ -289,7 +359,8 @@ Design Options
 
             // the visual style of all the badges ('light' by default; other values
             // are 'solid', 'outline' and 'dot'). Badges that set their own
-            // variant (e.g. <twig:ea:Badge variant="solid">) don't change
+            // variant (e.g. <twig:ea:Badge variant="solid"> or the fields that
+            // call setBadgeVariant()) don't change
             ->setBadgeVariant('outline')
         ;
     }
@@ -375,10 +446,12 @@ That's why the default page titles used by EasyAdmin only include safe contents
 like the entity name and ID. Otherwise, your backend could be vulnerable to
 `XSS attacks`_.
 
-If you change the default page title to include the placeholder ``%entity_as_string%``,
-check that you don't include user-created contents in the value returned by the
-``__toString()`` method of the related entity. If you can't avoid that, make sure
-to sanitize any user submitted data with the Symfony `HtmlSanitizer component`_.
+EasyAdmin escapes the values of the ``%entity_as_string%``, ``%entity_id%``
+and ``%entity_short_id%`` placeholders, because they come from the entity
+data. However, EasyAdmin doesn't escape the contents returned by the closures
+of titles and labels. If those contents include user-created data, escape it
+(e.g. with the ``htmlspecialchars()`` PHP function) or sanitize it with the
+Symfony `HtmlSanitizer component`_.
 
 .. _crud-date-time-number-format-options:
 
@@ -400,6 +473,11 @@ Date, Time and Number Formatting Options
             // unlike the two methods above, both arguments also accept the 'none' format
             ->setDateTimeFormat('...', '...')
 
+            // the timezone used to display dates (any valid PHP timezone ID);
+            // the form fields and filters of datetime values use it too, so
+            // the dates typed by users are interpreted in the same timezone
+            // in which they are displayed (date-only and time-only values
+            // are never converted)
             ->setTimezone('...')
 
             // this option renders numeric values with a sprintf()
@@ -443,7 +521,8 @@ Search, Order, and Pagination Options
             ->setSearchFields(['name', 'description'])
             // use dots (e.g. 'seller.email') to search in Doctrine associations
             ->setSearchFields(['name', 'description', 'seller.email', 'seller.address.zipCode'])
-            // set it to null to disable and hide the search box
+            // set it to null to disable and hide the search box (the 'query' parameter
+            // of the index page is then ignored; autocomplete requests still use it)
             ->setSearchFields(null)
             // call this method to focus the search input automatically when loading the 'index' page
             ->setAutofocusSearch()
@@ -776,7 +855,7 @@ saving the changes::
 
     protected function getRedirectResponseAfterSave(AdminContext $context, string $action): RedirectResponse
     {
-        $submitButtonName = $context->getRequest()->request->all()['ea']['newForm']['btn'];
+        $submitButtonName = $context->getRequest()->request->all()['ea']['newForm']['btn'] ?? null;
 
         if ('saveAndViewDetail' === $submitButtonName) {
             return $this->redirectToRoute('admin_product_detail', [
@@ -1171,6 +1250,25 @@ its ``{id}`` alias):
     The ``setId()`` method is not part of ``AdminUrlGeneratorInterface`` yet (it will
     be added in the next major version of EasyAdmin). If you generate URLs in PHP code
     and type-hint the ``AdminUrlGeneratorInterface``, use ``setEntityId()`` instead.
+
+Use the ``setFragment()`` method to add a fragment (the part after the ``#``
+character) to the URL. Pass the fragment without the leading ``#``. This is
+the way to link to a specific tab of a form, because the selected tab is read
+from the URL fragment (the ID of a tab is ``tab-`` followed by the slug of its
+label, unless you set your own ID with the ``setTabId()`` method):
+
+.. code-block:: twig
+
+    {# the URL ends with '#tab-contact-information' #}
+    {% set url = ea_url()
+        .setController('App\\Controller\\Admin\\CustomerCrudController')
+        .setAction('edit')
+        .setId(customer.id)
+        .setFragment('tab-contact-information') %}
+
+.. versionadded:: 5.11
+
+    The ``setFragment()`` method was introduced in EasyAdmin 5.11.
 
 Generating CRUD URLs From Outside EasyAdmin
 ...........................................

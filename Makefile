@@ -33,7 +33,7 @@ linter-cs-fixer: ## Lint PHP code (in dry-run mode, does not edit files)
 linter-phpstan: ## Lint PHP code (does not edit files)
 	php vendor/bin/phpstan analyse
 linter-docs: ## Lint docs
-	docker run --rm -it --pull always -e DOCS_DIR='/docs' -v "$(shell pwd)"/doc:/docs oskarstark/doctor-rst:latest --short
+	docker run --rm -it --pull always -e DOCS_DIR='/docs' -v "$(shell pwd)"/doc:/docs ghcr.io/oskarstark/doctor-rst:1.90.0 --short
 linter-twig: ## Lint Twig templates (does not edit files)
 	./vendor/bin/twig-cs-fixer lint templates/
 

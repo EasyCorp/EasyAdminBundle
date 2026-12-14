@@ -30,9 +30,13 @@ class User implements \Stringable
     #[ORM\ManyToOne(targetEntity: Category::class)]
     private ?Category $favoriteCategory = null;
 
+    #[ORM\ManyToMany(targetEntity: Category::class)]
+    private Collection $followedCategories;
+
     public function __construct()
     {
         $this->blogPosts = new ArrayCollection();
+        $this->followedCategories = new ArrayCollection();
         $this->address = new Address();
     }
 
@@ -120,6 +124,30 @@ class User implements \Stringable
     public function setFavoriteCategory(?Category $favoriteCategory): self
     {
         $this->favoriteCategory = $favoriteCategory;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection|Category[]
+     */
+    public function getFollowedCategories(): Collection
+    {
+        return $this->followedCategories;
+    }
+
+    public function addFollowedCategory(Category $category): self
+    {
+        if (!$this->followedCategories->contains($category)) {
+            $this->followedCategories[] = $category;
+        }
+
+        return $this;
+    }
+
+    public function removeFollowedCategory(Category $category): self
+    {
+        $this->followedCategories->removeElement($category);
 
         return $this;
     }

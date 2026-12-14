@@ -59,6 +59,9 @@ $filesystem = new Filesystem();
 $testAppKernels = [
     EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Kernel::class,
     EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Kernel::class,
+    EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\UnanimousStrategyKernel::class,
+    EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\ConsensusStrategyKernel::class,
+    EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\PriorityStrategyKernel::class,
     EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kernel::class,
 ];
 
@@ -66,13 +69,25 @@ $testAppKernels = [
 // every time they happen instead of only the first time
 Doctrine\Deprecations\Deprecation::withoutDeduplication();
 Doctrine\Deprecations\Deprecation::enableWithTriggerError();
+// DBAL 4.6 deprecates the mutable date/time types, but the test entities keep using them
+// because EasyAdmin supports those types in all the DBAL versions that include them
+Doctrine\Deprecations\Deprecation::ignoreDeprecations('https://github.com/doctrine/dbal/pull/7575');
 
 // PHPUnit only reports the deprecations triggered inside tests, but the containers of the
 // test apps are compiled here (and reused by the tests), so collect them while doing that
 $bootstrapDeprecations = [];
-$collectBootstrapDeprecations = static function (int $type, string $message, string $file, int $line) use (&$bootstrapDeprecations): bool {
+$expectedBootstrapDeprecations = [
+    // SecuredApp defines access_control rules with many roles on purpose: Symfony still
+    // supports them and EasyAdmin must decide them like Symfony does
+    'Since symfony/security-bundle 8.2: Configuring an access control rule with many "roles" is deprecated, use "allow_if" or role hierarchy instead.',
+];
+$collectBootstrapDeprecations = static function (int $type, string $message, string $file, int $line) use (&$bootstrapDeprecations, $expectedBootstrapDeprecations): bool {
     if (\E_DEPRECATED !== $type && \E_USER_DEPRECATED !== $type) {
         return false;
+    }
+
+    if (\in_array($message, $expectedBootstrapDeprecations, true)) {
+        return true;
     }
 
     $bootstrapDeprecations[$message] = sprintf('%s (%s:%d)', $message, $file, $line);

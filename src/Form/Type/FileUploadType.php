@@ -29,12 +29,17 @@ use Symfony\Component\Uid\Ulid;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Constraints\All;
+use Symfony\Component\Validator\Constraints\GroupSequence;
 
 /**
  * @author Yonel Ceruto <yonelceruto@gmail.com>
  */
 class FileUploadType extends AbstractType implements DataMapperInterface
 {
+    // stored names can contain these characters, which would end the path of the
+    // URL and make the link request a different file than the one that was stored
+    private const URL_SPECIAL_CHARS = ['?' => '%3F', '#' => '%23'];
+
     public function __construct(
         private readonly string $projectDir,
         private readonly Filesystem $filesystem,
@@ -73,6 +78,9 @@ class FileUploadType extends AbstractType implements DataMapperInterface
         }
 
         $options['constraints'] = (bool) $options['multiple'] && [] !== $options['file_constraints'] ? new All($options['file_constraints']) : $options['file_constraints'];
+        // the upload restrictions (mimeTypes(), maxSize(), the default Image constraint, etc.) are
+        // in the 'Default' group, so they must also run when the form validates other groups
+        $options['validation_groups'] ??= self::getFileValidationGroups(...);
         unset($options['upload_dir'], $options['upload_new'], $options['upload_delete'], $options['upload_filename'], $options['upload_validate'], $options['download_path'], $options['allow_add'], $options['allow_delete'], $options['allow_view'], $options['allow_download'], $options['compound'], $options['file_constraints'], $options['replaced_file_behavior'], $options['flysystem_storage'], $options['flysystem_url_prefix'], $options['risky_inline_render']);
 
         $builder->add('file', FileType::class, $options);
@@ -107,14 +115,14 @@ class FileUploadType extends AbstractType implements DataMapperInterface
         $flysystemUrlPrefix = $options['flysystem_url_prefix'];
         $currentFileNames = [];
         $currentFileUrls = [];
-        foreach ($currentFiles as $file) {
+        foreach ($currentFiles as $i => $file) {
             if ($file instanceof FlysystemFile) {
                 $fileName = self::getStoredFileName($file, $options['upload_dir']);
-                $currentFileNames[] = $fileName;
-                $currentFileUrls[] = $this->resolveFlysystemFileUrl($flysystemStorage, $flysystemUrlPrefix, $fileName);
+                $currentFileNames[$i] = $fileName;
+                $currentFileUrls[$i] = $this->resolveFlysystemFileUrl($flysystemStorage, $flysystemUrlPrefix, $fileName);
             } elseif ($file instanceof File) {
-                $currentFileNames[] = self::getStoredFileName($file, $options['upload_dir']);
-                $currentFileUrls[] = null;
+                $currentFileNames[$i] = self::getStoredFileName($file, $options['upload_dir']);
+                $currentFileUrls[$i] = null;
             }
         }
 
@@ -130,10 +138,55 @@ class FileUploadType extends AbstractType implements DataMapperInterface
         $view->vars['risky_inline_render'] = $options['risky_inline_render'];
     }
 
+    /**
+     * Returns the groups that the form inherits from its parents (as Symfony does when
+     * the 'validation_groups' option is not set) plus the 'Default' group.
+     *
+     * @return list<string>
+     */
+    private static function getFileValidationGroups(FormInterface $form): array
+    {
+        while (null !== $form = $form->getParent()) {
+            $groups = $form->getConfig()->getOption('validation_groups');
+            if (null === $groups) {
+                continue;
+            }
+
+            if (!\is_string($groups) && \is_callable($groups)) {
+                $groups = $groups($form);
+            }
+
+            $groups = self::flattenValidationGroups($groups);
+
+            // no groups means that validation is disabled
+            return [] === $groups ? [] : array_values(array_unique([...$groups, Constraint::DEFAULT_GROUP]));
+        }
+
+        return [Constraint::DEFAULT_GROUP];
+    }
+
+    /**
+     * A form field can't know which step of a group sequence is being validated,
+     * so all the groups of the sequence are validated at once.
+     *
+     * @return list<string>
+     */
+    private static function flattenValidationGroups(mixed $groups): array
+    {
+        $flattenedGroups = [];
+        foreach ($groups instanceof GroupSequence ? $groups->groups : (array) $groups as $group) {
+            $flattenedGroups = [...$flattenedGroups, ...(\is_string($group) ? [$group] : self::flattenValidationGroups($group))];
+        }
+
+        return $flattenedGroups;
+    }
+
     private static function getStoredFileName(File|FlysystemFile $file, string $uploadDir): string
     {
         if ($file instanceof FlysystemFile) {
-            return $file->getPathname();
+            return str_starts_with($file->getPathname(), $uploadDir)
+                ? mb_substr($file->getPathname(), mb_strlen($uploadDir))
+                : $file->getPathname();
         }
 
         return str_starts_with($file->getPathname(), $uploadDir)
@@ -144,7 +197,7 @@ class FileUploadType extends AbstractType implements DataMapperInterface
     private function resolveFlysystemFileUrl(?FilesystemOperator $filesystem, ?string $urlPrefix, string $fileName): ?string
     {
         if (null !== $urlPrefix) {
-            return rtrim($urlPrefix, '/').'/'.ltrim($fileName, '/');
+            return rtrim($urlPrefix, '/').'/'.ltrim(strtr($fileName, self::URL_SPECIAL_CHARS), '/');
         }
 
         if (null === $filesystem) {
@@ -179,9 +232,10 @@ class FileUploadType extends AbstractType implements DataMapperInterface
         //   * no Windows drive letters
         //   * no null bytes
         //
-        // values that violate this contract are rejected on read (see
-        // StringToFileTransformer::doTransform) and the form behaves as if
-        // no file were stored. Overrides must preserve this contract.
+        // values that violate this contract are rejected on upload with a form
+        // error, before the file is written (see StringToFileTransformer::doReverseTransform),
+        // and on read, where the form behaves as if no file were stored (see
+        // StringToFileTransformer::doTransform). Overrides must preserve this contract.
         $uploadFilename = static fn (UploadedFile $file): string => basename(str_replace('\\', '/', $file->getClientOriginalName()));
 
         // the upload_validate callable receives the full path (upload_dir + filename)
@@ -298,7 +352,7 @@ class FileUploadType extends AbstractType implements DataMapperInterface
                 $uuid = Uuid::v4();
 
                 return strtr($filename, [
-                    '[contenthash]' => sha1_file($file->getRealPath()),
+                    '[contenthash]' => str_contains($filename, '[contenthash]') ? sha1_file($file->getRealPath()) : '',
                     '[DD]' => date('d'),
                     '[day]' => date('d'),
                     '[extension]' => $file->guessExtension(),
@@ -324,7 +378,8 @@ class FileUploadType extends AbstractType implements DataMapperInterface
                 ]);
             };
 
-            if (\is_callable($fileNamePatternOrCallable)) {
+            // strings are always patterns, even if they match the name of a PHP function (e.g. 'time')
+            if (!\is_string($fileNamePatternOrCallable) && \is_callable($fileNamePatternOrCallable)) {
                 return static function (UploadedFile $file) use ($fileNamePatternOrCallable, $resolvePatternPlaceholders) {
                     return $resolvePatternPlaceholders($fileNamePatternOrCallable($file), $file);
                 };
@@ -377,9 +432,12 @@ class FileUploadType extends AbstractType implements DataMapperInterface
         $state = $config->getAttribute('state');
         $state->setCurrentFiles($currentFiles);
         $state->setUploadedFiles($uploadedFiles);
-        $state->setDelete($children['delete']->getData());
+        // the 'delete' and 'deleted_files' children exist even when deleting files is not
+        // allowed (the form theme only hides their controls), so their values must be ignored
+        $allowDelete = true === $config->getOption('allow_delete');
+        $state->setDelete($allowDelete && true === $children['delete']->getData());
 
-        $deletedFilesJson = $children['deleted_files']->getData();
+        $deletedFilesJson = $allowDelete ? $children['deleted_files']->getData() : null;
         $deletedFileNames = \is_string($deletedFilesJson) ? json_decode($deletedFilesJson, true) : [];
         $state->setDeletedFiles(\is_array($deletedFileNames) ? $deletedFileNames : []);
         $state->setRemovedFiles([]);

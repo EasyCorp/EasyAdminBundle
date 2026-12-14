@@ -3,6 +3,7 @@
 namespace EasyCorp\Bundle\EasyAdminBundle\Field;
 
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Field\FieldInterface;
+use EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Option\BadgeVariant;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Contracts\Translation\TranslatableInterface;
 
@@ -22,6 +23,7 @@ final class ChoiceField implements FieldInterface
     public const OPTION_WIDGET = 'widget';
     public const OPTION_ESCAPE_HTML_CONTENTS = 'escapeHtml';
     public const OPTION_PREFERRED_CHOICES = 'preferredChoices';
+    public const OPTION_BADGE_VARIANT = 'badgeVariant';
 
     public const VALID_BADGE_TYPES = ['success', 'warning', 'danger', 'info', 'primary', 'secondary', 'light', 'dark'];
 
@@ -43,8 +45,9 @@ final class ChoiceField implements FieldInterface
             ->setCustomOption(self::OPTION_RENDER_AS_BADGES, null)
             ->setCustomOption(self::OPTION_RENDER_EXPANDED, false)
             ->setCustomOption(self::OPTION_WIDGET, null)
-            ->setCustomOption(self::OPTION_ESCAPE_HTML_CONTENTS, true)
-            ->setCustomOption(self::OPTION_PREFERRED_CHOICES, null);
+            ->setCustomOption(self::OPTION_ESCAPE_HTML_CONTENTS, null)
+            ->setCustomOption(self::OPTION_PREFERRED_CHOICES, null)
+            ->setCustomOption(self::OPTION_BADGE_VARIANT, null);
     }
 
     public function allowMultipleChoices(bool $allow = true): self
@@ -142,6 +145,12 @@ final class ChoiceField implements FieldInterface
         return $this;
     }
 
+    /**
+     * By default, the labels are escaped in the autocomplete widget and rendered as
+     * HTML in the index and detail pages. Call this method with true to escape them
+     * in the index and detail pages too (e.g. when labels come from stored data) or
+     * with false to render them as HTML in the autocomplete widget too.
+     */
     public function escapeHtml(bool $escape = true): self
     {
         $this->setCustomOption(self::OPTION_ESCAPE_HTML_CONTENTS, $escape);
@@ -164,6 +173,18 @@ final class ChoiceField implements FieldInterface
     public function setPreferredChoices(array|callable $preferredChoices): self
     {
         $this->setCustomOption(self::OPTION_PREFERRED_CHOICES, $preferredChoices);
+
+        return $this;
+    }
+
+    /**
+     * Sets the visual style of the badges used to display the selected choices (see renderAsBadges()).
+     * Use one of these values: 'light', 'solid', 'outline' or 'dot'. By default,
+     * it uses the badge variant configured with Crud::setBadgeVariant() ('light' if not set).
+     */
+    public function setBadgeVariant(string|BadgeVariant $variant): self
+    {
+        $this->setCustomOption(self::OPTION_BADGE_VARIANT, BadgeVariant::fromStyle($variant)->value);
 
         return $this;
     }

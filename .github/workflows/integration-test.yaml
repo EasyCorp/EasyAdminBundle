@@ -30,7 +30,7 @@ jobs:
               run: |
                   sudo apt-get update && sudo apt-get install -y sqlite3 expect wget gpg
                   wget https://get.symfony.com/cli/installer -O - | bash
-                  mv ~/.symfony*/bin/symfony /usr/local/bin/symfony
+                  mv ~/.config/symfony-cli/bin/symfony /usr/local/bin/symfony
                   symfony version
 
             - name: Create fresh Symfony app

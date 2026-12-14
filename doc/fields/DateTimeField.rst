@@ -14,7 +14,8 @@ Basic Information
 
 * **PHP Class**: ``EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField``
 * **Doctrine DBAL Type** used to store this value: ``datetime``, ``datetime_immutable``,
-  ``datetimetz`` or ``datetimetz_immutable``
+  ``datetimetz``, ``datetimetz_immutable``, ``datetime_utc`` or
+  ``datetime_utc_immutable`` (the last two need Doctrine DBAL 4.5 or newer)
 * **Symfony Form Type** used to render the field: `DateTimeType`_
 * **Rendered as**:
 
@@ -101,6 +102,10 @@ Use this option to override that default timezone (the argument must be any of
 the valid `PHP timezone IDs`_)::
 
     yield DateTimeField::new('...')->setTimezone('Asia/Manila');
+
+This timezone is also used in the form field and in the filter of this
+property, so the dates typed by users are interpreted in the same timezone
+in which they are displayed.
 
 .. _`DateTimeType`: https://symfony.com/doc/current/reference/forms/types/datetime.html
 .. _`ICU Datetime Pattern`: https://unicode-org.github.io/icu/userguide/format_parse/datetime/

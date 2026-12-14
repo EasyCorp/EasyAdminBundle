@@ -10,6 +10,7 @@ use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\TimeType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
@@ -33,9 +34,10 @@ class DateTimeFilterType extends AbstractType
         $builder->addModelTransformer(new CallbackTransformer(
             static fn ($data) => $data,
             static function ($data) use ($options) {
-                // Symfony Form will cut off invalid values, so make sure no warnings will be thrown out
-                $data['value'] ??= null;
-                $data['value2'] ??= null;
+                // without a comparison the filter can't be applied, so it's left as is to be ignored later
+                if (null === $data['comparison']) {
+                    return $data;
+                }
 
                 if (null === $data['value'] && ComparisonType::BETWEEN !== $data['comparison']) {
                     $data['comparison'] = ComparisonType::EQ === $data['comparison'] ? 'IS NULL' : 'IS NOT NULL';
@@ -84,6 +86,9 @@ class DateTimeFilterType extends AbstractType
                 'widget' => 'single_text',
             ],
         ]);
+        // passing any value type option (e.g. 'view_timezone') replaces the whole default
+        // array, so the widget is added back to keep parsing the values typed in the filter
+        $resolver->setNormalizer('value_type_options', static fn (Options $options, array $value): array => $value + ['widget' => 'single_text']);
     }
 
     public function getBlockPrefix(): string

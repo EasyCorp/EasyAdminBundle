@@ -37,6 +37,13 @@ permissions when browsing that URL path:
             - { path: ^/admin, roles: ROLE_ADMIN }
             # ...
 
+If the dashboard route is restricted with the ``routeOptions`` of the
+``#[AdminDashboard]`` attribute (e.g. a ``host`` or the ``requirements`` of a
+placeholder), all the routes of the dashboard have the same restrictions, so a
+security rule that matches those same requests covers the entire backend (unless
+some ``#[AdminRoute]`` attribute defines its own ``host``, ``schemes`` or
+``requirements``, which win over the ones of the dashboard).
+
 .. note::
 
     Some custom actions dispatch the request to a different Symfony controller.
@@ -85,6 +92,27 @@ allowed to access the other controllers.
     You can also define the opposite option (``deniedControllers``) to allow all
     controllers except the ones included in that list.
 
+When EasyAdmin finds the CRUD controller of an entity automatically (e.g. to
+render the embedded form of an ``AssociationField`` or the entries of a
+``CollectionField``), it prefers the CRUD controllers available in the current
+dashboard. If the dashboard has none for that entity, EasyAdmin uses a CRUD
+controller excluded from it.
+
+If the dashboard has more than one CRUD controller for that entity, EasyAdmin
+uses the last one registered. Embedded forms are stricter, because a CRUD
+controller can share only some of its actions with a dashboard (via the
+``allowedDashboards`` and ``deniedDashboards`` options of ``#[AdminRoute]``).
+They select the CRUD controller in this order:
+
+#. The one with more form pages (``new`` and ``edit``) available in the
+   dashboard;
+#. The one with an ``index`` page available in the dashboard;
+#. The last one registered.
+
+Pass the CRUD controller explicitly (e.g.
+``renderAsEmbeddedForm(GuestUserCrudController::class)``) when this order
+doesn't select the CRUD controller that you need.
+
 .. _security-menu:
 
 Restrict Access to Menu Items
@@ -132,9 +160,10 @@ Restrict Access to Actions
 --------------------------
 
 Use the ``setPermission()`` method to define the security permission required to
-see the action link/button on any of the :ref:`backend pages <crud-pages>`. This
-works both for :ref:`built-in actions <actions-built-in>` and for
-:ref:`custom actions <actions-custom>`::
+see the action link/button on any of the :ref:`backend pages <crud-pages>` and to
+run the action. This works both for :ref:`built-in actions <actions-built-in>`
+and for :ref:`custom actions <actions-custom>`. If users without this permission
+open the URL of the action, they see a "Forbidden Action" error::
 
     use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
     use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
@@ -157,6 +186,82 @@ works both for :ref:`built-in actions <actions-built-in>` and for
         ;
     }
 
+If several actions run the same CRUD controller method (for example, two actions
+on different pages that call ``linkToCrudAction('renderInvoice')``), users can
+run that method when at least one of those actions is enabled and they have its
+permission. An action without a permission allows everyone to run the method,
+even if other actions that run the same method require a permission.
+
+To require the same permission no matter which action runs the method, set that
+permission on all those actions, or add the ``#[IsGranted]`` attribute to the
+controller method.
+
+.. caution::
+
+    Permissions only hide the buttons of the actions that use ``linkToUrl()``,
+    or ``linkToRoute()`` with a route that isn't a custom action of the same
+    CRUD controller, because EasyAdmin can't check those URLs. Protect them with
+    the ``#[IsGranted]`` attribute or with the ``access_control`` option of
+    Symfony Security.
+
+.. _security-permissions-other-crud:
+
+Check the Permissions of Another CRUD Controller
+------------------------------------------------
+
+EasyAdmin applies the ``setPermission()`` and ``setEntityPermission()``
+configuration of a CRUD controller before rendering a link to it (for example,
+the link of an ``AssociationField`` to the related entity). If the entity
+permission denies the related entity, the link is removed but its string
+representation is still displayed. The entity permission is not applied either
+to the lists of choices that display the entities of another CRUD controller,
+as explained in :ref:`security-fields`.
+
+If your own code renders links or embedded blocks that belong to another CRUD
+controller (e.g. in a custom field configurator), use the
+``CrudPermissionCheckerInterface`` service to apply the same rules instead of
+duplicating the permission names::
+
+    use App\Controller\Admin\InvoiceCrudController;
+    use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
+    use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
+    use EasyCorp\Bundle\EasyAdminBundle\Contracts\Field\FieldConfiguratorInterface;
+    use EasyCorp\Bundle\EasyAdminBundle\Contracts\Security\CrudPermissionCheckerInterface;
+    use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
+    use EasyCorp\Bundle\EasyAdminBundle\Dto\FieldDto;
+
+    final class InvoicePreviewConfigurator implements FieldConfiguratorInterface
+    {
+        public function __construct(
+            private CrudPermissionCheckerInterface $permissionChecker,
+        ) {
+        }
+
+        public function configure(FieldDto $field, EntityDto $entityDto, AdminContext $context): void
+        {
+            $invoiceDto = // ... the EntityDto of the related invoice
+
+            // TRUE only if the user can run the 'detail' action of InvoiceCrudController
+            // for this invoice, according to that controller's own permissions
+            $isGranted = $this->permissionChecker->isGranted(
+                $context, InvoiceCrudController::class, Action::DETAIL, $invoiceDto
+            );
+            if (!$isGranted) {
+                // ... hide the field or render a notice instead of the preview
+            }
+        }
+
+        // ...
+    }
+
+Pass the ``EntityDto`` of the target entity whenever you have it: the
+``setEntityPermission()`` check needs the entity instance. When you pass
+``null`` (or an ``EntityDto`` without an entity instance, as in the ``index``
+action), only the action-level permission is checked.
+
+The second argument must be the FQCN of a CRUD controller. Otherwise, the
+``isGranted()`` method throws an ``\InvalidArgumentException``.
+
 .. _security-fields:
 
 Restrict Access to Fields
@@ -178,6 +283,32 @@ the ``setPermission()`` method::
             // ...
         ];
     }
+
+The ``setPermission()`` method also works in
+:ref:`form tabs, columns and fieldsets <field-layout>`. In that case, the
+permission also applies to all the fields defined inside them, so you don't
+have to repeat it in each field::
+
+    use EasyCorp\Bundle\EasyAdminBundle\Field\FormField;
+    use EasyCorp\Bundle\EasyAdminBundle\Field\IntegerField;
+    use EasyCorp\Bundle\EasyAdminBundle\Field\NumberField;
+
+    public function configureFields(string $pageName): iterable
+    {
+        return [
+            // ...
+
+            // users must have this permission/role to see this tab and its fields
+            FormField::addTab('Sales')->setPermission('ROLE_FINANCE'),
+            IntegerField::new('sales'),
+            NumberField::new('commission'),
+        ];
+    }
+
+The search, the sort and the filters of the ``index`` page (and the search of
+the autocomplete feature of association fields) ignore the properties of the
+fields that the user isn't allowed to see. Otherwise, the results could reveal
+the values of those properties.
 
 You can also restrict which items users can see in the ``index`` and ``detail``
 pages thanks to the ``setEntityPermission()`` method of the
@@ -214,6 +345,78 @@ permissions to see some items:
 
 .. image:: images/easyadmin-list-hidden-results.png
    :alt: Index page with some results hidden because user does not have enough permissions
+
+The entity permission is checked for each item after the database query runs.
+The search, sorting, filters and pagination are part of that query, so the
+denied items still count for the pagination and for the message about hidden
+results, and the search terms, the sort order and the filters still consider
+their values.
+
+The entity permission also applies when the form of the CRUD controller is
+nested in the form of another CRUD controller (with the
+``renderAsEmbeddedForm()`` option of ``AssociationField`` or with the entries
+of a ``CollectionField``). If the user doesn't have permission to access the
+associated entity, or any of the entries of the collection, the whole field is
+removed from the form and its contents don't change when submitting the form.
+If the entity permission denies the creation of new entities (it's checked
+with a ``null`` subject, as in the ``new`` page), users can't add new entries
+to the collection, and the embedded form of an empty association is removed.
+The permissions of the actions of that CRUD controller (configured with
+``setPermission()``) don't apply to these nested forms.
+
+.. caution::
+
+    The entity permission only applies to the pages and forms of the CRUD
+    controller that defines it. Other features can still display the ID and
+    the string representation of the denied items:
+
+    * the ``autocomplete`` action of the same CRUD controller, which returns
+      all the items that match the query of its ``createIndexQueryBuilder()``
+      method;
+    * the ``AssociationField`` of other CRUD controllers, which display the
+      related item in the ``index`` and ``detail`` pages and list all its
+      items as choices in forms (the same happens in an ``EntityFilter``).
+
+To keep some items away from a user, remove them from the database query.
+Override the ``createIndexQueryBuilder()`` method of the CRUD controller,
+which is used by the ``index`` page and by the ``autocomplete`` action, and
+keep the ``setEntityPermission()`` option to protect the other actions::
+
+    namespace App\Controller\Admin;
+
+    use Doctrine\ORM\QueryBuilder;
+    use EasyCorp\Bundle\EasyAdminBundle\Collection\FieldCollection;
+    use EasyCorp\Bundle\EasyAdminBundle\Collection\FilterCollection;
+    use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
+    use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
+    use EasyCorp\Bundle\EasyAdminBundle\Dto\SearchDto;
+
+    class InvoiceCrudController extends AbstractCrudController
+    {
+        // ...
+
+        public function createIndexQueryBuilder(
+            SearchDto $searchDto,
+            EntityDto $entityDto,
+            FieldCollection $fields,
+            FilterCollection $filters,
+        ): QueryBuilder {
+            $queryBuilder = parent::createIndexQueryBuilder(
+                $searchDto, $entityDto, $fields, $filters
+            );
+
+            return $queryBuilder
+                ->andWhere('entity.owner = :owner')
+                ->setParameter('owner', $this->getUser());
+        }
+    }
+
+In the CRUD controllers that display these items in an
+:doc:`AssociationField </fields/AssociationField>`, use its
+``setQueryBuilder()`` option to remove them from the list of choices. In the
+``index`` and ``detail`` pages, the field displays the item related to each
+entity, so use the ``setPermission()`` option of the field to hide it from
+the users who must not see it.
 
 .. _security-expressions:
 

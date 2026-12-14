@@ -73,7 +73,7 @@ final class ArrayFilter implements FilterInterface
 
         // the Doctrine type is read from the entity metadata instead of $fieldDto because the DTO
         // can be null (e.g. when the filtered property is not configured as a field of the current page)
-        $propertyType = $entityDto->getClassMetadata()->getTypeOfField($property);
+        $propertyType = ($filterDataDto->getEntityDto() ?? $entityDto)->getClassMetadata()->getTypeOfField($property);
         $propertyExpression = match ($propertyType) {
             // simple_array values are stored as 'a,b,c'; wrapping them in commas makes the filter match whole items
             Types::SIMPLE_ARRAY => sprintf('CONCAT(\',\', %s.%s, \',\')', $alias, $property),
@@ -81,20 +81,42 @@ final class ArrayFilter implements FilterInterface
             Types::JSON => sprintf('CONCAT(%s.%s, \'\')', $alias, $property),
             default => sprintf('%s.%s', $alias, $property),
         };
+        $platform = $queryBuilder->getEntityManager()->getConnection()->getDatabasePlatform();
+        $hasChoices = [] !== ($filterDataDto->getFormTypeOption('value_type_options.choices') ?? []);
         $itemPattern = Types::SIMPLE_ARRAY === $propertyType ? '%%,%s,%%' : '%%%s%%';
 
         if (null === $value || [] === $value) {
             $queryBuilder->andWhere(sprintf('%s.%s %s', $alias, $property, $comparison));
         } else {
-            $clause = ComparisonType::CONTAINS_ALL === $comparison ? new Andx() : new Orx();
-            $comparison = ComparisonType::CONTAINS_ALL === $comparison ? 'LIKE' : $comparison;
+            $isContainsAll = ComparisonType::CONTAINS_ALL === $comparison;
+            $isNotContains = ComparisonType::NOT_CONTAINS === $comparison;
+            // "contains all" and "does not contain" both require every per-value condition to hold
+            $clause = $isContainsAll || $isNotContains ? new Andx() : new Orx();
+            $comparison = $isContainsAll ? 'LIKE' : $comparison;
             foreach ($value as $key => $item) {
                 $itemParameterName = sprintf('%s_%s', $parameterName, $key);
-                $clause->add(sprintf('%s %s :%s', $propertyExpression, $comparison, $itemParameterName));
-                $queryBuilder->setParameter($itemParameterName, sprintf($itemPattern, $item));
+                $patterns = [(string) $item];
+                // choices entered by hand are always strings, even for JSON numbers and booleans
+                $isJsonScalar = is_numeric($item) || \in_array($item, ['true', 'false', 'null'], true);
+                if (Types::JSON === $propertyType && \is_string($item) && ($hasChoices || !$isJsonScalar)) {
+                    // include the quotes to match a whole JSON string. Native JSON columns can
+                    // return unescaped Unicode and slashes even when Doctrine escaped them.
+                    $patterns = array_unique([
+                        json_encode($item, \JSON_THROW_ON_ERROR),
+                        json_encode($item, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES),
+                    ]);
+                }
+
+                $itemClause = ComparisonType::NOT_CONTAINS === $comparison ? new Andx() : new Orx();
+                foreach ($patterns as $index => $pattern) {
+                    $name = 0 === $index ? $itemParameterName : $itemParameterName.'_unescaped';
+                    $itemClause->add(sprintf("%s %s :%s ESCAPE '!'", $propertyExpression, $comparison, $name));
+                    $queryBuilder->setParameter($name, sprintf($itemPattern, $platform->escapeStringForLike($pattern, '!')));
+                }
+                $clause->add($itemClause);
             }
-            if (ComparisonType::NOT_CONTAINS === $comparison) {
-                $clause->add(sprintf('%s.%s IS NULL', $alias, $property));
+            if ($isNotContains) {
+                $clause = (new Orx())->add($clause)->add(sprintf('%s.%s IS NULL', $alias, $property));
             }
             $queryBuilder->andWhere($clause);
         }

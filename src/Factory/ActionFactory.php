@@ -22,8 +22,8 @@ use EasyCorp\Bundle\EasyAdminBundle\Router\AdminRouteGenerator;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGeneratorInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Security\Permission;
 use EasyCorp\Bundle\EasyAdminBundle\Translation\TranslatableMessageBuilder;
+use EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Option\ButtonColor;
 use EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Option\ButtonStyle;
-use EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Option\ButtonVariant;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
@@ -66,17 +66,7 @@ final readonly class ActionFactory
                     continue;
                 }
 
-                // if CSS class hasn't been overridden, apply the default ones
-                if ('' === $item->getCssClass()) {
-                    $defaultCssClass = 'action-'.$item->getName();
-                    $item->setCssClass($defaultCssClass);
-                }
-
-                // these are the additional custom CSS classes defined via addCssClass()
-                // which are always appended to the CSS classes (default ones or custom ones)
-                if ('' !== $addedCssClass = $item->getAddedCssClass()) {
-                    $item->setCssClass($item->getCssClass().' '.$addedCssClass);
-                }
+                $this->applyCssClasses($item);
 
                 $processedItems[$item->getName()] = $this->processAction($currentPage, $item, $entityDto);
             } elseif ($item instanceof ActionGroupDto) {
@@ -91,7 +81,7 @@ final readonly class ActionFactory
                 $processedGroup = $this->processActionGroup($currentPage, $item, $entityDto);
                 // only add the group if it has at least one action (ignoring dividers and headers)
                 // (actions are removed when processing the group if the user doesn't have permission to execute them)
-                if ([] !== $processedGroup->getActions()) {
+                if ($processedGroup->hasMainAction() || [] !== $processedGroup->getActions()) {
                     $processedItems[$item->getName()] = $processedGroup;
                 }
             }
@@ -187,16 +177,7 @@ final readonly class ActionFactory
                     throw new \RuntimeException(sprintf('Batch actions can be added only to the "index" page, but the "%s" batch action is defined in the "%s" page.', $item->getName(), $currentPage));
                 }
 
-                // if CSS class hasn't been overridden, apply the default ones
-                if ('' === $item->getCssClass()) {
-                    $item->setCssClass('action-'.$item->getName());
-                }
-
-                // these are the additional custom CSS classes defined via addCssClass()
-                // which are always appended to the CSS classes (default ones or custom ones)
-                if ('' !== $addedCssClass = $item->getAddedCssClass()) {
-                    $item->setCssClass($item->getCssClass().' '.$addedCssClass);
-                }
+                $this->applyCssClasses($item);
 
                 $processedItems[$item->getName()] = $this->processAction($currentPage, $item);
             } elseif ($item instanceof ActionGroupDto) {
@@ -215,7 +196,7 @@ final readonly class ActionFactory
                 $processedGroup = $this->processActionGroup($currentPage, $item);
                 // only add the group if it has at least one action (ignoring dividers and headers)
                 // (actions are removed when processing the group if the user doesn't have permission to execute them)
-                if ([] !== $processedGroup->getActions()) {
+                if ($processedGroup->hasMainAction() || [] !== $processedGroup->getActions()) {
                     $processedItems[$item->getName()] = $processedGroup;
                 }
             }
@@ -243,11 +224,27 @@ final readonly class ActionFactory
         return $this->processGlobalActions($actionConfigDto);
     }
 
+    private function applyCssClasses(ActionDto $actionDto): void
+    {
+        // if CSS class hasn't been overridden, apply the default ones
+        if ('' === $actionDto->getCssClass()) {
+            $actionDto->setCssClass('action-'.$actionDto->getName());
+        }
+
+        // these are the additional custom CSS classes defined via addCssClass()
+        // which are always appended to the CSS classes (default ones or custom ones)
+        if ('' !== $addedCssClass = $actionDto->getAddedCssClass()) {
+            $actionDto->setCssClass($actionDto->getCssClass().' '.$addedCssClass);
+        }
+    }
+
     private function processAction(string $pageName, ActionDto $actionDto, ?EntityDto $entityDto = null): ActionDto
     {
         $adminContext = $this->adminContextProvider->getContext();
         $translationDomain = $adminContext->getI18n()->getTranslationDomain();
         $defaultTranslationParameters = $adminContext->getI18n()->getTranslationParameters();
+        // confirmation messages are stored in HTML attributes (escaped by Twig) and displayed as text
+        $plainTextTranslationParameters = $adminContext->getI18n()->getPlainTextTranslationParameters();
 
         $actionDto->setHtmlAttribute('data-action-name', $actionDto->getName());
 
@@ -269,19 +266,30 @@ final readonly class ActionFactory
 
         if (Action::DELETE === $actionDto->getName()) {
             $actionDto->addHtmlAttributes([
-                'formaction' => $this->adminUrlGenerator->setController($adminContext->getCrud()->getControllerFqcn())->setAction(Action::DELETE)->setEntityId($entityDto->getPrimaryKeyValue())->generateUrl(),
+                // keep only the state of the listing, which the redirect after deleting uses
+                'formaction' => $this->adminUrlGenerator->unsetAllExcept(EA::FILTERS, EA::PAGE, EA::QUERY, EA::SORT)->setController($adminContext->getCrud()->getControllerFqcn())->setAction(Action::DELETE)->setEntityId($entityDto->getPrimaryKeyValue())->generateUrl(),
             ]);
         }
 
         // handle action confirmation modals (including DELETE action when askConfirmation is enabled)
-        if ($actionDto->hasConfirmation()) {
-            $confirmationMessage = $actionDto->getConfirmationMessage();
+        $confirmationMessage = $actionDto->getConfirmationMessage();
+        if ($confirmationMessage instanceof \Closure) {
+            $confirmationMessage = \call_user_func_array($confirmationMessage, array_filter([$entityDto?->getInstance()], static fn ($item): bool => null !== $item));
 
+            if (!\is_bool($confirmationMessage) && !\is_string($confirmationMessage) && !$confirmationMessage instanceof TranslatableInterface) {
+                throw new \RuntimeException(sprintf('The closure used to define the confirmation of the "%s" action%s must return a boolean, a string or a %s instance but it returned a(n) "%s" value instead.', $actionDto->getName(), null !== $entityDto ? ' in the "'.$entityDto->getName().'" entity' : '', TranslatableInterface::class, get_debug_type($confirmationMessage)));
+            }
+
+            // store the resolved value so hasConfirmation() reflects the result for this entity
+            $actionDto->setConfirmationMessage($confirmationMessage);
+        }
+
+        if (false !== $confirmationMessage) {
             $actionDto->addHtmlAttributes([
                 'data-bs-toggle' => 'modal',
                 'data-bs-target' => '#modal-action-confirmation',
                 'data-action-confirmation' => 'true',
-                'data-action-variant' => $actionDto->getVariant()->value,
+                'data-action-variant' => $actionDto->getColor()->value,
             ]);
 
             // the DELETE action shows a dedicated title and description by default; a
@@ -297,7 +305,7 @@ final readonly class ActionFactory
                     'data-action-confirmation-message',
                     $confirmationMessage instanceof TranslatableInterface
                         ? $confirmationMessage
-                        : t($confirmationMessage, $defaultTranslationParameters, $translationDomain)
+                        : t($confirmationMessage, $plainTextTranslationParameters, $translationDomain)
                 );
             }
 
@@ -308,7 +316,7 @@ final readonly class ActionFactory
                     'data-action-confirmation-button',
                     $buttonLabel instanceof TranslatableInterface
                         ? $buttonLabel
-                        : t($buttonLabel, $defaultTranslationParameters, $translationDomain)
+                        : t($buttonLabel, $plainTextTranslationParameters, $translationDomain)
                 );
             }
 
@@ -317,7 +325,7 @@ final readonly class ActionFactory
                 $entityLabel = $adminContext->getCrud()->getEntityLabelInSingular();
                 $actionDto->setHtmlAttribute(
                     'data-action-entity-name',
-                    \is_string($entityLabel) ? t($entityLabel, $defaultTranslationParameters, $translationDomain) : $entityLabel
+                    \is_string($entityLabel) ? t($entityLabel, $plainTextTranslationParameters, $translationDomain) : $entityLabel
                 );
                 $actionDto->setHtmlAttribute('data-action-entity-id', $entityDto->getPrimaryKeyValueAsString());
             }
@@ -341,13 +349,13 @@ final readonly class ActionFactory
                 $batchActionAttributes['data-bs-toggle'] = 'modal';
                 $batchActionAttributes['data-bs-target'] = '#modal-batch-action';
                 // so the modal confirmation button can mirror the variant/color of the action that opened it
-                $batchActionAttributes['data-action-variant'] = $actionDto->getVariant()->value;
+                $batchActionAttributes['data-action-variant'] = $actionDto->getColor()->value;
 
                 // if the confirmation config is not a boolean, it's a string or TranslatableInterface with the custom confirmation message
                 if (true !== $confirmationConfig) {
                     $batchActionAttributes['data-batch-action-confirm-message'] = $confirmationConfig instanceof TranslatableInterface
                         ? $confirmationConfig
-                        : t($confirmationConfig, $defaultTranslationParameters, $translationDomain);
+                        : t($confirmationConfig, $plainTextTranslationParameters, $translationDomain);
                 }
             }
 
@@ -402,7 +410,8 @@ final readonly class ActionFactory
         $entityInstance = $entityDto?->getInstance();
 
         if (null !== $url = $actionDto->getUrl()) {
-            if (\is_callable($url)) {
+            // strings are always literal URLs, even if they match the name of a PHP function (e.g. 'reset')
+            if (!\is_string($url)) {
                 return null !== $entityDto ? $url($entityInstance) : $url();
             }
 
@@ -502,14 +511,14 @@ final readonly class ActionFactory
     {
         $baseWeight = ButtonStyle::Solid === $item->getStyle() ? 1000 : 0;
 
-        $variant = $item->getVariant();
-        $variantWeight = match ($variant) {
-            ButtonVariant::Primary => 100,
-            ButtonVariant::Default => 90,
-            ButtonVariant::Success => 80,
-            ButtonVariant::Info => 75,
-            ButtonVariant::Warning => 70,
-            ButtonVariant::Danger => 60,
+        // not the color inferred from the CSS classes, so they don't change the order of actions
+        $variantWeight = match ($item->getConfiguredColor()) {
+            ButtonColor::Primary => 100,
+            ButtonColor::Default => 90,
+            ButtonColor::Success => 80,
+            ButtonColor::Info => 75,
+            ButtonColor::Warning => 70,
+            ButtonColor::Danger => 60,
         };
 
         return $baseWeight + $variantWeight;
@@ -517,22 +526,14 @@ final readonly class ActionFactory
 
     private function processActionGroup(string $pageName, ActionGroupDto $groupDto, ?EntityDto $entityDto = null): ActionGroupDto
     {
-        if (null !== $mainAction = $groupDto->getMainAction()) {
-            $processedMainAction = $this->processAction($pageName, $mainAction, $entityDto);
-            $groupDto->setMainAction($processedMainAction);
-        }
-
         $processedActions = [];
         foreach ($groupDto->getItems() as $item) {
             if ($item instanceof ActionDto) {
-                if (false === $this->authChecker->isGranted(Permission::EA_EXECUTE_ACTION, ['action' => $item, 'entity' => $entityDto])) {
+                if (!$this->isActionDisplayed($item, $entityDto)) {
                     continue;
                 }
 
-                if (false === $item->isDisplayed($entityDto)) {
-                    continue;
-                }
-
+                $this->applyCssClasses($item);
                 $processedAction = $this->processAction($pageName, $item, $entityDto);
                 $processedActions[] = $processedAction;
             } else {
@@ -544,6 +545,18 @@ final readonly class ActionFactory
         // create a new group DTO with the processed actions
         $newGroupDto = clone $groupDto;
         $newGroupDto->setActions([]);
+
+        // the main action is hidden in the processed copy only, because the original group
+        // is still needed to check if the action can be run when its URL is requested
+        if (null !== $mainAction = $newGroupDto->getMainAction()) {
+            if ($this->isActionDisplayed($mainAction, $entityDto)) {
+                $this->applyCssClasses($mainAction);
+                $newGroupDto->setMainAction($this->processAction($pageName, $mainAction, $entityDto));
+            } else {
+                $newGroupDto->setMainAction(null);
+            }
+        }
+
         foreach ($processedActions as $item) {
             if ($item instanceof ActionDto) {
                 $newGroupDto->addAction($item);
@@ -565,6 +578,12 @@ final readonly class ActionFactory
         $newGroupDto->setHtmlAttribute('data-action-group-name', $newGroupDto->getName());
 
         return $newGroupDto;
+    }
+
+    private function isActionDisplayed(ActionDto $actionDto, ?EntityDto $entityDto): bool
+    {
+        return $this->authChecker->isGranted(Permission::EA_EXECUTE_ACTION, ['action' => $actionDto, 'entity' => $entityDto])
+            && $actionDto->isDisplayed($entityDto);
     }
 
     /**

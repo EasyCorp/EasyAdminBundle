@@ -63,16 +63,48 @@ class ArrayFieldTest extends AbstractFieldTestCase
     {
         $field = ArrayField::new('foo');
         $field->setValue(['item1', 'item2', 'item3']);
+        // CommonPreConfigurator copies the value to the formatted value before the other configurators run
+        $field->setFormattedValue(['item1', 'item2', 'item3']);
         $fieldDto = $this->configure($field, Crud::PAGE_DETAIL, actionName: Action::DETAIL);
 
         $html = $this->renderFieldTemplate($fieldDto, $this->entityDto, $this->adminContext);
 
         self::assertSame(['item1', 'item2', 'item3'], $fieldDto->getValue());
-        self::assertNull($fieldDto->getFormattedValue());
+        self::assertSame(['item1', 'item2', 'item3'], $fieldDto->getFormattedValue());
         self::assertStringContainsString('<ul>', $html);
         self::assertStringContainsString('<li>item1</li>', $html);
         self::assertStringContainsString('<li>item2</li>', $html);
         self::assertStringContainsString('<li>item3</li>', $html);
+    }
+
+    public function testFieldWithReplacedValueOnDetailPage(): void
+    {
+        $field = ArrayField::new('foo');
+        // a configurator that runs before ArrayConfigurator replaced the items with setValue()
+        $field->setValue(['replaced1', 'replaced2']);
+        $field->setFormattedValue(['item1', 'item2', 'item3']);
+        $fieldDto = $this->configure($field, Crud::PAGE_DETAIL, actionName: Action::DETAIL);
+
+        $html = $this->renderFieldTemplate($fieldDto, $this->entityDto, $this->adminContext);
+
+        self::assertSame(['replaced1', 'replaced2'], $fieldDto->getFormattedValue());
+        self::assertStringContainsString('<li>replaced1</li>', $html);
+        self::assertStringContainsString('<li>replaced2</li>', $html);
+        self::assertStringNotContainsString('item1', $html);
+    }
+
+    public function testFieldWithReplacedFormattedValueOnDetailPage(): void
+    {
+        $field = ArrayField::new('foo');
+        $field->setValue(['item1', 'item2', 'item3']);
+        // a configurator that runs before ArrayConfigurator replaced the items with setFormattedValue()
+        $field->setFormattedValue('replaced');
+        $fieldDto = $this->configure($field, Crud::PAGE_DETAIL, actionName: Action::DETAIL);
+
+        $html = $this->renderFieldTemplate($fieldDto, $this->entityDto, $this->adminContext);
+
+        self::assertSame('replaced', $fieldDto->getFormattedValue());
+        self::assertSame('replaced', trim($html));
     }
 
     public function testFieldWithSingleValueOnIndexPage(): void

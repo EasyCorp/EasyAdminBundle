@@ -46,6 +46,10 @@ class EasyAdminTwigExtension extends AbstractExtension
             // a deprecation ("Method TranslatableMessage::__toString() is deprecated"); this test
             // checks the same without casting the value to a string
             new TwigTest('ea_is_not_empty', static fn (mixed $value): bool => false !== $value && null !== $value && '' !== $value),
+            // any field can use the templates that print the raw value of the field (e.g. in a
+            // 'title' attribute) and that value can be an object when it's formatted
+            // with formatValue(); this test tells if printing the value is safe
+            new TwigTest('ea_is_stringable', static fn (mixed $value): bool => null === $value || \is_scalar($value) || $value instanceof \Stringable),
         ];
     }
 
@@ -131,26 +135,31 @@ class EasyAdminTwigExtension extends AbstractExtension
     }
 
     /**
-     * Returns true for uploaded files that browsers render inline and that can
-     * execute embedded scripts (e.g. HTML or SVG documents). EasyAdmin forces a
-     * download for these types instead of linking to them inline, to prevent a
-     * stored XSS when uploads are served from the same origin as the backend.
+     * Returns false only for the uploaded files of well-known types that browsers
+     * can't run scripts from (e.g. raster images, PDF or plain text). EasyAdmin
+     * forces a download for all the other files (e.g. HTML or SVG documents)
+     * instead of linking to them inline, to prevent a stored XSS when uploads are
+     * served from the same origin as the backend.
+     *
+     * The argument can be a file name, a path or the URL of the link.
      */
     public function forceFileDownload(string $filename): bool
     {
-        // checking the extension (and not the real MIME type) is enough and correct here:
-        // browsers and web servers decide whether to render a file inline based on the
-        // Content-Type derived from its extension, not from its actual contents. So the
-        // stored extension is exactly what determines the risk. Besides, the real MIME
-        // type was already resolved from the contents at upload time (via guessExtension())
-        // and reading the file again at render time would be costly and impossible for
-        // remote storage (e.g. Flysystem URLs).
-        $extension = strtolower(pathinfo($filename, \PATHINFO_EXTENSION));
+        // the extension is read from the URL path that the browser requests (without
+        // the query string and the fragment, and percent-decoded like web servers do),
+        // because that's the file whose Content-Type decides how the browser opens it
+        $urlPath = rawurldecode(preg_split('/[?#]/', $filename, 2)[0]);
+        $extension = strtolower(pathinfo($urlPath, \PATHINFO_EXTENSION));
 
-        return \in_array($extension, [
-            'htm', 'html', 'xhtml', 'xht', 'shtml', 'shtm', 'mhtml', 'mht',
-            'svg', 'svgz',
-            'xml', 'xsl', 'xslt',
+        // this lists the safe extensions and not the risky ones because the risky ones
+        // can't be listed: web servers send many extensions with XML types that browsers
+        // render as documents (e.g. ".rdf"), and they send no Content-Type for unknown
+        // extensions or files without extension, so browsers sniff them and can render
+        // them as HTML. Only include extensions that all common web servers know
+        return !\in_array($extension, [
+            'jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'ico',
+            'pdf', 'txt',
+            'mp3', 'ogg', 'mp4', 'webm',
         ], true);
     }
 
@@ -180,7 +189,8 @@ class EasyAdminTwigExtension extends AbstractExtension
     public function representAsString(mixed $value, string|callable|null $toStringMethod = null): string
     {
         if (null !== $toStringMethod) {
-            if (\is_callable($toStringMethod)) {
+            // strings are always names of methods of the value, even if they match the name of a PHP function (e.g. 'key')
+            if (!\is_string($toStringMethod)) {
                 return $toStringMethod($value, $this->translator);
             }
 
@@ -227,12 +237,12 @@ class EasyAdminTwigExtension extends AbstractExtension
                 }
             }
 
-            if (method_exists($value, 'getId')) {
+            if (null !== $id = $this->getObjectId($value)) {
                 return sprintf(
                     '%s #%s',
                     // remove null bytes from class name (this happens in anonymous classes)
                     str_replace("\0", '', $value::class),
-                    $value->getId()
+                    $id
                 );
             }
 
@@ -253,5 +263,37 @@ class EasyAdminTwigExtension extends AbstractExtension
     public function getAdminUrlGenerator(array $queryParameters = []): AdminUrlGeneratorInterface
     {
         return $this->serviceLocator->get(AdminUrlGeneratorInterface::class)->setAll($queryParameters);
+    }
+
+    /**
+     * Returns the identifier of the object as a string, read from its getId() method
+     * or from its public $id property (e.g. when using asymmetric visibility or property
+     * hooks). Returns null when the object has no identifier that can be displayed.
+     */
+    private function getObjectId(object $object): ?string
+    {
+        if (method_exists($object, 'getId')) {
+            $id = $object->getId();
+        } else {
+            $reflection = new \ReflectionObject($object);
+
+            if (!$reflection->hasProperty('id')) {
+                return null;
+            }
+
+            $property = $reflection->getProperty('id');
+
+            if (!$property->isPublic() || $property->isStatic() || !$property->isInitialized($object)) {
+                return null;
+            }
+
+            $id = $object->id;
+        }
+
+        if (null === $id || \is_array($id) || (\is_object($id) && !$id instanceof \Stringable)) {
+            return null;
+        }
+
+        return (string) $id;
     }
 }

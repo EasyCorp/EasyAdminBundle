@@ -38,6 +38,8 @@ each class declares itself. A `self` return type means the call is chainable.
 - [Config\Option\ClickTrigger](#configoptionclicktrigger)
 - [Config\Option\ColorScheme](#configoptioncolorscheme)
 - [Config\Option\EA](#configoptionea)
+- [Config\Option\Font](#configoptionfont)
+- [Config\Option\FontFeature](#configoptionfontfeature)
 - [Config\Option\GrayScale](#configoptiongrayscale)
 - [Config\Option\IconSet](#configoptioniconset)
 - [Config\Option\ReplacedFileBehavior](#configoptionreplacedfilebehavior)
@@ -46,6 +48,7 @@ each class declares itself. A `self` return type means the call is chainable.
 - [Config\Option\SortOrder](#configoptionsortorder)
 - [Config\Option\TextAlign](#configoptiontextalign)
 - [Config\Option\TextDirection](#configoptiontextdirection)
+- [Config\Option\ThemeColor](#configoptionthemecolor)
 - [Config\Theme](#configtheme)
 - [Config\UserMenu](#configusermenu)
 - [Contracts\Controller\CrudControllerInterface](#contractscontrollercrudcontrollerinterface)
@@ -148,7 +151,7 @@ asPrimaryAction(bool $asPrimaryAction = true): self
 asSuccessAction(bool $asSuccessAction = true): self
 asTextLink(bool $asTextLink = true): self
 asWarningAction(bool $asWarningAction = true): self
-askConfirmation(TranslatableInterface|bool|string $confirmation = true, TranslatableInterface|string|null $buttonLabel = null): self
+askConfirmation(Closure|TranslatableInterface|bool|string $confirmation = true, TranslatableInterface|string|null $buttonLabel = null): self
 createAsBatchAction(): self
 createAsGlobalAction(): self
 displayIf(callable $callable): self
@@ -496,13 +499,37 @@ const ROUTE_PARAMS = 'routeParams'
 const SORT = 'sort'
 ```
 
+## Config\Option\Font
+
+```
+const AtkinsonHyperlegibleNext = …
+const IbmPlexSans = …
+const Inter = …
+const JetBrainsMono = …
+const Rubik = …
+const System = …
+```
+
+## Config\Option\FontFeature
+
+```
+const NoContextualAlternates = …
+const NoLigatures = …
+const SlashedZero = …
+const TabularNumbers = …
+```
+
 ## Config\Option\GrayScale
 
 ```
 const GRAY = 'gray'
+const MAUVE = 'mauve'
+const MIST = 'mist'
 const NEUTRAL = 'neutral'
+const OLIVE = 'olive'
 const SLATE = 'slate'
 const STONE = 'stone'
+const TAUPE = 'taupe'
 const ZINC = 'zinc'
 ```
 
@@ -560,14 +587,38 @@ const LTR = 'ltr'
 const RTL = 'rtl'
 ```
 
+## Config\Option\ThemeColor
+
+```
+const Amber = …
+const Blue = …
+const Cyan = …
+const Emerald = …
+const Fuchsia = …
+const Green = …
+const Indigo = …
+const Lime = …
+const Neutral = …
+const Orange = …
+const Pink = …
+const Purple = …
+const Red = …
+const Rose = …
+const Sky = …
+const Teal = …
+const Violet = …
+const Yellow = …
+```
+
 ## Config\Theme
 
 ```
 static new(): self
 
+font(Font|string|null $base = null, Font|string|null $monospace = null, ?int $baseWeight = null, ?array $features = null): self
 getAsDto(): ThemeDto
 grays(string $grayScale, ?string $dark = null): self
-primaryColor(string $color, ?string $dark = null): self
+primaryColor(ThemeColor|string $color, ThemeColor|string|null $dark = null): self
 radius(string $value): self
 spacing(string $value): self
 ```
@@ -693,6 +744,7 @@ Also accepts every FieldTrait method (see [Field\FieldTrait](#fieldfieldtrait)).
 const OPTION_AUTOCOMPLETE = 'autocomplete'
 const OPTION_AUTOCOMPLETE_CALLBACK = 'autocompleteCallback'
 const OPTION_AUTOCOMPLETE_TEMPLATE = 'autocompleteTemplate'
+const OPTION_BADGE_VARIANT = 'badgeVariant'
 const OPTION_EMBEDDED_CRUD_FORM_CONTROLLER = 'crudControllerFqcn'
 const OPTION_EMBEDDED_CRUD_FORM_EDIT_PAGE_NAME = 'crudEditPageName'
 const OPTION_EMBEDDED_CRUD_FORM_NEW_PAGE_NAME = 'crudNewPageName'
@@ -710,6 +762,7 @@ autocomplete(bool $enable = true, ?callable $callback = null, ?string $template 
 renderAsEmbeddedForm(?string $crudControllerFqcn = null, ?string $crudNewPageName = null, ?string $crudEditPageName = null): self
 renderAsHtml(bool $asHtml = true): self
 renderAsNativeWidget(bool $asNative = true): self
+setBadgeVariant(BadgeVariant|string $variant): self
 setCrudController(string $crudControllerFqcn): self
 setPreferredChoices(array|callable $preferredChoices): self
 setQueryBuilder(Closure $queryBuilderCallable): self
@@ -737,6 +790,7 @@ Also accepts every FieldTrait method (see [Field\FieldTrait](#fieldfieldtrait)).
 ## Field\BooleanField
 
 ```
+const OPTION_BADGE_VARIANT = 'badgeVariant'
 const OPTION_HIDE_VALUE_WHEN_FALSE = 'hideValueWhenFalse'
 const OPTION_HIDE_VALUE_WHEN_TRUE = 'hideValueWhenTrue'
 const OPTION_RENDER_AS_SWITCH = 'renderAsSwitch'
@@ -750,6 +804,7 @@ renderAsDangerSwitch(): self
 renderAsSuccessSwitch(): self
 renderAsSwitch(bool $isASwitch = true): self
 renderAsWarningSwitch(): self
+setBadgeVariant(BadgeVariant|string $variant): self
 ```
 
 Also accepts every FieldTrait method (see [Field\FieldTrait](#fieldfieldtrait)).
@@ -759,6 +814,7 @@ Also accepts every FieldTrait method (see [Field\FieldTrait](#fieldfieldtrait)).
 ```
 const OPTION_ALLOW_MULTIPLE_CHOICES = 'allowMultipleChoices'
 const OPTION_AUTOCOMPLETE = 'autocomplete'
+const OPTION_BADGE_VARIANT = 'badgeVariant'
 const OPTION_CHOICES = 'choices'
 const OPTION_ESCAPE_HTML_CONTENTS = 'escapeHtml'
 const OPTION_PREFERRED_CHOICES = 'preferredChoices'
@@ -778,6 +834,7 @@ escapeHtml(bool $escape = true): self
 renderAsBadges(array|bool|callable $badgeSelector = true): self
 renderAsNativeWidget(bool $asNative = true): self
 renderExpanded(bool $expanded = true): self
+setBadgeVariant(BadgeVariant|string $variant): self
 setChoices(array|callable $choiceGenerator): self
 setPreferredChoices(array|callable $preferredChoices): self
 setTranslatableChoices(array|callable $choiceGenerator): self
@@ -810,6 +867,7 @@ Also accepts every FieldTrait method (see [Field\FieldTrait](#fieldfieldtrait)).
 ```
 const OPTION_ALLOW_ADD = 'allowAdd'
 const OPTION_ALLOW_DELETE = 'allowDelete'
+const OPTION_BADGE_VARIANT = 'badgeVariant'
 const OPTION_ENTRY_CRUD_CONTROLLER_FQCN = 'entryCrudControllerFqcn'
 const OPTION_ENTRY_CRUD_EDIT_PAGE_NAME = 'entryCrudEditPageName'
 const OPTION_ENTRY_CRUD_NEW_PAGE_NAME = 'entryCrudNewPageName'
@@ -826,6 +884,7 @@ static new(string $propertyName, TranslatableInterface|bool|string|null $label =
 allowAdd(bool $allow = true): self
 allowDelete(bool $allow = true): self
 renderExpanded(bool $renderExpanded = true): self
+setBadgeVariant(BadgeVariant|string $variant): self
 setEntryIsComplex(bool $isComplex = true): self
 setEntryToStringMethod(callable|string $toStringMethod): self
 setEntryType(string $formTypeFqcn): self
@@ -877,12 +936,14 @@ Also accepts every FieldTrait method (see [Field\FieldTrait](#fieldfieldtrait)).
 
 ```
 const CURRENCY_NONE = 'XXX'
+const OPTION_BADGE_VARIANT = 'badgeVariant'
 const OPTION_SHOW_CODE = 'showCode'
 const OPTION_SHOW_NAME = 'showName'
 const OPTION_SHOW_SYMBOL = 'showSymbol'
 
 static new(string $propertyName, TranslatableInterface|bool|string|null $label = null): self
 
+setBadgeVariant(BadgeVariant|string $variant): self
 showCode(bool $isShown = true): self
 showName(bool $isShown = true): self
 showSymbol(bool $isShown = true): self
@@ -1102,6 +1163,7 @@ const OPTION_DOWNLOADABLE = 'downloadable'
 const OPTION_FILE_CONSTRAINTS = 'fileConstraints'
 const OPTION_FLYSYSTEM_STORAGE = 'flysystemStorage'
 const OPTION_FLYSYSTEM_URL_PREFIX = 'flysystemUrlPrefix'
+const OPTION_HEIGHT = 'height'
 const OPTION_MAX_SIZE = 'maxSize'
 const OPTION_MAX_SIZE_MESSAGE = 'maxSizeMessage'
 const OPTION_MIME_TYPES = 'mimeTypes'
@@ -1127,6 +1189,7 @@ setBasePath(string $path): self
 setFileConstraints(Constraint|array $constraints): self
 setFlysystemStorage(string $storageName): self
 setFlysystemUrlPrefix(string $urlPrefix): self
+setHeight(int $heightInPixels): self
 setUploadDir(string $uploadDirPath): self
 setUploadedFileNamePattern(Closure|string $patternOrCallable): self
 ```
@@ -1152,6 +1215,7 @@ Also accepts every FieldTrait method (see [Field\FieldTrait](#fieldfieldtrait)).
 ```
 const FORMAT_ISO_639_ALPHA2 = 'iso639Alpha2'
 const FORMAT_ISO_639_ALPHA3 = 'iso639Alpha3'
+const OPTION_BADGE_VARIANT = 'badgeVariant'
 const OPTION_LANGUAGE_CODES_TO_KEEP = 'languageCodesToKeep'
 const OPTION_LANGUAGE_CODES_TO_REMOVE = 'languageCodesToRemove'
 const OPTION_LANGUAGE_CODE_FORMAT = 'languageCodeFormat'
@@ -1162,6 +1226,7 @@ static new(string $propertyName, TranslatableInterface|bool|string|null $label =
 
 includeOnly(array $countryCodesToKeep): self
 remove(array $countryCodesToRemove): self
+setBadgeVariant(BadgeVariant|string $variant): self
 showCode(bool $isShown = true): self
 showName(bool $isShown = true): self
 useAlpha3Codes(bool $useAlpha3 = true): self
@@ -1172,6 +1237,7 @@ Also accepts every FieldTrait method (see [Field\FieldTrait](#fieldfieldtrait)).
 ## Field\LocaleField
 
 ```
+const OPTION_BADGE_VARIANT = 'badgeVariant'
 const OPTION_LOCALE_CODES_TO_KEEP = 'localeCodesToKeep'
 const OPTION_LOCALE_CODES_TO_REMOVE = 'localeCodesToRemove'
 const OPTION_SHOW_CODE = 'showCode'
@@ -1181,6 +1247,7 @@ static new(string $propertyName, TranslatableInterface|bool|string|null $label =
 
 includeOnly(array $countryCodesToKeep): self
 remove(array $countryCodesToRemove): self
+setBadgeVariant(BadgeVariant|string $variant): self
 showCode(bool $isShown = true): self
 showName(bool $isShown = true): self
 ```
@@ -1596,6 +1663,7 @@ setAll(array $parameters): AdminUrlGeneratorInterface
 setController(string $crudControllerFqcn): AdminUrlGeneratorInterface
 setDashboard(string $dashboardControllerFqcn): AdminUrlGeneratorInterface
 setEntityId(mixed $entityId): AdminUrlGeneratorInterface
+setFragment(string $fragment): self
 setId(mixed $id): self
 setRoute(string $routeName, array $routeParameters = []): AdminUrlGeneratorInterface
 unset(string $paramName): AdminUrlGeneratorInterface

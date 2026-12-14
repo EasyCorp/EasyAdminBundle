@@ -95,6 +95,12 @@ jobs:
                     # Symfony 7.1, 7.2, 7.3 and 8.0 are no longer maintained and their last twig-bridge
                     # releases call TemplateWrapper::unwrap() without the Environment argument that
                     # twig/twig 3.29 requires, so those jobs pin Twig to the last working version.
+                    # Twig 3.30+ only deprecates that call, but Twig 4 requires the argument again and
+                    # the last twig-bridge 8.0 release (8.0.15) allows Twig 4 without having the fix,
+                    # so keep the pin of the 8.0 job after Twig 4 becomes stable.
+                    # Symfony 7.2, 7.3 and 8.0 also install DoctrineBundle versions older than 3.4, which
+                    # use the type registry deprecated in doctrine/dbal 4.6 and can't enable the schema
+                    # editor API that doctrine/orm 3.8 deprecates not using, so those jobs pin both.
                     - os: ubuntu-latest
                       php_version: "8.4"
                       symfony_version: "6.4.*"
@@ -110,13 +116,13 @@ jobs:
                     - os: ubuntu-latest
                       php_version: "8.4"
                       symfony_version: "7.2.*"
-                      composer_args: "--with 'twig/twig:<3.29'"
+                      composer_args: "--with 'twig/twig:<3.29' --with 'doctrine/dbal:<4.6' --with 'doctrine/orm:<3.8'"
                       stability: "stable"
                       allow_failure: false
                     - os: ubuntu-latest
                       php_version: "8.4"
                       symfony_version: "7.3.*"
-                      composer_args: "--with 'twig/twig:<3.29'"
+                      composer_args: "--with 'twig/twig:<3.29' --with 'doctrine/dbal:<4.6' --with 'doctrine/orm:<3.8'"
                       stability: "stable"
                       allow_failure: false
                     - os: ubuntu-latest
@@ -127,11 +133,11 @@ jobs:
                     # Symfony 8.0 is no longer maintained and its last doctrine-bridge release (8.0.15)
                     # calls GenerateSchemaEventArgs::setSchema(), which doctrine/orm >= 3.6.8 only accepts
                     # when doctrine/dbal >= 4.5 is installed (see symfony/symfony#65235). Composer installs
-                    # DBAL 4.5 now, so don't pin the ORM: doctrine/orm < 3.6.8 triggers DBAL 4.5 deprecations.
+                    # DBAL 4.5 now, so don't pin the ORM below 3.6.8: older versions trigger DBAL 4.5 deprecations.
                     - os: ubuntu-latest
                       php_version: "8.4"
                       symfony_version: "8.0.*"
-                      composer_args: "--with 'twig/twig:<3.29'"
+                      composer_args: "--with 'twig/twig:<3.29' --with 'doctrine/dbal:<4.6' --with 'doctrine/orm:<3.8'"
                       stability: "stable"
                       allow_failure: false
                     - os: ubuntu-latest
@@ -139,11 +145,40 @@ jobs:
                       symfony_version: "8.1.*"
                       stability: "stable"
                       allow_failure: false
-                    # Upcoming Symfony version
+                    # Upcoming Twig version. Only Twig and its extra packages come from a beta release;
+                    # the rest of the dependencies are stable. Twig 4 needs symfony/ux-twig-component 3.5+,
+                    # which requires Symfony 7.4+, so this job can't run on Symfony 6.4
+                    - os: ubuntu-latest
+                      php_version: "8.4"
+                      symfony_version: "7.4.*"
+                      twig_version: "^4.0@beta"
+                      stability: "stable"
+                      allow_failure: false
+                    # Upcoming Symfony version. Only Symfony comes from dev branches (--prefer-stable)
+                    # because dev branches of other packages (e.g. Doctrine) trigger deprecations
+                    # between themselves that EasyAdmin can't fix
                     - os: ubuntu-latest
                       php_version: "8.5"
                       symfony_version: "8.2.*@dev"
+                      composer_args: "--prefer-stable"
                       stability: "dev"
+                      allow_failure: false
+                    # Upcoming PHP versions (nightly builds) on the latest stable Symfony. Some packages
+                    # don't allow PHP versions that aren't released yet, so ignore that requirement.
+                    # The new PHP versions trigger deprecations in third-party packages, so the
+                    # blocking job doesn't fail on them; the one allowed to fail reports them
+                    - os: ubuntu-latest
+                      php_version: "8.6"
+                      symfony_version: "8.1.*"
+                      composer_args: "--ignore-platform-req=php+"
+                      stability: "stable"
+                      phpunit_args: "--do-not-fail-on-deprecation"
+                      allow_failure: false
+                    - os: ubuntu-latest
+                      php_version: "8.7"
+                      symfony_version: "8.1.*"
+                      composer_args: "--ignore-platform-req=php+"
+                      stability: "stable"
                       allow_failure: true
         runs-on: ${{ matrix.os }}
         steps:
@@ -151,6 +186,9 @@ jobs:
 
             - name: Setup PHP, with composer and extensions
               uses: shivammathur/setup-php@v2
+              # jobs allowed to fail must not fail here either (e.g. a broken PHP nightly build);
+              # the test step fails later and reports it as a warning
+              continue-on-error: ${{ matrix.allow_failure }}
               with:
                   php-version: ${{ matrix.php_version }}
                   coverage: none
@@ -167,7 +205,7 @@ jobs:
               uses: actions/cache@v6
               with:
                   path: ${{ steps.composer-cache.outputs.dir }}
-                  key: phpunit-${{ runner.os }}-php${{ matrix.php_version }}-${{ matrix.symfony_version || 'default' }}-${{ matrix.composer_args || 'normal' }}-${{ matrix.stability }}-${{ hashFiles('composer.json') }}
+                  key: phpunit-${{ runner.os }}-php${{ matrix.php_version }}-${{ matrix.symfony_version || 'default' }}-twig${{ matrix.twig_version || 'default' }}-${{ matrix.composer_args || 'normal' }}-${{ matrix.stability }}-${{ hashFiles('composer.json') }}
                   restore-keys: phpunit-${{ runner.os }}-php${{ matrix.php_version }}-
 
             - name: symfony/flex is required to install the correct symfony version
@@ -191,7 +229,12 @@ jobs:
               run: |
                   composer config audit.block-insecure false
 
+            - name: Configure Twig version
+              if: ${{ matrix.twig_version }}
+              run: composer require --no-update "twig/twig:${{ matrix.twig_version }}" "twig/extra-bundle:${{ matrix.twig_version }}" "twig/html-extra:${{ matrix.twig_version }}"
+
             - name: Install dependencies
+              continue-on-error: ${{ matrix.allow_failure }}
               run: |
                   composer update --no-interaction --no-progress --prefer-dist ${{ matrix.composer_args }}
 
@@ -304,7 +347,7 @@ jobs:
             - uses: actions/checkout@v7
 
             - name: DOCtor-RST
-              uses: docker://oskarstark/doctor-rst
+              uses: docker://ghcr.io/oskarstark/doctor-rst:1.90.0
               with:
                   args: --short
               env:

@@ -54,6 +54,21 @@ class BatchDeleteTest extends AbstractCrudTestCase
         self::assertCount(2, $crawler->filter('.form-batch-checkbox'), 'Each row should have its own checkbox');
     }
 
+    public function testBatchActionCheckboxIdsUseTheEntityId(): void
+    {
+        $categories = CategoryFactory::createMany(2);
+
+        $crawler = $this->client->request('GET', $this->generateIndexUrl());
+        self::assertResponseIsSuccessful();
+
+        // the ids can't depend on the position of the row, because they would repeat when
+        // the rows of another page are added to the table with JavaScript
+        foreach ($categories as $category) {
+            $checkbox = $crawler->filter(sprintf('.form-batch-checkbox[value="%d"]', $category->getId()));
+            self::assertSame(sprintf('form-batch-checkbox-row-%d', $category->getId()), $checkbox->attr('id'));
+        }
+    }
+
     public function testBatchDeleteActionButtonExists(): void
     {
         $crawler = $this->client->request('GET', $this->generateIndexUrl());
@@ -137,6 +152,29 @@ class BatchDeleteTest extends AbstractCrudTestCase
         );
         self::assertSame(1, $userRepository->count([]));
         self::assertSame(1, $this->repository->count([]));
+    }
+
+    public function testBatchDeleteWithoutEntityFqcnIsABadRequest(): void
+    {
+        $entityId = CategoryFactory::createOne()->getId();
+
+        $crawler = $this->client->request('GET', $this->generateIndexUrl());
+        $batchDeleteButton = $crawler->filter('.batch-actions [data-action-name="'.Action::BATCH_DELETE.'"]');
+        $batchActionUrl = $batchDeleteButton->attr('data-action-url');
+
+        // everything else is valid, so only the missing field can make the request fail
+        $this->client->request('POST', $batchActionUrl, [
+            'batchActionName' => Action::BATCH_DELETE,
+            'batchActionUrl' => $batchActionUrl,
+            'batchActionCsrfToken' => $batchDeleteButton->attr('data-action-csrf-token'),
+            'batchActionEntityIds' => [$entityId],
+        ]);
+
+        self::assertResponseStatusCodeSame(400);
+
+        $this->entityManager->clear();
+
+        self::assertNotNull($this->repository->find($entityId), 'A malformed batch request must not delete anything');
     }
 
     public function testBatchDeleteRedirectsToIndexPage(): void

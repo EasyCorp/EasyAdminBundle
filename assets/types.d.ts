@@ -23,6 +23,8 @@ export type EACollectionItemRemovedEvent = CustomEvent<{
     deletedElement: HTMLElement;
     collection: HTMLElement;
 }>;
+//ea.index.rows-added (dispatched by the application, not by EasyAdmin)
+export type EAIndexRowsAddedEvent = Event;
 //ea.form.submit
 export type EAFormSubmitEvent = CustomEvent<{
     page: 'new' | 'edit';
@@ -44,6 +46,7 @@ declare global {
         'ea.autocomplete.pre-connect': EAAutocompletePreConnectEvent;
         'ea.collection.item-added': EACollectionItemAddedEvent;
         'ea.collection.item-removed': EACollectionItemRemovedEvent;
+        'ea.index.rows-added': EAIndexRowsAddedEvent;
         'ea.form.submit': EAFormSubmitEvent;
         'ea.form.error': EAFormErrorEvent;
     }

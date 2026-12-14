@@ -70,6 +70,22 @@ class ArrayFilterTest extends FilterFunctionalTestCase
         $this->assertVisibleEntities(['tag2+tag3', 'tag3', 'no tags']);
     }
 
+    public function testFilterNotContainsSeveralValues(): void
+    {
+        // an entity must be hidden if it contains ANY of the selected values
+        $url = $this->generateFilteredIndexUrl([
+            'arrayFilter' => [
+                'comparison' => ComparisonType::NOT_CONTAINS,
+                'value' => ['tag1', 'tag2'],
+            ],
+        ]);
+
+        $this->client->request('GET', $url);
+
+        $this->assertFilteredCount(2);
+        $this->assertVisibleEntities(['tag3', 'no tags']);
+    }
+
     /**
      * @param list<string> $tags
      * @param list<string> $expectedEntities
@@ -88,6 +104,68 @@ class ArrayFilterTest extends FilterFunctionalTestCase
 
         $this->assertFilteredCount(\count($expectedEntities));
         $this->assertVisibleEntities($expectedEntities);
+    }
+
+    public function testFilterMatchesWholeJsonStrings(): void
+    {
+        FilterTestEntityFactory::createOne(['arrayFilter' => ['tag10']]);
+        $this->entities['numeric'] = FilterTestEntityFactory::createOne(['arrayFilter' => ['1']]);
+        FilterTestEntityFactory::createOne(['arrayFilter' => ['10']]);
+        $this->entities['special'] = FilterTestEntityFactory::createOne(['arrayFilter' => ['café/50%']]);
+        FilterTestEntityFactory::createOne(['arrayFilter' => ['café/500']]);
+
+        $url = $this->generateFilteredIndexUrl([
+            'arrayFilter' => [
+                'comparison' => ComparisonType::CONTAINS,
+                'value' => ['tag1', 'café/50%', '1'],
+            ],
+        ]);
+
+        $this->client->request('GET', $url);
+
+        $this->assertFilteredCount(5);
+        $this->assertVisibleEntities(['tag1+tag2', 'tag1', 'tag1+tag2+tag3', 'numeric', 'special']);
+    }
+
+    /**
+     * @param list<string> $expectedEntities
+     */
+    #[DataProvider('notContainsWholeJsonStringsProvider')]
+    public function testFilterNotContainsMatchesWholeJsonStrings(string $tag, array $expectedEntities): void
+    {
+        $this->entities['tag10'] = FilterTestEntityFactory::createOne(['arrayFilter' => ['tag10']]);
+        $this->entities['special'] = FilterTestEntityFactory::createOne(['arrayFilter' => ['café/50%']]);
+
+        $url = $this->generateFilteredIndexUrl([
+            'arrayFilter' => [
+                'comparison' => ComparisonType::NOT_CONTAINS,
+                'value' => [$tag],
+            ],
+        ]);
+
+        $this->client->request('GET', $url);
+
+        $this->assertFilteredCount(\count($expectedEntities));
+        $this->assertVisibleEntities($expectedEntities);
+    }
+
+    /**
+     * @return iterable<string, array{string, list<string>}>
+     */
+    public static function notContainsWholeJsonStringsProvider(): iterable
+    {
+        yield 'keeps tag10 when excluding tag1' => ['tag1', ['tag2+tag3', 'tag3', 'no tags', 'tag10', 'special']];
+        // databases store this tag with or without escaping it, and it must be excluded in both cases
+        yield 'excludes a tag that JSON can escape' => ['café/50%', ['tag1+tag2', 'tag2+tag3', 'tag1', 'tag3', 'tag1+tag2+tag3', 'no tags', 'tag10']];
+    }
+
+    public function testFilterWithChoicesIsMultipleByDefault(): void
+    {
+        $this->client->request('GET', $this->generateFilterRenderUrl());
+
+        static::assertSelectorExists('select[name="filters[arrayFilter][value][]"][multiple][data-ea-widget="ea-autocomplete"]');
+        static::assertSelectorNotExists('select[name="filters[arrayFilter][value][]"][data-ea-autocomplete-allow-item-create]');
+        static::assertSelectorExists('select[name="filters[simpleArrayFilter][value][]"][multiple][data-ea-autocomplete-allow-item-create="true"]');
     }
 
     /**

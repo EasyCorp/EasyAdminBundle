@@ -147,7 +147,7 @@ links in the ``actions`` block:
         A new EasyAdmin version has been released.
 
         <twig:block name="actions">
-            <twig:ea:Button htmlElement="a" href="/changelog" size="sm">Read the changelog</twig:ea:Button>
+            <twig:ea:Button href="/changelog" size="sm">Read the changelog</twig:ea:Button>
         </twig:block>
     </twig:ea:Alert>
 
@@ -189,6 +189,9 @@ When a badge doesn't set its variant, it uses the one configured with the
 Call that method in your dashboard to change the style of all the badges of
 the backend, or in a CRUD controller to change only the badges of that
 controller.
+The fields that display their values as badges (e.g. ``ChoiceField`` with
+the ``renderAsBadges`` option) also define a ``setBadgeVariant()`` method to
+change only the badges of that field.
 
 Add optional leading and/or trailing icons with the ``icon`` and ``endIcon``
 props, choose the size with ``size`` (``sm``, ``md`` or ``lg``) and create
@@ -222,6 +225,65 @@ badge:
 
     <twig:ea:Badge variant="outline"><twig:ea:Flag countryCode="JP"/> Japan</twig:ea:Badge>
 
+Button
+------
+
+Renders a button as a ``<button>``, ``<a>`` or ``<form>`` element, with an
+optional icon and a label:
+
+.. code-block:: twig
+
+    <twig:ea:Button type="button">Cancel</twig:ea:Button>
+
+    <twig:ea:Button color="primary" icon="fa-check">Save changes</twig:ea:Button>
+
+The ``color`` prop defines what the button means: ``default`` (a neutral gray,
+used when you don't set any color), ``primary`` (the primary color of your
+theme), ``success``, ``warning``, ``danger`` and ``info``. Any other value is
+added as a ``btn-{color}`` CSS class, so you can define your own colors.
+
+The ``variant`` prop defines the visual style of the button, and it works with
+every color:
+
+* ``solid``: a solid background. Use it for the main action of the page and
+  to confirm destructive actions;
+* ``outline``: only a border; the background is shown when hovering the button;
+* ``light``: a soft background of the button color, with no border;
+* ``ghost``: no background or border until you hover the button;
+* ``link``: only the text, which is underlined when hovering the button.
+
+When a button doesn't set its variant, it uses the one of its color: ``solid``
+for ``primary``, ``outline`` for ``default`` and ``light`` for the other colors:
+
+.. code-block:: twig
+
+    <twig:ea:Button color="danger" variant="solid">Delete forever</twig:ea:Button>
+
+    <twig:ea:Button color="danger" variant="ghost">Delete</twig:ea:Button>
+
+    <twig:ea:Button variant="ghost" icon="fa-xmark" aria-label="Close"/>
+
+Set the ``href`` prop to render a link that looks like a button, or the
+``action`` prop (and optionally ``method``) to render the button inside its
+own form:
+
+.. code-block:: twig
+
+    <twig:ea:Button href="/invoices/new" color="primary">New invoice</twig:ea:Button>
+
+    <twig:ea:Button action="/invoices/42" method="DELETE" color="danger">
+        Delete invoice
+    </twig:ea:Button>
+
+The component chooses the HTML element for you: ``<a>`` when there's a
+``href``, ``<form>`` when there's an ``action`` and ``<button>`` otherwise.
+Set the ``htmlElement`` prop (``a``, ``form`` or ``button``) only when you
+need a different element.
+
+Other props are ``size`` (``sm``, ``md`` or ``lg``), ``withTrailingIcon`` (to
+display the icon after the label), ``inactive`` (to disable the button) and
+``isBlock`` (to take all the available width).
+
 Flag
 ----
 
@@ -246,6 +308,46 @@ Flags are ``17px`` tall by default; change that with the ``height`` prop
 .. code-block:: twig
 
     <twig:ea:Flag countryCode="JP" height="{{ 24 }}"/>
+
+Flags have rounded corners and a subtle outline, so flags with white areas
+(like the flags of Japan or Poland) don't blend into the background. They
+look the same outside EasyAdmin too, because these styles are included in
+the HTML of the flag and you don't have to load any CSS file. Use the
+``radius`` prop to change the corners (``none``, ``sm``, ``md``, ``lg`` or
+``full``) and the ``bordered`` prop to remove the outline:
+
+.. code-block:: twig
+
+    <twig:ea:Flag countryCode="JP" radius="md"/>
+
+    <twig:ea:Flag countryCode="JP" bordered="{{ false }}"/>
+
+    {# renders the original flag, without any style #}
+    <twig:ea:Flag countryCode="JP" radius="none" bordered="{{ false }}"/>
+
+You can also customize flags with these CSS variables, which you can define
+in any parent element (e.g. ``:root``) or in the ``style`` attribute of the
+component:
+
+* ``--flag-radius``: the radius used when the ``radius`` prop is not set
+  (default: ``2px``);
+* ``--flag-outline-color``: the color of the outline (default: the text
+  color with 20% opacity);
+* ``--flag-outline-offset``: the offset of the outline (default: ``-1px``,
+  which draws it inside the flag);
+* ``--flag-name-gap``: the space between the flag and the country name
+  displayed with ``showName`` (default: ``0.375em``).
+
+.. code-block:: twig
+
+    <twig:ea:Flag countryCode="JP" style="--flag-radius: 6px"/>
+
+.. note::
+
+    These styles are defined with ``style`` HTML attributes. If your
+    `Content Security Policy`_ blocks them (because the ``style-src`` or
+    ``style-src-attr`` directives don't include ``'unsafe-inline'``),
+    flags are displayed without rounded corners and outline.
 
 Icon
 ----
@@ -288,6 +390,8 @@ and they work with every icon set:
     icons. Use the ``size`` prop instead to make your templates work with any
     icon set.
 
+.. _components-modal:
+
 Modal
 -----
 
@@ -298,12 +402,12 @@ that modal (e.g. ``target="#delete-modal"``). Inside the modal, use the
 
 .. code-block:: twig
 
-    <twig:ea:Modal:Trigger target="#delete-modal" variant="danger">Delete</twig:ea:Modal:Trigger>
+    <twig:ea:Modal:Trigger target="#delete-modal" color="danger">Delete</twig:ea:Modal:Trigger>
 
     <twig:ea:Modal id="delete-modal" title="Delete this item?" description="This action cannot be undone.">
         <twig:block name="footer">
             <twig:ea:Modal:Close>Cancel</twig:ea:Modal:Close>
-            <twig:ea:Button variant="danger" data-bs-dismiss="modal">Delete</twig:ea:Button>
+            <twig:ea:Button color="danger" variant="solid" data-bs-dismiss="modal">Delete</twig:ea:Button>
         </twig:block>
     </twig:ea:Modal>
 
@@ -328,6 +432,11 @@ custom CSS classes to each of those elements:
         </twig:block>
     </twig:ea:Modal>
 
+To use the :ref:`prose styles <design-prose>` in the modal contents, add
+the ``ea-prose`` CSS class to an element inside the ``body`` block. Don't add
+it with the ``bodyClass`` prop, because the modal body uses its own layout for
+the title, the description and the contents.
+
 For confirmation-style dialogs, display an icon at the top left of the window
 with the ``icon`` prop, or stacked on top of the contents with ``topIcon``:
 
@@ -336,7 +445,7 @@ with the ``icon`` prop, or stacked on top of the contents with ``topIcon``:
     <twig:ea:Modal id="warn-modal" topIcon="internal:circle-exclamation" title="Are you sure?">
         <twig:block name="footer">
             <twig:ea:Modal:Close>No</twig:ea:Modal:Close>
-            <twig:ea:Button variant="primary" data-bs-dismiss="modal">Yes</twig:ea:Button>
+            <twig:ea:Button color="primary" data-bs-dismiss="modal">Yes</twig:ea:Button>
         </twig:block>
     </twig:ea:Modal>
 
@@ -379,7 +488,7 @@ Several props toggle the elements displayed by the component:
 .. note::
 
     In templates rendered by EasyAdmin (e.g. when
-    :ref:`overriding the index page <index-page-listing>`) you can pass the
+    :ref:`overriding the index page <template-customization>`) you can pass the
     ``paginator`` object instead of all the above props:
     ``<twig:ea:Pagination paginator="{{ paginator }}"/>``. Both ways of configuring
     the component are mutually exclusive.
@@ -459,8 +568,11 @@ block in your dashboard templates.
 
 The sidebar supports two widths: the default one and a
 :ref:`compact mode <dashboard-configuration>` that only displays the item
-icons. Users switch between them by clicking on the sidebar edge, and the
-selected mode is persisted in the browser local storage. In compact mode,
+icons. Users switch between them with the button displayed in the middle of
+the sidebar edge (the main content width has a similar button on the other
+side of the page), and the selected mode is persisted in the browser local
+storage, unless you configure the mode with ``renderSidebarMinimized()``. In
+compact mode,
 hovering an item shows a tooltip with its label, hovering an item with a
 submenu shows the submenu as a flyout panel, and the footer is hidden
 (arbitrary contents can't fit in the icon rail).
@@ -546,3 +658,4 @@ form validation errors of the fields in that tab:
 .. _`shadcn/ui Sidebar`: https://ui.shadcn.com/docs/components/base/sidebar
 .. _`FontAwesome icons`: https://fontawesome.com/v6/search?m=free
 .. _`ISO 3166-1 alpha-2`: https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2
+.. _`Content Security Policy`: https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP

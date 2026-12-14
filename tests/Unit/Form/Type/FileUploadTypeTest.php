@@ -3,11 +3,18 @@
 namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Form\Type;
 
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\FileUploadType;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Form\Extension\Core\Type\FormType;
+use Symfony\Component\Form\Extension\HttpFoundation\HttpFoundationExtension;
 use Symfony\Component\Form\Extension\Validator\ValidatorExtension;
 use Symfony\Component\Form\Extension\Validator\ViolationMapper\ViolationMapperInterface;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\PreloadedExtension;
 use Symfony\Component\Form\Test\TypeTestCase;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\Validator\Constraints\File;
+use Symfony\Component\Validator\Constraints\GroupSequence;
 use Symfony\Component\Validator\Validation;
 
 class FileUploadTypeTest extends TypeTestCase
@@ -44,6 +51,7 @@ class FileUploadTypeTest extends TypeTestCase
         return [
             new PreloadedExtension([$type], []),
             new ValidatorExtension($validator),
+            new HttpFoundationExtension(),
         ];
     }
 
@@ -54,6 +62,47 @@ class FileUploadTypeTest extends TypeTestCase
         ]);
 
         $this->assertSame($this->projectDir.'/public/uploads/files/', $form->getConfig()->getOption('upload_dir'));
+    }
+
+    public function testUploadFilenameNamedLikeAPhpFunctionIsNotCalled(): void
+    {
+        $form = $this->factory->create(FileUploadType::class, null, [
+            'upload_dir' => 'public/uploads/files',
+            'upload_filename' => 'basename',
+        ]);
+
+        $filePath = $this->externalDir.'/report.txt';
+        file_put_contents($filePath, 'some contents');
+        $uploadFilename = $form->getConfig()->getOption('upload_filename');
+
+        $this->assertSame('basename', $uploadFilename(new UploadedFile($filePath, 'report.txt', null, null, true)));
+    }
+
+    public function testUploadFilenameWithoutContentHashSkipsHashingTheFile(): void
+    {
+        $file = $this->createMock(UploadedFile::class);
+        $file->method('getClientOriginalName')->willReturn('report.txt');
+        $file->expects($this->never())->method('getRealPath');
+
+        $form = $this->factory->create(FileUploadType::class, null, [
+            'upload_dir' => 'public/uploads/files',
+            'upload_filename' => '[name]',
+        ]);
+
+        $this->assertSame('report', $form->getConfig()->getOption('upload_filename')($file));
+    }
+
+    public function testCallableUploadFilenameCanRequestContentHash(): void
+    {
+        $filePath = $this->externalDir.'/report.txt';
+        file_put_contents($filePath, 'some contents');
+        $file = new UploadedFile($filePath, 'report.txt', null, null, true);
+        $form = $this->factory->create(FileUploadType::class, null, [
+            'upload_dir' => 'public/uploads/files',
+            'upload_filename' => static fn (UploadedFile $file): string => '[contenthash]-'.$file->getClientOriginalName(),
+        ]);
+
+        $this->assertSame(sha1('some contents').'-report.txt', $form->getConfig()->getOption('upload_filename')($file));
     }
 
     public function testAbsoluteUploadDirOutsideProjectDirIsKeptAsIs(): void
@@ -101,5 +150,81 @@ class FileUploadTypeTest extends TypeTestCase
         ]);
 
         $this->assertSame('custom/path/', $form->getConfig()->getOption('download_path'));
+    }
+
+    #[DataProvider('provideDeletionSubmissions')]
+    public function testSubmittedDeletionIsIgnoredWhenDeleteIsNotAllowed(bool $multiple, array $submittedData): void
+    {
+        touch($this->projectDir.'/public/uploads/files/foo.txt');
+        $form = $this->factory->create(FileUploadType::class, null, [
+            'upload_dir' => 'public/uploads/files',
+            'multiple' => $multiple,
+            'allow_delete' => false,
+        ]);
+        $form->setData($multiple ? ['foo.txt'] : 'foo.txt');
+
+        $form->submit($submittedData);
+
+        $this->assertTrue($form->isSynchronized());
+        $this->assertSame($multiple ? ['foo.txt'] : 'foo.txt', $form->getData());
+        $this->assertFalse($form->getConfig()->getAttribute('state')->isModified());
+    }
+
+    #[DataProvider('provideDeletionSubmissions')]
+    public function testSubmittedDeletionIsAppliedWhenDeleteIsAllowed(bool $multiple, array $submittedData): void
+    {
+        touch($this->projectDir.'/public/uploads/files/foo.txt');
+        $form = $this->factory->create(FileUploadType::class, null, [
+            'upload_dir' => 'public/uploads/files',
+            'multiple' => $multiple,
+        ]);
+        $form->setData($multiple ? ['foo.txt'] : 'foo.txt');
+
+        $form->submit($submittedData);
+
+        $this->assertTrue($form->isSynchronized());
+        $this->assertSame($multiple ? [] : null, $form->getData());
+        $this->assertTrue($form->getConfig()->getAttribute('state')->isModified());
+    }
+
+    #[DataProvider('provideParentValidationGroups')]
+    public function testFileConstraintsRunWithTheValidationGroupsOfTheParentForm(mixed $parentValidationGroups, array $options, bool $expectedIsValid): void
+    {
+        $form = $this->factory->createBuilder(FormType::class, null, ['validation_groups' => $parentValidationGroups])
+            ->add('document', FileUploadType::class, $options + [
+                'upload_dir' => $this->externalDir,
+                'file_constraints' => [new File(mimeTypes: ['application/pdf'])],
+            ])
+            ->getForm();
+
+        $filePath = $this->externalDir.'/document.pdf';
+        file_put_contents($filePath, '<!DOCTYPE html><html><body>Document 1</body></html>');
+        $file = new UploadedFile($filePath, 'document.pdf', 'application/pdf', null, true);
+
+        $form->submit(['document' => ['file' => ($options['multiple'] ?? false) ? [$file] : $file]]);
+
+        $this->assertSame($expectedIsValid, $form->isValid());
+        $this->assertCount($expectedIsValid ? 0 : 1, $form->get('document')->getErrors(true));
+    }
+
+    public static function provideParentValidationGroups(): iterable
+    {
+        yield 'no groups' => [null, [], false];
+        yield 'Default group' => [['Default'], [], false];
+        yield 'custom group' => [['group1'], [], false];
+        yield 'custom group and multiple files' => [['group1'], ['multiple' => true], false];
+        yield 'custom group as a string' => ['group1', [], false];
+        yield 'custom group returned by a callable' => [static fn (FormInterface $form): array => ['group1'], [], false];
+        yield 'group sequence' => [new GroupSequence(['group1', ['group2', 'group3']]), [], false];
+        yield 'validation disabled' => [false, [], true];
+        yield 'groups defined in the field' => [['group1'], ['validation_groups' => ['group1']], true];
+    }
+
+    public static function provideDeletionSubmissions(): iterable
+    {
+        yield 'single file, delete checkbox' => [false, ['delete' => '1']];
+        yield 'single file, deleted files' => [false, ['deleted_files' => '["foo.txt"]']];
+        yield 'multiple files, delete checkbox' => [true, ['delete' => '1']];
+        yield 'multiple files, deleted files' => [true, ['deleted_files' => '["foo.txt"]']];
     }
 }

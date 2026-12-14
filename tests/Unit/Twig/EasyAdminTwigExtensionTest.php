@@ -2,8 +2,10 @@
 
 namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Twig;
 
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Twig\Fixtures\ObjectWithVirtualIdProperty;
 use EasyCorp\Bundle\EasyAdminBundle\Twig\EasyAdminTwigExtension;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -40,6 +42,37 @@ class EasyAdminTwigExtensionTest extends KernelTestCase
         }
 
         $this->assertStringNotContainsString("\0", $result, 'The string representation of a value must not contain the null character (which can happen when the original value is an anonymous class object)');
+    }
+
+    #[RequiresPhp('>= 8.4')]
+    public function testRepresentAsStringWithVirtualIdProperty(): void
+    {
+        $reflectedClass = new \ReflectionClass(EasyAdminTwigExtension::class);
+        $twigExtensionInstance = $reflectedClass->newInstanceWithoutConstructor();
+
+        $result = $twigExtensionInstance->representAsString(new ObjectWithVirtualIdProperty(1234));
+
+        $this->assertSame(ObjectWithVirtualIdProperty::class.' #virtual-1234', $result);
+    }
+
+    public function testRepresentAsStringCallsTheMethodNamedLikeAPhpFunction(): void
+    {
+        $reflectedClass = new \ReflectionClass(EasyAdminTwigExtension::class);
+        $twigExtensionInstance = $reflectedClass->newInstanceWithoutConstructor();
+
+        $value = new class implements \Stringable {
+            public function strrev(): string
+            {
+                return 'result of the method';
+            }
+
+            public function __toString(): string
+            {
+                return 'abc';
+            }
+        };
+
+        $this->assertSame('result of the method', $twigExtensionInstance->representAsString($value, 'strrev'));
     }
 
     public function testRepresentAsStringException(): void
@@ -79,6 +112,29 @@ class EasyAdminTwigExtensionTest extends KernelTestCase
         $isNotEmpty = $this->getTwigTestCallable('ea_is_not_empty');
 
         $this->assertSame($expected, $isNotEmpty($value));
+    }
+
+    public function testIsStringable(): void
+    {
+        $isStringable = $this->getTwigTestCallable('ea_is_stringable');
+        $stringable = new class implements \Stringable {
+            public function __toString(): string
+            {
+                return 'foo';
+            }
+        };
+
+        $this->assertTrue($isStringable(null));
+        $this->assertTrue($isStringable(''));
+        $this->assertTrue($isStringable('foo'));
+        $this->assertTrue($isStringable(3));
+        $this->assertTrue($isStringable(3.14));
+        $this->assertTrue($isStringable(false));
+        $this->assertTrue($isStringable($stringable));
+        $this->assertFalse($isStringable([]));
+        $this->assertFalse($isStringable(['foo']));
+        $this->assertFalse($isStringable(new \stdClass()));
+        $this->assertFalse($isStringable(new \DateTimeImmutable()));
     }
 
     public function testUid(): void
@@ -161,15 +217,33 @@ class EasyAdminTwigExtensionTest extends KernelTestCase
         yield ['transform.xsl', true];
         yield ['transform.xslt', true];
 
+        // files that web servers send with XML types, or without a Content-Type, which browsers can render as documents
+        yield ['resource-map.rdf', true];
+        yield ['feed.atom', true];
+        yield ['build-notes.mk', true];
+        yield ['photo.heic', true];
+
         // the check is case-insensitive
         yield ['DOCUMENT.HTML', true];
         yield ['IMAGE.SVG', true];
+        yield ['PHOTO.JPG', false];
 
         // the check uses the (last) extension, regardless of the path
         yield ['uploads/files/payload.html', true];
         yield ['uploads/images/avatar.png', false];
         yield ['archive.tar.svg', true];
-        yield ['archive.svg.zip', false];
+        yield ['archive.svg.zip', true];
+        yield ['image.svg.png', false];
+
+        // the check uses the path of the URL that the browser requests
+        yield ['uploads/report.svg?.txt', true];
+        yield ['uploads/report.svg#.txt', true];
+        yield ['uploads/report.svg%3F.txt', false];
+        yield ['uploads/evil%2Esvg?x.png', true];
+        yield ['uploads/photo.png?v=2', false];
+        yield ['uploads/photo.png#preview', false];
+        yield ['https://cdn.example.com/files/page.html?token=abc', true];
+        yield ['https://cdn.example.com/files/report.pdf?token=abc.html', false];
 
         // safe types keep opening inline
         yield ['document.pdf', false];
@@ -178,12 +252,18 @@ class EasyAdminTwigExtensionTest extends KernelTestCase
         yield ['photo.png', false];
         yield ['photo.gif', false];
         yield ['photo.webp', false];
-        yield ['report.docx', false];
         yield ['notes.txt', false];
+        yield ['song.mp3', false];
+        yield ['movie.mp4', false];
 
-        // files without an extension are not forced to download
-        yield ['README', false];
-        yield ['', false];
+        // files that browsers don't open inline are downloaded too
+        yield ['report.docx', true];
+        yield ['archive.zip', true];
+
+        // files without an extension are sent without a Content-Type, so browsers could sniff them as HTML
+        yield ['README', true];
+        yield ['report.html.', true];
+        yield ['', true];
     }
 
     public static function provideValuesForFileSize(): iterable
@@ -249,6 +329,48 @@ class EasyAdminTwigExtensionTest extends KernelTestCase
                 return 1234;
             }
         }, '/class@anonymous.* #1234/', true];
+        // the identifier can also be a public property (e.g. with asymmetric visibility or property hooks)
+        yield [new class {
+            public int $id = 1234;
+        }, '/class@anonymous.* #1234/', true];
+        yield [new class {
+            public \Stringable $id;
+
+            public function __construct()
+            {
+                $this->id = new class implements \Stringable {
+                    public function __toString(): string
+                    {
+                        return '12-34';
+                    }
+                };
+            }
+        }, '/class@anonymous.* #12-34/', true];
+        // objects without an identifier that can be displayed use their object hash
+        yield [new class {
+            private int $id = 1234;
+        }, '/class@anonymous.* #[0-9a-f]{8}$/', true];
+        yield [new class {
+            public int $id;
+        }, '/class@anonymous.* #[0-9a-f]{8}$/', true];
+        yield [new class {
+            public ?int $id = null;
+        }, '/class@anonymous.* #[0-9a-f]{8}$/', true];
+        yield [new class {
+            public static int $id = 1234;
+        }, '/class@anonymous.* #[0-9a-f]{8}$/', true];
+        yield [new class {
+            public function getId()
+            {
+                return null;
+            }
+        }, '/class@anonymous.* #[0-9a-f]{8}$/', true];
+        yield [new class {
+            public function getId()
+            {
+                return new \stdClass();
+            }
+        }, '/class@anonymous.* #[0-9a-f]{8}$/', true];
 
         yield ['foo', 'foo bar', false, static fn ($value) => $value.' bar'];
         yield [new class {

@@ -73,6 +73,21 @@ abstract class UidIdentifierTestCase extends AbstractCrudTestCase
         $this->assertSame(1, $this->entityManager->getRepository($this->getEntityFqcn())->count([]));
     }
 
+    public function testMalformedIdShowsNotFoundPage(): void
+    {
+        $this->createEntity('Entity 1');
+
+        foreach ([Action::DETAIL, Action::EDIT] as $action) {
+            $this->client->request('GET', $this->getCrudUrl($action, 'not-an-id'));
+
+            $this->assertResponseStatusCodeSame(404);
+        }
+
+        $this->client->request('POST', $this->getCrudUrl(Action::DELETE, 'not-an-id'));
+        $this->assertResponseStatusCodeSame(404);
+        $this->assertSame(1, $this->entityManager->getRepository($this->getEntityFqcn())->count([]));
+    }
+
     public function testSearchByFullId(): void
     {
         $entity = $this->createEntity('Entity 1');

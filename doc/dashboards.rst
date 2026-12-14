@@ -134,6 +134,16 @@ additional validation, so you can use any of the following options:
         // ...
     }
 
+The ``requirements``, ``host``, ``schemes`` and ``condition`` options also
+restrict all the other routes of the dashboard (the routes of its CRUD controllers
+and of the ``#[AdminRoute]`` attributes), so they only match the requests that the
+dashboard route matches. The requirements, host and schemes defined in an
+``#[AdminRoute]`` attribute win over the ones of the dashboard, and its condition
+is combined with the dashboard condition (both must be met). The other options
+(e.g. ``methods`` or ``defaults``) only apply to the dashboard route, except the
+``defaults`` of the placeholders of the ``host``, which are needed to generate
+the URLs of the other routes.
+
 The ``index()`` method is called by EasyAdmin to render your dashboard. Since
 ``index()`` is part of the Dashboard interface, you cannot add arguments to it
 to inject dependencies. Instead, inject those dependencies in the constructor
@@ -147,6 +157,18 @@ of this route will also be used by all the dashboard routes (e.g. if the path is
 
 That's it. Later, when you start adding :doc:`CRUD controllers </crud>`, the route
 loader will create all the needed routes for each of them.
+
+.. tip::
+
+    The number of generated routes is the number of dashboards multiplied by
+    the number of CRUD controllers multiplied by the number of actions (eight
+    built-in actions plus your custom actions). For example, an application
+    with 10 dashboards and 64 CRUD controllers has more than 5,000 routes,
+    and the files that Symfony loads to match and generate URLs grow to
+    several megabytes. If you have several dashboards, use the
+    ``allowedControllers`` or ``deniedControllers`` options of the
+    ``#[AdminDashboard]`` attribute to generate only the routes that each
+    dashboard needs (:ref:`see details <security-controllers>`).
 
 .. _dashboard-configuration:
 
@@ -162,6 +184,7 @@ explained later)::
     use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
     use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
     use EasyCorp\Bundle\EasyAdminBundle\Config\Locale;
+    use EasyCorp\Bundle\EasyAdminBundle\Config\Option\Font;
     use EasyCorp\Bundle\EasyAdminBundle\Config\Theme;
     use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
 
@@ -176,7 +199,9 @@ explained later)::
                 // the name visible to end users
                 ->setTitle('ACME Corp.')
                 // you can include HTML contents too (e.g. to link to an image)
-                ->setTitle('<img src="..."> ACME <span class="text-small">Corp.</span>')
+                ->setTitle('<img src="..."> ACME <small>Corp.</small>')
+                // if the HTML is long, render it from a template (see below)
+                ->setTitle($this->renderView('admin/_dashboard_logo.html.twig'))
 
                 // by default EasyAdmin displays a black square as its default favicon;
                 // use this method to display a custom favicon: the given path is passed
@@ -215,38 +240,15 @@ explained later)::
                 // instead of magic strings, you can use constants as the value of
                 // this option: EasyCorp\Bundle\EasyAdminBundle\Config\Option\ColorScheme::DARK
 
-                // use this option to create a custom theme for the backend without
-                // writing any CSS (all Theme options are optional; you can call only
-                // the ones you need)
+                // changes the colors, corners, spacing and fonts of the backend without
+                // writing any CSS; all the options are optional and they are explained
+                // in the Design chapter
                 ->setTheme(Theme::new()
-                    // the accent color of buttons, links, switches, etc. Use the
-                    // hexadecimal, rgb(), hsl() or oklch() formats (no alpha channel).
-                    // The color of the text/icons displayed on top of primary-colored
-                    // elements is computed automatically based on this color.
-                    // The optional 'dark' argument sets a different primary color for
-                    // the dark color scheme (if not set, the same color is used in both)
-                    ->primaryColor('#15803d', dark: 'oklch(0.6 0.2 150)')
-                    // the base border radius from which all border radius values of the
-                    // backend derive. Use a CSS length in 'px' or 'rem' units or one of
-                    // these presets: 'none', 'xs', 'sm', 'md' (the default look), 'lg', 'xl'
-                    // (the 'sm', 'md', 'lg' and 'xl' presets are also available as the
-                    // constants of EasyCorp\Bundle\EasyAdminBundle\Config\Option\Size)
-                    ->radius('0.5rem')
-                    // the base spacing unit from which all paddings, margins, gaps and
-                    // control sizes derive; it defines the density of the whole interface.
-                    // Use a CSS length in 'px' or 'rem' units or one of these presets:
-                    // 'xs', 'sm', 'md' (the default look), 'lg', 'xl' (the 'sm', 'md', 'lg'
-                    // and 'xl' presets are also available as the constants of
-                    // EasyCorp\Bundle\EasyAdminBundle\Config\Option\Size)
+                    ->primaryColor('emerald')
+                    ->radius('lg')
                     ->spacing('md')
-                    // the gray scale used by all neutral surfaces, borders and text
-                    // colors: 'neutral', 'stone' (warmer), 'zinc', 'gray' or 'slate'
-                    // (cooler). The default look uses 'slate' in the light color scheme
-                    // and 'neutral' in the dark one. The optional 'dark' argument sets a
-                    // different gray scale for the dark color scheme (if not set, the
-                    // same scale is used in both). Instead of magic strings, you can use
-                    // the constants of EasyCorp\Bundle\EasyAdminBundle\Config\Option\GrayScale
-                    ->grays('zinc', dark: 'stone'))
+                    ->grays('zinc')
+                    ->font(base: Font::IbmPlexSans))
 
                 // by default, all backend URLs are generated as absolute URLs. If you
                 // need to generate relative URLs instead, call this method
@@ -275,14 +277,38 @@ explained later)::
         }
     }
 
+When the title is a logo with some text, the HTML is easier to maintain in
+its own template. Render it with the ``renderView()`` method, as shown in the
+example above. This template is rendered before EasyAdmin creates the admin
+context, so you can't use the ``ea`` variable in it:
+
+.. code-block:: twig
+
+    {# templates/admin/_dashboard_logo.html.twig #}
+    <span class="d-inline-flex align-items-center gap-2">
+        <svg width="28" height="28" viewBox="0 0 40 40" role="img" aria-label="Acme">
+            <path fill="currentColor" d="..."/>
+        </svg>
+        Acme Admin
+    </span>
+
+.. tip::
+
+    The title uses a different text color in the light and dark color schemes.
+    An inline SVG with ``fill="currentColor"`` takes that color, so the logo
+    always matches the text next to it. An SVG file loaded with ``<img>`` can't
+    do this, because the browser renders it as a separate document. If the
+    logo has more than one color, use
+    :ref:`a different image for each color scheme <design-recipe-logo>`.
+
 The ``renderContentMaximized()``, ``renderSidebarMinimized()``, ``disableDarkMode()``,
 ``generateRelativeUrls()`` and ``useEntityTranslations()`` methods accept an optional
 boolean argument (which is ``true`` by default) so you can enable them conditionally
 (e.g. ``->disableDarkMode($someCondition)``).
 
-The ``setTheme()`` method covers the most common visual customizations without
-writing any CSS. Read :doc:`the Design chapter </design>` to learn how to further
-customize the look of your backend with your own assets and templates.
+The ``setTheme()`` method is the fastest way to make the backend look like yours.
+Read :ref:`the Design chapter <design-theme>` to learn about all its options, how to
+try them live in the UI Kit and how to go further with your own CSS and templates.
 
 Customizing the Dashboard Contents
 ----------------------------------
@@ -339,13 +365,13 @@ learn how to load the CSS and JavaScript files needed to render those charts.
 
 To use EasyAdmin's built-in layout on your custom dashboard (e.g. the main menu
 bar on the left - explained in the next section), make your template extend
-``vendor/easycorp/easyadmin-bundle/templates/layout.html.twig`` and override
+``vendor/easycorp/easyadmin-bundle/templates/page/content.html.twig`` and override
 some blocks:
 
 .. code-block:: twig
 
     {# templates/admin/my-dashboard.html.twig #}
-    {% extends '@EasyAdmin/layout.html.twig' %}
+    {% extends '@EasyAdmin/page/content.html.twig' %}
 
     {% block main %}
         {# ... #}
@@ -1089,10 +1115,10 @@ Text Direction
 ~~~~~~~~~~~~~~
 
 The backend uses the same language configured in the Symfony application.
-When the locale is Arabic (``ar``), Persian (``fa``) or Hebrew (``he``), the
-HTML text direction is set to ``rtl`` (right-to-left) automatically. Otherwise,
-the text is displayed as ``ltr`` (left-to-right), but you can configure this
-value explicitly::
+When the locale is Arabic (``ar``), Central Kurdish (``ckb``), Persian
+(``fa``) or Hebrew (``he``), the HTML text direction is set to ``rtl``
+(right-to-left) automatically. Otherwise, the text is displayed as ``ltr``
+(left-to-right), but you can configure this value explicitly::
 
     #[AdminDashboard(routePath: '/admin', routeName: 'admin')]
     class DashboardController extends AbstractDashboardController
@@ -1285,6 +1311,13 @@ etc. Example:
             </tbody>
         </table>
     {% endblock %}
+
+The HTML contents of the ``main`` block (headings, paragraphs, lists, tables,
+links, etc.) are styled automatically, so they look like the rest of the
+backend without writing any CSS. Templates that extend
+``@EasyAdmin/layout.html.twig`` directly don't get these styles. Read
+:ref:`how to style custom content <design-prose>` to learn more about these
+styles and how to disable them.
 
 .. _custom-pages-symfony-forms:
 

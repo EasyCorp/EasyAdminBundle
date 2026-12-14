@@ -36,10 +36,8 @@ final class ChoiceConfigurator implements FieldConfiguratorInterface
         $isMultipleChoice = true === $field->getCustomOption(ChoiceField::OPTION_ALLOW_MULTIPLE_CHOICES);
 
         $choices = $this->getChoices($field->getCustomOption(ChoiceField::OPTION_CHOICES), $entityDto, $field);
-
-        if (null === $choices) {
-            $choices = [];
-        }
+        $areChoicesConfigured = null !== $choices;
+        $choices ??= [];
 
         // support for enums
         $elementIsEnum = array_unique(array_map(static function ($element): bool {
@@ -47,20 +45,33 @@ final class ChoiceConfigurator implements FieldConfiguratorInterface
         }, $choices));
         $allChoicesAreEnums = false === \in_array(false, $elementIsEnum, true);
 
+        // Doctrine metadata only covers mapped properties with a BackedEnum
+        $classFormOption = $field->getFormTypeOption('class');
+        $enumTypeClass = \is_string($classFormOption) && enum_exists($classFormOption)
+            ? $classFormOption
+            : $field->getDoctrineMetadata()->get('enumType');
+        $isEnumProperty = null !== $enumTypeClass && enum_exists($enumTypeClass);
+
         // if no choices are passed to the field, check if it's related to an Enum;
-        // in that case, get all the possible values of the Enum (Doctrine supports only BackedEnum as enumType)
-        $enumTypeClass = $field->getDoctrineMetadata()->get('enumType');
-        if (0 === \count($choices) && null !== $enumTypeClass && enum_exists($enumTypeClass)) {
+        // in that case, get all the possible values of the Enum (an empty list of
+        // choices is kept as is, because it means that no value is valid)
+        if (!$areChoicesConfigured && $isEnumProperty) {
             $choices = $enumTypeClass::cases();
             $allChoicesAreEnums = true;
         }
 
+        // choices defined as 'label' => case tell which label to display, so they
+        // aren't replaced by the translation that the enum provides for itself
+        $enumChoicesDefineLabels = $allChoicesAreEnums && \count($choices) > 0 && !array_is_list($choices);
+
         // SF 6.4 and up has native support for translatable enums, we should respect that too
-        if (is_subclass_of($enumTypeClass, TranslatableInterface::class)) {
+        if (!$enumChoicesDefineLabels && is_subclass_of($enumTypeClass, TranslatableInterface::class)) {
             $areChoicesTranslatable = $choicesSupportTranslatableInterface = true;
         }
 
-        if ($allChoicesAreEnums && array_is_list($choices) && \count($choices) > 0) {
+        // an empty list of choices on an enum property still needs EnumType, because
+        // ChoiceType can't handle the enum value stored in the property
+        if ($allChoicesAreEnums && array_is_list($choices) && (\count($choices) > 0 || $isEnumProperty)) {
             $processedEnumChoices = [];
             foreach ($choices as $choice) {
                 $processedEnumChoices[$choice->name] = $choice;
@@ -73,7 +84,7 @@ final class ChoiceConfigurator implements FieldConfiguratorInterface
             if (ChoiceType::class === $field->getFormType()) {
                 $field->setFormType(EnumType::class);
             }
-            $field->setFormTypeOptionIfNotSet('class', $enumTypeClass);
+            $field->setFormTypeOptionIfNotSet('class', $enumTypeClass ?? $choices[array_key_first($choices)]::class);
         }
 
         if ($areChoicesTranslatable && !$choicesSupportTranslatableInterface) {
@@ -111,7 +122,8 @@ final class ChoiceConfigurator implements FieldConfiguratorInterface
         }
 
         // the value of this form option must be a string to properly propagate it as an HTML attribute value
-        $field->setFormTypeOption('attr.data-ea-autocomplete-render-items-as-html', true === $field->getCustomOption(ChoiceField::OPTION_ESCAPE_HTML_CONTENTS) ? 'false' : 'true');
+        $escapeHtml = $field->getCustomOption(ChoiceField::OPTION_ESCAPE_HTML_CONTENTS);
+        $field->setFormTypeOption('attr.data-ea-autocomplete-render-items-as-html', false === $escapeHtml ? 'true' : 'false');
 
         $fieldValue = $field->getValue();
         $isIndexOrDetail = \in_array($context->getCrud()->getCurrentPage(), [Crud::PAGE_INDEX, Crud::PAGE_DETAIL], true);
@@ -160,6 +172,11 @@ final class ChoiceConfigurator implements FieldConfiguratorInterface
             }
         }
         $field->setFormattedValue(new TranslatableChoiceMessageCollection($choiceMessages, $isRenderedAsBadge));
+        // labels are usually defined by the developer and can contain HTML, so they are only
+        // escaped when the field asks for it explicitly (e.g. because labels come from stored data)
+        if (true !== $escapeHtml) {
+            $field->setCustomOption(FieldDto::OPTION_FORMATTED_VALUE_IS_SAFE_HTML, true);
+        }
     }
 
     /**
@@ -219,18 +236,21 @@ final class ChoiceConfigurator implements FieldConfiguratorInterface
         $flattened = [];
 
         foreach ($choices as $label => $choice) {
-            // Flatten grouped choices
             if (\is_array($choice)) {
-                foreach ($choice as $subLabel => $subChoice) {
+                foreach ($this->flatten($choice) as $subLabel => $subChoice) {
                     $flattened[$subLabel] = $subChoice;
                 }
-            } elseif ($choice instanceof \BackedEnum) {
-                $flattened[$choice->name] = $choice->value;
-            } elseif ($choice instanceof \UnitEnum) {
-                $flattened[$choice->name] = $choice->name;
-            } else {
-                $flattened[$label] = $choice;
+
+                continue;
             }
+
+            if ($choice instanceof \UnitEnum) {
+                // enum cases that are not given a label (e.g. MyEnum::cases()) are labeled with their name
+                $label = \is_string($label) ? $label : $choice->name;
+                $choice = $choice instanceof \BackedEnum ? $choice->value : $choice->name;
+            }
+
+            $flattened[$label] = $choice;
         }
 
         return $flattened;

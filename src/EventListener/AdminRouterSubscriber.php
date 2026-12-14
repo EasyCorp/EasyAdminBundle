@@ -2,19 +2,32 @@
 
 namespace EasyCorp\Bundle\EasyAdminBundle\EventListener;
 
+use EasyCorp\Bundle\EasyAdminBundle\Collection\ActionCollection;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Option\CacheKey;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Option\EA;
+use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Controller\DashboardControllerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Router\AdminRouteGeneratorInterface;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\ActionConfigDto;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\ActionDto;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\ActionGroupDto;
 use EasyCorp\Bundle\EasyAdminBundle\Exception\BaseException;
+use EasyCorp\Bundle\EasyAdminBundle\Exception\ForbiddenActionException;
 use EasyCorp\Bundle\EasyAdminBundle\Factory\AdminContextFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Factory\ControllerFactory;
+use EasyCorp\Bundle\EasyAdminBundle\Router\AdminRouteGenerator;
+use EasyCorp\Bundle\EasyAdminBundle\Security\Permission;
 use Psr\Cache\CacheItemPoolInterface;
+use Psr\Container\ContainerInterface;
+use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Controller\ControllerResolverInterface;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Exception\InvalidParameterException;
@@ -24,6 +37,10 @@ use Symfony\Component\Routing\Exception\ResourceNotFoundException;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\Matcher\RequestMatcherInterface;
+use Symfony\Component\Security\Core\Authentication\Token\NullToken;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Component\Security\Core\Authorization\AccessDecision;
+use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\AuthenticatedVoter;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
@@ -44,17 +61,49 @@ use Symfony\Component\Security\Http\AccessMapInterface;
  */
 readonly class AdminRouterSubscriber implements EventSubscriberInterface
 {
+    // the event dispatcher instantiates every listener of an event the first time that event
+    // is dispatched, so the dependencies are resolved lazily to not build them on requests
+    // that are not related to EasyAdmin
+    private ContainerInterface $locator;
+
     public function __construct(
-        private AdminContextFactory $adminContextFactory,
-        private ControllerFactory $controllerFactory,
-        private ControllerResolverInterface $controllerResolver,
-        private UrlGeneratorInterface $urlGenerator,
-        private RequestMatcherInterface $requestMatcher,
-        private CacheItemPoolInterface $cache,
-        private AdminRouteGeneratorInterface $adminRouteGenerator,
-        private ?AccessMapInterface $accessMap = null,
-        private ?AuthorizationCheckerInterface $authorizationChecker = null,
+        ContainerInterface|AdminContextFactory $locator,
+        ?ControllerFactory $controllerFactory = null,
+        ?ControllerResolverInterface $controllerResolver = null,
+        ?UrlGeneratorInterface $urlGenerator = null,
+        ?RequestMatcherInterface $requestMatcher = null,
+        ?CacheItemPoolInterface $cache = null,
+        ?AdminRouteGeneratorInterface $adminRouteGenerator = null,
+        ?AccessMapInterface $accessMap = null,
+        ?AuthorizationCheckerInterface $authorizationChecker = null,
+        ?AccessDecisionManagerInterface $accessDecisionManager = null,
+        ?TokenStorageInterface $tokenStorage = null,
     ) {
+        if ($locator instanceof ContainerInterface) {
+            $this->locator = $locator;
+
+            return;
+        }
+
+        @trigger_deprecation('easycorp/easyadmin-bundle', '5.10.0', 'Passing the services of "%s" as separate constructor arguments is deprecated and it will not be possible in EasyAdmin 6.0. Pass a service locator that contains them instead.', self::class);
+
+        if (null === $controllerFactory || null === $controllerResolver || null === $urlGenerator || null === $requestMatcher || null === $cache || null === $adminRouteGenerator) {
+            throw new \InvalidArgumentException(sprintf('When the first argument of "%s::__construct()" is not a service locator, the arguments 2 to 7 are required.', self::class));
+        }
+
+        $this->locator = new ServiceLocator(array_filter([
+            AdminContextFactory::class => static fn () => $locator,
+            ControllerFactory::class => static fn () => $controllerFactory,
+            ControllerResolverInterface::class => static fn () => $controllerResolver,
+            UrlGeneratorInterface::class => static fn () => $urlGenerator,
+            RequestMatcherInterface::class => static fn () => $requestMatcher,
+            CacheItemPoolInterface::class => static fn () => $cache,
+            AdminRouteGeneratorInterface::class => static fn () => $adminRouteGenerator,
+            AccessMapInterface::class => null === $accessMap ? null : static fn () => $accessMap,
+            AuthorizationCheckerInterface::class => null === $authorizationChecker ? null : static fn () => $authorizationChecker,
+            AccessDecisionManagerInterface::class => null === $accessDecisionManager ? null : static fn () => $accessDecisionManager,
+            TokenStorageInterface::class => null === $tokenStorage ? null : static fn () => $tokenStorage,
+        ]));
     }
 
     public static function getSubscribedEvents(): array
@@ -80,9 +129,15 @@ readonly class AdminRouterSubscriber implements EventSubscriberInterface
         // 'rm -fr var/cache/* && bin/console cache:clear'). If that's the case, regenerate the
         // admin routes to force saving them in the cache again.
         // see https://github.com/EasyCorp/EasyAdminBundle/issues/6680
-        $adminRoutes = $this->cache->getItem(CacheKey::ROUTE_NAME_TO_ATTRIBUTES)->get();
+        $adminRoutes = $this->get(CacheItemPoolInterface::class)->getItem(CacheKey::ROUTE_NAME_TO_ATTRIBUTES)->get();
         if (null === $adminRoutes) {
-            $this->adminRouteGenerator->generateAll();
+            $this->get(AdminRouteGeneratorInterface::class)->generateAll();
+        }
+
+        if (null !== $redirectResponse = $this->getRedirectionToAdminRoute($request)) {
+            $event->setResponse($redirectResponse);
+
+            return;
         }
 
         $dashboardControllerFqcn = $request->attributes->get(EA::DASHBOARD_CONTROLLER_FQCN);
@@ -96,10 +151,10 @@ readonly class AdminRouterSubscriber implements EventSubscriberInterface
             $crudControllerFqcn = $request->attributes->get(EA::CRUD_CONTROLLER_FQCN);
             $actionName = $request->attributes->get(EA::CRUD_ACTION);
 
-            $crudControllerInstance = $this->controllerFactory->getCrudControllerInstance($crudControllerFqcn, $actionName, $request);
+            $crudControllerInstance = $this->get(ControllerFactory::class)->getCrudControllerInstance($crudControllerFqcn, $actionName, $request);
 
             try {
-                $adminContext = $this->adminContextFactory->create($request, $dashboardControllerInstance, $crudControllerInstance, $actionName);
+                $adminContext = $this->get(AdminContextFactory::class)->create($request, $dashboardControllerInstance, $crudControllerInstance, $actionName);
             } catch (BaseException $e) {
                 // if context creation fails (e.g. entity not found), create a context
                 // without the entity so the ExceptionListener can still render the
@@ -126,7 +181,7 @@ readonly class AdminRouterSubscriber implements EventSubscriberInterface
                 }
 
                 try {
-                    $adminContext = $this->adminContextFactory->create($request, $dashboardControllerInstance, $crudControllerInstance, $actionName);
+                    $adminContext = $this->get(AdminContextFactory::class)->create($request, $dashboardControllerInstance, $crudControllerInstance, $actionName);
                     $request->attributes->set(EA::CONTEXT_REQUEST_ATTRIBUTE, $adminContext);
                 } catch (\Throwable) {
                     // creating the fallback context runs user-defined code (e.g. configureActions())
@@ -151,6 +206,8 @@ readonly class AdminRouterSubscriber implements EventSubscriberInterface
         }
 
         $request->attributes->set(EA::CONTEXT_REQUEST_ATTRIBUTE, $adminContext);
+
+        $this->assertCustomCrudActionIsGranted($adminContext, $request);
     }
 
     /**
@@ -168,17 +225,21 @@ readonly class AdminRouterSubscriber implements EventSubscriberInterface
 
         // if the request is related to a custom action, change the controller to be executed
         if (null !== $request->query->get(EA::ROUTE_NAME)) {
-            $symfonyControllerAsString = $this->getSymfonyControllerFqcn($request);
-            $symfonyControllerCallable = $this->getSymfonyControllerInstance($symfonyControllerAsString, $request->query->all(EA::ROUTE_PARAMS));
+            $targetRouteParameters = $this->getTargetRouteParameters($request);
+            $symfonyControllerAsString = $targetRouteParameters['_controller'] ?? null;
+            $targetRouteAttributes = array_diff_key($targetRouteParameters, ['_route' => true, '_controller' => true]);
+            $symfonyControllerCallable = $this->getSymfonyControllerInstance($symfonyControllerAsString, $targetRouteAttributes);
             if (false !== $symfonyControllerCallable) {
                 // this makes Symfony believe that another controller is being executed
                 // (e.g. this is needed for the autowiring of controller action arguments)
                 // VERY IMPORTANT: here the Symfony controller must be passed as a string ('App\Controller\Foo::index')
                 // Otherwise, the param converter of the controller method doesn't work
                 $event->getRequest()->attributes->set('_controller', $symfonyControllerAsString);
-                // route params must be added as route attribute; otherwise, param converters don't work
+                // route params must be added as route attribute; otherwise, param converters don't work.
+                // They are the ones matched by the router, like on a direct request, because the
+                // 'routeParams' of the query string can't decide the arguments of the target controller
                 $event->getRequest()->attributes->replace(array_merge(
-                    $request->query->all(EA::ROUTE_PARAMS),
+                    $targetRouteAttributes,
                     $event->getRequest()->attributes->all()
                 ));
 
@@ -190,16 +251,152 @@ readonly class AdminRouterSubscriber implements EventSubscriberInterface
 
     private function getDashboardControllerInstance(string $dashboardControllerFqcn, Request $request): ?DashboardControllerInterface
     {
-        return $this->controllerFactory->getDashboardControllerInstance($dashboardControllerFqcn, $request);
+        return $this->get(ControllerFactory::class)->getDashboardControllerInstance($dashboardControllerFqcn, $request);
     }
 
-    private function getSymfonyControllerFqcn(Request $request): ?string
+    /**
+     * EasyAdmin always links admin routes through their own URLs (see AdminUrlGenerator::generateUrl()).
+     * Forwarding one of them through '?routeName=' would run its controller with the admin context of
+     * the current URL, so its action and entity permissions would be checked against the configuration
+     * of the wrong CRUD controller (or of no CRUD controller at all). Redirect to the real URL instead,
+     * which builds the right admin context; the 307 status code keeps the HTTP method and the body.
+     *
+     * The target is recognized by the route it resolves to, not by the given name, because that name
+     * can be an alias of an admin route.
+     */
+    private function getRedirectionToAdminRoute(Request $request): ?RedirectResponse
+    {
+        if (null === $request->query->get(EA::ROUTE_NAME)) {
+            return null;
+        }
+
+        try {
+            $targetRoute = $this->resolveTargetRoute($request);
+        } catch (HttpException) {
+            // the same error is thrown later when forwarding the request, once the
+            // admin context exists, so the error page uses the EasyAdmin layout
+            return null;
+        }
+
+        if (true !== ($targetRoute['parameters'][EA::ROUTE_CREATED_BY_EASYADMIN] ?? false)) {
+            return null;
+        }
+
+        return new RedirectResponse($targetRoute['url'], Response::HTTP_TEMPORARY_REDIRECT);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function getTargetRouteParameters(Request $request): array
+    {
+        $targetRoute = $this->resolveTargetRoute($request);
+        $this->assertTargetRouteAccessIsGranted($targetRoute['request']);
+
+        return $targetRoute['parameters'];
+    }
+
+    /**
+     * @return array{url: string, request: Request, parameters: array<string, mixed>}
+     */
+    private function resolveTargetRoute(Request $request): array
     {
         $routeName = $request->query->get(EA::ROUTE_NAME);
         $routeParams = $request->query->all(EA::ROUTE_PARAMS);
+        $url = $this->generateTargetRouteUrl($routeName, $routeParams);
+
+        $newRequest = $request->duplicate();
+        $newRequest->attributes->remove('_controller');
+        $newRequest->attributes->set('_route', $routeName);
+
+        // If the application is running behind a proxy under a permanent
+        // subpath prefix (AKA sub-folder, sub-url or sub-path) using the HTTP
+        // header x-forwarded-prefix, the URL is generated with
+        // that prefix. We need to remove it before we can match it.
+        $pathToMatch = $url;
+        $basePath = $request->getBasePath();
+        if ('' !== $request->getBasePath() && str_starts_with($pathToMatch, $basePath)) {
+            $pathToMatch = mb_substr($pathToMatch, mb_strlen($basePath));
+        }
+
+        $newRequest->server->set('REQUEST_URI', $pathToMatch);
 
         try {
-            $url = $this->urlGenerator->generate($routeName, $routeParams, UrlGeneratorInterface::ABSOLUTE_PATH);
+            $parameters = $this->get(RequestMatcherInterface::class)->matchRequest($newRequest);
+        } catch (MethodNotAllowedException $e) {
+            throw new MethodNotAllowedHttpException($e->getAllowedMethods(), sprintf('The route "%s" does not allow the "%s" method (allowed methods: %s).', $routeName, $newRequest->getMethod(), implode(', ', $e->getAllowedMethods())), $e);
+        } catch (ResourceNotFoundException $e) {
+            throw new NotFoundHttpException(sprintf('The route "%s" does not match the current request (check its host, scheme and condition).', $routeName), $e);
+        }
+
+        // access_control rules can match on the attributes that RouterListener adds to the
+        // request ('attributes' and 'route' options), so the target request needs the same
+        // ones; '_route' becomes the matched name, not the given one, which can be an alias.
+        // The target controller gets them too: with mapped route parameters ('{id:post}'),
+        // its argument resolvers look for the mapped attribute ('post'), not the parameter
+        $attributes = self::applyRouteMapping($parameters);
+        $newRequest->attributes->add($attributes);
+        $newRequest->attributes->set('_route_params', array_diff_key($parameters, ['_route' => true, '_controller' => true, '_route_mapping' => true]));
+
+        return ['url' => $url, 'request' => $newRequest, 'parameters' => $attributes];
+    }
+
+    /**
+     * Turns the parameters matched for a route with mapped parameters ('{id:post}',
+     * '{slug:post.slug}') into the request attributes, as RouterListener does on a
+     * direct request.
+     *
+     * @param array<string, mixed> $parameters
+     *
+     * @return array<string, mixed>
+     */
+    private static function applyRouteMapping(array $parameters): array
+    {
+        $mapping = $parameters['_route_mapping'] ?? null;
+        if (!\is_array($mapping) || [] === $mapping) {
+            return $parameters;
+        }
+
+        unset($parameters['_route_mapping']);
+        $mappedAttributes = [];
+        $attributes = [];
+
+        foreach ($parameters as $parameter => $value) {
+            if (!isset($mapping[$parameter])) {
+                $attribute = $parameter;
+            } elseif (\is_array($mapping[$parameter])) {
+                [$attribute, $parameter] = $mapping[$parameter];
+                $mappedAttributes[$attribute] = '';
+            } else {
+                $attribute = $mapping[$parameter];
+            }
+
+            if (!isset($mappedAttributes[$attribute])) {
+                $attributes[$attribute] = $value;
+                $mappedAttributes[$attribute] = $parameter;
+            } elseif ('' !== $mappedAttributes[$attribute]) {
+                $attributes[$attribute] = [
+                    $mappedAttributes[$attribute] => $attributes[$attribute],
+                    $parameter => $value,
+                ];
+                $mappedAttributes[$attribute] = '';
+            } else {
+                $attributes[$attribute][$parameter] = $value;
+            }
+        }
+
+        $attributes['_route_mapping'] = $mapping;
+
+        return $attributes;
+    }
+
+    /**
+     * @param array<string, mixed> $routeParams
+     */
+    private function generateTargetRouteUrl(string $routeName, array $routeParams): string
+    {
+        try {
+            return $this->get(UrlGeneratorInterface::class)->generate($routeName, $routeParams, UrlGeneratorInterface::ABSOLUTE_PATH);
         } catch (RouteNotFoundException $e) {
             // 'routeName' and 'routeParams' come from the query string, so a
             // typo (or a bot probing legacy ?routeName= URLs) is a client
@@ -210,34 +407,6 @@ readonly class AdminRouterSubscriber implements EventSubscriberInterface
         } catch (InvalidParameterException $e) {
             throw new NotFoundHttpException(sprintf('The parameters provided for the route "%s" are not valid.', $routeName), $e);
         }
-
-        $newRequest = $request->duplicate();
-        $newRequest->attributes->remove('_controller');
-        $newRequest->attributes->set('_route', $routeName);
-        $newRequest->attributes->add($routeParams);
-
-        // If the application is running behind a proxy under a permanent
-        // subpath prefix (AKA sub-folder, sub-url or sub-path) using the HTTP
-        // header x-forwarded-prefix, the URL is generated with
-        // that prefix. We need to remove it before we can match it.
-        $basePath = $request->getBasePath();
-        if ('' !== $request->getBasePath() && str_starts_with($url, $basePath)) {
-            $url = mb_substr($url, mb_strlen($basePath));
-        }
-
-        $newRequest->server->set('REQUEST_URI', $url);
-
-        $this->assertTargetRouteAccessIsGranted($newRequest);
-
-        try {
-            $parameters = $this->requestMatcher->matchRequest($newRequest);
-        } catch (MethodNotAllowedException $e) {
-            throw new MethodNotAllowedHttpException($e->getAllowedMethods(), sprintf('The route "%s" does not allow the "%s" method (allowed methods: %s).', $routeName, $newRequest->getMethod(), implode(', ', $e->getAllowedMethods())), $e);
-        } catch (ResourceNotFoundException $e) {
-            throw new NotFoundHttpException(sprintf('The route "%s" does not match the current request (check its host, scheme and condition).', $routeName), $e);
-        }
-
-        return $parameters['_controller'] ?? null;
     }
 
     /**
@@ -248,31 +417,134 @@ readonly class AdminRouterSubscriber implements EventSubscriberInterface
      * silently skipped, allowing it to be reached through EasyAdmin. So we re-evaluate
      * that rule here against the target request.
      *
-     * This mirrors Symfony's own AccessListener, but evaluates the matched attributes one
-     * by one through the authorization checker instead of calling the access decision
-     * manager directly: the signature of AccessDecisionManagerInterface::decide() (needed
-     * to pass several attributes at once) is not portable across the Symfony versions this
-     * bundle supports.
+     * The rule is decided like Symfony's AccessListener does: all its attributes (roles and
+     * the allow_if expression) in a single call to the access decision manager, with the
+     * target request as the subject. Deciding them one by one would grant access when any
+     * of them is granted, which only matches the default 'affirmative' strategy.
      */
     private function assertTargetRouteAccessIsGranted(Request $request): void
     {
-        if (null === $this->accessMap || null === $this->authorizationChecker) {
+        if (!$this->locator->has(AccessMapInterface::class)) {
             return;
         }
 
-        [$attributes] = $this->accessMap->getPatterns($request);
+        [$attributes] = $this->get(AccessMapInterface::class)->getPatterns($request);
 
         if (null === $attributes || [] === $attributes || [AuthenticatedVoter::PUBLIC_ACCESS] === $attributes) {
             return;
         }
 
-        foreach ($attributes as $attribute) {
-            if ($this->authorizationChecker->isGranted($attribute)) {
+        if ($this->isAccessControlRuleGranted($attributes, $request)) {
+            return;
+        }
+
+        throw new AccessDeniedException(sprintf('Access to the "%s" route is denied by an access control rule; it cannot be reached through an EasyAdmin custom action.', $request->attributes->get('_route')));
+    }
+
+    /**
+     * @param array<mixed> $attributes
+     */
+    private function isAccessControlRuleGranted(array $attributes, Request $request): bool
+    {
+        if ($this->locator->has(AccessDecisionManagerInterface::class) && $this->locator->has(TokenStorageInterface::class)) {
+            $token = $this->get(TokenStorageInterface::class)->getToken() ?? new NullToken();
+
+            // the flag that allows several attributes is not part of AccessDecisionManagerInterface
+            // and it moved from the 4th to the 5th argument when Symfony 7.3 added AccessDecision;
+            // these are the calls made by the AccessListener of each Symfony version
+            if (class_exists(AccessDecision::class)) {
+                // @phpstan-ignore arguments.count
+                return $this->get(AccessDecisionManagerInterface::class)->decide($token, $attributes, $request, new AccessDecision(), true);
+            }
+
+            // @phpstan-ignore argument.type
+            return $this->get(AccessDecisionManagerInterface::class)->decide($token, $attributes, $request, true);
+        }
+
+        // without the decision manager the strategy is unknown, so a rule with several
+        // attributes can't be decided like Symfony does and access is denied
+        if (1 !== \count($attributes) || !$this->locator->has(AuthorizationCheckerInterface::class)) {
+            return false;
+        }
+
+        return $this->get(AuthorizationCheckerInterface::class)->isGranted(reset($attributes), $request);
+    }
+
+    /**
+     * Action permissions and disabled actions are keyed by action name, but the request
+     * only carries the controller method and the route name. A custom CRUD action method
+     * can be reached by several actions (on different pages, or with different names), so
+     * the request is allowed when at least one of them could be rendered for this user.
+     * Built-in actions are excluded because their controller methods check this themselves.
+     */
+    private function assertCustomCrudActionIsGranted(AdminContext $adminContext, Request $request): void
+    {
+        $crudDto = $adminContext->getCrud();
+        $crudActionName = $crudDto?->getCurrentAction();
+        if (!$this->locator->has(AuthorizationCheckerInterface::class) || null === $crudActionName || \in_array($crudActionName, AdminRouteGenerator::BUILT_IN_ACTION_NAMES, true)) {
+            return;
+        }
+
+        $linkedActions = $this->findActionsLinkedToCrudAction($crudDto->getActionsConfig(), $crudActionName, $request);
+        if ([] === $linkedActions) {
+            return;
+        }
+
+        foreach ($linkedActions as [$actionDto, $isEntityAction]) {
+            // use the same subject as when rendering the action (see ActionFactory)
+            $entityDto = $isEntityAction ? $adminContext->getEntity() : null;
+            if ($this->get(AuthorizationCheckerInterface::class)->isGranted(Permission::EA_EXECUTE_ACTION, ['crud' => $crudDto, 'action' => $actionDto, 'entity' => $entityDto])) {
                 return;
             }
         }
 
-        throw new AccessDeniedException(sprintf('Access to the "%s" route is denied by an access control rule; it cannot be reached through an EasyAdmin custom action.', $request->attributes->get('_route')));
+        throw new ForbiddenActionException($adminContext);
+    }
+
+    /**
+     * The actions inside a group are typed by the group they belong to, not by themselves.
+     *
+     * @return list<array{ActionDto, bool}>
+     */
+    private function findActionsLinkedToCrudAction(ActionConfigDto $actionConfigDto, string $crudActionName, Request $request): array
+    {
+        $actionsPerPage = $actionConfigDto->getActions();
+        $actionItems = $actionsPerPage instanceof ActionCollection ? $actionsPerPage->all() : array_merge(...array_values(array_map(array_values(...), $actionsPerPage)));
+
+        $linkedActions = [];
+        foreach ($actionItems as $actionItem) {
+            $actionDtos = $actionItem instanceof ActionGroupDto ? array_filter([$actionItem->getMainAction(), ...$actionItem->getActions()]) : [$actionItem];
+            foreach ($actionDtos as $actionDto) {
+                if ($crudActionName === $actionDto->getCrudActionName() || (null !== $actionDto->getRouteName() && $this->isRouteOfCurrentRequest($actionDto->getRouteName(), $request))) {
+                    $linkedActions[] = [$actionDto, $actionItem->isEntityAction()];
+                }
+            }
+        }
+
+        return $linkedActions;
+    }
+
+    /**
+     * The route name of an action can be an alias of the current route, so routes are compared
+     * by the URL they generate with the parameters of the current request instead of by name.
+     */
+    private function isRouteOfCurrentRequest(string $routeName, Request $request): bool
+    {
+        $currentRouteName = $request->attributes->get('_route');
+        if (null === $currentRouteName || $routeName === $currentRouteName) {
+            return $routeName === $currentRouteName;
+        }
+
+        $currentRouteParams = $request->attributes->get('_route_params', []);
+
+        try {
+            $urlGenerator = $this->get(UrlGeneratorInterface::class);
+
+            return $urlGenerator->generate($routeName, $currentRouteParams) === $urlGenerator->generate($currentRouteName, $currentRouteParams);
+        } catch (RouteNotFoundException|MissingMandatoryParametersException|InvalidParameterException) {
+            // the action route doesn't exist or needs other parameters, so it can't be the current route
+            return false;
+        }
     }
 
     /**
@@ -282,6 +554,18 @@ readonly class AdminRouterSubscriber implements EventSubscriberInterface
     {
         $newRequest = new Request([], [], ['_controller' => $controllerFqcn, '_route_params' => $routeParams], [], [], []);
 
-        return $this->controllerResolver->getController($newRequest);
+        return $this->get(ControllerResolverInterface::class)->getController($newRequest);
+    }
+
+    /**
+     * @template T of object
+     *
+     * @param class-string<T> $id
+     *
+     * @return T
+     */
+    private function get(string $id): object
+    {
+        return $this->locator->get($id);
     }
 }

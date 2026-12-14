@@ -2,6 +2,10 @@
 
 namespace EasyCorp\Bundle\EasyAdminBundle\Factory;
 
+use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
+use Doctrine\DBAL\Types\ConversionException;
+use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\Persistence\ManagerRegistry;
 use Doctrine\Persistence\ObjectManager;
@@ -128,13 +132,49 @@ final readonly class EntityFactory implements EntityFactoryInterface
     private function getEntityInstance(string $entityFqcn, mixed $entityIdValue): object
     {
         $entityManager = $this->getEntityManager($entityFqcn);
-        if (null === $entityInstance = $entityManager->getRepository($entityFqcn)->find($entityIdValue)) {
+        if (!$this->canBeEntityId($entityManager, $entityFqcn, $entityIdValue) || null === $entityInstance = $entityManager->getRepository($entityFqcn)->find($entityIdValue)) {
             $entityIdName = $entityManager->getClassMetadata($entityFqcn)->getIdentifierFieldNames()[0];
 
             throw new EntityNotFoundException(['entity_name' => $entityFqcn, 'entity_id_name' => $entityIdName, 'entity_id_value' => $entityIdValue]);
         }
 
         return $entityInstance;
+    }
+
+    /**
+     * The ID comes from the URL, so it can be a value that the Doctrine type of the ID can't convert
+     * (e.g. 'foo' for a UUID). Such a value can't match any entity, so it's handled like an unknown ID.
+     * Only the conversion of the ID is checked here: errors while loading the entity still bubble up.
+     *
+     * @param class-string $entityFqcn
+     */
+    private function canBeEntityId(ObjectManager $entityManager, string $entityFqcn, mixed $entityIdValue): bool
+    {
+        if (!$entityManager instanceof EntityManagerInterface || !\is_scalar($entityIdValue)) {
+            return true;
+        }
+
+        $entityMetadata = $entityManager->getClassMetadata($entityFqcn);
+        $entityIdNames = $entityMetadata->getIdentifierFieldNames();
+        // IDs that are associations have no field type; composite IDs are not supported by EasyAdmin
+        if (1 !== \count($entityIdNames) || null === $entityIdType = $entityMetadata->getTypeOfField($entityIdNames[0])) {
+            return true;
+        }
+
+        try {
+            $entityManager->getConnection()->convertToDatabaseValue($entityIdValue, $entityIdType);
+        } catch (ConversionException) {
+            return false;
+        }
+
+        // Doctrine doesn't check the integers. Most databases don't find any row for a text or
+        // for a number that is out of the range of the column, but PostgreSQL returns an error
+        $maxInteger = [Types::SMALLINT => 32767, Types::INTEGER => 2147483647, Types::BIGINT => \PHP_INT_MAX][$entityIdType] ?? null;
+        if (null === $maxInteger || !$entityManager->getConnection()->getDatabasePlatform() instanceof PostgreSQLPlatform) {
+            return true;
+        }
+
+        return false !== filter_var($entityIdValue, \FILTER_VALIDATE_INT, ['options' => ['min_range' => -$maxInteger - 1, 'max_range' => $maxInteger]]);
     }
 
     /**

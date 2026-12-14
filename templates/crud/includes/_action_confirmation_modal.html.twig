@@ -1,8 +1,7 @@
-{# @var ea \EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext #}
 {# Hidden form for POST-based actions (like DELETE) with CSRF protection #}
 <form class="d-none" method="post" id="action-confirmation-form">
     {% guard function csrf_token %}
-        <input type="hidden" name="token" value="{{ csrf_token('ea-delete') }}" />
+        <input type="hidden" name="token" value="{{ csrf_token('ea-delete-' ~ (ea().crud.controllerFqcn ?? '')) }}" />
     {% endguard %}
 </form>
 
@@ -17,7 +16,7 @@
     <twig:block name="footer">
         <twig:ea:Modal:Close>{{ 'action.cancel'|trans([], 'EasyAdminBundle') }}</twig:ea:Modal:Close>
 
-        <twig:ea:Button type="button" variant="danger" data-bs-dismiss="modal" id="modal-action-confirmation-button">
+        <twig:ea:Button type="button" color="danger" variant="solid" data-bs-dismiss="modal" id="modal-action-confirmation-button">
             {{ 'action_confirmation_modal.action'|trans([], 'EasyAdminBundle') }}
         </twig:ea:Button>
     </twig:block>

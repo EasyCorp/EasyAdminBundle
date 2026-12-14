@@ -2,6 +2,7 @@
 
 namespace EasyCorp\Bundle\EasyAdminBundle\Orm;
 
+use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
@@ -21,11 +22,14 @@ use EasyCorp\Bundle\EasyAdminBundle\Dto\FilterDataDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\ResolvedPropertyDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\SearchDto;
 use EasyCorp\Bundle\EasyAdminBundle\Event\AfterEntitySearchEvent;
+use EasyCorp\Bundle\EasyAdminBundle\Factory\FieldFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Factory\FormFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\EntityFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\ComparisonType;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\FiltersFormType;
+use EasyCorp\Bundle\EasyAdminBundle\Security\Permission;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Uid\Ulid;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
@@ -50,7 +54,12 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
         private EntityFactoryInterface $entityFactory,
         private FormFactory $formFactory,
         private EventDispatcherInterface $eventDispatcher,
+        private ?AuthorizationCheckerInterface $authorizationChecker = null,
     ) {
+        if (null === $authorizationChecker) {
+            @trigger_deprecation('easycorp/easyadmin-bundle', '5.10.4', 'Not passing an instance of "%s" as the sixth argument of "%s::__construct()" is deprecated and it will be required in EasyAdmin 6.0.', AuthorizationCheckerInterface::class, self::class);
+        }
+
         /** @var \WeakMap<QueryBuilder, array<string, string>> $joinedAssociations */
         $joinedAssociations = new \WeakMap();
         $this->joinedAssociations = $joinedAssociations;
@@ -71,9 +80,8 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
             } catch (\Throwable) {
                 $databasePlatform = null;
             }
-            $databasePlatformFqcn = null !== $databasePlatform ? $databasePlatform::class : '';
 
-            $this->addSearchClause($queryBuilder, $searchDto, $entityDto, $databasePlatformFqcn);
+            $this->addSearchClause($queryBuilder, $searchDto, $entityDto, $databasePlatform, $fields);
         }
 
         $appliedFilters = $searchDto->getAppliedFilters();
@@ -86,10 +94,10 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
         return $queryBuilder;
     }
 
-    private function addSearchClause(QueryBuilder $queryBuilder, SearchDto $searchDto, EntityDto $entityDto, string $databasePlatformFqcn): void
+    private function addSearchClause(QueryBuilder $queryBuilder, SearchDto $searchDto, EntityDto $entityDto, ?AbstractPlatform $databasePlatform, FieldCollection $fields): void
     {
-        $isPostgreSql = PostgreSQLPlatform::class === $databasePlatformFqcn || is_subclass_of($databasePlatformFqcn, PostgreSQLPlatform::class);
-        $searchablePropertiesConfig = $this->getSearchablePropertiesConfig($queryBuilder, $searchDto, $entityDto);
+        $isPostgreSql = $databasePlatform instanceof PostgreSQLPlatform;
+        $searchablePropertiesConfig = $this->getSearchablePropertiesConfig($queryBuilder, $searchDto, $entityDto, $fields);
 
         $queryTerms = $searchDto->getQueryTerms();
         $queryTermIndex = 0;
@@ -98,8 +106,9 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
 
             $lowercaseQueryTerm = mb_strtolower($queryTerm);
             $isNumericQueryTerm = is_numeric($queryTerm);
-            $isSmallIntegerQueryTerm = ctype_digit($queryTerm) && $queryTerm >= -32768 && $queryTerm <= 32767;
-            $isIntegerQueryTerm = ctype_digit($queryTerm) && $queryTerm >= -2147483648 && $queryTerm <= 2147483647;
+            $isInteger = 1 === preg_match('/^[+-]?[0-9]+$/D', $queryTerm);
+            $isSmallIntegerQueryTerm = $isInteger && $queryTerm >= -32768 && $queryTerm <= 32767;
+            $isIntegerQueryTerm = $isInteger && $queryTerm >= -2147483648 && $queryTerm <= 2147483647;
             $isUuidQueryTerm = Uuid::isValid($queryTerm);
             $isUlidQueryTerm = Ulid::isValid($queryTerm);
 
@@ -107,7 +116,7 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
                 // adding '0' turns the string into a numeric value
                 'numeric_query' => is_numeric($queryTerm) ? 0 + $queryTerm : $queryTerm,
                 'uuid_query' => $queryTerm,
-                'text_query' => '%'.$lowercaseQueryTerm.'%',
+                'text_query' => '%'.($databasePlatform?->escapeStringForLike($lowercaseQueryTerm, '!') ?? $lowercaseQueryTerm).'%',
             ];
 
             $queryTermConditions = new Orx();
@@ -134,12 +143,12 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
                 } elseif ($propertyConfig['is_text']) {
                     $parameterName = sprintf('query_for_text_%d', $queryTermIndex);
                     // concatenating an empty string is needed to avoid issues on PostgreSQL databases (https://github.com/EasyCorp/EasyAdminBundle/issues/6290)
-                    $queryTermConditions->add(sprintf('LOWER(CONCAT(%s.%s, \'\')) LIKE :%s', $entityName, $propertyConfig['property_name'], $parameterName));
+                    $queryTermConditions->add(sprintf('LOWER(CONCAT(%s.%s, \'\')) LIKE :%s ESCAPE \'!\'', $entityName, $propertyConfig['property_name'], $parameterName));
                     $queryBuilder->setParameter($parameterName, $dqlParameters['text_query']);
                 } elseif ($propertyConfig['is_json'] && !$isPostgreSql) {
                     // neither LOWER() nor LIKE() are supported for JSON columns by all PostgreSQL installations
                     $parameterName = sprintf('query_for_text_%d', $queryTermIndex);
-                    $queryTermConditions->add(sprintf('LOWER(%s.%s) LIKE :%s', $entityName, $propertyConfig['property_name'], $parameterName));
+                    $queryTermConditions->add(sprintf('LOWER(%s.%s) LIKE :%s ESCAPE \'!\'', $entityName, $propertyConfig['property_name'], $parameterName));
                     $queryBuilder->setParameter($parameterName, $dqlParameters['text_query']);
                 }
             }
@@ -172,12 +181,37 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
 
         // array union preserves keys from the left operand, so customSort wins
         // over defaultSort for the same property — same precedence as SearchDto::getSort()
-        foreach ($validatedCustomSort + $searchDto->getDefaultSort() as $sortProperty => $sortOrder) {
-            $this->applyOrderClause($queryBuilder, $entityDto, $fields, $sortProperty, $sortOrder);
+        $sort = $validatedCustomSort + $searchDto->getDefaultSort();
+        $tieBreaker = [];
+        foreach ($sort as $sortProperty => $sortOrder) {
+            if (isset($tieBreaker[$sortProperty])) {
+                continue;
+            }
+
+            $identifier = $this->applyOrderClause($queryBuilder, $entityDto, $fields, $sortProperty, $sortOrder);
+            if (null === $identifier) {
+                continue;
+            }
+
+            // an id sorted explicitly doesn't need a tie-breaker. However, when the collection comes
+            // from customSort, an id that is only in defaultSort is ignored, so that reversing
+            // the order of the collection also reverses the order of its ties
+            $explicitSort = isset($validatedCustomSort[$sortProperty]) ? $validatedCustomSort : $sort;
+            if (!isset($explicitSort[$identifier])) {
+                $tieBreaker[$identifier] ??= $sortOrder;
+            }
+        }
+
+        // sorting by the unique id earlier would make subsequent sort columns ineffective
+        foreach ($tieBreaker as $property => $order) {
+            $queryBuilder->addOrderBy('entity.'.$property, $this->normalizeSortOrder($order));
         }
     }
 
-    private function applyOrderClause(QueryBuilder $queryBuilder, EntityDto $entityDto, FieldCollection $fields, string $sortProperty, string $sortOrder): void
+    /**
+     * @return string|null the identifier to use as a tie-breaker when sorting by collection size
+     */
+    private function applyOrderClause(QueryBuilder $queryBuilder, EntityDto $entityDto, FieldCollection $fields, string $sortProperty, string $sortOrder): ?string
     {
         $sortOrder = $this->normalizeSortOrder($sortOrder);
         $sortFieldIsDoctrineAssociation = $this->isAssociation($entityDto, $sortProperty);
@@ -201,7 +235,7 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
                 $resolvedProperty = $this->resolveNestedAssociations($queryBuilder, $entityDto, $pathToResolve, $pathEndsInAssociation);
                 $queryBuilder->addOrderBy($resolvedProperty->getEntityAlias().'.'.$resolvedProperty->getPropertyName(), $sortOrder);
 
-                return;
+                return null;
             }
 
             // check if join has been added once before.
@@ -221,38 +255,43 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
                 /** @var EntityManagerInterface $entityManager */
                 $entityManager = $this->doctrine->getManagerForClass($entityDto->getFqcn());
                 $countQueryBuilder = $entityManager->createQueryBuilder();
+                $subQueryAlias = 'subQueryEntity_'.$sortProperty;
+                $countAlias = 'sub_query_sort_'.$sortProperty;
 
                 if (ClassMetadata::MANY_TO_MANY === $entityDto->getClassMetadata()->getAssociationMapping($sortProperty)['type']) {
                     // many-to-many relation
                     $countQueryBuilder
-                        ->select($queryBuilder->expr()->count('subQueryEntity'))
-                        ->from($entityDto->getFqcn(), 'subQueryEntity')
-                        ->join(sprintf('subQueryEntity.%s', $sortProperty), 'relatedEntity')
-                        ->where('subQueryEntity = entity');
+                        ->select($queryBuilder->expr()->count($subQueryAlias))
+                        ->from($entityDto->getFqcn(), $subQueryAlias)
+                        ->join($subQueryAlias.'.'.$sortProperty, 'relatedEntity_'.$sortProperty)
+                        ->where($subQueryAlias.' = entity');
                 } else {
                     // one-to-many relation
                     $countQueryBuilder
-                        ->select($queryBuilder->expr()->count('subQueryEntity'))
-                        ->from($entityDto->getClassMetadata()->getAssociationTargetClass($sortProperty), 'subQueryEntity')
-                        ->where(sprintf('subQueryEntity.%s = entity', $entityDto->getClassMetadata()->getAssociationMapping($sortProperty)['mappedBy']));
+                        ->select($queryBuilder->expr()->count($subQueryAlias))
+                        ->from($entityDto->getClassMetadata()->getAssociationTargetClass($sortProperty), $subQueryAlias)
+                        ->where(sprintf('%s.%s = entity', $subQueryAlias, $entityDto->getClassMetadata()->getAssociationMapping($sortProperty)['mappedBy']));
                 }
 
-                $queryBuilder->addSelect(sprintf('(%s) as HIDDEN sub_query_sort', $countQueryBuilder->getDQL()));
-                $queryBuilder->addOrderBy('sub_query_sort', $sortOrder);
-                $queryBuilder->addOrderBy('entity.'.$entityDto->getClassMetadata()->getSingleIdentifierFieldName(), $sortOrder);
+                $queryBuilder->addSelect(sprintf('(%s) as HIDDEN %s', $countQueryBuilder->getDQL(), $countAlias));
+                $queryBuilder->addOrderBy($countAlias, $sortOrder);
+
+                return $entityDto->getClassMetadata()->getSingleIdentifierFieldName();
+            }
+
+            $field = $fields->getByProperty($sortProperty);
+            $associationSortProperty = $field?->getCustomOption(AssociationField::OPTION_SORT_PROPERTY);
+
+            if (null === $associationSortProperty) {
+                $queryBuilder->addOrderBy('entity.'.$sortProperty, $sortOrder);
             } else {
-                $field = $fields->getByProperty($sortProperty);
-                $associationSortProperty = $field?->getCustomOption(AssociationField::OPTION_SORT_PROPERTY);
-
-                if (null === $associationSortProperty) {
-                    $queryBuilder->addOrderBy('entity.'.$sortProperty, $sortOrder);
-                } else {
-                    $queryBuilder->addOrderBy($sortProperty.'.'.$associationSortProperty, $sortOrder);
-                }
+                $queryBuilder->addOrderBy($sortProperty.'.'.$associationSortProperty, $sortOrder);
             }
         } else {
             $queryBuilder->addOrderBy('entity.'.$sortProperty, $sortOrder);
         }
+
+        return null;
     }
 
     private function normalizeSortOrder(string $sortOrder): \SortDirection|string
@@ -300,6 +339,10 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
                 continue;
             }
 
+            if ($this->isPropertyHiddenFromCurrentUser($originalPropertyName, $fields)) {
+                continue;
+            }
+
             // if the form filter is not valid then we should not apply the filter
             if (!$filterForm->isValid()) {
                 continue;
@@ -311,6 +354,11 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
                     'comparison' => ComparisonType::EQ,
                     'value' => $submittedData,
                 ];
+            }
+
+            // a filter without a comparison (e.g. a query string written by hand) can't be applied
+            if (!\is_string($submittedData['comparison'] ?? null) || '' === $submittedData['comparison']) {
+                continue;
             }
 
             /** @var string $rootAlias */
@@ -345,13 +393,17 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
      *     is_json: bool,
      * }>
      */
-    private function getSearchablePropertiesConfig(QueryBuilder $queryBuilder, SearchDto $searchDto, EntityDto $entityDto): array
+    private function getSearchablePropertiesConfig(QueryBuilder $queryBuilder, SearchDto $searchDto, EntityDto $entityDto, FieldCollection $fields): array
     {
         $searchablePropertiesConfig = [];
         $configuredSearchableProperties = $searchDto->getSearchableProperties();
         $searchableProperties = (null === $configuredSearchableProperties || 0 === \count($configuredSearchableProperties)) ? $entityDto->getClassMetadata()->getFieldNames() : $configuredSearchableProperties;
 
         foreach ($searchableProperties as $searchableProperty) {
+            if ($this->isPropertyHiddenFromCurrentUser($searchableProperty, $fields)) {
+                continue;
+            }
+
             try {
                 $resolvedProperty = $this->resolveNestedAssociations($queryBuilder, $entityDto, $searchableProperty);
             } catch (\InvalidArgumentException) {
@@ -547,6 +599,46 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
             return false;
         }
 
-        return true;
+        return !$this->isPropertyHiddenFromCurrentUser($sortProperty, $fields);
+    }
+
+    /**
+     * Search, sort and filter results reveal the values of the properties they use, so
+     * a property is hidden when all the fields that display it are denied to the current
+     * user. A nested property is also hidden when any association or embeddable of its
+     * path is hidden (e.g. 'author' for 'author.email'). The fields defined inside a tab,
+     * column or fieldset denied to the user are hidden too, as in all the backend pages.
+     */
+    private function isPropertyHiddenFromCurrentUser(string $propertyPath, FieldCollection $fields): bool
+    {
+        if (null === $this->authorizationChecker) {
+            return false;
+        }
+
+        $fieldsOfDeniedLayoutContainers = FieldFactory::getFieldsOfDeniedLayoutContainers($fields, $this->authorizationChecker);
+
+        $pathPrefix = '';
+        foreach (explode('.', $propertyPath) as $pathPart) {
+            $pathPrefix = '' === $pathPrefix ? $pathPart : $pathPrefix.'.'.$pathPart;
+
+            $hasDeniedField = false;
+            foreach ($fields as $fieldDto) {
+                if ($pathPrefix !== $fieldDto->getProperty()) {
+                    continue;
+                }
+
+                if (!isset($fieldsOfDeniedLayoutContainers[$fieldDto->getUniqueId()]) && $this->authorizationChecker->isGranted(Permission::EA_VIEW_FIELD, $fieldDto)) {
+                    continue 2;
+                }
+
+                $hasDeniedField = true;
+            }
+
+            if ($hasDeniedField) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

@@ -1,4 +1,3 @@
-{# @var ea \EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext #}
 {% use '@EasyAdmin/symfony-form-themes/bootstrap_5_layout.html.twig' %}
 
 {% block form_start %}
@@ -216,7 +215,7 @@
     {% set is_array_field = 'EasyCorp\\Bundle\\EasyAdminBundle\\Field\\ArrayField' == form_parent(form).vars.ea_vars.field.fieldFqcn|default(false) %}
     {% set is_complex = form_parent(form).vars.ea_vars.field.customOptions.get('entryIsComplex') ?? false %}
     {% set to_string_method = form_parent(form).vars.ea_vars.field.customOptions.get('entryToStringMethod') ?? null %}
-    {% set allows_deleting_items = form_parent(form).vars.allow_delete|default(false) %}
+    {% set allows_deleting_items = form_parent(form).vars.allow_delete|default(false) or ea_is_unsaved_entry|default(false) %}
     {% set render_expanded = not form.vars.valid or form_parent(form).vars.ea_vars.field.customOptions.get('renderExpanded')|default(false) %}
     {% set delete_item_button %}
         <button type="button" class="btn btn-link btn-link-danger field-collection-delete-button"
@@ -255,6 +254,13 @@
         {% endif %}
     </div>
 {% endblock collection_entry_row %}
+
+{# Symfony 7.1 and 7.2 render the entries of a collection nested in an embedded CRUD form
+   with 'form_row' instead of 'collection_entry_row' (they reuse for the entries the block
+   found for the embedded form); defining this block makes all versions pick the right one #}
+{% block ea_crud_row %}
+    {{ block('collection_entry' in block_prefixes ? 'collection_entry_row' : 'form_row') }}
+{% endblock ea_crud_row %}
 
 {% block form_widget_compound %}
     <div class="form-widget-compound">
@@ -343,7 +349,7 @@
 {% block vich_file_widget %}
     <div class="ea-vich-file">
         {% if download_uri|default('') is not empty %}
-            <a class="ea-vich-file-name" href="{{ asset_helper is same as(true) ? asset(download_uri) : download_uri }}" {% if download_uri|split('/')|last|ea_force_download %}download rel="noopener"{% endif %}>
+            <a class="ea-vich-file-name" href="{{ asset_helper is same as(true) ? asset(download_uri) : download_uri }}" {% if download_uri|ea_force_download %}download rel="noopener"{% endif %}>
                 <twig:ea:Icon name="internal:file-lines" />
                 {%- if download_label|default(false) -%}
                     {{ translation_domain is same as(false) ? download_label : download_label|trans({}, translation_domain) }}
@@ -391,7 +397,7 @@
             {% else %}
                 {% set _lightbox_id = 'ea-lightbox-' ~ id %}
 
-                <a href="{{ asset_helper is same as(true) ? asset(download_uri) : download_uri }}" target="_blank" rel="noopener" class="ea-lightbox-thumbnail" data-ea-lightbox-content-selector="#{{ _lightbox_id }}">
+                <a href="{{ asset_helper is same as(true) ? asset(download_uri) : download_uri }}" {% if download_uri|ea_force_download %}download{% else %}target="_blank"{% endif %} rel="noopener" class="ea-lightbox-thumbnail" data-ea-lightbox-content-selector="#{{ _lightbox_id }}">
                     <img src="{{ asset_helper is same as(true) ? asset(image_uri) : image_uri }}">
                 </a>
 
@@ -517,7 +523,7 @@
 
 {% block ea_form_fieldset_open_ealabel %}
     {% if ea_is_collapsible %}
-        <twig:ea:Icon name="internal:chevron-right" class="form-fieldset-collapse-marker" />
+        <twig:ea:Icon name="internal:chevron-right" class="form-fieldset-collapse-marker" aria-hidden="true" />
     {% endif %}
 
     {% if ea_icon %}
@@ -628,7 +634,7 @@
         <div class="col-12">
             <div class="filter-field px-3" data-filter-property="{{ field.vars.name }}">
                 <div class="filter-heading" id="filter-heading-{{ loop.index }}">
-                    <input type="checkbox" class="filter-checkbox" {% if field.vars.name in applied_filters %}checked{% endif %}>
+                    <input type="checkbox" class="form-check-input filter-checkbox" {% if field.vars.name in applied_filters %}checked{% endif %}>
                     <a data-bs-toggle="collapse" href="#filter-content-{{ loop.index }}" aria-expanded="{{ field.vars.name in applied_filters ? 'true' : 'false' }}" aria-controls="filter-content-{{ loop.index }}"
                         {% for name, value in field.vars.label_attr|default([]) %}{{ name }}="{{ value|e('html') }}" {% endfor %}>
                         {% set has_filter_label = field.vars.label is ea_is_not_empty %}
@@ -708,7 +714,7 @@
                 {% set isVectorImage = filetypeIcon == 'vector' and (fileName|lower ends with '.svg' or fileName|lower ends with '.svgz') %}
                 {% set fileUrl = currentFileUrls[i]|default(null) %}
                 {% if fileUrl is null and download_path %}
-                    {% set fileUrl = asset(download_path ~ currentFileNames[i]) %}
+                    {% set fileUrl = asset(download_path ~ currentFileNames[i]|replace({'?': '%3F', '#': '%23'})) %}
                 {% endif %}
 
                 <div class="ea-fileupload-card" data-ea-fileupload-card data-filename="{{ currentFileNames[i] }}">
@@ -728,7 +734,7 @@
                     </div>
 
                     <div class="ea-fileupload-card-actions">
-                        {% if allow_view and fileUrl and (risky_inline_render|default(false) or not (fileName|ea_force_download)) %}
+                        {% if allow_view and fileUrl and (risky_inline_render|default(false) or not (fileUrl|ea_force_download)) %}
                             <a href="{{ fileUrl }}" target="_blank" rel="noopener" class="ea-fileupload-action-btn ea-fileupload-action-view" title="{{ 'action.detail'|trans({}, 'EasyAdminBundle') }}">
                                 <twig:ea:Icon name="internal:detail" />
                             </a>

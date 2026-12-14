@@ -1,6 +1,8 @@
 <?php
 
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Kernel;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Security\AdminAreaVoter;
+use Symfony\Component\Security\Core\Authorization\Voter\AuthenticatedVoter;
 use Symfony\Component\Security\Core\User\InMemoryUser;
 
 $configuration = [
@@ -46,6 +48,16 @@ $configuration = [
     ],
 
     'access_control' => [
+        // no route sets this attribute, so this rule only matches requests whose attributes
+        // were not set by the router
+        ['attributes' => ['public_area' => '^yes$'], 'roles' => [AuthenticatedVoter::PUBLIC_ACCESS]],
+        // with the default 'affirmative' strategy these rules grant access when any of their
+        // attributes is granted; the strategy kernels of this app make them stricter
+        ['path' => '^/admin/access-control/role-and-full-login', 'roles' => ['ROLE_ADMIN', 'IS_AUTHENTICATED_FULLY']],
+        ['path' => '^/admin/access-control/role-and-custom-voter', 'roles' => ['ROLE_USER', AdminAreaVoter::ADMIN_AREA]],
+        // rules that match on route attributes instead of on the path
+        ['attributes' => ['_controller' => 'AccessControlRuleController::controllerAttribute$'], 'roles' => ['ROLE_ADMIN']],
+        ['route' => 'access_control_route_option', 'roles' => ['ROLE_ADMIN']],
         ['path' => '^/admin/secure', 'roles' => ['ROLE_ADMIN']],
         ['path' => '^/admin', 'roles' => ['ROLE_USER']],
     ],

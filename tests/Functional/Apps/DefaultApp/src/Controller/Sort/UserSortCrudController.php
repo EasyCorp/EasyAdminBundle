@@ -35,5 +35,8 @@ class UserSortCrudController extends AbstractCrudController
         // one-to-many association, sorted by count
         yield AssociationField::new('blogPosts')
             ->hideOnForm();
+        // many-to-many association, sorted by count
+        yield AssociationField::new('followedCategories')
+            ->hideOnForm();
     }
 }

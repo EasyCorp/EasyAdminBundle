@@ -7,6 +7,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Test\AbstractCrudTestCase;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\Crud\DefaultCategoryCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\DashboardController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\CategoryFactory;
+use PHPUnit\Framework\Attributes\TestWith;
 use function Zenstruck\Foundry\Persistence\delete;
 
 /**
@@ -200,5 +201,18 @@ class DetailTest extends AbstractCrudTestCase
         // boolean fields are typically displayed as Yes/No in EasyAdmin
         $pageContent = $crawler->filter('.content-body')->text();
         $this->assertStringContainsString('Yes', $pageContent);
+    }
+
+    #[TestWith(['not-an-id'])]
+    #[TestWith(['1.5'])]
+    #[TestWith(['2147483648'])]
+    #[TestWith(['99999999999999999999'])]
+    public function testInvalidIntegerIdShowsNotFoundPage(string $entityId): void
+    {
+        $this->client->request('GET', $this->generateDetailUrl($entityId));
+        $this->assertResponseStatusCodeSame(404);
+
+        $this->client->request('GET', $this->generateEditFormUrl($entityId));
+        $this->assertResponseStatusCodeSame(404);
     }
 }

@@ -36,7 +36,7 @@ class ActionsCustomizationTest extends AbstractCrudTestCase
         static::assertSame('dropdown-item action-action3 bar dropdown-item-variant-default', $crawler->filter('a.dropdown-item:contains("Action3")')->attr('class'));
         static::assertSame('dropdown-item foo bar dropdown-item-variant-default', $crawler->filter('a.dropdown-item:contains("Action4")')->attr('class'));
 
-        static::assertSame('btn btn-primary  action-new', trim($crawler->filter('.global-actions > a')->first()->attr('class')));
+        static::assertSame('btn btn-primary btn-solid  action-new', trim($crawler->filter('.global-actions > a[data-action-name="new"]')->attr('class')));
     }
 
     public function testDynamicLabels(): void
@@ -84,6 +84,40 @@ class ActionsCustomizationTest extends AbstractCrudTestCase
         static::assertNull($action->attr('data-action-confirmation-title'));
         static::assertNull($action->attr('data-action-confirmation-content'));
         static::assertSame('Visitors will not see this item anymore.', $action->attr('data-action-confirmation-message'));
+    }
+
+    public function testConfirmationDefinedWithClosure(): void
+    {
+        $category1 = CategoryFactory::createOne(['name' => 'Category 1']);
+        $category2 = CategoryFactory::createOne(['name' => 'Category 2']);
+        $category3 = CategoryFactory::createOne(['name' => 'Category 3']);
+
+        $crawler = $this->client->request('GET', $this->generateIndexUrl());
+        $actionSelector = 'tr[data-id="%s"] a.dropdown-item[data-action-name="action12"]';
+
+        $action = $crawler->filter(sprintf($actionSelector, $category1->getId()));
+        static::assertSame('true', $action->attr('data-action-confirmation'));
+        static::assertSame('Visitors will not see Category 1 anymore.', $action->attr('data-action-confirmation-message'));
+
+        $action = $crawler->filter(sprintf($actionSelector, $category2->getId()));
+        static::assertSame('true', $action->attr('data-action-confirmation'));
+        static::assertNull($action->attr('data-action-confirmation-message'));
+
+        $action = $crawler->filter(sprintf($actionSelector, $category3->getId()));
+        static::assertCount(1, $action);
+        static::assertNull($action->attr('data-action-confirmation'));
+        static::assertNull($action->attr('data-action-confirmation-message'));
+    }
+
+    public function testConfirmationDefinedWithClosureInGlobalAction(): void
+    {
+        $crawler = $this->client->request('GET', $this->generateIndexUrl());
+        $action = $crawler->filter('.global-actions [data-action-name="action13"]');
+
+        static::assertCount(1, $action);
+        static::assertSame('true', $action->attr('data-action-confirmation'));
+        static::assertSame('The closure received 0 arguments.', $action->attr('data-action-confirmation-message'));
+        static::assertNull($action->attr('data-action-entity-id'));
     }
 
     public function testDefaultDeleteConfirmation(): void

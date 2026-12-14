@@ -13,24 +13,24 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Option\TextAlign;
 use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Field\FieldConfiguratorInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Orm\NestedAssociationResolverInterface;
-use EasyCorp\Bundle\EasyAdminBundle\Dto\CrudDto;
+use EasyCorp\Bundle\EasyAdminBundle\Contracts\Security\CrudPermissionCheckerInterface;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\AssetsDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\FieldDto;
-use EasyCorp\Bundle\EasyAdminBundle\Factory\AdminContextFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Factory\ControllerFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Factory\EntityFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Factory\FieldFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\CrudAutocompleteType;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\CrudFormType;
+use EasyCorp\Bundle\EasyAdminBundle\Registry\CrudFormControllerFinder;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGeneratorInterface;
-use EasyCorp\Bundle\EasyAdminBundle\Security\Permission;
-use Symfony\Component\HttpFoundation\Request;
+use EasyCorp\Bundle\EasyAdminBundle\Router\EntityIdReader;
+use EasyCorp\Bundle\EasyAdminBundle\Security\CrudPermissionChecker;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\PropertyAccess\Exception\UnexpectedTypeException;
 use Symfony\Component\PropertyAccess\PropertyAccessor;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
-use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use function Symfony\Component\Translation\t;
 
 /**
@@ -38,8 +38,23 @@ use function Symfony\Component\Translation\t;
  */
 final class AssociationConfigurator implements FieldConfiguratorInterface
 {
-    /** @var array<string, ?CrudDto> */
-    private array $targetCrudDtoCache = [];
+    /**
+     * @internal the CRUD controller and pages of the embedded CRUD form that defines a field,
+     *           which the autocomplete URL must use instead of the ones of the current request
+     */
+    public const OPTION_EMBEDDED_CRUD_FORM_AUTOCOMPLETE_CONTEXT = 'embeddedCrudFormAutocompleteContext';
+    /**
+     * @internal the page name passed to configureFields() when it's not the originating page (e.g. a
+     *           custom page name of an embedded CRUD form)
+     */
+    public const AUTOCOMPLETE_CONTEXT_PAGE_NAME = 'crudControllerPageName';
+
+    /**
+     * The embedded CRUD forms (controller FQCN and page name) whose fields are being configured.
+     *
+     * @var array<class-string, array<string, true>>
+     */
+    private array $crudFormsBeingConfigured = [];
 
     public function __construct(
         private readonly EntityFactory $entityFactory,
@@ -47,15 +62,11 @@ final class AssociationConfigurator implements FieldConfiguratorInterface
         private readonly RequestStack $requestStack,
         private readonly ControllerFactory $controllerFactory,
         private readonly FieldFactory $fieldFactory,
-        private readonly AuthorizationCheckerInterface $authorizationChecker,
-        private readonly AdminContextFactory $adminContextFactory,
+        private readonly CrudPermissionCheckerInterface $crudPermissionChecker,
         private readonly NestedAssociationResolverInterface $associationResolver,
+        private readonly ?CrudPermissionChecker $entityPermissionChecker = null,
+        private readonly ?CrudFormControllerFinder $crudFormControllerFinder = null,
     ) {
-    }
-
-    public function reset(): void
-    {
-        $this->targetCrudDtoCache = [];
     }
 
     public function supports(FieldDto $field, EntityDto $entityDto): bool
@@ -80,17 +91,76 @@ final class AssociationConfigurator implements FieldConfiguratorInterface
         }
     }
 
+    /**
+     * The page only loads the assets of its own fields, so a field that nests CRUD forms
+     * must also carry the assets of the fields of those forms.
+     *
+     * @internal
+     */
+    public static function addAssetsOfNestedCrudForms(FieldDto $field, EntityDto $entityDto, AdminContext $context, EntityDto ...$nestedEntityDtos): void
+    {
+        // fields are also configured on pages that don't render the form, which must not load its assets
+        $pageName = $context->getCrud()->getCurrentPage();
+        if (!\in_array($pageName, [Crud::PAGE_EDIT, Crud::PAGE_NEW], true)) {
+            return;
+        }
+
+        // CrudFormType removes the field when the entity permission of the nested forms denies its value,
+        // which is only known here for the fields of the outer form (nested fields are configured without an entity)
+        $isEntityGranted = $field->getCustomOption(CrudFormType::FIELD_OPTION_IS_ENTITY_GRANTED);
+        if (null !== $isEntityGranted && null !== $entityDto->getInstance() && !$isEntityGranted($field->getValue())) {
+            return;
+        }
+
+        $nestedAssets = new AssetsDto();
+        foreach ($nestedEntityDtos as $nestedEntityDto) {
+            foreach ($nestedEntityDto->getFields() ?? [] as $nestedField) {
+                // filtered before merging because the forms that edit and create an entity
+                // can limit the same asset to different pages and the last one would win
+                $nestedAssets->mergeWith($nestedField->getAssets()->loadedOn($pageName));
+            }
+        }
+
+        // the own assets of the field are merged twice: before the nested ones to keep their order and
+        // after them to keep their configuration when a nested field adds them too (only the ones that
+        // this page loads; otherwise they would replace nested assets that the page needs)
+        $fieldAssets = $field->getAssets();
+        $ownAssets = $fieldAssets->loadedOn($pageName);
+        $fieldAssets->mergeWith($nestedAssets)->mergeWith($ownAssets);
+    }
+
+    /**
+     * @internal
+     */
+    public static function setEmbeddedCrudFormAutocompleteContext(FieldCollection $fields, string $crudControllerFqcn, string $crudPageName, string $crudControllerPageName): void
+    {
+        $autocompleteContext = [
+            EA::CRUD_CONTROLLER_FQCN => $crudControllerFqcn,
+            'originatingPage' => $crudPageName,
+        ];
+        if ($crudControllerPageName !== $crudPageName) {
+            $autocompleteContext[self::AUTOCOMPLETE_CONTEXT_PAGE_NAME] = $crudControllerPageName;
+        }
+
+        foreach ($fields as $fieldDto) {
+            $fieldDto->setCustomOption(self::OPTION_EMBEDDED_CRUD_FORM_AUTOCOMPLETE_CONTEXT, $autocompleteContext);
+        }
+    }
+
     private function configureField(FieldDto $field, EntityDto $entityDto, AdminContext $context, string $propertyName, string $rootPropertyName): void
     {
         if (!$this->isAssociation($entityDto->getClassMetadata(), $propertyName)) {
             throw new \RuntimeException(sprintf('The "%s" field is not a Doctrine association, so it cannot be used as an association field.', $propertyName));
         }
 
+        $targetEntityFqcn = $entityDto->getClassMetadata()->getAssociationTargetClass($propertyName);
+        $isEmbeddedForm = true === $field->getCustomOption(AssociationField::OPTION_RENDER_AS_EMBEDDED_FORM);
+
         // the target CRUD controller can be NULL; in that case, field value doesn't link to the related entity
         $targetCrudControllerFqcn = $field->getCustomOption(AssociationField::OPTION_EMBEDDED_CRUD_FORM_CONTROLLER)
-            ?? $context->getAdminControllers()->findCrudControllerByEntity($entityDto->getClassMetadata()->getAssociationTargetClass($propertyName));
+            ?? ($isEmbeddedForm ? $this->findCrudFormControllerFqcn($targetEntityFqcn, $context) : $context->getAdminControllers()->findCrudControllerByEntity($targetEntityFqcn));
 
-        if (true === $field->getCustomOption(AssociationField::OPTION_RENDER_AS_EMBEDDED_FORM)) {
+        if ($isEmbeddedForm) {
             if (false === $entityDto->getClassMetadata()->isSingleValuedAssociation($propertyName)) {
                 throw new \RuntimeException(
                     sprintf(
@@ -112,9 +182,11 @@ final class AssociationConfigurator implements FieldConfiguratorInterface
                 );
             }
 
+            $this->applyEntityPermission($field, $context, $targetCrudControllerFqcn);
             $this->configureCrudForm(
                 $field,
                 $entityDto,
+                $context,
                 $propertyName,
                 $entityDto->getClassMetadata()->getAssociationTargetClass($propertyName),
                 $targetCrudControllerFqcn,
@@ -198,11 +270,7 @@ final class AssociationConfigurator implements FieldConfiguratorInterface
                     ->set('page', 1) // The autocomplete should always start on the first page
                     ->setController($targetCrudControllerFqcn)
                     ->setAction('autocomplete')
-                    ->set(AssociationField::PARAM_AUTOCOMPLETE_CONTEXT, [
-                        EA::CRUD_CONTROLLER_FQCN => $context->getRequest()->attributes->get(EA::CRUD_CONTROLLER_FQCN),
-                        'propertyName' => $propertyName,
-                        'originatingPage' => $context->getCrud()->getCurrentPage(),
-                    ])
+                    ->set(AssociationField::PARAM_AUTOCOMPLETE_CONTEXT, $this->getAutocompleteContext($field, $context, $rootPropertyName))
                     ->generateUrl();
             } catch (RouteNotFoundException $e) {
                 // this may throw a "route not found" exception if the associated entity is not
@@ -232,6 +300,33 @@ final class AssociationConfigurator implements FieldConfiguratorInterface
                 return $queryBuilder;
             });
         }
+    }
+
+    /**
+     * The autocomplete action looks for the field in the CRUD controller, page and property
+     * of this context, so they must be the ones used to define the field.
+     *
+     * @return array<string, mixed>
+     */
+    private function getAutocompleteContext(FieldDto $field, AdminContext $context, string $rootPropertyName): array
+    {
+        $embeddedCrudFormContext = $field->getCustomOption(self::OPTION_EMBEDDED_CRUD_FORM_AUTOCOMPLETE_CONTEXT);
+        if (\is_array($embeddedCrudFormContext)) {
+            return ['propertyName' => $rootPropertyName] + $embeddedCrudFormContext;
+        }
+
+        $autocompleteContext = [
+            EA::CRUD_CONTROLLER_FQCN => $context->getRequest()->attributes->get(EA::CRUD_CONTROLLER_FQCN),
+            'propertyName' => $rootPropertyName,
+            'originatingPage' => $context->getCrud()->getCurrentPage(),
+        ];
+
+        // needed when the permission of the page depends on the entity (e.g. a voter for the 'edit' page)
+        if (null !== $entityId = EntityIdReader::fromRequest($context->getRequest())) {
+            $autocompleteContext[EA::ENTITY_ID] = $entityId;
+        }
+
+        return $autocompleteContext;
     }
 
     /**
@@ -330,22 +425,8 @@ final class AssociationConfigurator implements FieldConfiguratorInterface
         // associated entity is null (e.g. admin_post_index and Post <-> User)
         $crudAction = null === $primaryKeyValue ? Action::INDEX : Action::DETAIL;
 
-        $targetCrud = $this->getTargetCrudDto($context, $crudController, $crudAction);
-        if (null !== $targetCrud) {
-            // check entity-level permission (Crud::setEntityPermission() on the target controller)
-            $entityPermission = $targetCrud->getEntityPermission();
-            if (null !== $entityPermission
-                && !$this->authorizationChecker->isGranted($entityPermission, $entityDto->getInstance())) {
-                return null;
-            }
-
-            // check action-level permission (Actions::setPermission() on the target controller)
-            if (!$this->authorizationChecker->isGranted(
-                Permission::EA_EXECUTE_ACTION,
-                ['crud' => $targetCrud, 'action' => $crudAction, 'entity' => $entityDto],
-            )) {
-                return null;
-            }
+        if (!$this->crudPermissionChecker->isGranted($context, $crudController, $crudAction, $entityDto)) {
+            return null;
         }
 
         return $this->adminUrlGenerator
@@ -357,50 +438,6 @@ final class AssociationConfigurator implements FieldConfiguratorInterface
             ->unset(EA::QUERY)
             ->unset(EA::SORT)
             ->generateUrl();
-    }
-
-    /**
-     * Resolves and caches the target CRUD controller's CrudDto so callers can run permission
-     * checks against it without rebuilding the full AdminContext once per row (e.g. AssociationField
-     * links on an index page).
-     */
-    private function getTargetCrudDto(AdminContext $sourceContext, string $crudControllerFqcn, string $crudAction): ?CrudDto
-    {
-        $key = $crudControllerFqcn.'::'.$crudAction;
-        if (\array_key_exists($key, $this->targetCrudDtoCache)) {
-            return $this->targetCrudDtoCache[$key];
-        }
-
-        // a fresh Request is used on purpose: EA-specific attributes from the main request
-        // (entity id, filters, sort, etc.) would otherwise leak into the target controller's context.
-        // the voter only consumes action permissions and disabled actions from the resulting CrudDto.
-        // the locale is copied so the target context's translated entity labels match the source page.
-        $request = new Request();
-        $request->setLocale($sourceContext->getRequest()->getLocale());
-
-        $dashboardController = $this->controllerFactory->getDashboardControllerInstance(
-            $sourceContext->getDashboardControllerFqcn(),
-            $request,
-        );
-
-        $crudController = $this->controllerFactory->getCrudControllerInstance(
-            $crudControllerFqcn,
-            $crudAction,
-            $request,
-        );
-
-        if (null === $crudController || null === $dashboardController) {
-            return $this->targetCrudDtoCache[$key] = null;
-        }
-
-        $targetContext = $this->adminContextFactory->create(
-            $request,
-            $dashboardController,
-            $crudController,
-            $crudAction,
-        );
-
-        return $this->targetCrudDtoCache[$key] = $targetContext->getCrud();
     }
 
     private function countNumElements(mixed $collection): int
@@ -424,7 +461,7 @@ final class AssociationConfigurator implements FieldConfiguratorInterface
      * @param class-string $targetEntityFqcn
      * @param class-string $targetCrudControllerFqcn
      */
-    private function configureCrudForm(FieldDto $field, EntityDto $entityDto, string $propertyName, string $targetEntityFqcn, string $targetCrudControllerFqcn): void
+    private function configureCrudForm(FieldDto $field, EntityDto $entityDto, AdminContext $context, string $propertyName, string $targetEntityFqcn, string $targetCrudControllerFqcn): void
     {
         $field->setFormType(CrudFormType::class);
         $propertyAccessor = new PropertyAccessor();
@@ -447,9 +484,45 @@ final class AssociationConfigurator implements FieldConfiguratorInterface
             $crudPageName = Crud::PAGE_EDIT;
         }
 
-        $field->setFormTypeOption(
-            'entityDto',
-            $this->createEntityDto($targetEntityFqcn, $targetCrudControllerFqcn, $targetCrudControllerAction, $targetCrudControllerPageName, $crudPageName),
+        $nestedEntityDtos = [$this->createEntityDto($targetEntityFqcn, $targetCrudControllerFqcn, $targetCrudControllerAction, $targetCrudControllerPageName, $crudPageName)];
+        $field->setFormTypeOption('entityDto', $nestedEntityDtos[0]);
+
+        // the fields of nested CRUD forms (e.g. collection entries or other embedded forms) are configured
+        // without the entity that they edit, so it's not possible to know here if the associated entity exists;
+        // in that case, the EDIT form is configured too and CrudFormType uses it if the form receives an entity
+        if (null === $entityDto->getInstance()) {
+            $editPageName = $field->getCustomOption(AssociationField::OPTION_EMBEDDED_CRUD_FORM_EDIT_PAGE_NAME) ?? Crud::PAGE_EDIT;
+
+            // when CRUD forms embed each other (e.g. a post embeds its author and the EDIT page of
+            // the author lists their posts) this would never end; the repeated form shows no fields
+            // for existing entities instead of showing the ones that are only meant for new entities
+            $editEntityDto = isset($this->crudFormsBeingConfigured[$targetCrudControllerFqcn][$editPageName])
+                ? $this->createEntityDtoWithoutFields($targetEntityFqcn)
+                : $this->createEntityDto($targetEntityFqcn, $targetCrudControllerFqcn, Action::EDIT, $editPageName, Crud::PAGE_EDIT);
+
+            $field->setFormTypeOption('editEntityDto', $editEntityDto);
+            $nestedEntityDtos[] = $editEntityDto;
+        }
+
+        self::addAssetsOfNestedCrudForms($field, $entityDto, $context, ...$nestedEntityDtos);
+    }
+
+    /**
+     * The embedded form edits the associated entity (or creates it, when there's none) with the
+     * CRUD form of the target controller, so it must respect its entity permission as its own
+     * 'edit' and 'new' pages do.
+     */
+    private function applyEntityPermission(FieldDto $field, AdminContext $context, string $targetCrudControllerFqcn): void
+    {
+        if (null === $this->entityPermissionChecker
+            || null === $entityPermission = $this->entityPermissionChecker->getEntityPermission($context, $targetCrudControllerFqcn)) {
+            return;
+        }
+
+        $entityPermissionChecker = $this->entityPermissionChecker;
+        $field->setCustomOption(
+            CrudFormType::FIELD_OPTION_IS_ENTITY_GRANTED,
+            static fn (mixed $associatedEntity): bool => $entityPermissionChecker->isEntityPermissionGranted($entityPermission, \is_object($associatedEntity) ? $associatedEntity : null),
         );
     }
 
@@ -467,9 +540,27 @@ final class AssociationConfigurator implements FieldConfiguratorInterface
             $this->requestStack->getMainRequest()
         );
 
-        $fields = $crudController->configureFields($crudControllerPageName);
+        $this->crudFormsBeingConfigured[$crudControllerFqcn][$crudControllerPageName] = true;
 
-        $this->fieldFactory->processFields($entityDto, new FieldCollection($fields), $crudPageName);
+        try {
+            $fields = new FieldCollection($crudController->configureFields($crudControllerPageName));
+            self::setEmbeddedCrudFormAutocompleteContext($fields, $crudControllerFqcn, $crudPageName, $crudControllerPageName);
+
+            $this->fieldFactory->processFields($entityDto, $fields, $crudPageName);
+        } finally {
+            unset($this->crudFormsBeingConfigured[$crudControllerFqcn][$crudControllerPageName]);
+        }
+
+        return $entityDto;
+    }
+
+    /**
+     * @param class-string $entityFqcn
+     */
+    private function createEntityDtoWithoutFields(string $entityFqcn): EntityDto
+    {
+        $entityDto = $this->entityFactory->create($entityFqcn);
+        $entityDto->setFields(new FieldCollection([]));
 
         return $entityDto;
     }
@@ -480,5 +571,19 @@ final class AssociationConfigurator implements FieldConfiguratorInterface
         if (null !== $preferredChoices) {
             $field->setFormTypeOptionIfNotSet('preferred_choices', $preferredChoices);
         }
+    }
+
+    /**
+     * @param class-string $entityFqcn
+     *
+     * @return class-string|null
+     */
+    private function findCrudFormControllerFqcn(string $entityFqcn, AdminContext $context): ?string
+    {
+        if (null === $this->crudFormControllerFinder) {
+            return $context->getAdminControllers()->findCrudControllerByEntity($entityFqcn);
+        }
+
+        return $this->crudFormControllerFinder->findByEntity($entityFqcn, $context);
     }
 }

@@ -20,6 +20,8 @@ use EasyCorp\Bundle\EasyAdminBundle\Contracts\Orm\EntityUpdaterInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Orm\NestedAssociationResolverInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Provider\AdminContextProviderInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Registry\AdminControllerRegistryInterface;
+use EasyCorp\Bundle\EasyAdminBundle\Contracts\Router\AdminRouteGeneratorInterface;
+use EasyCorp\Bundle\EasyAdminBundle\Contracts\Security\CrudPermissionCheckerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Translation\EntityTranslationIdGeneratorInterface;
 use EasyCorp\Bundle\EasyAdminBundle\DataCollector\EasyAdminDataCollector;
 use EasyCorp\Bundle\EasyAdminBundle\DependencyInjection\EasyAdminExtension;
@@ -96,11 +98,13 @@ use EasyCorp\Bundle\EasyAdminBundle\Provider\AdminContextProvider;
 use EasyCorp\Bundle\EasyAdminBundle\Provider\ComponentDefaultsProvider;
 use EasyCorp\Bundle\EasyAdminBundle\Provider\FieldProvider;
 use EasyCorp\Bundle\EasyAdminBundle\Registry\AdminControllerRegistry;
+use EasyCorp\Bundle\EasyAdminBundle\Registry\CrudFormControllerFinder;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminRouteGenerator;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminRouteLoader;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGeneratorInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Security\AuthorizationChecker;
+use EasyCorp\Bundle\EasyAdminBundle\Security\CrudPermissionChecker;
 use EasyCorp\Bundle\EasyAdminBundle\Security\SecurityVoter;
 use EasyCorp\Bundle\EasyAdminBundle\Translation\EntityTranslationIdGenerator;
 use EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Alert;
@@ -110,11 +114,19 @@ use EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Flag;
 use EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Icon;
 use EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Pagination;
 use EasyCorp\Bundle\EasyAdminBundle\Twig\EasyAdminTwigExtension;
+use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\DependencyInjection\ServiceLocator;
+use Symfony\Component\HttpKernel\Controller\ControllerResolverInterface;
 use Symfony\Component\HttpKernel\Event\ViewEvent;
 use Symfony\Component\HttpKernel\KernelInterface;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Routing\Matcher\RequestMatcherInterface;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Symfony\Component\Security\Http\AccessMapInterface;
 
 return static function (ContainerConfigurator $container) {
     $services = $container->services()
@@ -200,19 +212,22 @@ return static function (ContainerConfigurator $container) {
 
         ->set(BatchActionDtoResolver::class)
             ->arg(0, service(AdminContextProvider::class))
-            ->arg(1, service(AdminUrlGenerator::class))
             ->tag('controller.argument_value_resolver')
 
         ->set(AdminRouterSubscriber::class)
-            ->arg(0, service(AdminContextFactory::class))
-            ->arg(1, service(ControllerFactory::class))
-            ->arg(2, service('controller_resolver'))
-            ->arg(3, service('router'))
-            ->arg(4, service('router'))
-            ->arg(5, service('cache.easyadmin'))
-            ->arg(6, service(AdminRouteGenerator::class))
-            ->arg(7, new Reference('security.access_map', ContainerInterface::NULL_ON_INVALID_REFERENCE))
-            ->arg(8, new Reference('security.authorization_checker', ContainerInterface::NULL_ON_INVALID_REFERENCE))
+            ->arg(0, service_locator([
+                AdminContextFactory::class => service(AdminContextFactory::class),
+                ControllerFactory::class => service(ControllerFactory::class),
+                ControllerResolverInterface::class => service('controller_resolver'),
+                UrlGeneratorInterface::class => service('router'),
+                RequestMatcherInterface::class => service('router'),
+                CacheItemPoolInterface::class => service('cache.easyadmin'),
+                AdminRouteGeneratorInterface::class => service(AdminRouteGenerator::class),
+                AccessMapInterface::class => service('security.access_map')->ignoreOnInvalid(),
+                AuthorizationCheckerInterface::class => service('security.authorization_checker')->ignoreOnInvalid(),
+                AccessDecisionManagerInterface::class => service('security.access.decision_manager')->ignoreOnInvalid(),
+                TokenStorageInterface::class => service('security.token_storage')->ignoreOnInvalid(),
+            ]))
             ->tag('kernel.event_subscriber')
 
         ->set(ControllerFactory::class)
@@ -243,6 +258,7 @@ return static function (ContainerConfigurator $container) {
             ->arg(2, service(AdminControllerRegistry::class))
             ->arg(3, service(AdminRouteGenerator::class))
             ->arg(4, service('cache.easyadmin'))
+            ->arg(5, service('request_stack'))
 
         ->alias(AdminUrlGeneratorInterface::class, AdminUrlGenerator::class)
 
@@ -258,6 +274,10 @@ return static function (ContainerConfigurator $container) {
             ->tag('cache.pool')
 
         ->set(AdminControllerRegistry::class)
+            ->arg(0, service('cache.easyadmin'))
+            ->arg(1, service(AdminContextProvider::class))
+
+        ->set(CrudFormControllerFinder::class)
             ->arg(0, service('cache.easyadmin'))
 
         ->set(AdminRouteGenerator::class)
@@ -291,6 +311,7 @@ return static function (ContainerConfigurator $container) {
             ->arg(2, service(EntityFactory::class))
             ->arg(3, service(FormFactory::class))
             ->arg(4, service('event_dispatcher'))
+            ->arg(5, service(AuthorizationChecker::class))
 
         ->set(EntityFactory::class)
             ->arg(0, service(AuthorizationChecker::class))
@@ -397,6 +418,13 @@ return static function (ContainerConfigurator $container) {
             ->arg(1, service(AdminContextProvider::class))
             ->tag('security.voter')
 
+        ->set(CrudPermissionChecker::class)
+            ->arg(0, service(ControllerFactory::class))
+            ->arg(1, service(AdminContextFactory::class))
+            ->arg(2, service(AuthorizationChecker::class))
+            ->tag('kernel.reset', ['method' => 'reset'])
+        ->alias(CrudPermissionCheckerInterface::class, CrudPermissionChecker::class)
+
         ->set(CrudFormType::class)
             ->arg(0, service('form.type_guesser.doctrine'))
             ->tag('form.type', ['alias' => 'ea_crud'])
@@ -413,10 +441,10 @@ return static function (ContainerConfigurator $container) {
             ->arg(2, service('request_stack'))
             ->arg(3, service(ControllerFactory::class))
             ->arg(4, new Reference(FieldFactory::class))
-            ->arg(5, new Reference(AuthorizationChecker::class))
-            ->arg(6, service(AdminContextFactory::class))
-            ->arg(7, service(EntityRepository::class))
-            ->tag('kernel.reset', ['method' => 'reset'])
+            ->arg(5, service(CrudPermissionCheckerInterface::class))
+            ->arg(6, service(EntityRepository::class))
+            ->arg(7, service(CrudPermissionChecker::class))
+            ->arg(8, service(CrudFormControllerFinder::class))
 
         ->set(AvatarConfigurator::class)
 
@@ -488,6 +516,8 @@ return static function (ContainerConfigurator $container) {
             ->arg(3, new Reference(FieldFactory::class))
             ->arg(4, service(AdminContextProvider::class))
             ->arg(5, service(EntityRepository::class))
+            ->arg(6, service(CrudPermissionChecker::class))
+            ->arg(7, service(CrudFormControllerFinder::class))
 
         ->set(SlugConfigurator::class)
 
@@ -498,6 +528,7 @@ return static function (ContainerConfigurator $container) {
         ->set(TimezoneConfigurator::class)
 
         ->set(UrlConfigurator::class)
+            ->arg(0, service('form.registry'))
 
         ->set(EntityTranslationIdGenerator::class)
 

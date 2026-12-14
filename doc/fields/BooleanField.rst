@@ -72,6 +72,12 @@ prefer to not allow changing the property value in this way, use this option::
 
     yield BooleanField::new('...')->renderAsSwitch(false);
 
+The switch saves the new value through the ``edit`` action, so it follows the
+same rules as the ``edit`` form. It's rendered as disabled when the user
+can't run the ``edit`` action, when the ``edit`` form is disabled (e.g. with
+``Crud::setFormOptions()``) or when the user can't run any of the "save"
+actions of the ``edit`` page (see :ref:`security-permissions-actions`).
+
 ``renderAsSuccessSwitch``
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -100,5 +106,20 @@ Same as ``renderAsSuccessSwitch()``, but the "on" state uses the same color as
 the ``danger`` (red) buttons::
 
     yield BooleanField::new('...')->renderAsDangerSwitch();
+
+``setBadgeVariant``
+~~~~~~~~~~~~~~~~~~~
+
+When the field is not rendered as a switch, its values are displayed as badges.
+Use this option to change the visual style of those badges.
+
+By default, it uses the badge variant configured with the ``setBadgeVariant()``
+method of the :ref:`CRUD design options <crud-design-options>` (``light`` if
+you don't configure it). The other values are ``solid``, ``outline`` and ``dot``.
+
+This option only changes the badges of this field, not the badges of other
+fields::
+
+    yield BooleanField::new('...')->renderAsSwitch(false)->setBadgeVariant('dot');
 
 .. _`CheckboxType`: https://symfony.com/doc/current/reference/forms/types/checkbox.html

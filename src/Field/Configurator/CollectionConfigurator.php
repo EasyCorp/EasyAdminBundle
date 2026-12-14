@@ -18,6 +18,8 @@ use EasyCorp\Bundle\EasyAdminBundle\Factory\EntityFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Factory\FieldFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Field\CollectionField;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\CrudFormType;
+use EasyCorp\Bundle\EasyAdminBundle\Registry\CrudFormControllerFinder;
+use EasyCorp\Bundle\EasyAdminBundle\Security\CrudPermissionChecker;
 use Symfony\Component\Form\Extension\Core\Type\CountryType;
 use Symfony\Component\Form\Extension\Core\Type\CurrencyType;
 use Symfony\Component\Form\Extension\Core\Type\LanguageType;
@@ -39,6 +41,8 @@ final readonly class CollectionConfigurator implements FieldConfiguratorInterfac
         private FieldFactory $fieldFactory,
         private AdminContextProviderInterface $adminContextProvider,
         private NestedAssociationResolverInterface $associationResolver,
+        private ?CrudPermissionChecker $crudPermissionChecker = null,
+        private ?CrudFormControllerFinder $crudFormControllerFinder = null,
     ) {
     }
 
@@ -172,14 +176,14 @@ final readonly class CollectionConfigurator implements FieldConfiguratorInterfac
             }
 
             $targetCrudControllerFqcn = $fieldDto->getCustomOption(CollectionField::OPTION_ENTRY_CRUD_CONTROLLER_FQCN)
-                ?? $context->getAdminControllers()->findCrudControllerByEntity($entityDto->getClassMetadata()->getAssociationTargetClass($fieldDto->getProperty()));
+                ?? $this->findCrudFormControllerFqcn($entityDto->getClassMetadata()->getAssociationTargetClass($fieldDto->getProperty()), $context);
 
             if (null === $targetCrudControllerFqcn) {
                 throw new \RuntimeException(sprintf('The "%s" collection field of "%s" wants to render its entries using an EasyAdmin CRUD form. However, no CRUD form was found related to this field. You can either create a CRUD controller for the entity "%s" or pass the CRUD controller to use as the first argument of the "useEntryCrudForm()" method.', $rootPropertyName, $context->getCrud()?->getControllerFqcn(), $entityDto->getClassMetadata()->getAssociationTargetClass($fieldDto->getProperty())));
             }
         } elseif (null === $fieldDto->getFormTypeOption('entry_type')
             && $entityDto->getClassMetadata()->hasAssociation($fieldDto->getProperty())) {
-            $targetCrudControllerFqcn = $context->getAdminControllers()->findCrudControllerByEntity($entityDto->getClassMetadata()->getAssociationTargetClass($fieldDto->getProperty()));
+            $targetCrudControllerFqcn = $this->findCrudFormControllerFqcn($entityDto->getClassMetadata()->getAssociationTargetClass($fieldDto->getProperty()), $context);
 
             if (null === $targetCrudControllerFqcn) {
                 return;
@@ -189,6 +193,8 @@ final readonly class CollectionConfigurator implements FieldConfiguratorInterfac
         }
 
         $targetEntityFqcn = $entityDto->getClassMetadata()->getAssociationTargetClass($fieldDto->getProperty());
+
+        $this->applyEntityPermission($fieldDto, $context, $targetCrudControllerFqcn);
 
         $editEntityDto = $this->createEntityDto(
             $targetEntityFqcn,
@@ -236,6 +242,8 @@ final readonly class CollectionConfigurator implements FieldConfiguratorInterfac
                 ?? ($form->isEmpty() && !$form->isRequired() ? null : new $targetEntityFqcn())
         );
 
+        AssociationConfigurator::addAssetsOfNestedCrudForms($fieldDto, $entityDto, $context, $editEntityDto, $newEntityDto);
+
         // Respect an explicit prototype_data option, and don't initialize prototypes
         // when additions are disabled. A lazy prototype is generated via the existing
         // CRUD URL only when the user explicitly clicks "Add new item".
@@ -254,6 +262,33 @@ final readonly class CollectionConfigurator implements FieldConfiguratorInterfac
             }
         } else {
             $fieldDto->setCustomOption('lazyPrototype', true);
+        }
+    }
+
+    /**
+     * The entries are edited and created with the CRUD forms of the target controller, so they
+     * must respect its entity permission as its own 'edit' and 'new' pages do.
+     */
+    private function applyEntityPermission(FieldDto $fieldDto, AdminContext $context, string $targetCrudControllerFqcn): void
+    {
+        if (null === $this->crudPermissionChecker
+            || null === $entityPermission = $this->crudPermissionChecker->getEntityPermission($context, $targetCrudControllerFqcn)) {
+            return;
+        }
+
+        $crudPermissionChecker = $this->crudPermissionChecker;
+        $fieldDto->setCustomOption(CrudFormType::FIELD_OPTION_IS_ENTITY_GRANTED, static function (mixed $entries) use ($crudPermissionChecker, $entityPermission): bool {
+            foreach (is_iterable($entries) ? $entries : [] as $entry) {
+                if (\is_object($entry) && !$crudPermissionChecker->isEntityPermissionGranted($entityPermission, $entry)) {
+                    return false;
+                }
+            }
+
+            return true;
+        });
+
+        if (!$crudPermissionChecker->isEntityPermissionGranted($entityPermission, null)) {
+            $fieldDto->setFormTypeOption('allow_add', false);
         }
     }
 
@@ -282,8 +317,9 @@ final readonly class CollectionConfigurator implements FieldConfiguratorInterfac
         }
 
         try {
-            $fields = $crudController->configureFields($crudControllerPageName);
-            $this->fieldFactory->processFields($entityDto, new FieldCollection($fields), $crudPageName);
+            $fields = new FieldCollection($crudController->configureFields($crudControllerPageName));
+            AssociationConfigurator::setEmbeddedCrudFormAutocompleteContext($fields, $targetCrudControllerFqcn, $crudPageName, $crudControllerPageName);
+            $this->fieldFactory->processFields($entityDto, $fields, $crudPageName);
         } finally {
             // restore the original context
             if ($originalContext instanceof AdminContext && null !== $request) {
@@ -292,5 +328,19 @@ final readonly class CollectionConfigurator implements FieldConfiguratorInterfac
         }
 
         return $entityDto;
+    }
+
+    /**
+     * @param class-string $entityFqcn
+     *
+     * @return class-string|null
+     */
+    private function findCrudFormControllerFqcn(string $entityFqcn, AdminContext $context): ?string
+    {
+        if (null === $this->crudFormControllerFinder) {
+            return $context->getAdminControllers()->findCrudControllerByEntity($entityFqcn);
+        }
+
+        return $this->crudFormControllerFinder->findByEntity($entityFqcn, $context);
     }
 }

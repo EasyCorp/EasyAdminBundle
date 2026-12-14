@@ -218,6 +218,16 @@ use, pass the fully-qualified class name of the controller as the first argument
         CategoryCrudController::class, 'create_category_inside_an_article', 'edit_category_inside_an_article'
     );
 
+If you don't pass a CRUD controller as the first argument, the embedded form
+uses the controller set with the ``setCrudController()`` option, if any.
+
+.. note::
+
+    The embedded form applies the ``setEntityPermission()`` option of its
+    CRUD controller. If the user doesn't have permission to access the
+    associated entity, the field is not included in the form. Read more
+    about :ref:`restricting the items displayed to users <security-fields>`.
+
 ``renderAsNativeWidget``
 ~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -230,12 +240,29 @@ element, use this option::
 ``renderAsHtml``
 ~~~~~~~~~~~~~~~~
 
-By default, the HTML contents of the items displayed in the select lists are
-escaped to avoid security issues like `XSS`_. If you need to render custom HTML
-contents and you are certain that they are safe to display "as is", set this
-option to not escape those contents::
+By default, the HTML contents of the items displayed in the select lists (and
+in the checkboxes and radio buttons displayed when using the ``expanded``
+form option) are escaped to avoid security issues like `XSS`_. If you need
+to render custom HTML contents and you are certain that they are safe to
+display "as is", set this option to not escape those contents::
 
     yield AssociationField::new('...')->renderAsHtml();
+
+``setBadgeVariant``
+~~~~~~~~~~~~~~~~~~~
+
+In read-only pages (``index`` and ``detail``), to-many associations display
+the number of related items as a badge. Use this option to change the visual
+style of that badge.
+
+By default, it uses the badge variant configured with the ``setBadgeVariant()``
+method of the :ref:`CRUD design options <crud-design-options>` (``light`` if
+you don't configure it). The other values are ``solid``, ``outline`` and ``dot``.
+
+This option only changes the badges of this field, not the badges of other
+fields::
+
+    yield AssociationField::new('...')->setBadgeVariant('dot');
 
 ``setCrudController``
 ~~~~~~~~~~~~~~~~~~~~~
@@ -248,6 +275,9 @@ However, if you define more than one CRUD controller for that entity, you'll nee
 to use this option to specify which one to use for the links::
 
     yield AssociationField::new('...')->setCrudController(SomeCrudController::class);
+
+The ``renderAsEmbeddedForm()`` option also uses this CRUD controller, unless you
+pass another one as its first argument.
 
 ``setPreferredChoices``
 ~~~~~~~~~~~~~~~~~~~~~~~
@@ -288,6 +318,14 @@ object as its first argument and returns the modified ``QueryBuilder``::
     yield AssociationField::new('...')->setQueryBuilder(
         fn (QueryBuilder $queryBuilder): QueryBuilder => $queryBuilder->andWhere('...')
     );
+
+.. note::
+
+    The ``setEntityPermission()`` option of the CRUD controller of the related
+    entity doesn't remove any items from the list of this field (or from the
+    results of its autocomplete). If some users must not select certain items,
+    remove them with this option. Read more about
+    :ref:`restricting the items displayed to users <security-fields>`.
 
 If you already define custom queries in repository methods, you can reuse them
 inside the callable::

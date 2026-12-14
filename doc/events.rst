@@ -173,6 +173,33 @@ Here's how you can listen for these events in JavaScript:
 For more details and examples of the ``ea.collection.*`` events, see the
 :ref:`Collection Field JavaScript Events <collection-field-javascript-events>` section.
 
+Adding Rows to the Index Page
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Your own JavaScript code can add rows to the table of the ``index`` page after
+the page loads (e.g. to create a "load more" button that fetches the next page
+of results). Every time you add rows, dispatch the ``'ea.index.rows-added'``
+event on ``document`` so EasyAdmin can update the page:
+
+.. code-block:: javascript
+
+    const tableBody = document.querySelector('table.datagrid tbody');
+    tableBody.append(...newRows);
+
+    document.dispatchEvent(new Event('ea.index.rows-added'));
+
+Batch actions, clickable rows, confirmation modals and boolean switches work
+in the new rows as soon as you add them. The event is needed for the rest:
+
+* it unchecks the "select all" checkbox when the new rows aren't selected;
+* it highlights the search terms in the new rows;
+* it enables the tooltips and popovers of the new rows.
+
+Unlike the events of the table above, EasyAdmin doesn't trigger this event;
+it only listens to it. The event doesn't need any detail and you can dispatch
+it as many times as needed, because the rows that were already processed are
+skipped.
+
 TypeScript Support
 ~~~~~~~~~~~~~~~~~~
 

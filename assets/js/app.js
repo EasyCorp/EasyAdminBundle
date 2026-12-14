@@ -1,4 +1,3 @@
-// any CSS you require will output into a single css file (app.css in this case)
 require('../css/app.css');
 
 import bootstrap from 'bootstrap/dist/js/bootstrap.bundle';
@@ -10,17 +9,10 @@ import { initTabs } from './tabs';
 // Provide Bootstrap variable globally to allow custom backend pages to use it
 window.bootstrap = bootstrap;
 
-// maps an action variant to its button CSS class; shared by the action and
-// batch action confirmation modals so their confirm button mirrors the
-// variant/color of the action that opened the modal
-const variantToClass = {
-    default: 'btn-secondary',
-    primary: 'btn-primary',
-    success: 'btn-success',
-    warning: 'btn-warning',
-    danger: 'btn-danger',
-};
-const allVariantClasses = Object.values(variantToClass);
+const buttonColorClasses = ['btn-secondary', 'btn-primary', 'btn-success', 'btn-warning', 'btn-danger', 'btn-info'];
+const confirmationButtonColorClass = (actionColor) =>
+    'danger' === (actionColor || 'danger') ? 'btn-danger' : 'btn-primary';
+const indexRowsAddedEventName = 'ea.index.rows-added';
 
 document.addEventListener('DOMContentLoaded', () => {
     window.EasyAdminApp = new App();
@@ -29,6 +21,8 @@ document.addEventListener('DOMContentLoaded', () => {
 class App {
     #sidebarWidthLocalStorageKey;
     #contentWidthLocalStorageKey;
+    #searchQueryTerms = [];
+    #highlightedElements = new WeakSet();
 
     constructor() {
         this.#sidebarWidthLocalStorageKey = 'ea/sidebar/width';
@@ -48,9 +42,16 @@ class App {
         this.#createDefaultRowAction();
         this.#createPopovers();
         this.#createTooltips();
+        this.#createContentHelp();
         this.#createActionHandlers();
 
         document.addEventListener('ea.collection.item-added', () => this.#createAutoCompleteFields());
+        document.addEventListener(indexRowsAddedEventName, () => {
+            this.#highlightSearchResults();
+            this.#markClickableRows();
+            this.#createPopovers();
+            this.#createTooltips();
+        });
     }
 
     // When using tabs in forms, the selected tab is persisted (in the URL hash) so you
@@ -62,7 +63,6 @@ class App {
             return;
         }
 
-        // remove the hash only in the index page
         if (!document.querySelector('body').classList.contains('ea-index')) {
             return;
         }
@@ -74,12 +74,6 @@ class App {
     }
 
     #createSidebarSubmenus() {
-        // the expand/collapse animation is fully CSS-based (see sidebar.css); this only
-        // toggles the 'is-expanded' class, keeping a single submenu open at a time
-        // '.is-kept-open' submenus are always expanded: they don't toggle and the
-        // accordion never closes them
-        // the listener is delegated so it also works for sidebar items rendered outside
-        // the main menu (e.g. in custom pages) or added to the page after it loads
         const submenuItemSelector = '.ea-sidebar-item.has-submenu:not(.is-kept-open)';
         const submenuToggleSelector = ':scope > .ea-sidebar-item-link';
 
@@ -112,29 +106,57 @@ class App {
     }
 
     #createLayoutResizeControls() {
-        const sidebarResizerHandler = document.querySelector('#sidebar-resizer-handler');
-        if (null !== sidebarResizerHandler) {
-            sidebarResizerHandler.addEventListener('click', () => {
-                const oldValue = localStorage.getItem(this.#sidebarWidthLocalStorageKey) || 'normal';
-                const newValue = 'normal' === oldValue ? 'compact' : 'normal';
+        this.#createLayoutToggle(
+            '.ea-layout-toggle-sidebar',
+            this.#sidebarWidthLocalStorageKey,
+            'sidebar',
+            'compact',
+            false
+        );
+        this.#createLayoutToggle(
+            '.ea-layout-toggle-content',
+            this.#contentWidthLocalStorageKey,
+            'content',
+            'full',
+            true
+        );
+    }
 
-                document.querySelector('body').classList.remove(`ea-sidebar-width-${oldValue}`);
-                document.querySelector('body').classList.add(`ea-sidebar-width-${newValue}`);
-                localStorage.setItem(this.#sidebarWidthLocalStorageKey, newValue);
-            });
+    #createLayoutToggle(selector, localStorageKey, layoutPart, alternativeWidth, isAlternativeWidthExpanded) {
+        const toggle = document.querySelector(selector);
+        if (null === toggle) {
+            return;
         }
 
-        const contentResizerHandler = document.querySelector('#content-resizer-handler');
-        if (null !== contentResizerHandler) {
-            contentResizerHandler.addEventListener('click', () => {
-                const oldValue = localStorage.getItem(this.#contentWidthLocalStorageKey) || 'normal';
-                const newValue = 'normal' === oldValue ? 'full' : 'normal';
+        const isExpanded = () =>
+            document.body.classList.contains(`ea-${layoutPart}-width-${alternativeWidth}`) ===
+            isAlternativeWidthExpanded;
 
-                document.querySelector('body').classList.remove(`ea-content-width-${oldValue}`);
-                document.querySelector('body').classList.add(`ea-content-width-${newValue}`);
-                localStorage.setItem(this.#contentWidthLocalStorageKey, newValue);
-            });
-        }
+        const updateToggle = () => {
+            const label = isExpanded() ? toggle.dataset.eaCollapseLabel : toggle.dataset.eaExpandLabel;
+            toggle.setAttribute('aria-expanded', String(isExpanded()));
+            toggle.setAttribute('aria-label', label);
+            toggle.querySelector('.ea-layout-toggle-label').textContent = label;
+        };
+
+        // the initial width can come from the browser local storage (see page-layout.js)
+        // instead of the backend config used to render the toggle
+        updateToggle();
+
+        toggle.addEventListener('click', () => {
+            const oldValue = document.body.classList.contains(`ea-${layoutPart}-width-${alternativeWidth}`)
+                ? alternativeWidth
+                : 'normal';
+            const newValue = 'normal' === oldValue ? alternativeWidth : 'normal';
+
+            document.body.classList.add(`ea-${layoutPart}-transitions`);
+            document.body.classList.remove(`ea-${layoutPart}-width-${oldValue}`);
+            document.body.classList.add(`ea-${layoutPart}-width-${newValue}`);
+            if ('true' !== document.body.getAttribute(`data-ea-${layoutPart}-width-configured`)) {
+                localStorage.setItem(localStorageKey, newValue);
+            }
+            updateToggle();
+        });
     }
 
     #createNavigationToggler() {
@@ -167,9 +189,13 @@ class App {
             toggler.setAttribute('aria-expanded', 'true');
 
             modalBackdrop = document.createElement('div');
-            modalBackdrop.classList.add('modal-backdrop', 'fade', 'show');
+            modalBackdrop.classList.add('modal-backdrop', 'fade', 'ea-sidebar-backdrop');
             modalBackdrop.onclick = closeSidebar;
             document.body.appendChild(modalBackdrop);
+            // reading the layout makes the browser apply the transparent style first;
+            // otherwise 'show' would be applied at once and the backdrop wouldn't fade in
+            modalBackdrop.getBoundingClientRect();
+            modalBackdrop.classList.add('show');
 
             window.addEventListener('keydown', onKeyDown, true);
         };
@@ -179,7 +205,13 @@ class App {
             toggler.setAttribute('aria-expanded', 'false');
 
             if (modalBackdrop) {
-                modalBackdrop.remove();
+                const closingBackdrop = modalBackdrop;
+                closingBackdrop.classList.remove('show');
+                // getAnimations() is empty when there's no transition (e.g. reduced motion),
+                // so the backdrop is removed right away instead of waiting for 'transitionend'
+                Promise.allSettled(closingBackdrop.getAnimations().map((animation) => animation.finished)).then(() =>
+                    closingBackdrop.remove()
+                );
                 modalBackdrop = null;
             }
 
@@ -202,8 +234,7 @@ class App {
             return;
         }
 
-        // splits a string into tokens, taking into account quoted strings
-        // Example: 'foo "bar baz" qux' => ['foo', 'bar baz', 'qux']
+        // 'foo "bar baz" qux' => ['foo', 'bar baz', 'qux']
         const tokenizeString = (string) => {
             const regex = /"([^"\\]*(\\.[^"\\]*)*)"|\S+/g;
             const tokens = [];
@@ -217,11 +248,65 @@ class App {
             return tokens;
         };
 
-        const searchQueryTerms = tokenizeString(searchElement.value);
+        this.#searchQueryTerms = tokenizeString(searchElement.value);
+        this.#highlightSearchResults();
+    }
 
-        const elementsToHighlight = document.querySelectorAll('.datagrid [data-id] .searchable');
+    #highlightSearchResults() {
+        if (0 === this.#searchQueryTerms.length) {
+            return;
+        }
+
+        // highlighting the same element again would nest the <mark> elements
+        const elementsToHighlight = Array.from(document.querySelectorAll('.datagrid [data-id] .searchable')).filter(
+            (element) => !this.#highlightedElements.has(element)
+        );
+        if (0 === elementsToHighlight.length) {
+            return;
+        }
+
+        elementsToHighlight.forEach((element) => this.#highlightedElements.add(element));
         const highlighter = new Mark(elementsToHighlight);
-        highlighter.mark(searchQueryTerms, { separateWordSearch: false });
+        highlighter.mark(this.#searchQueryTerms, {
+            separateWordSearch: false,
+            done: () => this.#keepHighlightedTextTogether(elementsToHighlight),
+        });
+    }
+
+    // in flex and grid containers (e.g. badges) each piece of a highlighted text would become a
+    // separate item, adding the gap of the container between them and removing the spaces around them
+    #keepHighlightedTextTogether(highlightedElements) {
+        const containers = new Set();
+        for (const element of highlightedElements) {
+            for (const mark of element.querySelectorAll('mark')) {
+                containers.add(mark.parentElement);
+            }
+        }
+
+        const isTextPiece = (node) => Node.TEXT_NODE === node.nodeType || 'MARK' === node.nodeName;
+        for (const container of containers) {
+            const { display } = getComputedStyle(container);
+            if (!display.includes('flex') && !display.includes('grid')) {
+                continue;
+            }
+
+            for (const mark of container.querySelectorAll(':scope > mark')) {
+                if (mark.parentElement !== container) {
+                    continue;
+                }
+
+                let first = mark;
+                while (first.previousSibling && isTextPiece(first.previousSibling)) {
+                    first = first.previousSibling;
+                }
+
+                const wrapper = document.createElement('span');
+                container.insertBefore(wrapper, first);
+                while (wrapper.nextSibling && isTextPiece(wrapper.nextSibling)) {
+                    wrapper.append(wrapper.nextSibling);
+                }
+            }
+        }
     }
 
     #createSearchInputAutoSizing() {
@@ -306,86 +391,148 @@ class App {
 
     #createBatchActions() {
         let lastUpdatedRowCheckbox = null;
-        const selectAllCheckbox = document.querySelector('.form-batch-checkbox-all');
-        if (null === selectAllCheckbox) {
-            return;
-        }
+        // the "select all" checkbox isn't rendered when the page loads without results, but rows
+        // can still be added later, so it's optional and looked up when each event happens
+        const selectAllCheckboxSelector = 'input[type="checkbox"].form-batch-checkbox-all';
+        const getSelectAllCheckbox = () => document.querySelector(selectAllCheckboxSelector);
 
-        const rowCheckboxes = document.querySelectorAll('input[type="checkbox"].form-batch-checkbox');
-        selectAllCheckbox.addEventListener('change', () => {
-            rowCheckboxes.forEach((rowCheckbox) => {
-                rowCheckbox.checked = selectAllCheckbox.checked;
-                rowCheckbox.dispatchEvent(new Event('change'));
-            });
+        // templates that override the 'batch_actions' block may still hide it with 'd-none';
+        // remove it on page load because elements with 'display: none' can't be animated
+        document.querySelectorAll('.page-actions-stack .batch-actions.d-none').forEach((batchActions) => {
+            batchActions.classList.remove('d-none');
+            batchActions.inert = true;
         });
+
+        // rows can be added to the page after it loads (e.g. "load more" buttons), so the
+        // checkboxes are looked up when each event happens and their events are delegated
+        const rowCheckboxSelector = 'input[type="checkbox"].form-batch-checkbox';
+        const getRowCheckboxes = () => Array.from(document.querySelectorAll(rowCheckboxSelector));
+        const setRowCheckboxState = (rowCheckbox, isChecked) => {
+            rowCheckbox.checked = isChecked;
+            rowCheckbox.dispatchEvent(new Event('change'));
+        };
+
+        const setAllRowCheckboxesState = (isChecked) => {
+            getRowCheckboxes().forEach((rowCheckbox) => setRowCheckboxState(rowCheckbox, isChecked));
+        };
 
         const deselectAllButton = document.querySelector('.deselect-batch-button');
         if (null !== deselectAllButton) {
             deselectAllButton.addEventListener('click', () => {
+                const selectAllCheckbox = getSelectAllCheckbox();
+                if (null === selectAllCheckbox) {
+                    setAllRowCheckboxesState(false);
+
+                    return;
+                }
+
                 selectAllCheckbox.checked = false;
                 selectAllCheckbox.dispatchEvent(new Event('change'));
             });
         }
 
-        rowCheckboxes.forEach((rowCheckbox, rowCheckboxIndex) => {
-            rowCheckbox.dataset.rowIndex = rowCheckboxIndex;
+        document.addEventListener('click', (event) => {
+            const rowCheckbox = event.target.closest(rowCheckboxSelector);
+            if (null === rowCheckbox) {
+                return;
+            }
 
-            rowCheckbox.addEventListener('click', (e) => {
-                if (lastUpdatedRowCheckbox && e.shiftKey) {
-                    const lastIndex = Number.parseInt(lastUpdatedRowCheckbox.dataset.rowIndex);
-                    const currentIndex = Number.parseInt(e.target.dataset.rowIndex);
-                    const valueToApply = e.target.checked;
-                    const lowest = Math.min(lastIndex, currentIndex);
-                    const highest = Math.max(lastIndex, currentIndex);
+            // the last updated checkbox may belong to a row that is no longer in the page
+            if (event.shiftKey && lastUpdatedRowCheckbox?.isConnected) {
+                const rowCheckboxes = getRowCheckboxes();
+                const lastIndex = rowCheckboxes.indexOf(lastUpdatedRowCheckbox);
+                const currentIndex = rowCheckboxes.indexOf(rowCheckbox);
+                const lowest = Math.min(lastIndex, currentIndex);
+                const highest = Math.max(lastIndex, currentIndex);
 
-                    rowCheckboxes.forEach((rowCheckbox2, rowCheckboxIndex2) => {
-                        if (lowest <= rowCheckboxIndex2 && rowCheckboxIndex2 <= highest) {
-                            rowCheckbox2.checked = valueToApply;
-                            rowCheckbox2.dispatchEvent(new Event('change'));
-                        }
-                    });
-                }
-                lastUpdatedRowCheckbox = e.target;
-            });
+                rowCheckboxes
+                    .slice(lowest, highest + 1)
+                    .forEach((rowCheckboxInRange) => setRowCheckboxState(rowCheckboxInRange, rowCheckbox.checked));
+            }
+            lastUpdatedRowCheckbox = rowCheckbox;
+        });
 
-            rowCheckbox.addEventListener('change', () => {
-                const selectedRowCheckboxes = document.querySelectorAll(
-                    'input[type="checkbox"].form-batch-checkbox:checked'
-                );
-                const row = rowCheckbox.closest('[data-id]');
-                const content = rowCheckbox.closest('.content');
+        // rows added while "select all" is checked are not selected
+        document.addEventListener(indexRowsAddedEventName, () => {
+            const selectAllCheckbox = getSelectAllCheckbox();
+            if (null !== selectAllCheckbox && getRowCheckboxes().some((rowCheckbox) => !rowCheckbox.checked)) {
+                selectAllCheckbox.checked = false;
+            }
+        });
 
-                if (rowCheckbox.checked) {
-                    row.classList.add('selected-row');
-                } else {
-                    row.classList.remove('selected-row');
+        const onBatchCheckboxChange = (event) => {
+            const selectAllCheckbox = getSelectAllCheckbox();
+            if (event.target === selectAllCheckbox) {
+                setAllRowCheckboxesState(selectAllCheckbox.checked);
+
+                return;
+            }
+
+            const rowCheckbox = event.target.closest(rowCheckboxSelector);
+            if (null === rowCheckbox) {
+                return;
+            }
+
+            const selectedRowCheckboxes = document.querySelectorAll(`${rowCheckboxSelector}:checked`);
+            const row = rowCheckbox.closest('[data-id]');
+            const content = rowCheckbox.closest('.content');
+
+            if (rowCheckbox.checked) {
+                row.classList.add('selected-row');
+            } else {
+                row.classList.remove('selected-row');
+                if (null !== selectAllCheckbox) {
                     selectAllCheckbox.checked = false;
                 }
+            }
 
-                const rowsAreSelected = 0 !== selectedRowCheckboxes.length;
-                const contentTitle = document.querySelector('.content-header-title > .title');
-                const filters = content.querySelector('.datagrid-filters');
-                const globalActions = content.querySelector('.global-actions');
-                const batchActions = content.querySelector('.batch-actions');
+            const rowsAreSelected = 0 !== selectedRowCheckboxes.length;
+            const pageActionsStack = content.querySelector('.page-actions-stack');
+            const filters = content.querySelector('.datagrid-filters');
+            const globalActions = content.querySelector('.global-actions');
+            const batchActions = content.querySelector('.batch-actions');
 
-                if (null !== contentTitle) {
-                    toggleVisibilityClasses(contentTitle, rowsAreSelected);
-                }
-                if (null !== filters) {
-                    toggleVisibilityClasses(filters, rowsAreSelected);
-                }
-                if (null !== globalActions) {
-                    toggleVisibilityClasses(globalActions, rowsAreSelected);
+            if (null !== pageActionsStack) {
+                pageActionsStack.classList.toggle('rows-are-selected', rowsAreSelected);
+                const defaultActions = pageActionsStack.querySelector('.page-actions-default');
+                if (null !== defaultActions) {
+                    defaultActions.inert = rowsAreSelected;
                 }
                 if (null !== batchActions) {
-                    toggleVisibilityClasses(batchActions, !rowsAreSelected);
+                    batchActions.inert = !rowsAreSelected;
                 }
-            });
-        });
+
+                return;
+            }
+
+            // templates that override the 'page_actions' block don't define the stack of actions
+            if (null !== filters) {
+                toggleVisibilityClasses(filters, rowsAreSelected);
+            }
+            if (null !== globalActions) {
+                toggleVisibilityClasses(globalActions, rowsAreSelected);
+            }
+            if (null !== batchActions) {
+                toggleVisibilityClasses(batchActions, !rowsAreSelected);
+            }
+        };
+
+        // capture phase, because the 'change' events dispatched from scripts don't bubble by default
+        document.addEventListener('change', onBatchCheckboxChange, true);
 
         const modalTitle = document.querySelector('#batch-action-confirmation-title');
         const modalMessage = document.querySelector('#batch-action-confirmation-message');
+        const modalButton = document.querySelector('#modal-batch-action-button');
         const titleContentWithPlaceholders = modalTitle?.textContent;
+
+        // all batch actions share the modal; a listener added on each opening would also run
+        // the actions whose modal was cancelled before
+        let pendingBatchAction = null;
+        modalButton?.addEventListener('click', () => {
+            const batchAction = pendingBatchAction;
+            pendingBatchAction = null;
+            batchAction?.();
+        });
 
         document.querySelectorAll('[data-action-batch]').forEach((dataActionBatch) => {
             dataActionBatch.addEventListener('click', (event) => {
@@ -423,11 +570,9 @@ class App {
                     batchForm.submit();
                 };
 
-                // check if this batch action should skip confirmation
                 if (actionElement.hasAttribute('data-action-batch-no-confirm')) {
                     submitBatchAction();
                 } else {
-                    // show confirmation modal
                     const actionName = actionElement.textContent.trim() || actionElement.getAttribute('title');
 
                     const replacePlaceholders = (template) =>
@@ -444,14 +589,12 @@ class App {
                         modalMessage.classList.toggle('d-none', null === customMessage);
                     }
 
-                    // apply to the modal button the same variant as the action that opened the modal
-                    const modalButton = document.querySelector('#modal-batch-action-button');
-                    const variant = actionElement.getAttribute('data-action-variant') || 'danger';
-                    const variantClass = variantToClass[variant] || 'btn-danger';
-                    modalButton.classList.remove(...allVariantClasses);
-                    modalButton.classList.add(variantClass);
+                    modalButton.classList.remove(...buttonColorClasses);
+                    modalButton.classList.add(
+                        confirmationButtonColorClass(actionElement.getAttribute('data-action-variant'))
+                    );
 
-                    modalButton.addEventListener('click', submitBatchAction, { once: true });
+                    pendingBatchAction = submitBatchAction;
                 }
             });
         });
@@ -470,95 +613,118 @@ class App {
         const modalContent = document.querySelector('#action-confirmation-content');
         const modalButton = document.querySelector('#modal-action-confirmation-button');
         const defaultTitleTemplate = modalTitle?.textContent;
-        const defaultButtonLabel = modalButton?.textContent;
+        const modalButtonLabel = modalButton?.querySelector('.btn-label') ?? modalButton;
+        const defaultButtonLabel = modalButtonLabel?.textContent;
 
-        document.querySelectorAll('[data-action-confirmation="true"]').forEach((actionElement) => {
-            actionElement.addEventListener('click', (event) => {
-                event.preventDefault();
-
-                const actionName = actionElement.textContent.trim() || actionElement.getAttribute('title');
-                const entityName = actionElement.getAttribute('data-action-entity-name') || '';
-                const entityId = actionElement.getAttribute('data-action-entity-id') || '';
-                const replacePlaceholders = (template) =>
-                    template
-                        .replace('%action_name%', actionName)
-                        .replace('%entity_name%', entityName)
-                        .replace('%entity_id%', entityId);
-                const showText = (element, template) => {
-                    element.textContent = template ? replacePlaceholders(template) : '';
-                    element.classList.toggle('d-none', !template);
-                };
-
-                // a custom confirmation message replaces the title and is shown as regular text
-                const customMessage = actionElement.getAttribute('data-action-confirmation-message');
-                const title = actionElement.getAttribute('data-action-confirmation-title') ?? defaultTitleTemplate;
-                showText(modalTitle, customMessage ? null : title);
-                if (modalMessage) {
-                    showText(modalMessage, customMessage);
-                }
-                if (modalContent) {
-                    showText(modalContent, actionElement.getAttribute('data-action-confirmation-content'));
-                }
-
-                // use custom button label if provided, otherwise use default
-                const customButtonLabel = actionElement.getAttribute('data-action-confirmation-button');
-                modalButton.textContent = customButtonLabel ?? defaultButtonLabel;
-
-                // apply to the modal button the same variant as the action that opened the modal
-                const variant = actionElement.getAttribute('data-action-variant') || 'danger';
-                const variantClass = variantToClass[variant] || 'btn-danger';
-                modalButton.classList.remove(...allVariantClasses);
-                modalButton.classList.add(variantClass);
-
-                modalButton.addEventListener(
-                    'click',
-                    () => {
-                        // Case 1: POST action with formaction (like DELETE with CSRF token)
-                        const formAction = actionElement.getAttribute('formaction');
-                        if (formAction) {
-                            const form = document.querySelector('#action-confirmation-form');
-                            form.setAttribute('action', formAction);
-                            form.submit();
-                            return;
-                        }
-
-                        // Case 2: dropdown action rendered as form (data-ea-action-form-id)
-                        const actionFormId = actionElement.getAttribute('data-ea-action-form-id');
-                        if (actionFormId) {
-                            document.getElementById(actionFormId).submit();
-                            return;
-                        }
-
-                        // Case 3: standalone button inside a <form> (renderAsForm)
-                        const parentForm = actionElement.closest('form');
-                        if (parentForm?.hasAttribute('action')) {
-                            parentForm.submit();
-                            return;
-                        }
-
-                        // Case 4: GET action with href
-                        const href = actionElement.getAttribute('href');
-                        if (href) {
-                            window.location.href = href;
-                        }
-                    },
-                    { once: true }
-                );
-            });
+        // all actions share the modal; a listener added on each opening would also run the
+        // actions whose modal was cancelled before (e.g. deleting a different entity)
+        let pendingAction = null;
+        modalButton?.addEventListener('click', () => {
+            const action = pendingAction;
+            pendingAction = null;
+            action?.();
         });
+
+        document.querySelector('#modal-action-confirmation')?.addEventListener('hidden.bs.modal', () => {
+            pendingAction = null;
+        });
+
+        const onConfirmableActionClick = (event) => {
+            const actionElement = event.target.closest('[data-action-confirmation="true"]');
+            if (null === actionElement) {
+                return;
+            }
+
+            event.preventDefault();
+
+            const actionName = actionElement.textContent.trim() || actionElement.getAttribute('title');
+            const entityName = actionElement.getAttribute('data-action-entity-name') || '';
+            const entityId = actionElement.getAttribute('data-action-entity-id') || '';
+            const replacePlaceholders = (template) =>
+                template
+                    .replace('%action_name%', actionName)
+                    .replace('%entity_name%', entityName)
+                    .replace('%entity_id%', entityId);
+            const showText = (element, template) => {
+                element.textContent = template ? replacePlaceholders(template) : '';
+                element.classList.toggle('d-none', !template);
+            };
+
+            // a custom confirmation message replaces the title and is shown as regular text
+            const customMessage = actionElement.getAttribute('data-action-confirmation-message');
+            const title = actionElement.getAttribute('data-action-confirmation-title') ?? defaultTitleTemplate;
+            showText(modalTitle, customMessage ? null : title);
+            if (modalMessage) {
+                showText(modalMessage, customMessage);
+            }
+            if (modalContent) {
+                showText(modalContent, actionElement.getAttribute('data-action-confirmation-content'));
+            }
+
+            const customButtonLabel = actionElement.getAttribute('data-action-confirmation-button');
+            modalButtonLabel.textContent = customButtonLabel ?? defaultButtonLabel;
+
+            modalButton.classList.remove(...buttonColorClasses);
+            modalButton.classList.add(confirmationButtonColorClass(actionElement.getAttribute('data-action-variant')));
+
+            pendingAction = () => {
+                // Case 1: POST action with formaction (like DELETE with CSRF token)
+                const formAction = actionElement.getAttribute('formaction');
+                if (formAction) {
+                    const form = document.querySelector('#action-confirmation-form');
+                    form.setAttribute('action', formAction);
+                    form.submit();
+                    return;
+                }
+
+                // Case 2: dropdown action rendered as form (data-ea-action-form-id)
+                const actionFormId = actionElement.getAttribute('data-ea-action-form-id');
+                if (actionFormId) {
+                    document.getElementById(actionFormId).submit();
+                    return;
+                }
+
+                // Case 3: submit button bound to a form, possibly outside its DOM tree (e.g. EDIT/NEW pages);
+                // unlike submit(), requestSubmit() sends the name/value of the button (needed by the
+                // built-in save actions) and fires the 'submit' event that form.js and DirtyForm rely on
+                if (
+                    actionElement instanceof HTMLButtonElement &&
+                    actionElement.type === 'submit' &&
+                    actionElement.form
+                ) {
+                    actionElement.form.requestSubmit(actionElement);
+                    return;
+                }
+
+                // Case 4: standalone button inside a <form> (renderAsForm)
+                const parentForm = actionElement.closest('form');
+                if (parentForm?.hasAttribute('action')) {
+                    parentForm.submit();
+                    return;
+                }
+
+                // Case 5: GET action with href
+                const href = actionElement.getAttribute('href');
+                if (href) {
+                    window.location.href = href;
+                }
+            };
+        };
+
+        // capture phase: Bootstrap opens the modal from a capturing listener on document, so the
+        // modal contents must be updated even if another listener stops the propagation of the
+        // click later (form.js does that when the form of a submit button has errors)
+        document.addEventListener('click', onConfirmableActionClick, true);
     }
 
     #createDefaultRowAction() {
-        const clickableRows = document.querySelectorAll('[data-default-action-url]');
-        if (0 === clickableRows.length) {
-            return;
-        }
+        this.#markClickableRows();
 
-        clickableRows.forEach((row) => row.classList.add('ea-clickable-row'));
-
-        const clickTrigger =
-            clickableRows[0].closest('[data-default-action-trigger]')?.getAttribute('data-default-action-trigger') ||
-            'single';
+        const clickableRowSelector = '[data-default-action-url]';
+        const getClickEventType = (row) =>
+            'double' === row.closest('[data-default-action-trigger]')?.getAttribute('data-default-action-trigger')
+                ? 'dblclick'
+                : 'click';
 
         const interactiveSelectors = [
             'a',
@@ -575,8 +741,8 @@ class App {
         ];
 
         const isInteractiveElement = (element) => {
-            // walk up the DOM tree to check if any ancestor is interactive
-            // this also handles elements with pointer-events: none whose clicks bubble to parents
+            // ancestors are checked too, because clicks on elements with 'pointer-events: none'
+            // target their parents
             let current = element;
             while (current && current !== document.body) {
                 if (interactiveSelectors.some((selector) => current.matches(selector))) {
@@ -593,10 +759,8 @@ class App {
             const link = document.createElement('a');
             link.href = url;
 
-            // middle-click or ctrl/cmd-click opens the row in a new tab, like a real link.
-            // Setting target="_blank" on the link (instead of using window.open()) opens the
-            // new tab as a regular link navigation, which isn't stopped by the popup blocker;
-            // Firefox blocks window.open() when it's called from a middle-click handler.
+            // middle-click or ctrl/cmd-click opens a new tab, like a real link; target="_blank"
+            // is used instead of window.open() because Firefox blocks the latter in middle-click handlers
             if (event && (event.metaKey || event.ctrlKey || 1 === event.button)) {
                 link.target = '_blank';
                 link.rel = 'noopener';
@@ -631,7 +795,7 @@ class App {
         // event at the release point. Skip navigation in that case so users can highlight and
         // copy text from a cell without being navigated away.
         const userIsSelectingTextInRow = (row) => {
-            if ('double' === clickTrigger) {
+            if ('dblclick' === getClickEventType(row)) {
                 return false;
             }
 
@@ -643,66 +807,139 @@ class App {
             return row.contains(selection.getRangeAt(0).commonAncestorContainer);
         };
 
-        clickableRows.forEach((row) => {
-            // handle mouse clicks
-            row.addEventListener(clickTrigger === 'double' ? 'dblclick' : 'click', (event) => {
-                if (isInteractiveElement(event.target)) {
-                    return;
-                }
+        const onRowClick = (event) => {
+            const row = event.target.closest(clickableRowSelector);
+            if (null === row || event.type !== getClickEventType(row)) {
+                return;
+            }
 
-                // a middle-click or ctrl/cmd-click opens a new tab; it's not a text-selection
-                // gesture, so skip the selection guard. Firefox selects the clicked table cell
-                // on ctrl/cmd-click, which would otherwise be mistaken for a text selection and
-                // cancel the navigation.
-                const opensNewTab = event.metaKey || event.ctrlKey || 1 === event.button;
-                if (!opensNewTab && userIsSelectingTextInRow(row)) {
-                    return;
-                }
+            if (isInteractiveElement(event.target)) {
+                return;
+            }
 
-                handleRowActivation(row, event);
-            });
+            // a middle-click or ctrl/cmd-click opens a new tab; it's not a text-selection
+            // gesture, so skip the selection guard. Firefox selects the clicked table cell
+            // on ctrl/cmd-click, which would otherwise be mistaken for a text selection and
+            // cancel the navigation.
+            const opensNewTab = event.metaKey || event.ctrlKey || 1 === event.button;
+            if (!opensNewTab && userIsSelectingTextInRow(row)) {
+                return;
+            }
 
-            // handle middle-click (auxclick) to open the row in a new tab
-            row.addEventListener('auxclick', (event) => {
-                if (1 !== event.button) {
-                    return;
-                }
+            handleRowActivation(row, event);
+        };
 
-                if (isInteractiveElement(event.target)) {
-                    return;
-                }
+        // the trigger is configured per table, so both events are listened to and each
+        // row only reacts to the one of its table
+        document.addEventListener('click', onRowClick);
+        document.addEventListener('dblclick', onRowClick);
 
-                event.preventDefault();
-                handleRowActivation(row, event);
-            });
+        document.addEventListener('auxclick', (event) => {
+            if (1 !== event.button) {
+                return;
+            }
 
-            // handle keyboard navigation (Enter and Space)
-            row.addEventListener('keydown', (event) => {
-                if ('Enter' !== event.key && ' ' !== event.key) {
-                    return;
-                }
+            const row = event.target.closest(clickableRowSelector);
+            if (null === row || isInteractiveElement(event.target)) {
+                return;
+            }
 
-                // don't activate if focus is on an interactive child element
-                if (isInteractiveElement(event.target) && event.target !== row) {
-                    return;
-                }
-
-                event.preventDefault();
-                handleRowActivation(row, event);
-            });
+            event.preventDefault();
+            handleRowActivation(row, event);
         });
+
+        document.addEventListener('keydown', (event) => {
+            if ('Enter' !== event.key && ' ' !== event.key) {
+                return;
+            }
+
+            const row = event.target.closest(clickableRowSelector);
+            if (null === row) {
+                return;
+            }
+
+            if (isInteractiveElement(event.target) && event.target !== row) {
+                return;
+            }
+
+            event.preventDefault();
+            handleRowActivation(row, event);
+        });
+    }
+
+    // the cursor of clickable rows is set in CSS with the 'data-default-action-url' attribute;
+    // the class is kept for the custom styles and scripts that rely on it
+    #markClickableRows() {
+        document.querySelectorAll('[data-default-action-url]').forEach((row) => row.classList.add('ea-clickable-row'));
     }
 
     #createPopovers() {
         document.querySelectorAll('[data-bs-toggle="popover"]').forEach((popoverElement) => {
-            new bootstrap.Popover(popoverElement);
+            bootstrap.Popover.getOrCreateInstance(popoverElement);
         });
     }
 
     #createTooltips() {
         document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((tooltipElement) => {
-            new bootstrap.Tooltip(tooltipElement);
+            bootstrap.Tooltip.getOrCreateInstance(tooltipElement);
         });
+    }
+
+    #createContentHelp() {
+        const help = document.querySelector('[data-ea-content-help]');
+        if (null === help) {
+            return;
+        }
+
+        const message = help.querySelector('.content-help-message');
+        const expander = help.querySelector('.content-help-expander');
+        const isCollapsed = () => 'collapsed' === help.dataset.state;
+        const updateExpander = () => {
+            if (isCollapsed()) {
+                expander.hidden = message.scrollHeight <= message.clientHeight + 1;
+            }
+        };
+
+        const expand = () => {
+            if (!isCollapsed()) {
+                return;
+            }
+
+            const initialHeight = message.getBoundingClientRect().height;
+            const expanderHadFocus = document.activeElement === expander;
+            help.dataset.state = 'expanded';
+            expander.setAttribute('aria-expanded', 'true');
+            expander.hidden = true;
+            if (expanderHadFocus) {
+                message.focus({ preventScroll: true });
+            }
+
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                return;
+            }
+
+            // 'height: auto' can't be transitioned in all browsers, so animate the measured heights
+            const finalHeight = message.getBoundingClientRect().height;
+            message.animate(
+                { blockSize: [`${initialHeight}px`, `${finalHeight}px`], overflow: ['hidden', 'hidden'] },
+                { duration: 200, easing: 'ease-out' }
+            );
+        };
+
+        expander.addEventListener('click', expand);
+        // links hidden after the first line can still be focused with the keyboard
+        message.addEventListener('focusin', (event) => {
+            if (
+                event.target !== message &&
+                event.target.getBoundingClientRect().top >= message.getBoundingClientRect().bottom
+            ) {
+                expand();
+            }
+        });
+
+        updateExpander();
+        new ResizeObserver(updateExpander).observe(help);
+        document.fonts.ready.then(updateExpander);
     }
 
     #createFilterToggles() {
@@ -755,32 +992,29 @@ class App {
     }
 
     #createActionHandlers() {
-        // handle form submissions via data attribute (replaces inline onclick handlers)
-        // skip elements with confirmation modals (handled by #createActionConfirmationModals)
-        document.querySelectorAll('[data-ea-action-form-id]').forEach((element) => {
-            element.addEventListener('click', (event) => {
-                if (element.hasAttribute('data-action-confirmation')) {
-                    return;
-                }
-                event.preventDefault();
-                const formId = element.getAttribute('data-ea-action-form-id');
-                document.getElementById(formId).submit();
-            });
-        });
+        const onActionClick = (event) => {
+            if (event.defaultPrevented) {
+                return;
+            }
 
-        // handle navigation via data attribute (replaces inline onclick handlers)
-        // skip elements with confirmation modals (handled by #createActionConfirmationModals)
-        document.querySelectorAll('[data-ea-action-url]').forEach((element) => {
-            element.addEventListener('click', (event) => {
-                if (element.hasAttribute('data-action-confirmation')) {
-                    return;
-                }
+            const formActionElement = event.target.closest('[data-ea-action-form-id]');
+            if (null !== formActionElement && !formActionElement.hasAttribute('data-action-confirmation')) {
                 event.preventDefault();
-                const actionUrl = sanitizeUrl(element.getAttribute('data-ea-action-url'));
+                const formId = formActionElement.getAttribute('data-ea-action-form-id');
+                document.getElementById(formId).submit();
+            }
+
+            const urlActionElement = event.target.closest('[data-ea-action-url]');
+            if (null !== urlActionElement && !urlActionElement.hasAttribute('data-action-confirmation')) {
+                event.preventDefault();
+                const actionUrl = sanitizeUrl(urlActionElement.getAttribute('data-ea-action-url'));
                 if (null !== actionUrl) {
                     window.location = actionUrl;
                 }
-            });
-        });
+            }
+        };
+
+        // bubble phase, so the listeners of the application can cancel the action with preventDefault()
+        document.addEventListener('click', onActionClick);
     }
 }

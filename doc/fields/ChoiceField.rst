@@ -52,8 +52,19 @@ This is what the autocomplete field looks like when it's expanded:
 ``escapeHtml``
 ~~~~~~~~~~~~~~
 
-By default, in the list of possible values all the HTML contents are escaped.
-Use this option if your values have HTML contents and want to render them::
+By default, the HTML contents of the choice labels are escaped in the list of
+possible values of the autocomplete widget, but they are rendered as HTML in the
+``index`` and ``detail`` pages. This allows you to use HTML in the labels that
+you define in your code.
+
+If the choice labels come from data stored in the database (e.g. category names
+created by other users), call this option to escape the labels in those pages
+too::
+
+    yield ChoiceField::new('...')->escapeHtml();
+
+If your labels have HTML contents and you want to render them in the
+autocomplete widget too, pass ``false`` to this option::
 
     yield ChoiceField::new('...')->escapeHtml(false);
 
@@ -123,6 +134,22 @@ If ``allowMultipleChoices`` is ``true``, the expanded field will display checkbo
 .. image:: ../images/fields/field-choice-checkbox.png
    :alt: Default style of EasyAdmin choice field with checkboxes
 
+``setBadgeVariant``
+~~~~~~~~~~~~~~~~~~~
+
+When you use the ``renderAsBadges`` option, the selected values are displayed
+as badges. Use this option to change the visual style of those badges (their
+color is still defined by the ``renderAsBadges`` option).
+
+By default, it uses the badge variant configured with the ``setBadgeVariant()``
+method of the :ref:`CRUD design options <crud-design-options>` (``light`` if
+you don't configure it). The other values are ``solid``, ``outline`` and ``dot``.
+
+This option only changes the badges of this field, not the badges of other
+fields::
+
+    yield ChoiceField::new('...')->renderAsBadges([...])->setBadgeVariant('dot');
+
 ``setChoices``
 ~~~~~~~~~~~~~~
 
@@ -168,6 +195,13 @@ This enum is supported in the ``setChoices()`` in different ways::
     // you can select only some of the possible enum values:
     yield ChoiceField::new('status')->setChoices([BlogPostStatus::Draft, BlogPostStatus::Published]);
 
+    // you can define the label of each enum case; labels are translated, so
+    // they can be translation keys too
+    yield ChoiceField::new('status')->setChoices([
+        'Work in progress' => BlogPostStatus::Draft,
+        'Visible on the blog' => BlogPostStatus::Published,
+    ]);
+
 In addition, EasyAdmin provides automatic support for Doctrine properties
 associated with PHP enums. Consider the following Doctrine entity::
 
@@ -186,6 +220,23 @@ add them explicitly::
     // there's no need to call ->setChoices(); EasyAdmin will get all possible
     // values via Doctrine; it's equivalent to calling: ->setChoices(BlogPostStatus::cases())
     yield ChoiceField::new('status');
+
+This only happens when you don't call ``setChoices()``. If you pass an empty
+array to it (or a callback that returns an empty array), the field doesn't
+display or accept any enum case.
+
+If the property isn't mapped by Doctrine (or Doctrine doesn't know about its
+enum), define the enum class with the ``class`` form type option. EasyAdmin
+uses it to get all the possible values of the enum::
+
+    yield ChoiceField::new('status')
+        ->setFormTypeOption('class', BlogPostStatus::class);
+
+When the form type option and the Doctrine metadata define different enums,
+the ``class`` form type option is used.
+
+If you pass the enum cases with ``setChoices()``, you don't need to define the
+``class`` option, because EasyAdmin gets the enum class from the choices.
 
 To customize the values displayed for each enum case, implement the ``TranslatableInterface``
 in your enum class. This is `recommended in the Symfony Docs`_ even if your application

@@ -2,6 +2,7 @@
 
 namespace EasyCorp\Bundle\EasyAdminBundle\Factory;
 
+use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Option\EA;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Option\TextDirection;
@@ -183,18 +184,32 @@ final readonly class AdminContextFactory
         $locale = $request->getLocale();
 
         $configuredTextDirection = $dashboardDto->getTextDirection();
-        $localePrefix = strtolower(substr($locale, 0, 2));
-        $defaultTextDirection = \in_array($localePrefix, ['ar', 'fa', 'he'], true) ? TextDirection::RTL : TextDirection::LTR;
+        // compare the whole language code because some of them have three letters (e.g. 'ckb' in 'ckb_IQ')
+        $languageCode = strtolower(preg_split('/[_-]/', $locale, 2)[0]);
+        $defaultTextDirection = \in_array($languageCode, ['ar', 'ckb', 'fa', 'he'], true) ? TextDirection::RTL : TextDirection::LTR;
         $textDirection = $configuredTextDirection ?? $defaultTextDirection;
 
         $translationDomain = $dashboardDto->getTranslationDomain();
 
         $translationParameters = [];
+        $plainTextTranslationParameters = null;
         if (null !== $crudDto) {
+            // the entity ID comes from the loaded entity instead of the request because the
+            // database can find an entity with an ID that is not the canonical one (e.g. '1<b>')
+            $entityId = null === $entityDto?->getInstance() ? null : $entityDto->getPrimaryKeyValueAsString();
+            $entityValueParameters = [
+                '%entity_as_string%' => null === $entityDto ? '' : (string) $entityDto,
+                '%entity_id%' => $entityId,
+                '%entity_short_id%' => null === $entityId ? null : u($entityId)->truncate(7)->toString(),
+            ];
+
             $translationParameters['%entity_name%'] = basename(str_replace('\\', '/', $crudDto->getEntityFqcn()));
-            $translationParameters['%entity_as_string%'] = null === $entityDto ? '' : (string) $entityDto;
-            $translationParameters['%entity_id%'] = $entityId = EntityIdReader::fromRequest($request);
-            $translationParameters['%entity_short_id%'] = null === $entityId ? null : u($entityId)->truncate(7)->toString();
+            // page titles and labels are rendered as HTML, so the values that come from the entity
+            // must be escaped (even if the developer escaped them inside a title closure, because the
+            // entity data can contain the placeholders themselves)
+            foreach ($entityValueParameters as $name => $value) {
+                $translationParameters[$name] = null === $value ? null : htmlspecialchars($value, \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8');
+            }
 
             $entityInstance = $entityDto?->getInstance();
             $pageName = $crudDto->getCurrentPage();
@@ -222,9 +237,11 @@ final readonly class AdminContextFactory
 
             $translationParameters['%entity_label_singular%'] = $singularLabel->trans($this->translator, $locale);
             $translationParameters['%entity_label_plural%'] = $pluralLabel->trans($this->translator, $locale);
+
+            $plainTextTranslationParameters = array_merge($translationParameters, $entityValueParameters);
         }
 
-        return new I18nDto($locale, $textDirection, $translationDomain, $translationParameters);
+        return new I18nDto($locale, $textDirection, $translationDomain, $translationParameters, $plainTextTranslationParameters);
     }
 
     public function getSearchDto(Request $request, ?CrudDto $crudDto): ?SearchDto
@@ -234,7 +251,10 @@ final readonly class AdminContextFactory
         }
 
         $searchableProperties = $crudDto->getSearchFields();
-        $query = $request->query->has(EA::QUERY) ? (string) $request->query->get(EA::QUERY) : null;
+        // association fields of other CRUD controllers use the autocomplete action of this
+        // controller, so it must keep searching even when this controller hides its search box
+        $isQueryAllowed = $crudDto->isSearchEnabled() || 'autocomplete' === $crudDto->getCurrentAction();
+        $query = $isQueryAllowed && $request->query->has(EA::QUERY) ? (string) $request->query->get(EA::QUERY) : null;
         $defaultSort = $crudDto->getDefaultSort();
         $customSort = $request->query->all(EA::SORT);
         $appliedFilters = $request->query->all(EA::FILTERS);
@@ -262,8 +282,20 @@ final readonly class AdminContextFactory
             return null;
         }
 
-        $entityId = EntityIdReader::fromRequest($request);
+        $entityId = $this->getEntityId($request, $crudDto);
 
         return $this->entityFactory->create($crudDto->getEntityFqcn(), $entityId, $crudDto->getEntityPermission());
+    }
+
+    private function getEntityId(Request $request, CrudDto $crudDto): mixed
+    {
+        // the route of 'new' has no ID placeholder, so any ID comes from the query string
+        // (e.g. the 'save and add another' redirection of the edit page adds it); the entity
+        // permission must be voted with a null subject here, not with an existing entity
+        if (Action::NEW === $crudDto->getCurrentAction()) {
+            return null;
+        }
+
+        return EntityIdReader::fromRequest($request);
     }
 }

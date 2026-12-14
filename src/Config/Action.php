@@ -4,10 +4,10 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Config;
 
 use EasyCorp\Bundle\EasyAdminBundle\Dto\ActionDto;
 use EasyCorp\Bundle\EasyAdminBundle\Generator\LabelGenerator;
+use EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Option\ButtonColor;
 use EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Option\ButtonElement;
 use EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Option\ButtonStyle;
 use EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Option\ButtonType;
-use EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Option\ButtonVariant;
 use Symfony\Contracts\Translation\TranslatableInterface;
 
 /**
@@ -234,7 +234,7 @@ final class Action implements \Stringable
     public function asDefaultAction(bool $asDefaultAction = true): self
     {
         if ($asDefaultAction) {
-            $this->dto->setVariant(ButtonVariant::Default);
+            $this->dto->setColor(ButtonColor::Default);
         }
 
         return $this;
@@ -247,7 +247,7 @@ final class Action implements \Stringable
     public function asPrimaryAction(bool $asPrimaryAction = true): self
     {
         if ($asPrimaryAction) {
-            $this->dto->setVariant(ButtonVariant::Primary);
+            $this->dto->setColor(ButtonColor::Primary);
         }
 
         return $this;
@@ -260,7 +260,7 @@ final class Action implements \Stringable
     public function asSuccessAction(bool $asSuccessAction = true): self
     {
         if ($asSuccessAction) {
-            $this->dto->setVariant(ButtonVariant::Success);
+            $this->dto->setColor(ButtonColor::Success);
         }
 
         return $this;
@@ -273,7 +273,7 @@ final class Action implements \Stringable
     public function asWarningAction(bool $asWarningAction = true): self
     {
         if ($asWarningAction) {
-            $this->dto->setVariant(ButtonVariant::Warning);
+            $this->dto->setColor(ButtonColor::Warning);
         }
 
         return $this;
@@ -287,7 +287,7 @@ final class Action implements \Stringable
     public function asDangerAction(bool $asDangerAction = true): self
     {
         if ($asDangerAction) {
-            $this->dto->setVariant(ButtonVariant::Danger);
+            $this->dto->setColor(ButtonColor::Danger);
         }
 
         return $this;
@@ -300,7 +300,7 @@ final class Action implements \Stringable
     public function asInfoAction(bool $asInfoAction = true): self
     {
         if ($asInfoAction) {
-            $this->dto->setVariant(ButtonVariant::Info);
+            $this->dto->setColor(ButtonColor::Info);
         }
 
         return $this;
@@ -324,11 +324,13 @@ final class Action implements \Stringable
      * By default, actions are executed immediately when clicked.
      * Set to true to show a confirmation modal with a generic message.
      * Set to a string (or TranslatableInterface) to show a custom confirmation message.
+     * Set to a closure to decide it per entity: it receives the entity instance (no
+     * argument for global actions) and returns any of the previous values.
      * The message can use placeholders: %action_name%, %entity_name%, and %entity_id%.
      * Optionally, set a custom label for the confirmation button.
      */
     public function askConfirmation(
-        bool|string|TranslatableInterface $confirmation = true,
+        bool|string|TranslatableInterface|\Closure $confirmation = true,
         string|TranslatableInterface|null $buttonLabel = null,
     ): self {
         $this->dto->setConfirmationMessage($confirmation);

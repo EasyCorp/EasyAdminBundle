@@ -21,6 +21,8 @@ use EasyCorp\Bundle\EasyAdminBundle\Contracts\Controller\CrudControllerInterface
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Orm\EntityRepositoryInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Orm\EntityUpdaterInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Provider\AdminContextProviderInterface;
+use EasyCorp\Bundle\EasyAdminBundle\Contracts\Router\AdminRouteGeneratorInterface;
+use EasyCorp\Bundle\EasyAdminBundle\Contracts\Security\CrudPermissionCheckerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\AssetsDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\BatchActionDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
@@ -34,6 +36,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Event\BeforeCrudActionEvent;
 use EasyCorp\Bundle\EasyAdminBundle\Event\BeforeEntityDeletedEvent;
 use EasyCorp\Bundle\EasyAdminBundle\Event\BeforeEntityPersistedEvent;
 use EasyCorp\Bundle\EasyAdminBundle\Event\BeforeEntityUpdatedEvent;
+use EasyCorp\Bundle\EasyAdminBundle\Exception\EntityNotFoundException;
 use EasyCorp\Bundle\EasyAdminBundle\Exception\EntityRemoveException;
 use EasyCorp\Bundle\EasyAdminBundle\Exception\ForbiddenActionException;
 use EasyCorp\Bundle\EasyAdminBundle\Exception\InsufficientEntityPermissionException;
@@ -46,29 +49,35 @@ use EasyCorp\Bundle\EasyAdminBundle\Factory\FormFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Factory\PaginatorFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\Configurator\AssociationConfigurator;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\FileUploadType;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\FiltersFormType;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\Model\FileUploadState;
+use EasyCorp\Bundle\EasyAdminBundle\Form\Type\Model\FlysystemFile;
 use EasyCorp\Bundle\EasyAdminBundle\Orm\EntityRepository;
 use EasyCorp\Bundle\EasyAdminBundle\Orm\EntityUpdater;
 use EasyCorp\Bundle\EasyAdminBundle\Provider\AdminContextProvider;
 use EasyCorp\Bundle\EasyAdminBundle\Provider\FieldProvider;
+use EasyCorp\Bundle\EasyAdminBundle\Router\AdminRouteGenerator;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGeneratorInterface;
+use EasyCorp\Bundle\EasyAdminBundle\Security\CrudPermissionChecker;
 use EasyCorp\Bundle\EasyAdminBundle\Security\Permission;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\PropertyAccess\PropertyPathInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Core\Exception\InvalidCsrfTokenException;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
-use function Symfony\Component\String\u;
 
 /**
  * @author Javier Eguiluz <javier.eguiluz@gmail.com>
@@ -79,6 +88,16 @@ use function Symfony\Component\String\u;
  */
 abstract class AbstractCrudController extends AbstractController implements CrudControllerInterface
 {
+    /**
+     * The file changes made by processUploadedFiles() while the "edit" and "new" actions
+     * save the entity: the files to delete after the entity is saved and the paths of the
+     * new files. It's null when processUploadedFiles() runs from anywhere else, and then
+     * files are deleted right away.
+     *
+     * @var array{deleted: list<array{callable, File|FlysystemFile}>, storedPaths: list<string>}|null
+     */
+    private ?array $pendingFileChanges = null;
+
     public function configureCrud(Crud $crud): Crud
     {
         return $crud;
@@ -111,8 +130,11 @@ abstract class AbstractCrudController extends AbstractController implements Crud
             'event_dispatcher' => '?'.EventDispatcherInterface::class,
             ActionFactory::class => '?'.ActionFactory::class,
             AdminContextProviderInterface::class => '?'.AdminContextProviderInterface::class,
+            AdminRouteGeneratorInterface::class => '?'.AdminRouteGenerator::class,
             AdminUrlGeneratorInterface::class => '?'.AdminUrlGeneratorInterface::class,
             ControllerFactory::class => '?'.ControllerFactory::class,
+            CrudPermissionChecker::class => '?'.CrudPermissionChecker::class,
+            CrudPermissionCheckerInterface::class => '?'.CrudPermissionCheckerInterface::class,
             EntityFactory::class => '?'.EntityFactory::class,
             EntityRepositoryInterface::class => '?'.EntityRepositoryInterface::class,
             EntityUpdaterInterface::class => '?'.EntityUpdaterInterface::class,
@@ -250,11 +272,24 @@ abstract class AbstractCrudController extends AbstractController implements Crud
                 throw new MethodNotAllowedHttpException(['PATCH']);
             }
 
-            if (!$this->isCsrfTokenValid(BooleanField::CSRF_TOKEN_NAME, $context->getRequest()->query->get('csrfToken'))) {
-                throw new InvalidCsrfTokenException();
+            // the switch saves the entity, so it's only allowed to users who can save the edit form
+            if (!$this->isAnySaveActionGranted($context)) {
+                throw new ForbiddenActionException($context);
             }
 
             $fieldName = $context->getRequest()->query->get('fieldName');
+            $csrfToken = $context->getRequest()->query->get('csrfToken');
+
+            // the token ID includes the CRUD controller and the property, so the token
+            // of a switch is not valid for other fields or other CRUD controllers
+            if (!$this->isCsrfTokenValid(BooleanField::CSRF_TOKEN_NAME.'-'.$context->getCrud()->getControllerFqcn().'-'.$fieldName, $csrfToken)) {
+                if (!$this->isCsrfTokenValid(BooleanField::CSRF_TOKEN_NAME, $csrfToken)) {
+                    throw new InvalidCsrfTokenException();
+                }
+
+                @trigger_deprecation('easycorp/easyadmin-bundle', '5.10.1', 'Using the "%s" CSRF token ID in boolean switches is deprecated and it will not be valid in EasyAdmin 6.0. Use "%s-<crud-controller-fqcn>-<property-name>" instead.', BooleanField::CSRF_TOKEN_NAME, BooleanField::CSRF_TOKEN_NAME);
+            }
+
             $newValue = 'true' === mb_strtolower($context->getRequest()->query->get('newValue'));
 
             try {
@@ -271,15 +306,24 @@ abstract class AbstractCrudController extends AbstractController implements Crud
         }
 
         $editForm = $this->createEditForm($context->getEntity(), $context->getCrud()->getEditFormOptions(), $context);
-        $editForm->handleRequest($context->getRequest());
+        $this->handleFormRequest($editForm, $context->getRequest());
         if ($editForm->isSubmitted() && $editForm->isValid()) {
-            $this->processUploadedFiles($editForm);
+            $this->pendingFileChanges = ['deleted' => [], 'storedPaths' => []];
+            try {
+                $this->processUploadedFiles($editForm);
 
-            $event = new BeforeEntityUpdatedEvent($entityInstance);
-            $this->container->get('event_dispatcher')->dispatch($event);
-            $entityInstance = $event->getEntityInstance();
+                $event = new BeforeEntityUpdatedEvent($entityInstance);
+                $this->container->get('event_dispatcher')->dispatch($event);
+                $entityInstance = $event->getEntityInstance();
 
-            $this->updateEntity($this->container->get('doctrine')->getManagerForClass($context->getEntity()->getFqcn()), $entityInstance);
+                $this->updateEntity($this->container->get('doctrine')->getManagerForClass($context->getEntity()->getFqcn()), $entityInstance);
+            } catch (\Throwable $exception) {
+                // the entity was not saved, so it still refers to the files that the form removed
+                $this->pendingFileChanges = null;
+
+                throw $exception;
+            }
+            $this->deleteFilesAfterSave();
 
             $event = new AfterEntityUpdatedEvent($entityInstance);
             $this->container->get('event_dispatcher')->dispatch($event);
@@ -333,7 +377,7 @@ abstract class AbstractCrudController extends AbstractController implements Crud
         $this->container->get(ActionFactory::class)->processEntityActions($context->getEntity(), $context->getCrud()->getActionsConfig());
 
         $newForm = $this->createNewForm($context->getEntity(), $context->getCrud()->getNewFormOptions(), $context);
-        $newForm->handleRequest($context->getRequest());
+        $this->handleFormRequest($newForm, $context->getRequest());
 
         /** @var TEntity|null $entityInstance */
         $entityInstance = $newForm->getData();
@@ -344,13 +388,22 @@ abstract class AbstractCrudController extends AbstractController implements Crud
                 throw new \LogicException(sprintf('The "new" form of the "%s" entity has no data after submitting it. When "%s::createEntity()" returns null, define the "empty_data" option of the form (e.g. with "Crud::setFormOptions()") to create the entity using the submitted values.', $entityFqcn, static::class));
             }
 
-            $this->processUploadedFiles($newForm);
+            $this->pendingFileChanges = ['deleted' => [], 'storedPaths' => []];
+            try {
+                $this->processUploadedFiles($newForm);
 
-            $event = new BeforeEntityPersistedEvent($entityInstance);
-            $this->container->get('event_dispatcher')->dispatch($event);
-            $entityInstance = $event->getEntityInstance();
+                $event = new BeforeEntityPersistedEvent($entityInstance);
+                $this->container->get('event_dispatcher')->dispatch($event);
+                $entityInstance = $event->getEntityInstance();
 
-            $this->persistEntity($this->container->get('doctrine')->getManagerForClass($context->getEntity()->getFqcn()), $entityInstance);
+                $this->persistEntity($this->container->get('doctrine')->getManagerForClass($context->getEntity()->getFqcn()), $entityInstance);
+            } catch (\Throwable $exception) {
+                // the entity was not saved, so it still refers to the files that the form removed
+                $this->pendingFileChanges = null;
+
+                throw $exception;
+            }
+            $this->deleteFilesAfterSave();
 
             $event = new AfterEntityPersistedEvent($entityInstance);
             $this->container->get('event_dispatcher')->dispatch($event);
@@ -400,8 +453,14 @@ abstract class AbstractCrudController extends AbstractController implements Crud
         $csrfToken = $context->getRequest()->request->has('token')
             ? (string) $context->getRequest()->request->get('token')
             : null;
-        if (!$this->isCsrfTokenValid('ea-delete', $csrfToken)) {
-            return $this->redirectToRoute($context->getDashboardRouteName());
+        // the token ID includes the CRUD controller, so the token printed
+        // by a CRUD controller is not valid for other CRUD controllers
+        if (!$this->isCsrfTokenValid('ea-delete-'.$context->getCrud()->getControllerFqcn(), $csrfToken)) {
+            if (!$this->isCsrfTokenValid('ea-delete', $csrfToken)) {
+                return $this->redirectToRoute($context->getDashboardRouteName());
+            }
+
+            @trigger_deprecation('easycorp/easyadmin-bundle', '5.10.1', 'Using the "ea-delete" CSRF token ID in the delete action is deprecated and it will not be valid in EasyAdmin 6.0. Use "ea-delete-<crud-controller-fqcn>" instead.');
         }
 
         /** @var TEntity $entityInstance */
@@ -451,6 +510,10 @@ abstract class AbstractCrudController extends AbstractController implements Crud
             return $event->getResponse();
         }
 
+        if (!$this->isGranted(Permission::EA_EXECUTE_ACTION, ['action' => Action::BATCH_DELETE, 'entity' => null, 'entityFqcn' => $context->getEntity()->getFqcn()])) {
+            throw new ForbiddenActionException($context);
+        }
+
         if (!$this->isCsrfTokenValid('ea-batch-action-'.Action::BATCH_DELETE.'-'.$batchActionDto->getEntityFqcn(), $batchActionDto->getCsrfToken())) {
             return $this->redirectToRoute($context->getDashboardRouteName());
         }
@@ -466,6 +529,10 @@ abstract class AbstractCrudController extends AbstractController implements Crud
         /** @var EntityManagerInterface $entityManager */
         $entityManager = $this->container->get('doctrine')->getManagerForClass($batchActionDto->getEntityFqcn());
         $repository = $entityManager->getRepository($batchActionDto->getEntityFqcn());
+
+        // the submitted IDs are user input, so every entity is authorized before deleting any of
+        // them; otherwise a batch mixing allowed and forbidden entities would be deleted partially
+        $authorizedEntityIds = [];
         foreach ($batchActionDto->getEntityIds() as $entityId) {
             $entityInstance = $repository->find($entityId);
             if (null === $entityInstance) {
@@ -477,10 +544,24 @@ abstract class AbstractCrudController extends AbstractController implements Crud
                 throw new ForbiddenActionException($context);
             }
 
-            if (!$entityDto->isAccessible()) {
+            // newWithInstance() doesn't evaluate the entity permission, so it must be checked here
+            if (!$this->isGranted(Permission::EA_ACCESS_ENTITY, $entityDto)) {
                 throw new InsufficientEntityPermissionException($context);
             }
 
+            $authorizedEntityIds[] = $entityId;
+        }
+
+        // the authorized entities stay managed until they are deleted, which makes each flush()
+        // of deleteEntity() slower as the batch grows; detaching them is not an option because
+        // other managed objects (e.g. collections loaded by listeners or voters) may reference them
+        foreach ($authorizedEntityIds as $entityId) {
+            $entityInstance = $repository->find($entityId);
+            if (null === $entityInstance) {
+                continue;
+            }
+
+            $entityDto = $context->getEntity()->newWithInstance($entityInstance);
             $event = new BeforeEntityDeletedEvent($entityInstance);
             $this->container->get('event_dispatcher')->dispatch($event);
             if ($event->isPropagationStopped()) {
@@ -533,7 +614,8 @@ abstract class AbstractCrudController extends AbstractController implements Crud
             throw new ForbiddenActionException($context);
         }
 
-        $queryBuilder = $this->createIndexQueryBuilder($context->getSearch(), $context->getEntity(), new FieldCollection([]), new FilterCollection());
+        // the index fields are needed so that the search skips the properties that the user can't see
+        $queryBuilder = $this->createIndexQueryBuilder($context->getSearch(), $context->getEntity(), new FieldCollection($this->configureFields(Crud::PAGE_INDEX)), new FilterCollection());
 
         $autocompleteContext = $context->getRequest()->query->all(AssociationField::PARAM_AUTOCOMPLETE_CONTEXT);
 
@@ -542,11 +624,31 @@ abstract class AbstractCrudController extends AbstractController implements Crud
         }
 
         $crudControllerFqcn = $autocompleteContext[EA::CRUD_CONTROLLER_FQCN] ?? $context->getRequest()->attributes->get(EA::CRUD_CONTROLLER_FQCN) ?? $context->getRequest()->query->get(EA::CRUD_CONTROLLER_FQCN);
-        /** @var CrudControllerInterface $controller */
+        if (!\is_string($crudControllerFqcn)) {
+            throw new NotFoundHttpException('Invalid autocomplete context: the CRUD controller must be a class name.');
+        }
+
         $controller = $this->container->get(ControllerFactory::class)->getCrudControllerInstance($crudControllerFqcn, Action::INDEX, $context->getRequest());
+        if (null === $controller) {
+            throw new NotFoundHttpException(sprintf('The "%s" class is not a CRUD controller.', $crudControllerFqcn));
+        }
+
         $originatingPage = $autocompleteContext['originatingPage'];
         $propertyName = $autocompleteContext['propertyName'];
-        $fields = new FieldCollection($controller->configureFields($originatingPage));
+        $crudControllerPageName = $autocompleteContext[AssociationConfigurator::AUTOCOMPLETE_CONTEXT_PAGE_NAME] ?? $originatingPage;
+        $originatingEntityId = $autocompleteContext[EA::ENTITY_ID] ?? null;
+        if (!\is_string($originatingPage) || !\is_string($propertyName) || !\is_string($crudControllerPageName) || (null !== $originatingEntityId && !\is_string($originatingEntityId))) {
+            throw new BadRequestHttpException('Invalid autocomplete context: its values must be strings.');
+        }
+
+        // the autocomplete context comes from the query string, so the options of the field that it
+        // names are only applied if the user can access the page that displays that field
+        if (!$this->isAutocompleteContextGranted($context, $controller::class, $originatingPage, $originatingEntityId)) {
+            throw new ForbiddenActionException($context);
+        }
+
+        $fields = new FieldCollection($controller->configureFields($crudControllerPageName));
+        $fieldsOfDeniedLayoutContainers = FieldFactory::getFieldsOfDeniedLayoutContainers($fields, $this->container->get('security.authorization_checker'));
 
         // find the first field with matching property that is displayed on the originating page;
         // this ensures we get the correct field when a controller defines more than one field for the
@@ -554,7 +656,8 @@ abstract class AbstractCrudController extends AbstractController implements Crud
         /** @var FieldDto|null $field */
         $field = null;
         foreach ($fields as $fieldDto) {
-            if ($propertyName === $fieldDto->getProperty() && $fieldDto->isDisplayedOn($originatingPage)) {
+            if ($propertyName === $fieldDto->getProperty() && $fieldDto->isDisplayedOn($originatingPage)
+                && !isset($fieldsOfDeniedLayoutContainers[$fieldDto->getUniqueId()]) && $this->isGranted(Permission::EA_VIEW_FIELD, $fieldDto)) {
                 $field = $fieldDto;
                 break;
             }
@@ -565,6 +668,14 @@ abstract class AbstractCrudController extends AbstractController implements Crud
 
         if (null !== $queryBuilderCallable) {
             $queryBuilder = $queryBuilderCallable($queryBuilder) ?? $queryBuilder;
+
+            // the callable can return a new query builder (e.g. created by a repository), but the
+            // permission checked above only allows listing the entity of this CRUD controller
+            foreach ($queryBuilder->getRootEntities() as $rootEntityFqcn) {
+                if (!is_a($rootEntityFqcn, $context->getEntity()->getFqcn(), true)) {
+                    throw new ForbiddenActionException($context);
+                }
+            }
         }
 
         $callback = $field?->getCustomOption(AssociationField::OPTION_AUTOCOMPLETE_CALLBACK)
@@ -722,8 +833,8 @@ abstract class AbstractCrudController extends AbstractController implements Crud
     protected function ajaxEdit(EntityDto $entityDto, ?string $propertyName, bool $newValue): AfterCrudActionEvent
     {
         $field = $entityDto->getFields()->getByProperty($propertyName);
-        if (null === $field || true === $field->getFormTypeOption('disabled')) {
-            throw new AccessDeniedException(sprintf('The field "%s" does not exist or it\'s configured as disabled, so it can\'t be modified.', $propertyName));
+        if (null === $field || BooleanField::class !== $field->getFieldFqcn() || true === $field->getFormTypeOption('disabled') || $this->isDisabledInEditForm($entityDto, $field)) {
+            throw new AccessDeniedException(sprintf('The field "%s" does not exist, it\'s not a boolean field or it\'s configured as disabled, so it can\'t be modified.', $propertyName));
         }
 
         $this->container->get(EntityUpdaterInterface::class)->updateProperty($entityDto, $propertyName, $newValue);
@@ -776,14 +887,14 @@ abstract class AbstractCrudController extends AbstractController implements Crud
             $replacedFileBehavior = $config->getOption('replaced_file_behavior');
 
             foreach ($state->getRemovedFiles() as $file) {
-                $uploadDelete($file);
+                $this->deleteFile($uploadDelete, $file);
             }
             $state->setCurrentFiles($state->getRemainingFiles());
 
             if ($state->hasCurrentFiles() && ($state->isDelete() || (!$state->isAddAllowed() && $state->hasUploadedFiles()))) {
                 if ($state->isDelete() || ReplacedFileBehavior::DELETE === $replacedFileBehavior) {
                     foreach ($state->getCurrentFiles() as $file) {
-                        $uploadDelete($file);
+                        $this->deleteFile($uploadDelete, $file);
                     }
                 }
                 $state->setCurrentFiles([]);
@@ -793,9 +904,15 @@ abstract class AbstractCrudController extends AbstractController implements Crud
             $uploadDir = $config->getOption('upload_dir');
             $uploadNew = $config->getOption('upload_new');
 
+            // the form data is already relative to the upload dir and was checked to stay inside
+            // it, so it must be passed as is (removing the upload dir from it again could turn
+            // a safe path into one that leaves the upload dir)
             foreach ($state->getUploadedFiles() as $index => $file) {
-                $fileName = u($filePaths[$index])->replace($uploadDir, '')->toString();
-                $uploadNew($file, $uploadDir, $fileName);
+                $uploadNew($file, $uploadDir, $filePaths[$index]);
+
+                if (null !== $this->pendingFileChanges) {
+                    $this->pendingFileChanges['storedPaths'][] = $uploadDir.$filePaths[$index];
+                }
             }
         }
     }
@@ -805,7 +922,9 @@ abstract class AbstractCrudController extends AbstractController implements Crud
      */
     protected function getRedirectResponseAfterSave(AdminContext $context, string $action): RedirectResponse
     {
-        $submitButtonName = $context->getRequest()->request->all()['ea']['newForm']['btn'] ?? null;
+        // forms submitted without clicking any of their buttons (e.g. with form.submit()
+        // in JavaScript) don't include the button name; consider them as the main button
+        $submitButtonName = $context->getRequest()->request->all()['ea']['newForm']['btn'] ?? Action::SAVE_AND_RETURN;
 
         $url = match ($submitButtonName) {
             Action::SAVE_AND_CONTINUE => $this->container->get(AdminUrlGeneratorInterface::class)
@@ -829,5 +948,134 @@ abstract class AbstractCrudController extends AbstractController implements Crud
         }
 
         return $fieldAssetsDto;
+    }
+
+    /**
+     * Save actions don't have their own URL (the entity is saved by the action that renders their buttons),
+     * so the permissions and the disabled state of the ones added to the edit page are checked here.
+     * When the page has none of them (e.g. they were replaced by custom actions) nothing is checked.
+     *
+     * @param AdminContext<TEntity> $context
+     */
+    private function isAnySaveActionGranted(AdminContext $context): bool
+    {
+        $saveActionNames = $context->getCrud()->getActionsConfig()->getSaveActionNames(Crud::PAGE_EDIT);
+        foreach ($saveActionNames as $actionName) {
+            if ($this->isGranted(Permission::EA_EXECUTE_ACTION, ['action' => $actionName, 'entity' => $context->getEntity(), 'entityFqcn' => $context->getEntity()->getFqcn()])) {
+                return true;
+            }
+        }
+
+        return [] === $saveActionNames;
+    }
+
+    /**
+     * The switch doesn't submit the edit form, but it can't change what that form ignores:
+     * in Symfony a field is also disabled when its form is (e.g. with Crud::setFormOptions()
+     * or in an overridden createEditFormBuilder()) and only the built form knows that.
+     *
+     * @param EntityDto<TEntity> $entityDto
+     */
+    private function isDisabledInEditForm(EntityDto $entityDto, FieldDto $field): bool
+    {
+        $context = $this->getContext();
+        $editForm = $this->createEditForm($entityDto, $context->getCrud()->getEditFormOptions(), $context);
+
+        /** @var FormInterface $formField */
+        foreach ($editForm as $formField) {
+            // compare properties instead of objects because, when a property is configured more than once, the form keeps the last field
+            if ($field->getProperty() === $formField->getConfig()->getAttribute('ea_field')?->getProperty()) {
+                return $formField->isDisabled();
+            }
+        }
+
+        // forms built without the EasyAdmin form type have no 'ea_field' attribute
+        return $editForm->isDisabled();
+    }
+
+    private function handleFormRequest(FormInterface $form, Request $request): void
+    {
+        $form->handleRequest($request);
+
+        // browsers don't send disabled fields nor unchecked checkboxes, so a form without a CSRF token
+        // and only those fields posts nothing under its name and Symfony doesn't consider it submitted;
+        // the button that saves the form is outside of it, so use it to detect the submission (see #7819)
+        if ($form->isSubmitted() || $request->getMethod() !== $form->getConfig()->getMethod()) {
+            return;
+        }
+
+        if (null === ($request->request->all()['ea']['newForm']['btn'] ?? null)) {
+            return;
+        }
+
+        $form->submit([], 'PATCH' !== $request->getMethod());
+    }
+
+    /**
+     * @param AdminContext<TEntity> $context
+     */
+    private function isAutocompleteContextGranted(AdminContext $context, string $crudControllerFqcn, string $pageName, ?string $entityId): bool
+    {
+        if ($crudControllerFqcn !== $context->getCrud()?->getControllerFqcn()
+            && null === $this->container->get(AdminRouteGeneratorInterface::class)->findRouteName($context->getDashboardControllerFqcn(), $crudControllerFqcn, $pageName)) {
+            return false;
+        }
+
+        // the permission of some pages depends on the entity (e.g. a voter that decides who can edit each entity);
+        // like the page itself, 'new' ignores any entity id
+        $entityDto = null;
+        if (null !== $entityId && Crud::PAGE_NEW !== $pageName) {
+            $entityFqcn = $context->getAdminControllers()->findEntityByCrudController($crudControllerFqcn);
+            if (null === $entityFqcn) {
+                return false;
+            }
+
+            try {
+                $entityDto = $this->container->get(EntityFactory::class)->create($entityFqcn, $entityId);
+            } catch (EntityNotFoundException) {
+                return false;
+            }
+        }
+
+        // these pages check the entity permission even without an entity (with a NULL subject), as
+        // CrudPermissionCheckerInterface::isGranted() only checks it when an entity is given
+        if (\in_array($pageName, [Crud::PAGE_DETAIL, Crud::PAGE_EDIT, Crud::PAGE_NEW], true)) {
+            $crudPermissionChecker = $this->container->get(CrudPermissionChecker::class);
+            $entityPermission = $crudPermissionChecker->getEntityPermission($context, $crudControllerFqcn);
+            if (null !== $entityPermission && !$crudPermissionChecker->isEntityPermissionGranted($entityPermission, $entityDto?->getInstance())) {
+                return false;
+            }
+        }
+
+        return $this->container->get(CrudPermissionCheckerInterface::class)->isGranted($context, $crudControllerFqcn, $pageName, $entityDto);
+    }
+
+    /**
+     * In the "edit" and "new" actions, the files removed or replaced in the form are
+     * deleted only after the entity is saved, so they still exist if saving it fails.
+     */
+    private function deleteFile(callable $uploadDelete, File|FlysystemFile $file): void
+    {
+        if (null === $this->pendingFileChanges) {
+            $uploadDelete($file);
+
+            return;
+        }
+
+        $this->pendingFileChanges['deleted'][] = [$uploadDelete, $file];
+    }
+
+    private function deleteFilesAfterSave(): void
+    {
+        $fileChanges = $this->pendingFileChanges;
+        $this->pendingFileChanges = null;
+
+        foreach ($fileChanges['deleted'] ?? [] as [$uploadDelete, $file]) {
+            // a new file stored at the same path (e.g. with ReplacedFileBehavior::KEEP) replaced
+            // this file, so deleting it would delete the new file
+            if (!\in_array($file->getPathname(), $fileChanges['storedPaths'] ?? [], true)) {
+                $uploadDelete($file);
+            }
+        }
     }
 }

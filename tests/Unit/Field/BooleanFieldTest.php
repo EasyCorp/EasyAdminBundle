@@ -120,6 +120,37 @@ class BooleanFieldTest extends AbstractFieldTestCase
         self::assertSame('checkbox-switch', $fieldDto->getFormTypeOption('label_attr.class'));
     }
 
+    public function testSwitchIsDisabledOnIndexPageWhenEditIsNotGranted(): void
+    {
+        $field = BooleanField::new('active');
+        $field->renderAsSwitch();
+        $fieldDto = $this->configure($field);
+
+        self::assertTrue($fieldDto->getFormTypeOption('disabled'));
+        self::assertNull($fieldDto->getCustomOption(BooleanField::OPTION_TOGGLE_URL));
+    }
+
+    #[TestWith([Crud::PAGE_NEW, Action::NEW])]
+    #[TestWith([Crud::PAGE_EDIT, Action::EDIT])]
+    #[TestWith([Crud::PAGE_DETAIL, Action::DETAIL])]
+    public function testSwitchDoesNotCheckEditPermissionOutsideIndexPage(string $pageName, string $actionName): void
+    {
+        // the 'edit' permission can rely on a persisted entity (e.g. an expression that
+        // reads its owner), so it must not be checked on pages without inline toggles
+        $authChecker = $this->createMock(AuthorizationCheckerInterface::class);
+        $authChecker->expects(self::never())->method('isGranted');
+        $this->configurator = new BooleanConfigurator(static::getContainer()->get(AdminUrlGenerator::class), $authChecker, $this->createMock(CsrfTokenManagerInterface::class));
+
+        $field = BooleanField::new('active');
+        $field->renderAsSwitch();
+        $fieldDto = $this->configure($field, $pageName, 'en', $actionName);
+
+        self::assertNull($fieldDto->getFormTypeOption('disabled'));
+        self::assertNull($fieldDto->getCustomOption(BooleanField::OPTION_TOGGLE_URL));
+        self::assertSame('checkbox-switch', $fieldDto->getFormTypeOption('label_attr.class'));
+        self::assertStringContainsString('has-switch', $fieldDto->getCssClass());
+    }
+
     public function testTemplateRendersSwitchOnIndexPage(): void
     {
         $field = BooleanField::new('active');

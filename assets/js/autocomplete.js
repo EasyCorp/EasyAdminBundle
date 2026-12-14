@@ -7,7 +7,6 @@ export default class Autocomplete {
             return;
         }
 
-        // TomSelect only works with <select> and <input> elements
         if ('SELECT' !== element.tagName && 'INPUT' !== element.tagName) {
             return;
         }
@@ -77,12 +76,14 @@ export default class Autocomplete {
     }
 
     #createAutocompleteWithHtmlContents(element) {
-        let config = this.#mergeObjects(this.#getCommonConfig(element), {
+        const commonConfig = this.#getCommonConfig(element);
+        let config = this.#mergeObjects(commonConfig, {
             valueField: 'value',
             labelField: 'label_raw',
             searchField: ['label_text'],
             maxOptions: null,
             render: {
+                ...commonConfig.render,
                 item: (item, escape) => `<div>${item.label_raw}</div>`,
                 option: (item, escape) => `<div>${item.label_raw}</div>`,
             },
@@ -106,6 +107,7 @@ export default class Autocomplete {
     #createAutocompleteWithRemoteData(element, autocompleteEndpointUrl) {
         const renderOptionsAsHtml = 'true' === element.getAttribute('data-ea-autocomplete-render-items-as-html');
         const autocomplete = this;
+        let cancelPendingLoad = null;
         let config = this.#mergeObjects(this.#getCommonConfig(element), {
             valueField: 'entityId',
             labelField: 'entityAsString',
@@ -117,19 +119,39 @@ export default class Autocomplete {
             firstUrl: (query) => {
                 return `${autocompleteEndpointUrl}&query=${encodeURIComponent(query)}`;
             },
-            // VERY IMPORTANT: use 'function (query, callback) { ... }' instead of the
-            // '(query, callback) => { ... }' syntax because, otherwise,
-            // the 'this.XXX' calls inside of this method fail
+            // not an arrow function, because TomSelect binds 'this' to its instance
             load: function (query, callback) {
-                const url = this.getUrl(query);
-                fetch(url)
+                const controller = new AbortController();
+                const cancelPreviousLoad = cancelPendingLoad;
+                cancelPendingLoad = () => {
+                    controller.abort();
+                    callback([], []);
+                };
+                // settling the previous load triggers the TomSelect 'load' event synchronously,
+                // and its listeners can start another load that replaces this one
+                cancelPreviousLoad?.();
+                if (controller.signal.aborted) {
+                    return;
+                }
+
+                const finish = (results = [], optgroups = [], nextPage) => {
+                    if (controller.signal.aborted) {
+                        return;
+                    }
+
+                    cancelPendingLoad = null;
+                    // important: next_url must be set before invoking callback(), which redraws the dropdown
+                    if (undefined !== nextPage) {
+                        this.setNextUrl(query, nextPage);
+                    }
+
+                    callback(results, optgroups);
+                };
+
+                fetch(this.getUrl(query), { signal: controller.signal })
                     .then((response) => response.json())
-                    // important: next_url must be set before invoking callback()
-                    .then((json) => {
-                        this.setNextUrl(query, json.next_page);
-                        callback(json.results, autocomplete.#extractOptgroupsFromResults(json.results));
-                    })
-                    .catch(() => callback());
+                    .then((json) => [json.results, autocomplete.#extractOptgroupsFromResults(json.results), json.next_page])
+                    .then((result) => finish(...result), () => finish());
             },
             preload: 'focus',
             maxOptions: null,
@@ -167,12 +189,48 @@ export default class Autocomplete {
         );
 
         const tomSelect = new TomSelect(element, config);
+        if (!tomSelect.settings.dropdownParent) {
+            // TomSelect calls positionDropdown() when opening the dropdown and on window scroll and resize...
+            tomSelect.hook('after', 'positionDropdown', () => this.#positionDropdown(tomSelect));
+            // ...but not when the list changes its height (e.g. searching or loading remote results)
+            tomSelect.hook('after', 'refreshOptions', () => this.#positionDropdown(tomSelect));
+            tomSelect.on('dropdown_close', () => tomSelect.dropdown.classList.remove('ea-dropdown-above'));
+        }
 
         element.dispatchEvent(
             new CustomEvent('ea.autocomplete.connect', { detail: { tomSelect, config, prefix: 'autocomplete' }, bubbles: true })
         );
 
         return tomSelect;
+    }
+
+    #positionDropdown(tomSelect) {
+        if (!tomSelect.isOpen) {
+            return;
+        }
+
+        const { wrapper, dropdown, dropdown_content: content } = tomSelect;
+        const { top, bottom } = wrapper.getBoundingClientRect();
+        const below = window.innerHeight - bottom;
+        const gap = Number.parseFloat(getComputedStyle(dropdown).marginBlockStart);
+        const scrollTop = content.scrollTop;
+        content.style.removeProperty('max-block-size');
+        const height = dropdown.offsetHeight;
+        // once displayed above, keep it there so it doesn't jump while typing in the search input
+        const isAbove = dropdown.classList.contains('ea-dropdown-above');
+        const above = top > below && (isAbove || height + gap > below);
+        const available = (above ? top : below) - gap;
+
+        dropdown.classList.toggle('ea-dropdown-above', above);
+        if (height > available) {
+            // leave room for the search input and borders
+            content.style.maxBlockSize = `${Math.max(0, content.offsetHeight - (height - available))}px`;
+        }
+
+        // measuring the list at its full height can change its scroll position
+        if (content.scrollTop !== scrollTop) {
+            content.scrollTo({ top: scrollTop, behavior: 'instant' });
+        }
     }
 
     #stripTags(string) {

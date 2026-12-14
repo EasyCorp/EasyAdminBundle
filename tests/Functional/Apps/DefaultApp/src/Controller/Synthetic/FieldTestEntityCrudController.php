@@ -108,6 +108,22 @@ class FieldTestEntityCrudController extends AbstractCrudController
                 $field->keepReplacedFile();
             }
 
+            if ($this->getContext()?->getRequest()->query->getBoolean('keepReplacedFilesOrFail')) {
+                $field->keepReplacedFileOrFail();
+            }
+
+            if ($this->getContext()?->getRequest()->query->getBoolean('notDeletable')) {
+                $field->isDeletable(false);
+            }
+
+            if ($this->getContext()?->getRequest()->query->getBoolean('allowRiskyInlineRender')) {
+                $field->allowRiskyInlineRender();
+            }
+
+            if ($field instanceof ImageField && $this->getContext()?->getRequest()->query->has('imageHeight')) {
+                $field->setHeight($this->getContext()->getRequest()->query->getInt('imageHeight'));
+            }
+
             yield $field
                 ->setBasePath('uploads/')
                 ->setUploadDir('public/uploads/')

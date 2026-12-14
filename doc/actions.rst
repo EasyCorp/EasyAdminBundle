@@ -269,6 +269,23 @@ For translatable messages, pass a ``TranslatableInterface`` object::
         ->linkToCrudAction('archive')
         ->askConfirmation(t('action.archive.confirm'));
 
+To decide the confirmation per entity, pass a closure. It receives the entity
+instance (global actions receive no argument) and returns ``true`` (to show the
+generic message), ``false`` (to execute the action without confirmation), a
+string or a ``TranslatableInterface`` object::
+
+    use App\Entity\Post;
+
+    $archiveAction = Action::new('archive', 'Archive')
+        ->linkToCrudAction('archive')
+        ->askConfirmation(static fn (Post $post) => $post->isPublished()
+            ? sprintf('Visitors will not see "%s" anymore.', $post->getTitle())
+            : false
+        );
+
+The strings returned by the closure are translated and support the same
+placeholders as the other confirmation messages.
+
 You can also customize the confirmation button label by passing a second parameter::
 
     $publishAction = Action::new('publish', 'Publish')
@@ -305,7 +322,8 @@ Disabling Actions
 
 Disabling an action means that it's not displayed in the interface and the user
 can't run the action even if they modify the URL. If they try to do that, they
-will see a "Forbidden Action" exception.
+will see a "Forbidden Action" exception. This applies both to built-in actions
+and to :ref:`custom actions <actions-custom>` that use ``linkToCrudAction()``.
 
 Actions are disabled globally, so you cannot disable them per page::
 
@@ -326,6 +344,15 @@ Actions are disabled globally, so you cannot disable them per page::
     Disabling ``Action::DELETE`` also disables the ``Action::BATCH_DELETE``
     batch action automatically. The opposite doesn't happen: disabling
     ``Action::BATCH_DELETE`` keeps the regular ``delete`` action enabled.
+
+.. caution::
+
+    EasyAdmin can't check the URLs of actions that use ``linkToUrl()``, or
+    ``linkToRoute()`` with a route that isn't a custom action of the same CRUD
+    controller. Disabling these actions or setting their permission only hides
+    their buttons. Protect those routes yourself (for example, with the
+    ``#[IsGranted]`` attribute or with the ``access_control`` option of
+    Symfony Security).
 
 Restricting Actions
 -------------------
@@ -366,6 +393,14 @@ method and pass all the permissions at once::
             ])
         ;
     }
+
+Calling ``setPermissions()`` is the same as calling ``setPermission()`` for
+each action: the permissions defined before for other actions (for example, in
+the ``configureActions()`` method of the dashboard) still apply. To remove the
+permission of an action, set it to an empty string::
+
+    // the dashboard restricts the 'delete' action, but this CRUD controller doesn't
+    ->setPermission(Action::DELETE, '')
 
 Reordering Actions
 ------------------
@@ -562,7 +597,7 @@ Conditional Action Group Display
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Like regular actions, action groups can be displayed conditionally based on the
-entity state or user permissions::
+entity state::
 
     $moderationGroup = ActionGroup::new('moderation', 'Moderation')
         // the callable receives the current entity instance or null for global action groups
@@ -573,7 +608,17 @@ entity state or user permissions::
         ->addAction(Action::new('reject', 'Reject')->linkToCrudAction('reject'));
 
 The action group will only appear when the condition is met. Individual actions
-within the group can also have their own display conditions.
+within the group, including the main action, can also have their own display
+conditions and :ref:`permissions <security-permissions-actions>`. Permissions
+are set on the actions and not on the group, so use the names of the actions
+when calling ``setPermission()``.
+
+The action group adapts to the actions that the current user can see:
+
+* if the main action is hidden, the group is rendered as a regular dropdown
+  that shows the label and icon of the group;
+* if all the other actions are hidden, the group only renders its main action;
+* if all the actions are hidden, the group isn't rendered.
 
 .. _customizing-dropdown-appearance:
 
@@ -673,8 +718,10 @@ that will represent the action::
         // a key-value array of attributes to add to the HTML element
         ->setHtmlAttributes(['data-foo' => 'bar', 'target' => '_blank'])
 
-        // by default, actions are shown as `btn-secondary` elements; use the
-        // following actions to change their style and priority accordingly
+        // these methods set the color of the action, which also changes its
+        // priority and style: default actions (the default) are outline buttons,
+        // primary actions are solid buttons and the other colors are light
+        // (tinted) buttons
         ->asDefaultAction()
         ->asPrimaryAction()
         ->asSuccessAction()
@@ -682,9 +729,8 @@ that will represent the action::
         ->asWarningAction()
         ->asDangerAction()
 
-        // by default, actions are rendered as solid buttons; this method makes
-        // the action to be rendered as a simple text link without button background
-        // (the background is shown when hovering the action link).
+        // this method renders the action as a ghost button: a text without
+        // background or border (the background is shown when hovering the action)
         ->asTextLink()
         // you can combine it with the styling methods (e.g. to create a "text danger" action)
         ->asTextLink()->asDangerAction()
@@ -715,10 +761,11 @@ This is how the different button style variants look in light and dark mode:
 
 .. note::
 
-    When using ``setCssClass()`` or ``addCssClass()`` methods, the action loses
-    the default CSS classes applied by EasyAdmin (``.btn-*`` and
-    ``.action-<the-action-name>``). You might want to add those CSS classes
-    manually to make your actions look as expected.
+    When using the ``setCssClass()`` method, the action loses the default CSS
+    classes applied by EasyAdmin (``.btn-*`` and ``.action-<the-action-name>``).
+    You might want to add those CSS classes manually to make your actions look
+    as expected. The ``addCssClass()`` method keeps the default CSS classes and
+    adds yours to them.
 
 The style and render methods accept an optional boolean argument so you can apply
 them conditionally (e.g. ``asPrimaryAction(Crud::PAGE_DETAIL === $pageName)``,
@@ -1120,6 +1167,9 @@ following this logic:
   common case of using ``/admin`` and ``admin`` in your dashboard, those values are taken.
 * If there's an ``#[AdminRoute]`` attribute at the class level, treat it as a
   prefix of the final route, just like Symfony's ``#[Route]`` attribute works.
+  The ``options`` of the action override the ones of the class with the same
+  name, except ``requirements``, ``defaults`` and ``options``, which are merged
+  (the values of the action win for the keys defined in both).
 * Use the route path and name of the ``#[AdminRoute]`` attribute of each action
   as the final segment in the generated route.
 
@@ -1168,6 +1218,12 @@ action-level value overrides the class-level one:
 * ``null`` or ``[]`` in ``deniedDashboards``: no dashboard is excluded;
 * ``[FooDashboard::class, BarDashboard::class, ...]``: allow/deny only these
   specific dashboards.
+
+Each option is inherited on its own. For example, if the class-level attribute
+denies a dashboard, an action that only sets ``allowedDashboards`` with that
+dashboard still inherits the class-level ``deniedDashboards`` and is not
+available in it; set ``deniedDashboards: null`` in that action too to make it
+available.
 
 Now you can link to those admin routes from your :ref:`main menu <dashboard-menu>`
 to render the actions fully integrated into each dashboard::

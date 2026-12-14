@@ -10,6 +10,8 @@ use EasyCorp\Bundle\EasyAdminBundle\Dto\FieldDto;
 use EasyCorp\Bundle\EasyAdminBundle\Field\CurrencyField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\MoneyField;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\EaMoneyType;
+use Money\Currencies\CurrencyList;
+use Money\Formatter\DecimalMoneyFormatter;
 use Money\Money;
 use Symfony\Component\Intl\Currencies;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
@@ -79,7 +81,17 @@ final class MoneyConfigurator implements FieldConfiguratorInterface
             return;
         }
 
-        $amount = (int) $value->getAmount() / $divisor;
+        $minorUnits = filter_var($value->getAmount(), \FILTER_VALIDATE_INT);
+        if (false === $minorUnits) {
+            // use decimal arithmetic when casting to an integer would clamp the amount
+            $formatter = new DecimalMoneyFormatter(new CurrencyList([$value->getCurrency()->getCode() => $numDecimals]));
+            $displayAmount = $value->multiply(10 ** $numDecimals)->divide($divisor);
+            $field->setFormattedValue($formatter->format($displayAmount).' '.$currencyCode);
+
+            return;
+        }
+
+        $amount = $minorUnits / $divisor;
         $field->setFormattedValue($this->formatAmount($amount, $currencyCode, $numDecimals));
     }
 

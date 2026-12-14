@@ -19,7 +19,7 @@ class EaMoneyType extends MoneyType
         parent::buildForm($builder, $options);
 
         if (true === $options['ea_money_object']) {
-            $builder->addModelTransformer(new MoneyToNumericTransformer($options['currency']));
+            $builder->addModelTransformer(new MoneyToNumericTransformer($options['currency'], $options['divisor'] ?? 1));
         }
     }
 

@@ -7,6 +7,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Contracts\Field\FieldInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
 use EasyCorp\Bundle\EasyAdminBundle\Field\CollectionField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\Configurator\CollectionConfigurator;
+use EasyCorp\Bundle\EasyAdminBundle\Field\Configurator\CommonPostConfigurator;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\BlogPostCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\BlogPost;
@@ -135,6 +136,21 @@ class CollectionConfiguratorTest extends AbstractFieldTestCase
         yield [BlogPost::class, CollectionField::new('categories')];
     }
 
+    public function testCustomFormatterReceivesTheUnconsumedCollection(): void
+    {
+        $items = (static function (): \Generator {
+            yield 'First';
+            yield 'Second';
+        })();
+        $field = CollectionField::new('categories')->setValue($items)
+            ->formatValue(static fn (\Traversable $items): array => iterator_to_array($items));
+
+        $fieldDto = $this->configure($field);
+        static::getContainer()->get(CommonPostConfigurator::class)->configure($fieldDto, $this->getEntityDto(), $this->adminContext);
+
+        $this->assertSame(['First', 'Second'], $fieldDto->getFormattedValue());
+    }
+
     /**
      * Regression test for #7613: when a user supplies a formatValue() callable, the
      * (string)-casting loop inside formatCollection() must be skipped; otherwise an
@@ -159,9 +175,8 @@ class CollectionConfiguratorTest extends AbstractFieldTestCase
         $field->setValue([$invalidUtf8Item]);
         $field->formatValue(static fn ($coll): int => is_countable($coll) ? \count($coll) : 0);
 
-        // the user-provided callable is applied later by CommonPostConfigurator (not
-        // exercised here), so this assertion checks the configurator's own early return.
         $fieldDto = $this->configure($field);
+        static::getContainer()->get(CommonPostConfigurator::class)->configure($fieldDto, $this->getEntityDto(), $this->adminContext);
 
         $this->assertSame(1, $fieldDto->getFormattedValue());
     }

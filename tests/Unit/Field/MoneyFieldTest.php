@@ -6,11 +6,14 @@ use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
 use EasyCorp\Bundle\EasyAdminBundle\Field\Configurator\MoneyConfigurator;
 use EasyCorp\Bundle\EasyAdminBundle\Field\CurrencyField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\MoneyField;
+use EasyCorp\Bundle\EasyAdminBundle\Form\DataTransformer\MoneyToNumericTransformer;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\EaMoneyType;
 use EasyCorp\Bundle\EasyAdminBundle\Intl\IntlFormatter;
 use Money\Currency;
 use Money\Money;
 use PHPUnit\Framework\Attributes\TestWith;
+use Symfony\Component\Form\Exception\TransformationFailedException;
+use Symfony\Component\Form\Forms;
 
 final class MoneyFieldTest extends AbstractFieldTestCase
 {
@@ -137,6 +140,64 @@ final class MoneyFieldTest extends AbstractFieldTestCase
 
         self::assertSame('€0.07', $fieldDto->getFormattedValue());
         self::assertSame(10000, $fieldDto->getFormTypeOption('divisor'));
+    }
+
+    #[TestWith(['123456789012345', 100, true])]
+    #[TestWith(['-123456789012345', 100, true])]
+    #[TestWith(['1000000000000000', 100, true])]
+    #[TestWith(['7036874417766401', 1, true])]
+    #[TestWith(['7036874417766401', 100, false])]
+    public function testSubmittingALargeMoneyAmount(string $amount, int $divisor, bool $valid): void
+    {
+        if (4 === \PHP_INT_SIZE) {
+            self::markTestSkipped('This test requires 64-bit integers.');
+        }
+
+        $money = Money::USD($amount);
+        $field = $this->configure(MoneyField::new('price')->setValue($money)->setFormTypeOption('divisor', $divisor));
+        $form = Forms::createFormFactory()->create($field->getFormType(), null, $field->getFormTypeOptions());
+        $form->setData($money);
+        $form->submit($form->getViewData());
+
+        self::assertSame($valid, $form->isValid());
+        self::assertEquals($valid ? $money : null, $form->getData());
+    }
+
+    public function testMoneyAmountOutsideTheIntegerRangeIsNotClamped(): void
+    {
+        $money = Money::USD('10000000000000000000');
+        $field = $this->configure(MoneyField::new('price')->setValue($money));
+
+        self::assertSame('100000000000000000.00 USD', $field->getFormattedValue());
+
+        $field = $this->configure(MoneyField::new('price')->setValue($money)->setFormTypeOption('divisor', 1000));
+        self::assertSame('10000000000000000.00 USD', $field->getFormattedValue());
+    }
+
+    public function testNativeIntegerLimitsAreAccepted(): void
+    {
+        $transformer = new MoneyToNumericTransformer('USD');
+        self::assertSame(\PHP_INT_MAX, $transformer->transform(Money::USD(\PHP_INT_MAX)));
+        self::assertSame(\PHP_INT_MIN, $transformer->transform(Money::USD(\PHP_INT_MIN)));
+    }
+
+    #[TestWith([1.5])]
+    #[TestWith([1e20])]
+    #[TestWith([-1e20])]
+    public function testInvalidMinorUnitsAreRejected(float $amount): void
+    {
+        $this->expectException(TransformationFailedException::class);
+
+        (new MoneyToNumericTransformer('USD'))->reverseTransform($amount);
+    }
+
+    #[TestWith(['9223372036854775808'])]
+    #[TestWith(['-9223372036854775809'])]
+    public function testMoneyAmountOutsideTheIntegerRangeCannotBeEdited(string $amount): void
+    {
+        $this->expectException(TransformationFailedException::class);
+
+        (new MoneyToNumericTransformer('USD'))->transform(Money::USD($amount));
     }
 
     public function testFieldWithMoneyObject(): void

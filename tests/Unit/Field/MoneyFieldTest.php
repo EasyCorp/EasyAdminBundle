@@ -145,6 +145,7 @@ final class MoneyFieldTest extends AbstractFieldTestCase
     #[TestWith(['123456789012345', 100, true])]
     #[TestWith(['-123456789012345', 100, true])]
     #[TestWith(['1000000000000000', 100, true])]
+    #[TestWith(['1000000000000003', 100, true])]
     #[TestWith(['7036874417766401', 1, true])]
     #[TestWith(['7036874417766401', 100, false])]
     public function testSubmittingALargeMoneyAmount(string $amount, int $divisor, bool $valid): void
@@ -161,6 +162,33 @@ final class MoneyFieldTest extends AbstractFieldTestCase
 
         self::assertSame($valid, $form->isValid());
         self::assertEquals($valid ? $money : null, $form->getData());
+    }
+
+    #[TestWith(['1.234.567.890.123,46', '123456789012346'])]
+    #[TestWith(['1.234.567.890.123,456', null])]
+    public function testSubmittingALargeLocalizedMoneyAmount(string $submitted, ?string $expected): void
+    {
+        if (4 === \PHP_INT_SIZE) {
+            self::markTestSkipped('This test requires 64-bit integers.');
+        }
+
+        $locale = \Locale::getDefault();
+        try {
+            \Locale::setDefault('de_DE');
+            $form = Forms::createFormFactory()->create(EaMoneyType::class, null, [
+                'ea_money_object' => true,
+                'currency' => 'EUR',
+                'divisor' => 100,
+                'grouping' => true,
+                'scale' => 3,
+            ]);
+            $form->submit($submitted);
+
+            self::assertSame(null !== $expected, $form->isValid());
+            self::assertEquals(null === $expected ? null : Money::EUR($expected), $form->getData());
+        } finally {
+            \Locale::setDefault($locale);
+        }
     }
 
     public function testMoneyAmountOutsideTheIntegerRangeIsNotClamped(): void

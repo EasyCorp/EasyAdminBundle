@@ -151,6 +151,8 @@ links in the ``actions`` block:
         </twig:block>
     </twig:ea:Alert>
 
+.. _components-badge:
+
 Badge
 -----
 
@@ -205,13 +207,47 @@ pill-shaped badges with ``radius="full"``:
 
     <twig:ea:Badge color="primary" radius="full" size="sm">12</twig:ea:Badge>
 
-Add the ``dismissible`` prop to display a button to remove the badge (e.g.
-in a list of tags). The button doesn't do anything on its own, so add your
-own JavaScript code to handle its ``click`` events:
+Set the ``href`` prop to render the badge as a link (e.g. to the list of
+products with the same status):
+
+.. code-block:: twig
+
+    <twig:ea:Badge color="warning" href="{{ pending_orders_url }}">Pending</twig:ea:Badge>
+
+Add the ``dismissible`` prop to display a button that removes the badge
+(e.g. in a list of tags or applied filters). If the badge also has a
+``href``, only its label is a link, because the dismiss button can't be
+inside a link (link attributes like ``target``, ``rel``, ``aria-label`` and
+``tabindex`` are applied to that link instead of the badge):
 
 .. code-block:: twig
 
     <twig:ea:Badge variant="outline" dismissible data-tag-id="{{ tag.id }}">{{ tag.name }}</twig:ea:Badge>
+
+When you click the dismiss button, the badge dispatches the
+``ea.badge.dismiss`` event and then removes itself from the page. This event
+bubbles, so you can listen to it on ``document``. The badge is available in
+``event.target`` and ``event.detail.badge``. Call ``preventDefault()`` on the
+event to keep the badge (e.g. to remove it only after the server confirms
+the change):
+
+.. code-block:: javascript
+
+    document.addEventListener('ea.badge.dismiss', (event) => {
+        const badge = event.target;
+        if (!badge.dataset.tagId) {
+            return;
+        }
+
+        // keep the badge until the server removes the tag
+        event.preventDefault();
+        fetch(`/admin/tags/${badge.dataset.tagId}`, { method: 'DELETE' })
+            .then((response) => {
+                if (response.ok) {
+                    badge.remove();
+                }
+            });
+    });
 
 The contents of the badge can include other elements, like images (e.g.
 avatars) or the ``Flag`` component. They are resized to the height of the

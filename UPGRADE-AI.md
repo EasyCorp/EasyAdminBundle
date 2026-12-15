@@ -3,6 +3,68 @@ AI Upgrade Guide
 
 This guide is for AI agents. If you are a human, read [UPGRADE.md](UPGRADE.md) instead.
 
+## EasyAdmin 5.12.0
+
+Use this prompt to upgrade backends for the changes made in EasyAdmin 5.12.0.
+
+<upgrade-prompt version="5.12.0">
+
+EasyAdmin 5.12.0 makes these changes:
+
+- clicking the dismiss button (`button.badge-dismiss`) of a `<twig:ea:Badge>`
+  component with the `dismissible` prop dispatches the `ea.badge.dismiss` event on
+  the badge and then removes the badge from the page. Before, the button had no
+  behavior. The event bubbles, its `target` and `detail.badge` are the badge, and
+  calling `preventDefault()` on it keeps the badge.
+
+Search the project (JavaScript and Twig) and apply what's relevant. Skip what doesn't apply.
+
+## Required changes
+
+1. Find the `click` handlers of the dismiss button of badges (search for
+   `badge-dismiss` in JavaScript files and in Twig templates, and for the
+   JavaScript code that uses the attributes of `<twig:ea:Badge` tags with the
+   `dismissible` prop). If a handler always removes the badge immediately, don't
+   change it. If it removes the badge only in some cases (e.g. after a
+   confirmation) or later (e.g. after a `fetch()` call), listen to
+   `ea.badge.dismiss` instead of `click`. Call `preventDefault()` on that event
+   synchronously (before any `await` or promise callback) to keep the badge, and
+   remove the badge in the handler when needed:
+
+   ```javascript
+   // before
+   document.addEventListener('click', async (event) => {
+       const badge = event.target.closest('.badge-dismiss')?.closest('.badge');
+       if (!badge?.dataset.tagId) {
+           return;
+       }
+
+       const response = await fetch(`/admin/tags/${badge.dataset.tagId}`, { method: 'DELETE' });
+       if (response.ok) {
+           badge.remove();
+       }
+   });
+   // after
+   document.addEventListener('ea.badge.dismiss', async (event) => {
+       const badge = event.target;
+       if (!badge.dataset.tagId) {
+           return;
+       }
+
+       event.preventDefault();
+       const response = await fetch(`/admin/tags/${badge.dataset.tagId}`, { method: 'DELETE' });
+       if (response.ok) {
+           badge.remove();
+       }
+   });
+   ```
+
+## Optional changes
+
+None.
+
+</upgrade-prompt>
+
 ## EasyAdmin 5.11.0
 
 Use this prompt to upgrade backends for the changes made in EasyAdmin 5.11.0.

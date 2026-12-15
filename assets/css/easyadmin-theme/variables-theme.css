@@ -306,6 +306,7 @@
     --badge-tint-bg-amount: 10%;
     --badge-tint-border-amount: 15%;
     --badge-solid-amount: 100%;
+    --badge-link-hover-amount: 10%;
     --badge-solid-mix-base: var(--black);
     --badge-primary-tint-bg-amount: 10%;
     --badge-primary-tint-border-amount: 15%;
@@ -811,6 +812,7 @@
     --badge-tint-border-amount: 25%;
     /* solid colors are toned down on dark surfaces, where full-intensity colors look too bright */
     --badge-solid-amount: 80%;
+    --badge-link-hover-amount: 15%;
     --badge-primary-tint-bg-amount: 15%;
     --badge-primary-tint-border-amount: 25%;
     --badge-warning-tint-border-amount: 25%;

@@ -1,0 +1,8 @@
+{# Dismissible
+   Add a button that removes the badge when clicked (e.g. to remove a tag or a
+   filter). Before removing it, the badge dispatches the ea.badge.dismiss event;
+   call preventDefault() on it to keep the badge. #}
+<twig:ea:Badge variant="outline" dismissible>Symfony</twig:ea:Badge>
+<twig:ea:Badge color="primary" dismissible>Status: active</twig:ea:Badge>
+<twig:ea:Badge color="success" variant="solid" dismissible>Paid</twig:ea:Badge>
+<twig:ea:Badge color="info" size="sm" radius="full" dismissible>Price: under $100</twig:ea:Badge>

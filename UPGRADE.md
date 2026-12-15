@@ -3,6 +3,39 @@ Upgrade Guide
 
 This guide is for humans. If you are an AI agent, read [UPGRADE-AI.md](UPGRADE-AI.md) instead.
 
+## EasyAdmin 5.12.0
+
+### Dismissible Badges Are Now Removed When Clicking Their Button
+
+The button displayed by the `dismissible` prop of the `<twig:ea:Badge>` component
+had no behavior. Now, clicking it dispatches the cancelable `ea.badge.dismiss`
+event on the badge and then removes the badge from the page.
+
+If your own JavaScript code always removes the badge when clicking the button,
+you don't need to change anything. If it asks for confirmation or waits for the
+server before removing the badge, listen to the new event instead of `click` and
+call `preventDefault()` on it to keep the badge:
+
+```javascript
+// before
+document.addEventListener('click', (event) => {
+    const badge = event.target.closest('.badge-dismiss')?.closest('.badge');
+    if (badge && confirm('Remove this tag?')) {
+        badge.remove();
+    }
+});
+
+// after
+document.addEventListener('ea.badge.dismiss', (event) => {
+    if (!confirm('Remove this tag?')) {
+        event.preventDefault();
+    }
+});
+```
+
+If the code is asynchronous, call `preventDefault()` before waiting for the
+result and remove the badge yourself with `event.target.remove()`.
+
 ## EasyAdmin 5.11.0
 
 ### The Default Size of `AvatarField` on the `index` Page Is Now 28px

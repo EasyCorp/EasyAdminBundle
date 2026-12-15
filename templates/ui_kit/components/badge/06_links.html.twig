@@ -1,0 +1,9 @@
+{# Links
+   Set the href prop to render the badge as a link (e.g. to the list of items
+   with that status or tag). If the badge is also dismissible, only its label
+   is a link, because the dismiss button can't be inside a link. #}
+<twig:ea:Badge color="warning" href="#pending-orders">Pending: 12</twig:ea:Badge>
+<twig:ea:Badge color="primary" variant="solid" href="#new-customers" endIcon="internal:chevron-right">New customers</twig:ea:Badge>
+<twig:ea:Badge variant="outline" icon="internal:folder-open" href="#category-books">Books</twig:ea:Badge>
+<twig:ea:Badge color="success" variant="dot" href="#online-users">Online</twig:ea:Badge>
+<twig:ea:Badge variant="outline" href="#tag-twig" dismissible>Twig</twig:ea:Badge>

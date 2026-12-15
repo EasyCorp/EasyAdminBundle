@@ -62,6 +62,16 @@ class DateTimeFilterTypeTest extends TypeTestCase
 
     public static function submit(): iterable
     {
+        yield 'date range with string input' => [
+            ['value_type' => DateType::class, 'value_type_options' => ['input' => 'string']],
+            ['comparison' => ComparisonType::BETWEEN, 'value' => '2026-03-01', 'value2' => '2026-03-15'],
+            ['comparison' => 'between', 'value' => '2026-03-01', 'value2' => '2026-03-15'],
+        ];
+        yield 'reversed time range with string input' => [
+            ['value_type' => TimeType::class, 'value_type_options' => ['input' => 'string']],
+            ['comparison' => ComparisonType::BETWEEN, 'value' => '13:00', 'value2' => '11:00'],
+            ['comparison' => 'between', 'value' => '11:00:00', 'value2' => '13:00:00'],
+        ];
         yield [
             [],
             ['comparison' => ComparisonType::EQ, 'value' => '2019-06-17 14:39:00', 'value2' => null],

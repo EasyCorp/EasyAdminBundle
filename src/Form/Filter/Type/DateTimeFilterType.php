@@ -54,21 +54,19 @@ class DateTimeFilterType extends AbstractType
                     if ($data['value'] > $data['value2']) {
                         [$data['value'], $data['value2']] = [$data['value2'], $data['value']];
                     }
-
-                    if (DateType::class === $options['value_type']) {
-                        $data['value2'] = $data['value2']->format('Y-m-d');
-                    } elseif (TimeType::class === $options['value_type']) {
-                        $data['value2'] = $data['value2']->format('H:i:s');
-                    }
                 }
 
-                if ($data['value'] instanceof \DateTimeInterface) {
+                // SQLite compares only the date or time part for these filters
+                $keys = ComparisonType::BETWEEN === $data['comparison'] ? ['value', 'value2'] : ['value'];
+                foreach ($keys as $key) {
+                    if (!$data[$key] instanceof \DateTimeInterface) {
+                        continue;
+                    }
+
                     if (DateType::class === $options['value_type']) {
-                        // sqlite: Don't include time format for date comparison
-                        $data['value'] = $data['value']->format('Y-m-d');
+                        $data[$key] = $data[$key]->format('Y-m-d');
                     } elseif (TimeType::class === $options['value_type']) {
-                        // sqlite: Don't include date format for time comparison
-                        $data['value'] = $data['value']->format('H:i:s');
+                        $data[$key] = $data[$key]->format('H:i:s');
                     }
                 }
 

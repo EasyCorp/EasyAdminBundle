@@ -109,6 +109,24 @@ document.body.classList.add(
     // menus open on pointerdown instead of on click, so they feel much faster; Bootstrap's
     // delegated listeners use the capture phase on document, so these listen on window to run first
     let toggleOpenedOnPointerDown = null;
+
+    // disabled items have 'pointer-events: none', so the pointer targets their <li> instead and
+    // Bootstrap would close the menu as if a regular item was clicked
+    const DISABLED_ITEM = '.dropdown-item:is(.disabled, :disabled)';
+    const isDisabledItem = (target) =>
+        null !== (target.closest?.(`.dropdown-menu ${DISABLED_ITEM}`) ?? null) ||
+        true === target.matches?.(`.dropdown-menu li:has(> ${DISABLED_ITEM})`);
+
+    // otherwise, the focus would leave the menu and the keyboard couldn't be used in it anymore
+    window.addEventListener(
+        'mousedown',
+        (event) => {
+            if (isDisabledItem(event.target)) {
+                event.preventDefault();
+            }
+        },
+        true
+    );
     window.addEventListener(
         'pointerdown',
         (event) => {
@@ -151,6 +169,13 @@ document.body.classList.add(
             // even if the flag wasn't reset (e.g. when the pointer was released outside the window)
             const openedOnPointerDown = null !== toggle && toggle === toggleOpenedOnPointerDown && 0 !== event.detail;
             toggleOpenedOnPointerDown = null;
+            if (isDisabledItem(event.target)) {
+                event.preventDefault();
+                event.stopPropagation();
+
+                return;
+            }
+
             if (undefined === window.bootstrap || !toggle) {
                 return;
             }

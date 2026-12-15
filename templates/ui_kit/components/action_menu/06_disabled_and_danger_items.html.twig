@@ -1,0 +1,17 @@
+{# Disabled and destructive items
+   A disabled item stays visible but can't be clicked or reached with the
+   keyboard. Use color="danger" for actions that remove or destroy data. #}
+<twig:ea:ActionMenu>
+    <twig:ea:ActionMenu:Button>Invoice</twig:ea:ActionMenu:Button>
+
+    <twig:ea:ActionMenu:Overlay>
+        <twig:ea:ActionMenu:ActionList>
+            <twig:ea:ActionMenu:ActionList:Item label="Download PDF" icon="internal:download" url="#" />
+            <twig:ea:ActionMenu:ActionList:Item label="Send reminder" icon="internal:file-lines" url="#" disabled />
+            <twig:ea:ActionMenu:ActionList:Item label="Mark as paid" url="#" renderAsForm disabled />
+            <twig:ea:ActionMenu:ActionList:Divider />
+            <twig:ea:ActionMenu:ActionList:Item label="Void invoice" icon="internal:xmark" url="#" renderAsForm csrfTokenId="void-invoice" color="danger" />
+            <twig:ea:ActionMenu:ActionList:Item label="Delete invoice" icon="internal:delete" url="#" color="danger" disabled />
+        </twig:ea:ActionMenu:ActionList>
+    </twig:ea:ActionMenu:Overlay>
+</twig:ea:ActionMenu>

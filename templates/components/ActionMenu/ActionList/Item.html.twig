@@ -17,25 +17,53 @@
     selected = null,
     ## bool Internal: if false, the `<li>` wrapper is not rendered, so the item can be embedded in custom markup (e.g. the split dropdown of ItemGroup).
     wrapInListItem = true,
+    ## bool If true, the item is displayed but can't be used: it has no URL and no form, keyboard navigation skips it and clicking on it does nothing.
+    disabled = false,
+    ## 'danger'|null The semantic color of the item. Use 'danger' for destructive actions, like deleting something.
+    color = null,
+    ## string|null The ID used to generate the CSRF token of the form (only when `renderAsForm` is true). The token is sent in a hidden field called `token`, like the built-in actions of EasyAdmin do.
+    csrfTokenId = null,
 %}
 
 {% set is_selectable = selected is not null %}
 {# `aria-checked` is the source of truth for the selected state; the legacy `active`
    class is mirrored alongside it (kept for one release, in sync with page-color-scheme.js) #}
-{% set item_class = html_classes('dropdown-item', {'dropdown-item-selectable': is_selectable, active: selected}) %}
+{% set item_class = html_classes('dropdown-item', {
+    'dropdown-item-selectable': is_selectable,
+    active: selected,
+    'dropdown-item-variant-danger': 'danger' == color,
+    disabled: disabled,
+}, htmlAttributes.class ?? '') %}
+{% set is_form = renderAsForm and not disabled %}
+{% set link_attributes = attributes.defaults(htmlAttributes|merge({class: item_class})) %}
+{% if disabled %}
+    {# custom attributes can't make the item usable again. Without href, the link isn't focusable
+       or clickable; the role keeps it announced as a link #}
+    {% set link_attributes = link_attributes.without('href', 'role', 'aria-disabled', 'tabindex').defaults({
+        role: 'link',
+        'aria-disabled': 'true',
+        tabindex: '-1',
+    }) %}
+{% endif %}
 
 {% if wrapInListItem %}<li>{% endif %}
-    {% set formId = renderAsForm ? ea_uid('ea-form-') : null %}
-    {% if renderAsForm %}
-        <form action="{{ url }}" method="POST" {% if formId %}id="{{ formId }}"{% endif %}></form>
+    {% set formId = is_form ? ea_uid('ea-form-') : null %}
+    {% if is_form %}
+        <form action="{{ url }}" method="POST" {% if formId %}id="{{ formId }}"{% endif %}>
+            {%- if csrfTokenId is not null -%}
+                {%- guard function csrf_token -%}
+                    <input type="hidden" name="token" value="{{ csrf_token(csrfTokenId) }}">
+                {%- endguard -%}
+            {%- endif -%}
+        </form>
     {% endif %}
 
-    <a {{ attributes.defaults({class: item_class}|merge(htmlAttributes)) }}
+    <a {{ link_attributes }}
         {% if is_selectable %}aria-checked="{{ selected ? 'true' : 'false' }}"{% endif %}
-        {% if renderAsForm %}
+        {% if is_form %}
             href="#"
             data-ea-action-form-id="{{ formId }}"
-        {% else %}
+        {% elseif not disabled %}
             href="{{ url }}"
         {% endif %}
     >

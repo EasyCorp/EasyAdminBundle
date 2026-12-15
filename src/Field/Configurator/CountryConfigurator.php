@@ -79,7 +79,8 @@ final readonly class CountryConfigurator implements FieldConfiguratorInterface
                 $alpha2CountryCode = $usesAlpha3Codes ? Countries::getAlpha2Code($countryCode) : $countryCode;
                 $countryNames[$alpha2CountryCode] = $usesAlpha3Codes ? Countries::getAlpha3Name($countryCode, $displayLocale) : Countries::getName($countryCode, $displayLocale);
             } catch (MissingResourceException) {
-                $countryNames['UNKNOWN'] = sprintf('Unknown "%s" country code', $countryCode);
+                $key = isset($countryNames['UNKNOWN']) ? 'UNKNOWN_'.\count($countryNames) : 'UNKNOWN';
+                $countryNames[$key] = sprintf('Unknown "%s" country code', $countryCode);
             }
         }
 

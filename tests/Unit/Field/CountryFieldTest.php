@@ -86,6 +86,16 @@ class CountryFieldTest extends AbstractFieldTestCase
         self::assertSame(['ES' => 'España'], $fieldDto->getFormattedValue());
     }
 
+    public function testMultipleUnknownCountriesKeepTheirPosition(): void
+    {
+        $this->initializeConfigurator();
+
+        $field = CountryField::new('foo')->allowMultipleChoices()->showFlag(false);
+        $field->setValue(['FR', 'AN', 'PL', 'YU']);
+
+        self::assertSame(['France', 'Unknown "AN" country code', 'Poland', 'Unknown "YU" country code'], array_values($this->configure($field)->getFormattedValue()));
+    }
+
     public function testMultipleCountryCodes(): void
     {
         $this->initializeConfigurator();

@@ -65,6 +65,7 @@ return [
         'save' => 'Gorde',
         'save_and_continue' => 'Gorde eta jarraitu',
         'toggle_dropdown' => 'Txandakatu goitibeherako menua',
+        'toggle_navigation' => 'Txandakatu nabigazioa',
         'show_help' => 'Erakutsi laguntza osoa',
     ],
 
@@ -114,6 +115,7 @@ return [
         'are_you_sure' => 'Formularioen aldaketak ez dituzu gorde.',
         'tab.error_badge_title' => 'Sarrera baliogabea|%count% sarrera baliogabe',
         'slug.confirm_text' => 'Esteka aldatzen baduzu, beste orri batzuetako erreferentziak hautsi ditzazkezu.',
+        'slug.lock' => 'Lock the slug',
     ],
 
     'user' => [
@@ -132,6 +134,7 @@ return [
             'auto' => 'Automatikoa',
         ],
         'locale' => 'Hizkuntza',
+        'label' => 'Ezarpenak',
     ],
 
     'layout' => [

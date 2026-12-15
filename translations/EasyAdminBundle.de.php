@@ -65,6 +65,7 @@ return [
         'save' => 'Speichern',
         'save_and_continue' => 'Speichern und weiter bearbeiten',
         'toggle_dropdown' => 'Dropdown umschalten',
+        'toggle_navigation' => 'Navigation umschalten',
         'show_help' => 'Ganze Hilfe anzeigen',
     ],
 
@@ -114,6 +115,7 @@ return [
         'are_you_sure' => 'Vorgenommene Änderungen wurden noch nicht gespeichert.',
         'tab.error_badge_title' => 'Eine ungültige Eingabe|%count% ungültige Eingaben',
         'slug.confirm_text' => 'Wenn Sie den Slug ändern, kann dies Links auf anderen Seiten beschädigen.',
+        'slug.lock' => 'Slug sperren',
     ],
 
     'user' => [
@@ -132,6 +134,7 @@ return [
             'auto' => 'Automatisch',
         ],
         'locale' => 'Sprache',
+        'label' => 'Einstellungen',
     ],
 
     'layout' => [

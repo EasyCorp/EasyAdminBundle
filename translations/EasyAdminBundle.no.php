@@ -65,6 +65,7 @@ return [
         'save' => 'Lagre endringer',
         'save_and_continue' => 'Lagre og fortsett redigering',
         'toggle_dropdown' => 'Bytt rullegardinmeny',
+        'toggle_navigation' => 'Bytt navigasjon',
         'show_help' => 'Vis hele hjelpen',
     ],
 
@@ -114,6 +115,7 @@ return [
         'are_you_sure' => 'Du har ikke lagret endringene du har gjort i dette skjemaet.',
         'tab.error_badge_title' => 'En ugyldig verdi|%count% ugyldige verdier',
         'slug.confirm_text' => 'Hvis du endrer sluggen, kan du ødelegge lenker på andre sider.',
+        'slug.lock' => 'Lås sluggen',
     ],
 
     'user' => [
@@ -132,6 +134,7 @@ return [
             'auto' => 'Automatisk',
         ],
         'locale' => 'Språk',
+        'label' => 'Innstillinger',
     ],
 
     'layout' => [

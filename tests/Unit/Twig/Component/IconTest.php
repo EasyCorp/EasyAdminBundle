@@ -171,7 +171,21 @@ class IconTest extends TestCase
         $iconComponent->mount();
 
         $this->assertNull($iconComponent->size);
+        $this->assertNull($iconComponent->label);
         $this->assertSame('icon', $iconComponent->getDefaultCssClass());
+    }
+
+    public function testMountSignatureIsUnchanged(): void
+    {
+        $subclass = new class($this->getAdminContextProvider(IconSet::FontAwesome)) extends Icon {
+            public function mount(string|Size|null $size = null): void
+            {
+                parent::mount($size);
+            }
+        };
+        $subclass->mount('lg');
+
+        $this->assertSame(Size::Large, $subclass->size);
     }
 
     #[DataProvider('provideSizeData')]

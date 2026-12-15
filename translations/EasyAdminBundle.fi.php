@@ -65,6 +65,7 @@ return [
         'save' => 'Tallenna muutokset',
         'save_and_continue' => 'Tallenna ja jatka muokkaamista',
         'toggle_dropdown' => 'Vaihda pudotusvalikko',
+        'toggle_navigation' => 'Vaihda navigointi',
         'show_help' => 'Näytä koko ohje',
     ],
 
@@ -114,6 +115,7 @@ return [
         'are_you_sure' => 'Et ole tallentanut muuttamiasi tietoja.',
         'tab.error_badge_title' => 'Yksi virheellinen syöte|%count% virheellistä syötettä',
         'slug.confirm_text' => 'Jos muutat slugia, voit rikkoa linkkejä muilla sivuilla.',
+        'slug.lock' => 'Lukitse slug',
     ],
 
     'user' => [
@@ -132,6 +134,7 @@ return [
             'auto' => 'Automaattinen',
         ],
         'locale' => 'Kieli',
+        'label' => 'Asetukset',
     ],
 
     'layout' => [

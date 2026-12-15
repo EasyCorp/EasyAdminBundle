@@ -65,6 +65,7 @@ return [
         'save' => 'Išsaugoti',
         'save_and_continue' => 'Išsaugoti ir tęsti redagavimą',
         'toggle_dropdown' => 'Perjungti išskleidžiamąjį meniu',
+        'toggle_navigation' => 'Perjungti navigaciją',
         'show_help' => 'Rodyti visą pagalbą',
     ],
 
@@ -114,6 +115,7 @@ return [
         'are_you_sure' => 'Jūs neįrašėte šios formos pakeitimų.',
         'tab.error_badge_title' => 'Viena neteisingą įvesti|%count% neteisingų įvesčių',
         'slug.confirm_text' => 'Jei pakeisite slug, galite sugadinti nuorodas kituose puslapiuose.',
+        'slug.lock' => 'Užrakinti slug',
     ],
 
     'user' => [
@@ -132,6 +134,7 @@ return [
             'auto' => 'Automatinė',
         ],
         'locale' => 'Kalba',
+        'label' => 'Nustatymai',
     ],
 
     'layout' => [

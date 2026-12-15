@@ -65,6 +65,7 @@ return [
         'save' => 'שמור שינויים',
         'save_and_continue' => 'שמור והמשך עריכה',
         'toggle_dropdown' => 'החלף תפריט נפתח',
+        'toggle_navigation' => 'החלף ניווט',
         'show_help' => 'הצג את כל העזרה',
     ],
 
@@ -114,6 +115,7 @@ return [
         'are_you_sure' => 'לא שמרת את השינויים שנעשו בטופס זה.',
         'tab.error_badge_title' => 'קלט אחד לא תקין|%count% קלטים לא תקינים',
         'slug.confirm_text' => 'אם תשנה את המזהה, זה יוכל לשבור לינקים בעמודים אחרים.',
+        'slug.lock' => 'נעל את המזהה',
     ],
 
     'user' => [
@@ -132,6 +134,7 @@ return [
             'auto' => 'אוטומטי',
         ],
         'locale' => 'שפה',
+        'label' => 'הגדרות',
     ],
 
     'layout' => [

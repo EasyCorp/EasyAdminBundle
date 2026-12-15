@@ -146,6 +146,20 @@ class FileUploadTest extends AbstractFieldFunctionalTestCase
         static::assertStringContainsString('/uploads/'.$detailPath, $cards->eq(1)->filter('.ea-fileupload-action-download')->attr('href'));
     }
 
+    public function testDeleteFileButtonsHaveAnAccessibleName(): void
+    {
+        $filePath = $this->caseDirectory.'/cover.png';
+        file_put_contents($this->uploadDir.$filePath, 'contents');
+        $entity = $this->createFieldTestEntity(['multipleImageField' => [1 => $filePath]]);
+
+        $crawler = $this->client->request('GET', $this->getCrudUrl(Action::EDIT, $entity->getId()));
+        $widget = $crawler->filter('#FieldTestEntity_multipleImageField_file')->closest('[data-ea-fileupload-field]');
+
+        // the JavaScript code reads this label to name the buttons of the files added in the browser
+        static::assertSame('Remove the item', $widget->attr('data-label-delete'));
+        static::assertSame('Remove the item', $widget->filter('.ea-fileupload-action-delete')->attr('aria-label'));
+    }
+
     #[DataProvider('notDeletableFileProvider')]
     public function testSubmittedDeletionIsIgnoredWhenFileIsNotDeletable(string $property, bool $deleteAll, array $replacedFileBehaviorQuery): void
     {

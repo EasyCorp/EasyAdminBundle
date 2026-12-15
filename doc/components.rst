@@ -390,6 +390,28 @@ and they work with every icon set:
     icons. Use the ``size`` prop instead to make your templates work with any
     icon set.
 
+Icons are decorative by default: they include the ``aria-hidden="true"``
+attribute, so screen readers ignore them. This is correct when the text
+next to the icon already says the same thing. When the icon is the only
+way to know something (for example, a warning icon in a table cell), use
+the ``label`` prop to give it a name. The icon then gets ``role="img"``
+and an ``aria-label`` attribute with that text:
+
+.. code-block:: twig
+
+    <twig:ea:Icon name="internal:circle-exclamation"
+        label="{{ 'This invoice is overdue'|trans }}"/>
+
+When the icon is the only content of a link or a button, add the
+``aria-label`` attribute to the link or button instead, and keep the icon
+decorative:
+
+.. code-block:: twig
+
+    <a href="{{ invoice_url }}" aria-label="{{ 'Download invoice'|trans }}">
+        <twig:ea:Icon name="internal:download"/>
+    </a>
+
 .. _components-modal:
 
 Modal

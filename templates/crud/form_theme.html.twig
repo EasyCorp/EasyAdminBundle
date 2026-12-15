@@ -513,7 +513,7 @@
 
 {% block ea_form_fieldset_open_ealabel %}
     {% if ea_is_collapsible %}
-        <twig:ea:Icon name="internal:chevron-right" class="form-fieldset-collapse-marker" aria-hidden="true" />
+        <twig:ea:Icon name="internal:chevron-right" class="form-fieldset-collapse-marker" />
     {% endif %}
 
     {% if ea_icon %}
@@ -672,6 +672,7 @@
         data-icon-view="{{ component('ea:Icon', {name: 'internal:detail'})|e('html_attr') }}"
         data-icon-download="{{ component('ea:Icon', {name: 'internal:download'})|e('html_attr') }}"
         data-icon-delete="{{ component('ea:Icon', {name: 'internal:xmark'})|e('html_attr') }}"
+        data-label-delete="{{ 'action.remove_item'|trans(domain: 'EasyAdminBundle') }}"
     >
         {{ form_widget(form.file, {attr: form.file.vars.attr|merge({class: 'd-none', 'data-ea-fileupload-input': ''})}) }}
 
@@ -735,7 +736,7 @@
                             </a>
                         {% endif %}
                         {% if allow_delete %}
-                            <button type="button" class="ea-fileupload-action-btn ea-fileupload-action-delete" data-ea-fileupload-delete-card>
+                            <button type="button" class="ea-fileupload-action-btn ea-fileupload-action-delete" data-ea-fileupload-delete-card aria-label="{{ 'action.remove_item'|trans(domain: 'EasyAdminBundle') }}">
                                 <twig:ea:Icon name="internal:xmark" />
                             </button>
                         {% endif %}
@@ -771,7 +772,7 @@
     {% set slug_widget %}
         {{ block('form_widget') }}
         <button type="button" class="ea-input-addon ea-input-addon-button" data-ea-slug-lock-button
-                aria-pressed="true" {{ disabled ? 'disabled' }}
+                aria-pressed="true" aria-label="{{ 'form.slug.lock'|trans(domain: 'EasyAdminBundle') }}" {{ disabled ? 'disabled' }}
                 data-icon-locked="{{ component('ea:Icon', {name: 'internal:lock'})|e('html') }}"
                 data-icon-unlocked="{{ component('ea:Icon', {name: 'internal:lock-open-solid'})|e('html') }}">
             <twig:ea:Icon name="internal:lock" />

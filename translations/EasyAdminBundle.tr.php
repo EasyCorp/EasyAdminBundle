@@ -65,6 +65,7 @@ return [
         'save' => 'Kaydet',
         'save_and_continue' => 'Kaydet ve düzenlemeye devam et',
         'toggle_dropdown' => 'Açılır menüyü değiştir',
+        'toggle_navigation' => 'Gezinmeyi aç/kapat',
         'show_help' => 'Yardımın tamamını göster',
     ],
 
@@ -114,6 +115,7 @@ return [
         'are_you_sure' => 'Formdaki değişiklikleri kaydetmediniz.',
         'tab.error_badge_title' => 'Bir geçersiz girdi|%count% geçersiz girdi',
         'slug.confirm_text' => 'Slug değerini değiştirirseniz, diğer sayfalardaki bağlantıları bozabilirsiniz.',
+        'slug.lock' => 'Slug değerini kilitle',
     ],
 
     'user' => [
@@ -132,6 +134,7 @@ return [
             'auto' => 'Otomatik',
         ],
         'locale' => 'Dil',
+        'label' => 'Ayarlar',
     ],
 
     'layout' => [

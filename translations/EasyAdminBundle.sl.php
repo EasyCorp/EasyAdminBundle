@@ -65,6 +65,7 @@ return [
         'save' => 'Shrani spremembe',
         'save_and_continue' => 'Shrani in nadaljuj urejanje',
         'toggle_dropdown' => 'Preklopi spustni meni',
+        'toggle_navigation' => 'Preklopi navigacijo',
         'show_help' => 'Prikaži vso pomoč',
     ],
 
@@ -114,6 +115,7 @@ return [
         'are_you_sure' => 'Sprememb, ki ste jih naredili na tem obrazcu, niste shranili.',
         'tab.error_badge_title' => '{1} En neveljaven vnos|{2} 2 neveljavna vnosa|{3,4} %count% neveljavni vnosi|[5,Inf] %count% neveljavnih vnosov',
         'slug.confirm_text' => 'Če spremenite naslov, lahko prelomite povezave na druge strani.',
+        'slug.lock' => 'Lock the slug',
     ],
 
     'user' => [
@@ -132,6 +134,7 @@ return [
             'auto' => 'Avtomatsko',
         ],
         'locale' => 'Jezik',
+        'label' => 'Nastavitve',
     ],
 
     'layout' => [

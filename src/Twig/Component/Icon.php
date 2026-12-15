@@ -6,6 +6,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Option\IconSet;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Provider\AdminContextProviderInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\IconDto;
 use EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Option\Size;
+use Symfony\Contracts\Translation\TranslatableInterface;
 
 /**
  * Renders an icon of any icon set (FontAwesome, internal SVG icons, Symfony UX Icons).
@@ -13,6 +14,9 @@ use EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Option\Size;
  * Unlike other components, the base size of icons is not 'md' but the size of the
  * surrounding text, so no size means no CSS class and every 'size' value (including
  * 'md') emits its own class mapped to the '--icon-size-*' design tokens.
+ *
+ * Icons are decorative by default ('aria-hidden="true"'); give them a 'label' when
+ * they convey meaning that no text next to them repeats.
  */
 class Icon
 {
@@ -27,6 +31,10 @@ class Icon
      * The size of the icon: 'sm', 'md' or 'lg'; when null, the icon follows the size of the surrounding text.
      */
     public ?Size $size = null;
+    /**
+     * The accessible name of the icon (a string or a translatable object), for icons that convey meaning on their own; when null, the icon is decorative and hidden from assistive technologies.
+     */
+    public string|TranslatableInterface|null $label = null;
     private ?string $iconSet = null;
 
     /** @var array<string, array{path: string, contents: string}> */

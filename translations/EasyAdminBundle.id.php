@@ -65,6 +65,7 @@ return [
         'save' => 'Simpan perubahan',
         'save_and_continue' => 'Simpan dan teruskan penyuntingan',
         'toggle_dropdown' => 'Alihkan menu dropdown',
+        'toggle_navigation' => 'Alihkan navigasi',
         'show_help' => 'Tampilkan seluruh bantuan',
     ],
 
@@ -114,6 +115,7 @@ return [
         'are_you_sure' => 'Anda belum menyimpan perubahan yang dibuat pada formulir ini.',
         'tab.error_badge_title' => 'Satu input tidak valid|%count% input tidak valid',
         'slug.confirm_text' => 'Jika Anda mengubah slug, Anda dapat memutuskan tautan di halaman lain.',
+        'slug.lock' => 'Kunci slug',
     ],
 
     'user' => [
@@ -132,6 +134,7 @@ return [
             'auto' => 'Otomatis',
         ],
         'locale' => 'Bahasa',
+        'label' => 'Pengaturan',
     ],
 
     'layout' => [

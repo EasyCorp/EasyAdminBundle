@@ -65,6 +65,7 @@ return [
         'save' => 'Gardar cambios',
         'save_and_continue' => 'Gardar e continuar editando',
         'toggle_dropdown' => 'Alternar menú despregable',
+        'toggle_navigation' => 'Alternar navegación',
         'show_help' => 'Amosar toda a axuda',
     ],
 
@@ -114,6 +115,7 @@ return [
         'are_you_sure' => 'Non se gardaron os cambios feitos neste formulario.',
         'tab.error_badge_title' => 'Unha entrada non válida|%count% entradas non válidas',
         'slug.confirm_text' => 'Se cambias o slug, podes romper ligazóns noutras páxinas.',
+        'slug.lock' => 'Bloquear o slug',
     ],
 
     'user' => [
@@ -132,6 +134,7 @@ return [
             'auto' => 'Automático',
         ],
         'locale' => 'Idioma',
+        'label' => 'Configuración',
     ],
 
     'layout' => [

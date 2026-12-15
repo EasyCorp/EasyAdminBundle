@@ -82,6 +82,7 @@ class SlugFieldTest extends AbstractFieldFunctionalTestCase
         static::assertStringContainsString('ea-input-addon-button', $button->attr('class'));
         static::assertNotEmpty($button->attr('data-icon-locked'));
         static::assertNotEmpty($button->attr('data-icon-unlocked'));
+        static::assertSame('Lock the slug', $button->attr('aria-label'));
     }
 
     public function testSlugFieldSubmission(): void

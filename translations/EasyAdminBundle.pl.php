@@ -65,6 +65,7 @@ return [
         'save' => 'Zapisz',
         'save_and_continue' => 'Zapisz i kontynuuj',
         'toggle_dropdown' => 'Przełącz menu rozwijane',
+        'toggle_navigation' => 'Przełącz nawigację',
         'show_help' => 'Pokaż całą pomoc',
     ],
 
@@ -114,6 +115,7 @@ return [
         'are_you_sure' => 'Nie zapisano zmian wprowadzonych w tym formularzu.',
         'tab.error_badge_title' => 'Wystąpił jeden błąd|Wystąpiły %count% błędy|Wystąpiło %count% błędów',
         'slug.confirm_text' => 'Jeśli zmienisz slug, linki mogą przestać działać na innych stronach.',
+        'slug.lock' => 'Zablokuj slug',
     ],
 
     'user' => [
@@ -132,6 +134,7 @@ return [
             'auto' => 'Automatyczny',
         ],
         'locale' => 'Język',
+        'label' => 'Ustawienia',
     ],
 
     'layout' => [

@@ -65,6 +65,7 @@ return [
         'save' => 'Salva',
         'save_and_continue' => 'Salva e continua a modificare',
         'toggle_dropdown' => 'Attiva/disattiva menu a discesa',
+        'toggle_navigation' => 'Attiva/disattiva navigazione',
         'show_help' => 'Mostra tutto l\'aiuto',
     ],
 
@@ -114,6 +115,7 @@ return [
         'are_you_sure' => 'Non hai salvato le modifiche apportate su questo modulo.',
         'tab.error_badge_title' => 'Un campo non è valido|%count% campi non sono validi',
         'slug.confirm_text' => 'Se cambi lo slug, potresti rompere i collegamenti su altre pagine.',
+        'slug.lock' => 'Blocca lo slug',
     ],
 
     'user' => [
@@ -132,6 +134,7 @@ return [
             'auto' => 'Auto',
         ],
         'locale' => 'Lingua',
+        'label' => 'Impostazioni',
     ],
 
     'layout' => [

@@ -54,6 +54,16 @@ class ChoiceFieldTest extends AbstractFieldTestCase
         self::assertSame([], $this->configure($field)->getFormTypeOption(ChoiceField::OPTION_CHOICES));
     }
 
+    public function testGroupedChoicesWithTheSameLabel(): void
+    {
+        $field = ChoiceField::new('station')->setChoices([
+            'North' => ['Central' => 'n1'],
+            'South' => ['Central' => 's1'],
+        ])->allowMultipleChoices()->setValue(['n1', 's1']);
+
+        self::assertSame('Central, Central', (string) $this->configure($field)->getFormattedValue());
+    }
+
     public function testFieldWithGroupedChoices(): void
     {
         $field = ChoiceField::new('foo')->setChoices([

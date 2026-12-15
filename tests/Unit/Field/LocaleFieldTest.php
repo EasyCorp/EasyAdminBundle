@@ -2,10 +2,12 @@
 
 namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Field;
 
+use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Field\Configurator\LocaleConfigurator;
 use EasyCorp\Bundle\EasyAdminBundle\Field\LocaleField;
 use Symfony\Component\Form\Extension\Core\Type\LocaleType;
+use Symfony\Component\Intl\Locales;
 
 class LocaleFieldTest extends AbstractFieldTestCase
 {
@@ -113,6 +115,29 @@ class LocaleFieldTest extends AbstractFieldTestCase
         $fieldDto = $this->configure($field);
 
         self::assertFalse($fieldDto->getCustomOption(LocaleField::OPTION_SHOW_NAME));
+    }
+
+    public function testLocalesWithTheSameTranslatedName(): void
+    {
+        $context = $this->getAdminContext(Crud::PAGE_EDIT, 'zh_TW', Action::EDIT);
+        $locale = \Locale::getDefault();
+
+        try {
+            \Locale::setDefault('zh_TW');
+            $field = LocaleField::new('foo')->getAsDto();
+            $this->configurator->configure($field, $this->getEntityDto(), $context);
+            self::assertSame(array_keys(Locales::getNames()), array_values($field->getFormTypeOption('choices')));
+
+            $field = LocaleField::new('foo')->includeOnly(['de_CH'])->getAsDto();
+            $this->configurator->configure($field, $this->getEntityDto(), $context);
+            self::assertSame([Locales::getName('de_CH') => 'de_CH'], $field->getFormTypeOption('choices'));
+
+            $field = LocaleField::new('foo')->includeOnly(['gsw', 'de_CH'])->getAsDto();
+            $this->configurator->configure($field, $this->getEntityDto(), $context);
+            self::assertEqualsCanonicalizing(['de_CH', 'gsw'], array_values($field->getFormTypeOption('choices')));
+        } finally {
+            \Locale::setDefault($locale);
+        }
     }
 
     public function testIncludeOnly(): void

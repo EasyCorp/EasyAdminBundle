@@ -58,19 +58,19 @@ final class LocaleConfigurator implements FieldConfiguratorInterface
      */
     private function generateFormTypeChoices(?array $localeCodesToKeep, ?array $localeCodesToRemove): array
     {
-        $choices = [];
-
         $locales = Locales::getNames();
+        if (null !== $localeCodesToKeep) {
+            $locales = array_intersect_key($locales, array_flip($localeCodesToKeep));
+        }
+        if (null !== $localeCodesToRemove) {
+            $locales = array_diff_key($locales, array_flip($localeCodesToRemove));
+        }
+
+        $choices = [];
+        $nameCounts = array_count_values($locales);
         foreach ($locales as $localeCode => $localeName) {
-            if (null !== $localeCodesToKeep && !\in_array($localeCode, $localeCodesToKeep, true)) {
-                continue;
-            }
-
-            if (null !== $localeCodesToRemove && \in_array($localeCode, $localeCodesToRemove, true)) {
-                continue;
-            }
-
-            $choices[$localeName] = $localeCode;
+            $label = $nameCounts[$localeName] > 1 ? sprintf('%s (%s)', $localeName, $localeCode) : $localeName;
+            $choices[$label] = $localeCode;
         }
 
         return $choices;

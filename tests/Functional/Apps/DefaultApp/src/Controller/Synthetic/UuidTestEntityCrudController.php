@@ -24,7 +24,7 @@ class UuidTestEntityCrudController extends AbstractCrudController
 
     public function configureCrud(Crud $crud): Crud
     {
-        return $crud->setSearchFields(['id', 'name']);
+        return $crud->setSearchFields(['id', 'externalId', 'name']);
     }
 
     public function configureActions(Actions $actions): Actions

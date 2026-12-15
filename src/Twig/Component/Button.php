@@ -14,7 +14,7 @@ use Symfony\UX\TwigComponent\Attribute\PreMount;
 
 /**
  * Renders a button as a <button>, <a> or <form> element, with optional
- * leading/trailing icons and a label.
+ * leading/trailing icons, a label and a loading state.
  */
 class Button
 {
@@ -39,17 +39,29 @@ class Button
      */
     public Size $size = Size::Medium;
     /**
-     * The name of the optional icon displayed next to the label.
+     * The name of the optional icon displayed before the label.
      */
     public ?string $icon = null;
     /**
-     * Whether to display the icon after the label instead of before it.
+     * The name of the optional icon displayed after the label.
+     */
+    public ?string $endIcon = null;
+    /**
+     * Deprecated: use endIcon instead.
      */
     public bool $withTrailingIcon = false;
     /**
-     * Whether to render the button in a disabled state.
+     * Whether the button can't be clicked; links are rendered without their href.
+     */
+    public bool $disabled = false;
+    /**
+     * Deprecated: use disabled instead.
      */
     public bool $inactive = false;
+    /**
+     * Whether to show a spinner (in place of the icon displayed before the label) to tell that an action is running; the button can't be clicked while loading.
+     */
+    public bool $loading = false;
     /**
      * The HTML element used to render the button: 'button', 'a' (a link that looks like a button) or 'form' (a form that submits to the action URL); when not set, it's 'a' if the button has a href, 'form' if it has an action and 'button' otherwise.
      */
@@ -81,6 +93,7 @@ class Button
     private ?string $customColor = null;
     private ?string $customVariant = null;
     private bool $hasExplicitHtmlElement = false;
+    private bool $usesDeprecatedInactiveProp = false;
 
     public function __construct(
         private readonly TranslatorInterface $translator,
@@ -88,8 +101,9 @@ class Button
     }
 
     /**
-     * BC layer: transparently migrates the deprecated 'htmlAttributes' prop into
-     * the native attributes system (remove in EasyAdmin 6.0).
+     * BC layer: reports the deprecated props, keeps 'inactive' and 'disabled' in sync
+     * and transparently migrates the deprecated 'htmlAttributes' prop into the native
+     * attributes system (remove in EasyAdmin 6.0).
      *
      * @param array<string, mixed> $data
      *
@@ -102,31 +116,34 @@ class Button
             trigger_deprecation('easycorp/easyadmin-bundle', '5.9.0', 'The "isInvisible" prop of the <twig:ea:Button> component is deprecated, use variant="ghost" instead.');
         }
 
-        if (!\array_key_exists('htmlAttributes', $data)) {
-            return $data;
+        // the deprecations are triggered whenever the props are passed (not only when
+        // they are true) because dynamic values like inactive="{{ isLocked }}" are common
+        if (\array_key_exists('inactive', $data)) {
+            trigger_deprecation('easycorp/easyadmin-bundle', '5.12.0', 'The "inactive" prop of the <twig:ea:Button> component is deprecated, use the "disabled" prop instead. It will be removed in EasyAdmin 6.0.');
         }
 
-        trigger_deprecation('easycorp/easyadmin-bundle', '5.2.0', 'The "htmlAttributes" prop of the <twig:ea:Button> component is deprecated, pass the attributes directly on the component (or use the "{{ ... }}" spread syntax for dynamic maps) instead.');
-
-        $htmlAttributes = $data['htmlAttributes'];
-        unset($data['htmlAttributes']);
-
-        // the old template silently ignored non-iterable values, keep that behavior
-        if (!is_iterable($htmlAttributes)) {
-            return $data;
+        if (\array_key_exists('withTrailingIcon', $data)) {
+            trigger_deprecation('easycorp/easyadmin-bundle', '5.12.0', 'The "withTrailingIcon" prop of the <twig:ea:Button> component is deprecated, use the "endIcon" prop instead (e.g. endIcon="fa-arrow-right" instead of icon="fa-arrow-right" withTrailingIcon). It will be removed in EasyAdmin 6.0.');
         }
 
-        foreach ($htmlAttributes as $attrName => $attrValue) {
-            // attributes passed directly on the component win over the map ones
-            if (\array_key_exists($attrName, $data)) {
-                continue;
-            }
+        $data = $this->mergeDeprecatedHtmlAttributes($data);
 
-            if ($attrValue instanceof TranslatableInterface) {
-                $attrValue = $attrValue->trans($this->translator);
-            }
+        // before 'disabled' was a prop, it was rendered as an HTML attribute: any value
+        // other than false and null (even '' or 0) disabled the button; keep that meaning
+        if (\array_key_exists('disabled', $data) && !\is_bool($data['disabled'])) {
+            $data['disabled'] = null !== $data['disabled'];
+        }
 
-            $data[$attrName] = $attrValue ?? '';
+        // 'inactive' was a boolean prop, so its value is cast as such ('0' and '' are false);
+        // when both props are passed, 'disabled' wins and 'inactive' is ignored
+        if (\array_key_exists('inactive', $data)) {
+            $this->usesDeprecatedInactiveProp = true;
+            $data['disabled'] ??= (bool) $data['inactive'];
+        }
+
+        // templates overridden before 'disabled' was a prop only check 'inactive'
+        if (\array_key_exists('disabled', $data)) {
+            $data['inactive'] = $data['disabled'];
         }
 
         return $data;
@@ -195,8 +212,12 @@ class Button
             $cssClasses[] = 'btn-block';
         }
 
-        if ($this->inactive) {
+        if ($this->needsDisabledCssClass()) {
             $cssClasses[] = 'disabled';
+        }
+
+        if ($this->loading) {
+            $cssClasses[] = 'btn-loading';
         }
 
         return implode(' ', $cssClasses);
@@ -225,6 +246,56 @@ class Button
     public function getFormMethod(): string
     {
         return $this->usesMethodOverride() ? 'POST' : $this->method;
+    }
+
+    private function needsDisabledCssClass(): bool
+    {
+        if (!$this->disabled && !$this->inactive) {
+            return false;
+        }
+
+        // <button> elements are styled with ':disabled'; adding the CSS class too would keep
+        // them disabled after running 'button.disabled = false' in JavaScript. Loading buttons
+        // need it because they always have the 'disabled' attribute, so it can't tell if they
+        // are also disabled. The deprecated 'inactive' prop has always added the CSS class
+        return $this->htmlElement->isLink() || $this->loading || $this->usesDeprecatedInactiveProp || !$this->disabled;
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     *
+     * @return array<string, mixed>
+     */
+    private function mergeDeprecatedHtmlAttributes(array $data): array
+    {
+        if (!\array_key_exists('htmlAttributes', $data)) {
+            return $data;
+        }
+
+        trigger_deprecation('easycorp/easyadmin-bundle', '5.2.0', 'The "htmlAttributes" prop of the <twig:ea:Button> component is deprecated, pass the attributes directly on the component (or use the "{{ ... }}" spread syntax for dynamic maps) instead.');
+
+        $htmlAttributes = $data['htmlAttributes'];
+        unset($data['htmlAttributes']);
+
+        // the old template silently ignored non-iterable values, keep that behavior
+        if (!is_iterable($htmlAttributes)) {
+            return $data;
+        }
+
+        foreach ($htmlAttributes as $attrName => $attrValue) {
+            // attributes passed directly on the component win over the map ones
+            if (\array_key_exists($attrName, $data)) {
+                continue;
+            }
+
+            if ($attrValue instanceof TranslatableInterface) {
+                $attrValue = $attrValue->trans($this->translator);
+            }
+
+            $data[$attrName] = $attrValue ?? '';
+        }
+
+        return $data;
     }
 
     private function resolveColor(string|ButtonColor|null $color): void

@@ -257,12 +257,12 @@ class ButtonTest extends TestCase
     }
 
     #[DataProvider('provideCssClassCombinations')]
-    public function testGetDefaultCssClass(string|ButtonColor|null $color, ?string $variant, string|Size $size, bool $isBlock, bool $inactive, string $expected): void
+    public function testGetDefaultCssClass(string|ButtonColor|null $color, ?string $variant, string|Size $size, bool $isBlock, bool $disabled, string $expected): void
     {
         $button = $this->createButton();
         $button->mount(color: $color, variant: $variant, size: $size);
         $button->isBlock = $isBlock;
-        $button->inactive = $inactive;
+        $button->disabled = $disabled;
 
         $this->assertSame($expected, $button->getDefaultCssClass());
     }
@@ -277,8 +277,90 @@ class ButtonTest extends TestCase
         yield 'ghost' => [null, 'ghost', 'md', false, false, 'btn btn-secondary btn-ghost'];
         yield 'solid danger' => ['danger', 'solid', 'md', false, false, 'btn btn-danger btn-solid'];
         yield 'block' => [null, null, 'md', true, false, 'btn btn-secondary btn-outline btn-block'];
-        yield 'inactive' => [null, null, 'md', false, true, 'btn btn-secondary btn-outline disabled'];
-        yield 'all combined' => ['warning', 'ghost', 'sm', true, true, 'btn btn-warning btn-ghost btn-sm btn-block disabled'];
+        yield 'disabled' => [null, null, 'md', false, true, 'btn btn-secondary btn-outline'];
+        yield 'all combined' => ['warning', 'ghost', 'sm', true, true, 'btn btn-warning btn-ghost btn-sm btn-block'];
+    }
+
+    public function testLoadingAddsItsCssClass(): void
+    {
+        $button = $this->createButton();
+        $button->mount(color: 'primary');
+        $button->loading = true;
+
+        $this->assertSame('btn btn-primary btn-solid btn-loading', $button->getDefaultCssClass());
+    }
+
+    public function testTheDeprecatedInactivePropAddsTheDisabledCssClass(): void
+    {
+        $button = $this->createButton();
+        $button->mount();
+        $button->inactive = true;
+
+        $this->assertSame('btn btn-secondary btn-outline disabled', $button->getDefaultCssClass());
+    }
+
+    public function testTheDisabledPropAddsItsCssClassOnlyWhenTheHtmlAttributeIsNotEnough(): void
+    {
+        $button = $this->createButton();
+        $button->mount();
+        $button->disabled = true;
+        $this->assertSame('btn btn-secondary btn-outline', $button->getDefaultCssClass());
+
+        $button->loading = true;
+        $this->assertSame('btn btn-secondary btn-outline disabled btn-loading', $button->getDefaultCssClass());
+
+        $link = $this->createButton();
+        $link->mount(htmlElement: 'a');
+        $link->disabled = true;
+        $this->assertSame('btn btn-secondary btn-outline disabled', $link->getDefaultCssClass());
+    }
+
+    #[DataProvider('provideHtmlAttributeStyleDisabledValues')]
+    public function testTheDisabledPropKeepsTheMeaningOfTheHtmlAttribute(mixed $value, bool $expected): void
+    {
+        $button = $this->createButton();
+
+        $this->assertSame(['disabled' => $expected, 'inactive' => $expected], $button->migrateHtmlAttributes(['disabled' => $value]));
+    }
+
+    public static function provideHtmlAttributeStyleDisabledValues(): iterable
+    {
+        yield 'true' => [true, true];
+        yield 'false' => [false, false];
+        yield 'null' => [null, false];
+        yield 'empty string' => ['', true];
+        yield 'attribute name' => ['disabled', true];
+        yield 'false as a string' => ['false', true];
+        yield 'zero as a string' => ['0', true];
+        yield 'zero as a number' => [0, true];
+    }
+
+    #[IgnoreDeprecations]
+    public function testTheInactivePropIsDeprecatedAndMappedToDisabled(): void
+    {
+        $button = $this->createButton();
+
+        $this->expectUserDeprecationMessage('Since easycorp/easyadmin-bundle 5.12.0: The "inactive" prop of the <twig:ea:Button> component is deprecated, use the "disabled" prop instead. It will be removed in EasyAdmin 6.0.');
+
+        $this->assertEquals(['disabled' => true, 'inactive' => true], $button->migrateHtmlAttributes(['inactive' => true]));
+    }
+
+    #[IgnoreDeprecations]
+    public function testTheDisabledPropWinsOverTheInactiveProp(): void
+    {
+        $button = $this->createButton();
+
+        $this->assertEquals(['disabled' => false, 'inactive' => false], $button->migrateHtmlAttributes(['inactive' => true, 'disabled' => false]));
+    }
+
+    #[IgnoreDeprecations]
+    public function testTheWithTrailingIconPropIsDeprecated(): void
+    {
+        $button = $this->createButton();
+
+        $this->expectUserDeprecationMessage('Since easycorp/easyadmin-bundle 5.12.0: The "withTrailingIcon" prop of the <twig:ea:Button> component is deprecated, use the "endIcon" prop instead (e.g. endIcon="fa-arrow-right" instead of icon="fa-arrow-right" withTrailingIcon). It will be removed in EasyAdmin 6.0.');
+
+        $this->assertSame(['icon' => 'fa-check', 'withTrailingIcon' => true], $button->migrateHtmlAttributes(['icon' => 'fa-check', 'withTrailingIcon' => true]));
     }
 
     public function testTheDeprecatedIsInvisiblePropRendersAGhostButton(): void

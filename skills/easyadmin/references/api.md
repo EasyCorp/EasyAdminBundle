@@ -1355,11 +1355,13 @@ Also accepts every FieldTrait method (see [Field\FieldTrait](#fieldfieldtrait)).
 ```
 const OPTION_MAX_LENGTH = 'maxLength'
 const OPTION_RENDER_AS_HTML = 'renderAsHtml'
+const OPTION_RENDER_AS_LINK_TO_DETAIL_ACTION = 'renderAsLinkToDetailAction'
 const OPTION_STRIP_TAGS = 'stripTags'
 
 static new(string $propertyName, TranslatableInterface|bool|string|null $label = null): self
 
 renderAsHtml(bool $asHtml = true): self
+renderAsLinkToDetailAction(bool $asLink = true): self
 setMaxLength(int $length): self
 stripTags(bool $stripTags = true): self
 ```

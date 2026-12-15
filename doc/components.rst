@@ -466,13 +466,17 @@ of items and the page size in ``totalItems`` and ``pageSize``:
     {# the last page is calculated automatically: ceil(1234 / 25) = 50 pages #}
     <twig:ea:Pagination currentPage="{{ page }}" totalItems="{{ 1234 }}" pageSize="{{ 25 }}" urlPattern="/products?page={page}"/>
 
-Use ``size="sm"`` to render a smaller control and the ``radius`` prop
-(``none``, ``sm``, ``md``, ``lg`` or ``full``) to change the border radius of
-the page links; when ``radius`` is not set, they inherit the border radius of
-your project. ``rangeSize`` sets how many page links are displayed around the
-current page (default: ``3``) and ``rangeEdgeSize`` how many are displayed at
-the first and last pages (default: ``1``). Labels are translated with the
-``translationDomain`` prop (default: ``EasyAdminBundle``).
+Choose the size of the control with ``size`` (``sm``, ``md`` or ``lg``; the
+default is ``md``) and the border radius of the page links with ``radius``
+(``none``, ``sm``, ``md``, ``lg`` or ``full``). Both props also accept the
+cases of the ``Size`` and ``Radius`` enums. When ``radius`` is not set, the
+page links inherit the border radius of your project. ``rangeSize`` sets
+how many page links are displayed on each side of the current page and
+``rangeEdgeSize`` how many are displayed at the first and last pages. Their
+defaults are ``3`` and ``1``; when passing a ``paginator`` object (see the
+note below), they default to the values configured in that paginator.
+Labels are translated with the ``translationDomain`` prop (default:
+``EasyAdminBundle``).
 
 Several props toggle the elements displayed by the component:
 

@@ -5,6 +5,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Twig\Component;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Orm\EntityPaginatorInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Provider\AdminContextProviderInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Option\Radius;
+use EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Option\Size;
 use EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Pagination;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -194,6 +195,52 @@ class PaginationTest extends TestCase
         yield 'string' => ['full', Radius::Full];
         yield 'enum' => [Radius::Small, Radius::Small];
         yield 'unknown string falls back to null' => ['nope', null];
+    }
+
+    #[DataProvider('provideSizeValues')]
+    public function testMountResolvesSize(string|Size|null $size, string $expectedSize, string $expectedListCssClass): void
+    {
+        $pagination = $this->createPagination();
+        if (null === $size) {
+            $pagination->mount(currentPage: 1, lastPage: 10, urlPattern: '?page={page}');
+        } else {
+            $pagination->mount(currentPage: 1, lastPage: 10, urlPattern: '?page={page}', size: $size);
+        }
+
+        $this->assertSame($expectedSize, $pagination->size);
+        $this->assertSame($expectedListCssClass, $pagination->getListCssClass());
+    }
+
+    public static function provideSizeValues(): iterable
+    {
+        yield 'default' => [null, 'md', 'pagination'];
+        yield 'small string' => ['sm', 'sm', 'pagination pagination-sm'];
+        yield 'medium string' => ['md', 'md', 'pagination'];
+        yield 'large string' => ['lg', 'lg', 'pagination pagination-lg'];
+        yield 'small enum' => [Size::Small, 'sm', 'pagination pagination-sm'];
+        yield 'medium enum' => [Size::Medium, 'md', 'pagination'];
+        yield 'large enum' => [Size::Large, 'lg', 'pagination pagination-lg'];
+        yield 'unknown string is kept but renders the medium size' => ['huge', 'huge', 'pagination'];
+        yield 'empty string is kept but renders the medium size' => ['', '', 'pagination'];
+    }
+
+    public function testMountKeepsSizeSetBeforeMountingWhenOmitted(): void
+    {
+        $pagination = $this->createPagination();
+        $pagination->size = 'sm';
+        $pagination->mount(currentPage: 1, lastPage: 10, urlPattern: '?page={page}');
+
+        $this->assertSame('sm', $pagination->size);
+        $this->assertSame('pagination pagination-sm', $pagination->getListCssClass());
+    }
+
+    public function testListCssClassIgnoresUnknownSizesSetAfterMount(): void
+    {
+        $pagination = $this->createPagination();
+        $pagination->mount(currentPage: 1, lastPage: 10, urlPattern: '?page={page}');
+        $pagination->size = 'huge';
+
+        $this->assertSame('pagination', $pagination->getListCssClass());
     }
 
     public function testCssClassBuilders(): void

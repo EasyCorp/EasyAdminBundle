@@ -1,3 +1,5 @@
+{# disabled links have no href, so neither the keyboard nor the screen reader browse mode can
+   follow them; role="link" keeps them announced as unavailable links (WAI-ARIA disabled link pattern) #}
 <div {{ attributes.defaults({class: this.defaultCssClass()}) }}>
     <div class="list-pagination-counter">
         {%- if this.showResultsCount and this.numResults is not null -%}
@@ -17,14 +19,14 @@
             <ul class="{{ this.listCssClass }}">
                 {% if this.showFirstLast %}
                     <li class="page-item page-item-first {{ not has_previous_page ? 'disabled' }}">
-                        <a class="{{ page_link_css_class }}" href="{{ not has_previous_page ? '#' : this.urlForPage(1) }}"{% if not has_previous_page %} aria-disabled="true" tabindex="-1"{% endif %}>
+                        <a class="{{ page_link_css_class }}" {% if has_previous_page %}href="{{ this.urlForPage(1) }}"{% else %}role="link" aria-disabled="true"{% endif %}>
                             <span class="btn-label">{{ 'paginator.first'|trans({}, this.translationDomain) }}</span>
                         </a>
                     </li>
                 {% endif %}
 
                 <li class="page-item page-item-previous {{ not has_previous_page ? 'disabled' }}">
-                    <a class="{{ page_link_css_class }}" href="{{ not has_previous_page ? '#' : this.urlForPage(this.previousPage) }}"{% if has_previous_page %} rel="prev"{% else %} aria-disabled="true" tabindex="-1"{% endif %}>
+                    <a class="{{ page_link_css_class }}" {% if has_previous_page %}href="{{ this.urlForPage(this.previousPage) }}" rel="prev"{% else %}role="link" aria-disabled="true"{% endif %}>
                         {% if is_rtl %}
                             <twig:ea:Icon name="internal:chevron-right" aria-hidden="true" />
                         {% else %}
@@ -52,7 +54,7 @@
                 {% endif %}
 
                 <li class="page-item page-item-next {{ not has_next_page ? 'disabled' }}">
-                    <a class="{{ page_link_css_class }}" href="{{ not has_next_page ? '#' : this.urlForPage(this.nextPage) }}"{% if has_next_page %} rel="next"{% else %} aria-disabled="true" tabindex="-1"{% endif %}>
+                    <a class="{{ page_link_css_class }}" {% if has_next_page %}href="{{ this.urlForPage(this.nextPage) }}" rel="next"{% else %}role="link" aria-disabled="true"{% endif %}>
                         <span class="{{ this.showPreviousNextLabels ? 'btn-label' : 'visually-hidden' }}">{## The label of the link to the next page. ##}{% block next_label %}{{ 'paginator.next'|trans({}, this.translationDomain) }}{% endblock %}</span>
 
                         {% if is_rtl %}
@@ -65,7 +67,7 @@
 
                 {% if this.showFirstLast %}
                     <li class="page-item page-item-last {{ not has_next_page ? 'disabled' }}">
-                        <a class="{{ page_link_css_class }}" href="{{ not has_next_page ? '#' : this.urlForPage(this.getLastPage) }}"{% if not has_next_page %} aria-disabled="true" tabindex="-1"{% endif %}>
+                        <a class="{{ page_link_css_class }}" {% if has_next_page %}href="{{ this.urlForPage(this.getLastPage) }}"{% else %}role="link" aria-disabled="true"{% endif %}>
                             <span class="btn-label">{{ 'paginator.last'|trans({}, this.translationDomain) }}</span>
                         </a>
                     </li>

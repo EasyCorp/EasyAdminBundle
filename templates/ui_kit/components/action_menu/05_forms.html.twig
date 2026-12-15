@@ -1,13 +1,14 @@
 {# Items that send a form
    Use renderAsForm for actions that change data. The item sends a POST request
-   to its URL instead of following a link. #}
+   to its URL instead of following a link. Add csrfTokenId to send a CSRF token
+   in a hidden field called "token". #}
 <twig:ea:ActionMenu>
     <twig:ea:ActionMenu:Button>Actions</twig:ea:ActionMenu:Button>
 
     <twig:ea:ActionMenu:Overlay>
         <twig:ea:ActionMenu:ActionList>
-            <twig:ea:ActionMenu:ActionList:Item label="Duplicate" icon="internal:plus" url="#" renderAsForm />
-            <twig:ea:ActionMenu:ActionList:Item label="Archive" icon="internal:folder-open" url="#" renderAsForm />
+            <twig:ea:ActionMenu:ActionList:Item label="Duplicate" icon="internal:plus" url="#" renderAsForm csrfTokenId="order-actions" />
+            <twig:ea:ActionMenu:ActionList:Item label="Archive" icon="internal:folder-open" url="#" renderAsForm csrfTokenId="order-actions" />
         </twig:ea:ActionMenu:ActionList>
     </twig:ea:ActionMenu:Overlay>
 </twig:ea:ActionMenu>

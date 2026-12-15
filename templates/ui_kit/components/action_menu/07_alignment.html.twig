@@ -1,0 +1,28 @@
+{# Alignment
+   By default, the menu is aligned to the start edge of its button. Use
+   align="end" on the Overlay to align it to the end edge instead (useful for
+   buttons placed at the end of a row or a toolbar). In right-to-left
+   languages, both sides are swapped. #}
+<div class="d-flex justify-content-between">
+    <twig:ea:ActionMenu>
+        <twig:ea:ActionMenu:Button>Aligned to start</twig:ea:ActionMenu:Button>
+
+        <twig:ea:ActionMenu:Overlay>
+            <twig:ea:ActionMenu:ActionList>
+                <twig:ea:ActionMenu:ActionList:Item label="Edit customer" url="#" />
+                <twig:ea:ActionMenu:ActionList:Item label="View orders" url="#" />
+            </twig:ea:ActionMenu:ActionList>
+        </twig:ea:ActionMenu:Overlay>
+    </twig:ea:ActionMenu>
+
+    <twig:ea:ActionMenu>
+        <twig:ea:ActionMenu:Button>Aligned to end</twig:ea:ActionMenu:Button>
+
+        <twig:ea:ActionMenu:Overlay align="end">
+            <twig:ea:ActionMenu:ActionList>
+                <twig:ea:ActionMenu:ActionList:Item label="Edit customer" url="#" />
+                <twig:ea:ActionMenu:ActionList:Item label="View orders" url="#" />
+            </twig:ea:ActionMenu:ActionList>
+        </twig:ea:ActionMenu:Overlay>
+    </twig:ea:ActionMenu>
+</div>

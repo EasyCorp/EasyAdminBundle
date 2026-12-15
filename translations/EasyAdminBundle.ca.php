@@ -65,6 +65,7 @@ return [
         'save' => 'Desar els canvis',
         'save_and_continue' => 'Desar i continuar editant',
         'toggle_dropdown' => 'Commuta el menú desplegable',
+        'toggle_navigation' => 'Commuta la navegació',
         'show_help' => 'Mostra tota l\'ajuda',
     ],
 
@@ -114,6 +115,7 @@ return [
         'are_you_sure' => 'No has desat els canvis fets en aquest formulari.',
         'tab.error_badge_title' => 'Una entrada no vàlida|%count% entrades no vàlides',
         'slug.confirm_text' => 'Si canvies l\'slug, pots trencar els enllaços d\'altres pàgines.',
+        'slug.lock' => 'Bloqueja el slug',
     ],
 
     'user' => [
@@ -132,6 +134,7 @@ return [
             'auto' => 'Automàtic',
         ],
         'locale' => 'Llenguatge',
+        'label' => 'Configuració',
     ],
 
     'layout' => [

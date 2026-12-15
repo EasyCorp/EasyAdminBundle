@@ -60,7 +60,7 @@
         </div>
     {% else %}
         {# regular submenu toggle #}
-        <a class="dropdown-item dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-haspopup="true" aria-expanded="false">
+        <a class="dropdown-item dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-haspopup="true" aria-expanded="false"{% if group.label is not ea_is_not_empty %} aria-label="{{ group.name|humanize|trans }}"{% endif %}>
             {% if group.icon %}
                 <twig:ea:Icon name="{{ group.icon }}" />
             {% endif %}

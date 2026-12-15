@@ -232,6 +232,10 @@ class FileUploadField {
             deleteBtn.type = 'button';
             deleteBtn.className = 'ea-fileupload-action-btn ea-fileupload-action-delete';
             deleteBtn.setAttribute('data-ea-fileupload-delete-card', '');
+            const deleteLabel = this.#container.getAttribute('data-label-delete');
+            if (deleteLabel) {
+                deleteBtn.setAttribute('aria-label', deleteLabel);
+            }
             const deleteIcon = this.#parseIconHtml(this.#container.getAttribute('data-icon-delete'));
             if (deleteIcon) {
                 deleteBtn.appendChild(deleteIcon);

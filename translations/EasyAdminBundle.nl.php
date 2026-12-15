@@ -65,6 +65,7 @@ return [
         'save' => 'Opslaan',
         'save_and_continue' => 'Opslaan en verdergaan',
         'toggle_dropdown' => 'Schakel vervolgkeuzemenu',
+        'toggle_navigation' => 'Navigatie openen/sluiten',
         'show_help' => 'Volledige hulp tonen',
     ],
 
@@ -114,6 +115,7 @@ return [
         'are_you_sure' => 'Je hebt de wijzigingen op dit formulier nog niet opgeslagen.',
         'tab.error_badge_title' => 'Een ongeldige input|%count% ongeldige inputs',
         'slug.confirm_text' => 'Als je de slug wijzigt, kun je links op andere pagina\'s breken.',
+        'slug.lock' => 'Slug vergrendelen',
     ],
 
     'user' => [
@@ -132,6 +134,7 @@ return [
             'auto' => 'Automatisch',
         ],
         'locale' => 'Taal',
+        'label' => 'Instellingen',
     ],
 
     'layout' => [

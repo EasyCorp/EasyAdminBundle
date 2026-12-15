@@ -65,6 +65,7 @@ return [
         'save' => 'Guardar alterações',
         'save_and_continue' => 'Guardar e continuar a editar',
         'toggle_dropdown' => 'Alternar menu suspenso',
+        'toggle_navigation' => 'Alternar navegação',
         'show_help' => 'Mostrar toda a ajuda',
     ],
 
@@ -114,6 +115,7 @@ return [
         'are_you_sure' => 'Não guardou as alterações feitas neste formulário.',
         'tab.error_badge_title' => 'Uma entrada inválida|%count% entradas inválidas',
         'slug.confirm_text' => 'Se alterar o slug, pode quebrar links em outras páginas.',
+        'slug.lock' => 'Bloquear o slug',
     ],
 
     'user' => [
@@ -132,6 +134,7 @@ return [
             'auto' => 'Automático',
         ],
         'locale' => 'Configurações de idioma',
+        'label' => 'Definições',
     ],
 
     'layout' => [

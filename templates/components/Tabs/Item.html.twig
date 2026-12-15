@@ -2,7 +2,7 @@
 {% props
     ## string The id of the `.tab-pane` element displayed when this tab is selected.
     paneId,
-    ## string The tab label (pass it already translated; it may contain HTML).
+    ## string The tab label (pass it already translated; it may contain HTML); when empty, screen readers announce a name created from `paneId`.
     label = '',
     ## bool Whether this is the selected tab.
     active = false,
@@ -19,7 +19,14 @@
         {%- if icon %}<twig:ea:Icon name="{{ icon }}" class="tab-nav-item-icon" />{% endif -%}
         {# 'data-content' repeats the plain label text: CSS uses it to reserve the width
            of the semibold label, so tabs don't shift when the selected tab changes #}
-        <span class="tab-nav-item-label" data-content="{{ label|striptags }}">{{- label|raw -}}</span>
+        <span class="tab-nav-item-label" data-content="{{ label|striptags }}">
+            {%- if label is ea_is_not_empty -%}
+                {{- label|raw -}}
+            {%- else -%}
+                {# hidden text instead of 'aria-label', which would hide the badges from assistive technologies #}
+                <span class="visually-hidden">{{ paneId|replace({'-': ' ', _: ' '})|humanize }}</span>
+            {%- endif -%}
+        </span>
         {%- if errorCount > 0 -%}
             <twig:ea:Badge color="danger" title="{{ 'form.tab.error_badge_title'|trans({'%count%': errorCount}, 'EasyAdminBundle') }}">{{ errorCount }}</twig:ea:Badge>
         {%- endif -%}

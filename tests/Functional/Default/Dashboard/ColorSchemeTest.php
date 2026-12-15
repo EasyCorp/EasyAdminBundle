@@ -96,6 +96,7 @@ class ColorSchemeTest extends AbstractCrudTestCase
         // settings dropdown should have a button
         $settingsButton = $crawler->filter('.dropdown-settings-button');
         static::assertGreaterThan(0, $settingsButton->count());
+        static::assertSame('Settings', $settingsButton->attr('aria-label'));
     }
 
     public function testDropdownAppearanceItemsExist(): void

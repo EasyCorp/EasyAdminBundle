@@ -55,6 +55,20 @@ class AuthenticatedUserMenuTest extends AbstractCrudTestCase
         $avatarImg = $crawler->filter('img.user-avatar');
         static::assertGreaterThan(0, $avatarImg->count());
         static::assertStringContainsString('https://example.com/avatar.png', $avatarImg->attr('src') ?? '');
+        static::assertSame('', $avatarImg->attr('alt'));
+    }
+
+    public function testUserMenuButtonsAreNamedAfterTheUser(): void
+    {
+        $crawler = $this->client->request('GET', $this->generateIndexUrl());
+
+        static::assertResponseIsSuccessful();
+
+        $userMenuButtons = $crawler->filter('.user-details');
+        static::assertCount(2, $userMenuButtons);
+        foreach ($userMenuButtons as $userMenuButton) {
+            static::assertSame('Custom User Name', $userMenuButton->getAttribute('aria-label'));
+        }
     }
 
     public function testUserMenuShowsCustomItems(): void

@@ -7,6 +7,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\Synthetic\FormLayoutTabsCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\Synthetic\FormTestEntity;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\FormTestEntityFactory;
+use Symfony\Component\DomCrawler\Crawler;
 
 /**
  * Tests for form tab layout functionality.
@@ -189,6 +190,15 @@ class TabsTest extends AbstractCrudTestCase
         foreach ($tabLabels as $tabLabel) {
             static::assertSame(trim($tabLabel->textContent), $tabLabel->getAttribute('data-content'));
         }
+    }
+
+    public function testTabWithoutLabelIsNamedAfterItsId(): void
+    {
+        $html = static::getContainer()->get('twig')->createTemplate('<twig:ea:Tabs:Item paneId="contact-details" icon="internal:user" errorCount="{{ 2 }}"/>')->render();
+        $tab = (new Crawler($html))->filter('a.nav-link');
+
+        static::assertSame('Contact details', $tab->filter('.visually-hidden')->text());
+        static::assertNull($tab->attr('aria-label'), 'An "aria-label" would hide the number of errors from assistive technologies');
     }
 
     public function testTabNavigationHasCorrectDataAttributes(): void

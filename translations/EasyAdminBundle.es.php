@@ -65,6 +65,7 @@ return [
         'save' => 'Guardar cambios',
         'save_and_continue' => 'Guardar y seguir editando',
         'toggle_dropdown' => 'Alternar menú desplegable',
+        'toggle_navigation' => 'Alternar navegación',
         'show_help' => 'Mostrar toda la ayuda',
     ],
 
@@ -114,6 +115,7 @@ return [
         'are_you_sure' => 'No has guardado los cambios realizados en este formulario.',
         'tab.error_badge_title' => 'Hay un campo inválido|Hay %count% campos inválidos',
         'slug.confirm_text' => 'Si cambias el slug, puedes romper enlaces en otras páginas.',
+        'slug.lock' => 'Bloquear el slug',
     ],
 
     'user' => [
@@ -132,6 +134,7 @@ return [
             'auto' => 'Automático',
         ],
         'locale' => 'Idioma',
+        'label' => 'Configuración',
     ],
 
     'layout' => [

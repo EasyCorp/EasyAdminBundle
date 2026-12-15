@@ -148,9 +148,11 @@
                     <twig:ea:Icon name="internal:user" />
                 </span>
             {% else %}
-                <img class="user-avatar" src="{{ ea.userMenu.avatarUrl }}" />
+                <img class="user-avatar" src="{{ ea.userMenu.avatarUrl }}" alt="" />
             {% endif %}
         {% endset %}
+
+        {% set user_menu_button_label = ea.user is null ? 'user.anonymous'|trans(domain: 'EasyAdminBundle') : (ea.userMenu.name is ea_is_not_empty ? ea.userMenu.name : 'user.unnamed'|trans(domain: 'EasyAdminBundle')) %}
 
         {% set user_menu %}
             {% block user_menu %}
@@ -199,7 +201,7 @@
         {% set settings_dropdown %}
             {% if ea.dashboardLocales or ea.dashboardHasDarkModeEnabled %}
                 <twig:ea:ActionMenu class="dropdown-settings">
-                    <twig:ea:ActionMenu:Button class="dropdown-settings-button" data-bs-offset="0,5" withoutDropdownToggleMarker>
+                    <twig:ea:ActionMenu:Button class="dropdown-settings-button" data-bs-offset="0,5" withoutDropdownToggleMarker aria-label="{{ 'settings.label'|trans(domain: 'EasyAdminBundle') }}">
                         <twig:ea:Icon name="internal:gear" />
                     </twig:ea:ActionMenu:Button>
 
@@ -252,7 +254,7 @@
             {% block wrapper %}
                 <div class="responsive-header">
                     {% block responsive_header %}
-                        <twig:ea:Button type="button" variant="ghost" icon="internal:menu-bars" id="navigation-toggler" aria-label="Toggle navigation" aria-expanded="false"></twig:ea:Button>
+                        <twig:ea:Button type="button" variant="ghost" icon="internal:menu-bars" id="navigation-toggler" aria-label="{{ 'action.toggle_navigation'|trans(domain: 'EasyAdminBundle') }}" aria-expanded="false"></twig:ea:Button>
 
                         <div id="responsive-header-logo" class="text-truncate">
                             {% block responsive_header_logo %}
@@ -264,7 +266,7 @@
 
                         <div class="responsive-header-actions">
                             <twig:ea:ActionMenu class="user-menu-wrapper {{ is_granted(impersonator_permission) ? 'user-is-impersonated' }}">
-                                <twig:ea:ActionMenu:Button class="user-details" data-bs-offset="0,5" withoutDropdownToggleMarker>
+                                <twig:ea:ActionMenu:Button class="user-details" data-bs-offset="0,5" withoutDropdownToggleMarker aria-label="{{ user_menu_button_label }}">
                                     {# to make the site design consistent, always display the user avatar in responsive header
                                        and hide the user name (because there's no space left) regardless of the user config #}
                                     {% if ea.userMenu.avatarDisplayed %}
@@ -398,7 +400,7 @@
 
                                                         {% if app.request.query.get('query') %}
                                                             {% set search_reset_url = ea_url().unset('query').unset('page').setController(crudController).setAction('index') %}
-                                                            <a href="{{ search_reset_url }}" class="content-search-reset">
+                                                            <a href="{{ search_reset_url }}" class="content-search-reset" aria-label="{{ 'filter.button.clear'|trans(domain: 'EasyAdminBundle') }}">
                                                                 <twig:ea:Icon name="internal:xmark" />
                                                             </a>
                                                         {% endif %}
@@ -415,7 +417,7 @@
                             <div class="navbar-custom-menu">
                                 {% block header_custom_menu %}
                                     <twig:ea:ActionMenu class="user-menu-wrapper {{ is_granted(impersonator_permission) ? 'user-is-impersonated' }}">
-                                        <twig:ea:ActionMenu:Button class="user-details" withoutDropdownToggleMarker>
+                                        <twig:ea:ActionMenu:Button class="user-details" withoutDropdownToggleMarker aria-label="{{ user_menu_button_label }}">
                                             {{ user_menu_avatar }}
                                             {% if ea.userMenu.isNameDisplayed %}
                                                 <span class="user-name">{{ ea.userMenu.name }}</span>

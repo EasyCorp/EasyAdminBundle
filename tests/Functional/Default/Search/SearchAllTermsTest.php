@@ -78,6 +78,7 @@ class SearchAllTermsTest extends AbstractCrudTestCase
         // the reset URL may include ?page=1 with pretty URLs
         $resetUrl = $crawler->filter('form.form-action-search .content-search-reset')->attr('href');
         $this->assertStringStartsWith($this->generateIndexUrl(), $resetUrl);
+        $this->assertSame('Clear', $crawler->filter('form.form-action-search .content-search-reset')->attr('aria-label'));
     }
 
     public function testSearchIsPersistedAfterPaginationAndSorting(): void

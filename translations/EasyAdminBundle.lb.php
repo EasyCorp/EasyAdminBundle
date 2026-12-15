@@ -65,6 +65,7 @@ return [
         'save' => 'Späicheren',
         'save_and_continue' => 'Späicheren a weider beaarbechten',
         'toggle_dropdown' => 'Dropdown-Menü ëmschalten',
+        'toggle_navigation' => 'Navigatioun ëmschalten',
         'show_help' => 'Ganz Hëllef weisen',
     ],
 
@@ -114,6 +115,7 @@ return [
         'are_you_sure' => 'D\'Änderunge sinn nach net gespäichert.',
         'tab.error_badge_title' => 'Een ongëltegt Feld|%count% ongëlteg Felder',
         'slug.confirm_text' => 'Wann Dir de "Slug" ännert, kënnen doduerch Linken op anere Säite briechen.',
+        'slug.lock' => 'De Slug spären',
     ],
 
     'user' => [
@@ -132,6 +134,7 @@ return [
             'auto' => 'Automatesch',
         ],
         'locale' => 'Sprooch',
+        'label' => 'Astellungen',
     ],
 
     'layout' => [

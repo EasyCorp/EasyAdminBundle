@@ -65,6 +65,7 @@ return [
         'save' => 'Sauvegarder les modifications',
         'save_and_continue' => 'Sauvegarder et modifier',
         'toggle_dropdown' => 'Basculer le menu déroulant',
+        'toggle_navigation' => 'Basculer la navigation',
         'show_help' => 'Afficher toute l\'aide',
     ],
 
@@ -114,6 +115,7 @@ return [
         'are_you_sure' => 'Vous n\'avez pas sauvegardé vos modifications.',
         'tab.error_badge_title' => '1 champ invalide|%count% champs invalides',
         'slug.confirm_text' => 'Si vous modifiez le slug, vous pouvez casser des liens sur d\'autres pages.',
+        'slug.lock' => 'Verrouiller le slug',
     ],
 
     'user' => [
@@ -132,6 +134,7 @@ return [
             'auto' => 'Automatique',
         ],
         'locale' => 'Langue',
+        'label' => 'Paramètres',
     ],
 
     'layout' => [

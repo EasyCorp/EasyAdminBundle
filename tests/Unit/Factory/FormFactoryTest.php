@@ -82,6 +82,8 @@ class FormFactoryTest extends TestCase
 
         $this->assertStringContainsString('existing-class', $capturedOptions['attr']['class']);
         $this->assertStringContainsString('ea-edit-form', $capturedOptions['attr']['class']);
+        $this->assertSame('edit-Product-form', $capturedOptions['attr']['id']);
+        $this->assertArrayNotHasKey('attr.class', $capturedOptions);
     }
 
     public function testCreateEditFormBuilderSetsTranslationDomain(): void

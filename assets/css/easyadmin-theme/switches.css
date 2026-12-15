@@ -72,6 +72,10 @@
     box-shadow: 0 0 0 var(--ea-focus-ring-width) var(--switch-focus-ring);
 }
 
+.ea-switch-primary {
+    --switch-checked-bg: var(--switch-primary-bg);
+    --switch-checked-thumb-bg: var(--switch-thumb-bg);
+}
 .ea-switch-success {
     --switch-checked-bg: var(--switch-success-bg);
     --switch-checked-thumb-bg: var(--switch-thumb-bg);
@@ -84,6 +88,10 @@
     --switch-checked-bg: var(--switch-danger-bg);
     --switch-checked-thumb-bg: var(--switch-thumb-bg);
 }
+.ea-switch-info {
+    --switch-checked-bg: var(--switch-info-bg);
+    --switch-checked-thumb-bg: var(--switch-thumb-bg);
+}
 
 .ea-switch-disabled,
 .ea-switch:has(.ea-switch-input:disabled) {
@@ -93,6 +101,26 @@
 .ea-switch-disabled .ea-switch-input,
 .ea-switch-input:disabled {
     cursor: not-allowed;
+}
+
+.ea-switch-field {
+    align-items: flex-start;
+    cursor: pointer;
+    display: inline-flex;
+    gap: var(--ea-sp-4);
+    line-height: var(--line-height-snug);
+    margin: 0;
+    vertical-align: middle;
+}
+.ea-switch-field .ea-switch {
+    margin-block-start: calc((1lh - var(--ea-switch-height)) / 2);
+}
+/* the switch already has its own opacity, so only the text is dimmed here */
+.ea-switch-field:has(.ea-switch-input:disabled) {
+    cursor: not-allowed;
+}
+.ea-switch-field:has(.ea-switch-input:disabled) .ea-switch-label {
+    opacity: var(--form-control-disabled-opacity);
 }
 
 .ea-switch-check {

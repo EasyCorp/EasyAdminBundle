@@ -213,7 +213,7 @@
     {%- if 'checkbox-switch' in parent_label_class -%}
         {# booleans rendered as switches use the <twig:ea:Switch> component instead
            of a plain checkbox, so the index toggle and forms share the same markup #}
-        {%- set switch_variant = 'checkbox-switch-success' in parent_label_class ? 'success'
+        {%- set switch_color = 'checkbox-switch-success' in parent_label_class ? 'success'
             : ('checkbox-switch-warning' in parent_label_class ? 'warning'
             : ('checkbox-switch-danger' in parent_label_class ? 'danger' : null)) -%}
         {%- if not valid %}
@@ -227,7 +227,7 @@
                 checked="{{ checked ?? false }}"
                 disabled="{{ disabled ?? false }}"
                 required="{{ required ?? false }}"
-                variant="{{ switch_variant }}"
+                color="{{ switch_color }}"
                 {{ ...attr }}
             />
         {%- endset -%}

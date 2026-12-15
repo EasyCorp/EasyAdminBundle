@@ -676,23 +676,51 @@ renders when displaying boolean values as switches:
     {# when submitting the form, this sends settings[newsletter]=yes #}
     <twig:ea:Switch name="settings[newsletter]" value="yes" checked/>
 
-Use the ``id`` prop to wire an external ``<label for="...">`` element to the
-switch, and the ``required`` prop to make it mandatory in your form.
-
-By default, the checked state uses the primary color of the backend. Use the
-``variant`` prop (``success``, ``warning`` or ``danger``) to change it, and
-``size="sm"`` to render a smaller switch:
+Use the ``label`` prop to display a text next to the switch. The component
+wraps the switch and the text in a ``<label>`` element, so clicking the text
+also toggles the switch and you don't need to define an ``id``. When the
+text needs HTML contents (e.g. a link), use the ``label`` block instead:
 
 .. code-block:: twig
 
-    <twig:ea:Switch variant="success" checked/>
+    <twig:ea:Switch name="newsletter" label="Send me the monthly newsletter"/>
 
-    <twig:ea:Switch size="sm" disabled/>
+    <twig:ea:Switch name="terms" required>
+        <twig:block name="label">
+            I accept the <a href="{{ path('terms') }}">terms of service</a>
+        </twig:block>
+    </twig:ea:Switch>
+
+The ``label`` and ``ariaLabel`` props accept strings (which are escaped) and
+translatable objects (which are translated), like the ones created with the
+``t()`` function. Other attributes that you pass to the component
+(``class``, ``data-*``, etc.) are added to the ``<input>`` element, not to
+the ``<label>``.
+
+If the label must be in a different place of the page, use the ``id`` prop to
+link the switch to your own ``<label for="...">`` element. Use the
+``required`` prop to make the switch mandatory in your form.
+
+By default, the checked state uses the primary color of the backend. Use the
+``color`` prop (``primary``, ``success``, ``warning``, ``danger`` or ``info``,
+as a string or a ``Color`` enum case) to change it, and ``size="sm"`` to
+render a smaller switch:
+
+.. code-block:: twig
+
+    <twig:ea:Switch color="success" label="Published" checked/>
+
+    <twig:ea:Switch size="sm" ariaLabel="Featured" disabled/>
 
 .. tip::
 
-    When the switch doesn't have a visible ``<label>`` element associated with
-    it, pass the ``ariaLabel`` prop to keep it accessible to screen readers.
+    When the switch doesn't have a visible label, pass the ``ariaLabel`` prop
+    to keep it accessible to screen readers.
+
+.. versionadded:: 5.12
+
+    The ``label`` and ``color`` props were introduced in EasyAdmin 5.12.
+    In previous versions, the color was defined with the ``variant`` prop.
 
 Tabs
 ----

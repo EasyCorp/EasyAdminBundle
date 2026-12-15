@@ -59,6 +59,8 @@ class BadgeTest extends TestCase
 
         $this->assertSame(BadgeColor::Default, $badge->color);
         $this->assertSame(BadgeVariant::Light, $badge->variant);
+        $this->assertNull($badge->href);
+        $this->assertFalse($badge->dismissible);
         $this->assertSame('badge badge-secondary', $badge->getDefaultCssClass());
     }
 

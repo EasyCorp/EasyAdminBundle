@@ -104,6 +104,16 @@ class KeyValueStoreTest extends TestCase
         $this->assertNull($store->get('k1'));
     }
 
+    public function testSetReplacesLiteralDottedKeyWithNestedValue(): void
+    {
+        $store = KeyValueStore::new(['attr.class' => 'old', 'attr' => ['id' => 'edit']]);
+
+        $store->set('attr.class', 'updated');
+
+        $this->assertSame('updated', $store->get('attr.class'));
+        $this->assertSame(['attr' => ['id' => 'edit', 'class' => 'updated']], $store->all());
+    }
+
     public function testSetIfNotSet(): void
     {
         $store = KeyValueStore::new([

@@ -78,8 +78,14 @@ final class KeyValueStore
 
     public function set(string $key, mixed $value): void
     {
+        $segments = $this->segments($key);
+        if (\count($segments) > 1) {
+            // a literal dotted key would shadow the nested value in get()
+            unset($this->map[$key]);
+        }
+
         $items = &$this->map;
-        foreach ($this->segments($key) as $segment) {
+        foreach ($segments as $segment) {
             if (!isset($items[$segment]) || !\is_array($items[$segment])) {
                 $items[$segment] = [];
             }

@@ -3,6 +3,27 @@ Upgrade Guide
 
 This guide is for humans. If you are an AI agent, read [UPGRADE-AI.md](UPGRADE-AI.md) instead.
 
+## EasyAdmin 5.12.0
+
+### The Close Button of Alerts Is Added With the `dismissible` Prop
+
+The `withDismissButton` prop of the `<twig:ea:Alert>` component is deprecated.
+Use the new `dismissible` prop instead (it's the same name used by the
+`<twig:ea:Badge>` component):
+
+```twig
+{# before #}
+<twig:ea:Alert variant="success" withDismissButton>Saved.</twig:ea:Alert>
+
+{# after #}
+<twig:ea:Alert variant="success" dismissible>Saved.</twig:ea:Alert>
+```
+
+The alerts also changed their default `role` attribute: `danger`, `error` and
+`warning` alerts keep `role="alert"`, and the rest use `role="status"`, so
+screen readers don't interrupt the user for informative messages. Add a `role`
+attribute to an alert to choose its role.
+
 ## EasyAdmin 5.11.2
 
 ### Inline Requirements of Dashboard Route Paths Are No Longer Dropped

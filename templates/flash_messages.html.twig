@@ -20,7 +20,7 @@
                     {% set flash_title = null %}
                     {% set flash_message = message|trans %}
                 {% endif %}
-                <twig:ea:Alert variant="{{ label }}" :icon="flash_icon" :title="flash_title" withDismissButton>
+                <twig:ea:Alert variant="{{ label }}" icon="{{ flash_icon }}" title="{{ flash_title }}" dismissible>
                     {{ flash_message|raw }}
                 </twig:ea:Alert>
             {% endfor %}

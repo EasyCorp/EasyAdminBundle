@@ -16,7 +16,7 @@ attribute name without any value:
 
 .. code-block:: twig
 
-    <twig:ea:Alert variant="warning" title="{{ alert_title }}" withDismissButton>
+    <twig:ea:Alert variant="warning" title="{{ alert_title }}" dismissible>
         Some important message.
     </twig:ea:Alert>
 
@@ -133,8 +133,27 @@ The ``variant`` prop accepts the usual Bootstrap values (``primary``,
 
 .. code-block:: twig
 
-    <twig:ea:Alert variant="warning" icon="fa-triangle-exclamation" title="Disk space low" withDismissButton>
+    <twig:ea:Alert variant="warning" icon="fa-triangle-exclamation" title="Disk space low" dismissible>
         The server is running out of disk space.
+    </twig:ea:Alert>
+
+The ``dismissible`` prop adds the button that closes the alert. Its label
+for screen readers ("Close") is translated into the language of the backend.
+
+The alerts use a different ``role`` depending on their variant. The
+``danger``, ``error`` and ``warning`` alerts use ``role="alert"``, which
+asks screen readers to announce changes immediately, even if that
+interrupts the user. The other alerts use ``role="status"``, which asks
+screen readers to announce changes politely, when the user is idle. These
+announcements happen when an alert is added to the page or its contents
+change; an alert that is already in the page when it loads might be read
+as normal content. Add the ``role`` attribute to change the role:
+
+.. code-block:: twig
+
+    {# an important message that must be announced immediately #}
+    <twig:ea:Alert variant="info" role="alert">
+        Your session will expire in 2 minutes.
     </twig:ea:Alert>
 
 Use the ``title`` block instead of the ``title`` prop when the title needs

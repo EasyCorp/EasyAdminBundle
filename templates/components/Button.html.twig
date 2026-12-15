@@ -1,20 +1,28 @@
-{# the inner content is the same for all button elements: leading icon + label + trailing icon #}
+{# the inner content is the same for all button elements: leading icon (or the
+   spinner of the loading state) + label + trailing icon. The deprecated
+   'withTrailingIcon' prop moves 'icon' after the label, unless 'endIcon' is set #}
+{% set leading_icon = this.withTrailingIcon and not this.endIcon ? null : this.icon %}
+{% set trailing_icon = this.endIcon ?: (this.withTrailingIcon ? this.icon : null) %}
+{% set is_interactive = not (this.disabled or this.inactive or this.loading) %}
+{% set busy_attributes = this.loading ? {'aria-busy': 'true'} : {} %}
 {% set button_content %}
-    {%- if this.icon and not this.withTrailingIcon -%}
-        <twig:ea:Icon name="{{ this.icon }}" class="btn-icon" />
+    {%- if this.loading -%}
+        <span class="btn-icon btn-spinner" aria-hidden="true"></span>
+    {%- elseif leading_icon -%}
+        <twig:ea:Icon name="{{ leading_icon }}" class="btn-icon" />
     {%- endif -%}
     {%- if block('content') is defined and block('content') is not empty -%}
         <span {{- attributes.nested('label').defaults({class: 'btn-label'}) }}>{{ block('content') }}</span>
     {%- endif -%}
-    {%- if this.icon and this.withTrailingIcon -%}
-        <twig:ea:Icon name="{{ this.icon }}" class="btn-icon btn-icon-trailing" />
+    {%- if trailing_icon -%}
+        <twig:ea:Icon name="{{ trailing_icon }}" class="btn-icon btn-icon-trailing" />
     {%- endif -%}
 {% endset %}
 
 {% if this.htmlElement.isLink %}
     {% set link_defaults = {class: this.defaultCssClass(), role: 'button'} %}
-    {% if this.inactive %}
-        {% set link_defaults = link_defaults|merge({'aria-disabled': 'true', tabindex: '-1'}) %}
+    {% if not is_interactive %}
+        {% set link_defaults = link_defaults|merge(busy_attributes)|merge({'aria-disabled': 'true', tabindex: '-1'}) %}
     {% elseif this.href %}
         {% set link_defaults = link_defaults|merge({href: this.href}) %}
     {% endif %}
@@ -24,7 +32,7 @@
     {% set button_defaults = {class: this.defaultCssClass(), type: this.type.value} %}
     {% if this.name %}{% set button_defaults = button_defaults|merge({name: this.name}) %}{% endif %}
     {% if this.value is not null %}{% set button_defaults = button_defaults|merge({value: this.value}) %}{% endif %}
-    {% if this.inactive %}{% set button_defaults = button_defaults|merge({disabled: true}) %}{% endif %}
+    {% if not is_interactive %}{% set button_defaults = button_defaults|merge(busy_attributes)|merge({disabled: true}) %}{% endif %}
 
     {% if this.htmlElement.isForm %}
         {# HTML forms only support GET and POST; other methods are submitted as POST

@@ -3,6 +3,35 @@ Upgrade Guide
 
 This guide is for humans. If you are an AI agent, read [UPGRADE-AI.md](UPGRADE-AI.md) instead.
 
+## EasyAdmin 5.12.0
+
+### The `inactive` and `withTrailingIcon` Props of Buttons Are Deprecated
+
+The `inactive` prop of the `<twig:ea:Button>` component is deprecated; use the
+new `disabled` prop. The `withTrailingIcon` prop is
+deprecated too; use the new `endIcon` prop to display an icon after the label.
+The old props still work:
+
+```twig
+{# before #}
+<twig:ea:Button inactive>Save changes</twig:ea:Button>
+<twig:ea:Button icon="fa-arrow-right" withTrailingIcon>Next step</twig:ea:Button>
+
+{# after #}
+<twig:ea:Button disabled>Save changes</twig:ea:Button>
+<twig:ea:Button endIcon="fa-arrow-right">Next step</twig:ea:Button>
+```
+
+There are two differences between `inactive` and `disabled`:
+
+* `disabled` works like the HTML attribute: any value except `false` and `null`
+  disables the button. `inactive=""` and `inactive="0"` don't disable it, so
+  remove them instead of renaming them. If the value is an expression that isn't
+  a boolean, cast it (e.g. `disabled="{{ items|length > 0 }}"`);
+* `disabled` doesn't add the `.disabled` CSS class to `<button>` elements (links
+  still have it). Use the `:disabled` pseudo-class in your CSS and JavaScript
+  selectors.
+
 ## EasyAdmin 5.11.0
 
 ### The Default Size of `AvatarField` on the `index` Page Is Now 28px

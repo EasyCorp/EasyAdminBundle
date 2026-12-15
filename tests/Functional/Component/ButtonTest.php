@@ -3,7 +3,10 @@
 namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Component;
 
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\AbstractFieldFunctionalTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\IgnoreDeprecations;
+use Twig\Loader\ArrayLoader;
+use Twig\Loader\ChainLoader;
 
 /**
  * Rendering tests for the <twig:ea:Button> component.
@@ -48,9 +51,9 @@ class ButtonTest extends AbstractFieldFunctionalTestCase
         self::assertStringNotContainsString('type="submit"', $html);
     }
 
-    public function testInactiveHrefWithoutHtmlElementRendersAnInactiveLink(): void
+    public function testDisabledHrefWithoutHtmlElementRendersADisabledLink(): void
     {
-        $html = $this->renderButton('<twig:ea:Button href="https://example.com" inactive>Go</twig:ea:Button>');
+        $html = $this->renderButton('<twig:ea:Button href="https://example.com" disabled>Go</twig:ea:Button>');
 
         self::assertStringContainsString('<a class="btn btn-secondary btn-outline disabled" role="button" aria-disabled="true" tabindex="-1">', $html);
         self::assertStringNotContainsString('href', $html);
@@ -104,9 +107,9 @@ class ButtonTest extends AbstractFieldFunctionalTestCase
         self::assertStringContainsString('role="button"', $html);
     }
 
-    public function testInactiveLinkHasNoHref(): void
+    public function testDisabledLinkHasNoHref(): void
     {
-        $html = $this->renderButton('<twig:ea:Button htmlElement="a" href="https://example.com" inactive>Go</twig:ea:Button>');
+        $html = $this->renderButton('<twig:ea:Button htmlElement="a" href="https://example.com" disabled>Go</twig:ea:Button>');
 
         self::assertStringNotContainsString('href', $html);
         self::assertStringContainsString('aria-disabled="true"', $html);
@@ -114,12 +117,193 @@ class ButtonTest extends AbstractFieldFunctionalTestCase
         self::assertStringContainsString('class="btn btn-secondary btn-outline disabled"', $html);
     }
 
-    public function testInactiveButtonIsDisabled(): void
+    public function testDisabledButton(): void
     {
+        $html = $this->renderButton('<twig:ea:Button disabled>x</twig:ea:Button>');
+
+        self::assertStringContainsString('<button class="btn btn-secondary btn-outline" type="submit" disabled="">', $html);
+    }
+
+    public function testDisabledPropAcceptsDynamicValues(): void
+    {
+        $html = $this->renderButton('<twig:ea:Button disabled="{{ false }}">x</twig:ea:Button>');
+
+        self::assertStringContainsString('<button class="btn btn-secondary btn-outline" type="submit">', $html);
+    }
+
+    public function testDisabledFormButton(): void
+    {
+        $html = $this->renderButton('<twig:ea:Button action="/delete" disabled>Delete</twig:ea:Button>');
+
+        self::assertStringContainsString('<form action="/delete" method="POST">', $html);
+        self::assertStringContainsString('<button class="btn btn-secondary btn-outline" type="submit" disabled="">', $html);
+    }
+
+    #[IgnoreDeprecations]
+    #[DataProvider('provideButtonsRenderedWithTheTemplateOfPreviousVersions')]
+    public function testOverriddenTemplatesThatOnlyCheckTheInactivePropStillDisableTheButton(string $template, string $expectedHtml): void
+    {
+        $twig = static::getContainer()->get('twig');
+        $loader = $twig->getLoader();
+        $templateName = '@EasyAdmin/components/Button.html.twig';
+        // the relevant part of the template published before 'disabled' was a prop
+        $oldTemplate = <<<'TWIG'
+            {% if this.htmlElement.isLink %}
+                <a {{- attributes.defaults(this.inactive ? {'aria-disabled': 'true'} : {href: this.href}) }}></a>
+            {% else %}
+                <button {{- attributes.defaults(this.inactive ? {disabled: true} : {}) }}></button>
+            {% endif %}
+            TWIG;
+
+        $twig->setCache(false);
+        $twig->setLoader(new ChainLoader([new ArrayLoader([
+            $templateName => $oldTemplate,
+            str_replace('@EasyAdmin', '@ea', $templateName) => $oldTemplate,
+        ]), $loader]));
+
+        self::assertSame($expectedHtml, $this->renderButton($template));
+    }
+
+    public static function provideButtonsRenderedWithTheTemplateOfPreviousVersions(): iterable
+    {
+        yield 'inactive button' => ['<twig:ea:Button inactive />', '<button disabled=""></button>'];
+        yield 'disabled button' => ['<twig:ea:Button disabled />', '<button disabled=""></button>'];
+        yield 'inactive link' => ['<twig:ea:Button href="/export" inactive />', '<a aria-disabled="true"></a>'];
+        yield 'disabled link' => ['<twig:ea:Button href="/export" disabled />', '<a aria-disabled="true"></a>'];
+        yield 'enabled link' => ['<twig:ea:Button href="/export" inactive disabled="{{ false }}" />', '<a href="/export"></a>'];
+    }
+
+    #[IgnoreDeprecations]
+    public function testDeprecatedInactivePropStillDisablesTheButton(): void
+    {
+        $this->expectUserDeprecationMessage('Since easycorp/easyadmin-bundle 5.12.0: The "inactive" prop of the <twig:ea:Button> component is deprecated, use the "disabled" prop instead. It will be removed in EasyAdmin 6.0.');
+
         $html = $this->renderButton('<twig:ea:Button inactive>x</twig:ea:Button>');
 
-        self::assertStringContainsString('disabled', $html);
-        self::assertStringContainsString('class="btn btn-secondary btn-outline disabled"', $html);
+        self::assertStringContainsString('<button class="btn btn-secondary btn-outline disabled" type="submit" disabled="">', $html);
+        self::assertStringNotContainsString('inactive', $html);
+    }
+
+    #[IgnoreDeprecations]
+    public function testDeprecatedInactivePropStillDisablesTheLink(): void
+    {
+        $html = $this->renderButton('<twig:ea:Button href="https://example.com" inactive>Go</twig:ea:Button>');
+
+        self::assertStringContainsString('<a class="btn btn-secondary btn-outline disabled" role="button" aria-disabled="true" tabindex="-1">', $html);
+        self::assertStringNotContainsString('href', $html);
+    }
+
+    #[IgnoreDeprecations]
+    #[DataProvider('provideFalseValuesOfTheDeprecatedInactiveProp')]
+    public function testFalseValuesOfTheDeprecatedInactivePropDontDisableTheButton(string $template): void
+    {
+        $html = $this->renderButton($template);
+
+        self::assertStringContainsString('<button class="btn btn-secondary btn-outline" type="submit">', $html);
+    }
+
+    public static function provideFalseValuesOfTheDeprecatedInactiveProp(): iterable
+    {
+        yield 'zero as a string' => ['<twig:ea:Button inactive="0">x</twig:ea:Button>'];
+        yield 'empty string' => ['<twig:ea:Button inactive="">x</twig:ea:Button>'];
+        yield 'false' => ['<twig:ea:Button inactive="{{ false }}">x</twig:ea:Button>'];
+    }
+
+    #[IgnoreDeprecations]
+    public function testDisabledPropWinsOverTheDeprecatedInactiveProp(): void
+    {
+        $html = $this->renderButton('<twig:ea:Button href="/export" inactive disabled="{{ false }}">Export</twig:ea:Button>');
+
+        self::assertStringContainsString('<a class="btn btn-secondary btn-outline" role="button" href="/export">', $html);
+    }
+
+    public function testLoadingButton(): void
+    {
+        $html = $this->renderButton('<twig:ea:Button color="primary" loading>Save</twig:ea:Button>');
+
+        self::assertStringContainsString('<button class="btn btn-primary btn-solid btn-loading" type="submit" aria-busy="true" disabled="">', $html);
+        self::assertStringContainsString('<span class="btn-icon btn-spinner" aria-hidden="true"></span><span class="btn-label">Save</span>', $html);
+        self::assertStringNotContainsString(' disabled"', $html);
+    }
+
+    public function testLoadingSpinnerReplacesTheLeadingIcon(): void
+    {
+        $html = $this->renderButton('<twig:ea:Button icon="internal:check" endIcon="internal:chevron-right" loading>Save</twig:ea:Button>');
+
+        self::assertSame(1, substr_count($html, 'btn-spinner'));
+        self::assertSame(1, substr_count($html, 'class="icon btn-icon'));
+        self::assertStringContainsString('btn-icon-trailing', $html);
+        self::assertLessThan(strpos($html, 'Save'), strpos($html, 'btn-spinner'));
+    }
+
+    public function testLoadingIconOnlyButtonKeepsItsAccessibleName(): void
+    {
+        $html = $this->renderButton('<twig:ea:Button icon="internal:download" aria-label="Download" loading />');
+
+        self::assertStringContainsString('aria-label="Download"', $html);
+        self::assertStringContainsString('btn-spinner', $html);
+        self::assertStringNotContainsString('btn-label', $html);
+    }
+
+    public function testLoadingLinkCantBeClicked(): void
+    {
+        $html = $this->renderButton('<twig:ea:Button href="https://example.com" loading>Export</twig:ea:Button>');
+
+        self::assertStringContainsString('<a class="btn btn-secondary btn-outline btn-loading" role="button" aria-busy="true" aria-disabled="true" tabindex="-1">', $html);
+        self::assertStringNotContainsString('href', $html);
+    }
+
+    public function testLoadingAndDisabledButton(): void
+    {
+        $html = $this->renderButton('<twig:ea:Button loading disabled>x</twig:ea:Button>');
+
+        self::assertStringContainsString('class="btn btn-secondary btn-outline disabled btn-loading"', $html);
+    }
+
+    public function testLoadingFormButtonCantSubmitTheForm(): void
+    {
+        $html = $this->renderButton('<twig:ea:Button action="/export" loading>Export</twig:ea:Button>');
+
+        self::assertStringContainsString('<button class="btn btn-secondary btn-outline btn-loading" type="submit" aria-busy="true" disabled="">', $html);
+    }
+
+    #[DataProvider('provideDisabledValuesWrittenAsHtmlAttributes')]
+    public function testDisabledValuesWrittenAsHtmlAttributesKeepTheirMeaning(string $template, bool $isDisabled): void
+    {
+        $html = $this->renderButton($template);
+
+        self::assertSame($isDisabled, str_contains($html, 'disabled=""'));
+        self::assertStringNotContainsString('btn-outline disabled', $html);
+    }
+
+    public static function provideDisabledValuesWrittenAsHtmlAttributes(): iterable
+    {
+        yield 'attribute name as value' => ['<twig:ea:Button disabled="disabled">x</twig:ea:Button>', true];
+        yield 'empty value' => ['<twig:ea:Button disabled="">x</twig:ea:Button>', true];
+        yield 'null value' => ['<twig:ea:Button disabled="{{ null }}">x</twig:ea:Button>', false];
+        yield 'spread attributes' => ['<twig:ea:Button {{ ...{disabled: "disabled"} }}>x</twig:ea:Button>', true];
+        yield 'spread attributes with false' => ['<twig:ea:Button {{ ...{disabled: false} }}>x</twig:ea:Button>', false];
+        yield 'forwarded by another component' => ['<twig:ea:Modal:Trigger target="#confirm" disabled>x</twig:ea:Modal:Trigger>', true];
+        yield 'zero as a number' => ['<twig:ea:Button disabled="{{ 0 }}">x</twig:ea:Button>', true];
+        yield 'zero as a number with the shorthand syntax' => ['<twig:ea:Button :disabled="0">x</twig:ea:Button>', true];
+    }
+
+    #[IgnoreDeprecations]
+    #[DataProvider('provideDisabledValuesOfTheDeprecatedHtmlAttributesProp')]
+    public function testDisabledValuesOfTheDeprecatedHtmlAttributesPropKeepTheirMeaning(string $template, bool $isDisabled): void
+    {
+        $html = $this->renderButton($template);
+
+        self::assertSame($isDisabled, str_contains($html, 'disabled=""'));
+        self::assertStringNotContainsString('btn-outline disabled', $html);
+    }
+
+    public static function provideDisabledValuesOfTheDeprecatedHtmlAttributesProp(): iterable
+    {
+        yield 'empty string' => ['<twig:ea:Button action="/delete" htmlAttributes="{{ {disabled: \'\'} }}">x</twig:ea:Button>', true];
+        yield 'null' => ['<twig:ea:Button htmlAttributes="{{ {disabled: null} }}">x</twig:ea:Button>', true];
+        yield 'false' => ['<twig:ea:Button htmlAttributes="{{ {disabled: false} }}">x</twig:ea:Button>', false];
+        yield 'direct prop wins over the map' => ['<twig:ea:Button disabled="{{ false }}" htmlAttributes="{{ {disabled: \'\'} }}">x</twig:ea:Button>', false];
     }
 
     public function testFormButton(): void
@@ -186,11 +370,52 @@ class ButtonTest extends AbstractFieldFunctionalTestCase
         self::assertLessThan(strpos($html, 'Label'), strpos($html, 'btn-icon'));
     }
 
-    public function testTrailingIconIsRenderedAfterLabel(): void
+    public function testEndIconIsRenderedAfterLabel(): void
     {
+        $html = $this->renderButton('<twig:ea:Button endIcon="internal:check">Label</twig:ea:Button>');
+
+        self::assertSame(1, substr_count($html, 'class="icon btn-icon'));
+        self::assertStringContainsString('btn-icon-trailing', $html);
+        self::assertGreaterThan(strpos($html, 'Label'), strpos($html, 'btn-icon-trailing'));
+    }
+
+    public function testIconAndEndIconCanBeUsedTogether(): void
+    {
+        $html = $this->renderButton('<twig:ea:Button icon="internal:download" endIcon="internal:chevron-right">Export</twig:ea:Button>');
+
+        self::assertSame(2, substr_count($html, 'class="icon btn-icon'));
+        self::assertLessThan(strpos($html, 'Export'), strpos($html, 'btn-icon'));
+        self::assertGreaterThan(strpos($html, 'Export'), strpos($html, 'btn-icon-trailing'));
+    }
+
+    #[IgnoreDeprecations]
+    public function testDeprecatedWithTrailingIconPropStillRendersTheIconAfterLabel(): void
+    {
+        $this->expectUserDeprecationMessage('Since easycorp/easyadmin-bundle 5.12.0: The "withTrailingIcon" prop of the <twig:ea:Button> component is deprecated, use the "endIcon" prop instead (e.g. endIcon="fa-arrow-right" instead of icon="fa-arrow-right" withTrailingIcon). It will be removed in EasyAdmin 6.0.');
+
         $html = $this->renderButton('<twig:ea:Button icon="internal:check" withTrailingIcon>Label</twig:ea:Button>');
 
+        self::assertSame(1, substr_count($html, 'class="icon btn-icon'));
         self::assertStringContainsString('btn-icon-trailing', $html);
+        self::assertGreaterThan(strpos($html, 'Label'), strpos($html, 'btn-icon-trailing'));
+    }
+
+    #[IgnoreDeprecations]
+    public function testEndIconWinsOverTheDeprecatedWithTrailingIconProp(): void
+    {
+        $html = $this->renderButton('<twig:ea:Button icon="internal:download" endIcon="internal:chevron-right" withTrailingIcon>Export</twig:ea:Button>');
+
+        self::assertSame(2, substr_count($html, 'class="icon btn-icon'));
+        self::assertLessThan(strpos($html, 'Export'), strpos($html, 'class="icon btn-icon"'));
+        self::assertGreaterThan(strpos($html, 'Export'), strpos($html, 'btn-icon-trailing'));
+    }
+
+    #[IgnoreDeprecations]
+    public function testDeprecatedWithTrailingIconPropWithAnEmptyEndIcon(): void
+    {
+        $html = $this->renderButton('<twig:ea:Button icon="internal:check" endIcon="" withTrailingIcon>Label</twig:ea:Button>');
+
+        self::assertSame(1, substr_count($html, 'class="icon btn-icon'));
         self::assertGreaterThan(strpos($html, 'Label'), strpos($html, 'btn-icon-trailing'));
     }
 

@@ -3,6 +3,71 @@ AI Upgrade Guide
 
 This guide is for AI agents. If you are a human, read [UPGRADE.md](UPGRADE.md) instead.
 
+## EasyAdmin 5.12.0
+
+Use this prompt to upgrade backends for the changes made in EasyAdmin 5.12.0.
+
+<upgrade-prompt version="5.12.0">
+
+EasyAdmin 5.12.0 makes these changes:
+
+- the `inactive` prop of the `<twig:ea:Button>` component is deprecated in favor
+  of the new `disabled` prop. Links render the same HTML; `<button>` elements have
+  the `disabled` attribute but no longer the `disabled` CSS class.
+- the `withTrailingIcon` prop of the `<twig:ea:Button>` component is deprecated in
+  favor of the new `endIcon` prop, which takes the name of the icon displayed
+  after the label.
+
+Search the project (Twig templates) and apply what's relevant. Skip what doesn't apply.
+
+## Required changes
+
+None.
+
+## Optional changes
+
+1. Find `<twig:ea:Button` tags with the `inactive` prop and rename it to
+   `disabled`. Keep its value when it has one:
+
+   ```twig
+   {# before #}
+   <twig:ea:Button inactive>Save changes</twig:ea:Button>
+   <twig:ea:Button inactive="{{ not order.isEditable }}">Save changes</twig:ea:Button>
+   {# after #}
+   <twig:ea:Button disabled>Save changes</twig:ea:Button>
+   <twig:ea:Button disabled="{{ not order.isEditable }}">Save changes</twig:ea:Button>
+   ```
+
+   Exceptions:
+   - remove `inactive=""` and `inactive="0"` instead of renaming them;
+   - when the value is an expression that isn't always a boolean
+     (`inactive="{{ items|length }}"`, `:inactive="items|length"`), cast it:
+     `disabled="{{ (items|length) ? true : false }}"`.
+
+   If you renamed the prop in a button that isn't a link, search the CSS,
+   JavaScript and tests of the project for selectors that match that button by its
+   `.disabled` CSS class and replace it: `.disabled` -> `:disabled`. If JavaScript
+   enables the button, `button.disabled = false` is enough.
+
+2. Find `<twig:ea:Button` tags with the `withTrailingIcon` prop. If its value is
+   false (`withTrailingIcon="{{ false }}"`, `:withTrailingIcon="false"`), remove
+   the prop and keep `icon` as it is. Otherwise, remove that prop and rename the
+   `icon` prop of the same tag to `endIcon`:
+
+   ```twig
+   {# before #}
+   <twig:ea:Button icon="fa-arrow-right" withTrailingIcon>Next step</twig:ea:Button>
+   {# after #}
+   <twig:ea:Button endIcon="fa-arrow-right">Next step</twig:ea:Button>
+   ```
+
+   If `withTrailingIcon` has a dynamic value (`withTrailingIcon="{{ condition }}"`
+   or `:withTrailingIcon="condition"`), use
+   `icon="{{ condition ? null : 'fa-arrow-right' }}"` and
+   `endIcon="{{ condition ? 'fa-arrow-right' : null }}"` instead.
+
+</upgrade-prompt>
+
 ## EasyAdmin 5.11.0
 
 Use this prompt to upgrade backends for the changes made in EasyAdmin 5.11.0.

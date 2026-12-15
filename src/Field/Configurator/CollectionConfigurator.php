@@ -114,12 +114,14 @@ final readonly class CollectionConfigurator implements FieldConfiguratorInterfac
         $this->configureEntryType($field, $entityDto, $context, $rootPropertyName);
     }
 
-    private function formatCollection(FieldDto $field, AdminContext $context): int|string
+    private function formatCollection(FieldDto $field, AdminContext $context): int|string|null
     {
-        // when the field defines its own formatValue() callable, that callable runs later
-        // in CommonPostConfigurator and overwrites whatever we return here, so skip the
-        // text-joining work and avoid (string)-casting items that may not be valid UTF-8
         if (null !== $field->getFormatValueCallable()) {
+            // CommonPostConfigurator passes the original collection to the formatter on these pages
+            if (\in_array($context->getCrud()->getCurrentPage(), [Crud::PAGE_INDEX, Crud::PAGE_DETAIL], true)) {
+                return null;
+            }
+
             return $this->countNumElements($field->getValue());
         }
 

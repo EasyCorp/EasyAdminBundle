@@ -1,4 +1,7 @@
 {# Label
-   Use the id option to link the switch to its label. #}
-<twig:ea:Switch id="ui-kit-newsletter" name="newsletter" checked />
-<label for="ui-kit-newsletter">Send me the monthly newsletter</label>
+   Use the label option to display a text next to the switch. Clicking the
+   text also toggles the switch. #}
+<div class="d-flex flex-column gap-2">
+    <twig:ea:Switch name="newsletter" label="Send me the monthly newsletter" checked />
+    <twig:ea:Switch name="order_updates" label="Email me when the status of an order changes" />
+</div>

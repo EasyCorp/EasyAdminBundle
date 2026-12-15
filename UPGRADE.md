@@ -3,6 +3,30 @@ Upgrade Guide
 
 This guide is for humans. If you are an AI agent, read [UPGRADE-AI.md](UPGRADE-AI.md) instead.
 
+## EasyAdmin 5.12.0
+
+### The Color of Switches Is Now Defined With the `color` Prop
+
+The `<twig:ea:Switch>` component now defines its color with the `color` prop,
+like buttons and badges. Passing the color in the `variant` prop still works,
+but it's deprecated:
+
+```twig
+{# before #}
+<twig:ea:Switch variant="success" checked />
+
+{# after #}
+<twig:ea:Switch color="success" checked />
+```
+
+If you override the `crud/field/boolean.html.twig` template or the
+`checkbox_widget` block of the form theme, update the `<twig:ea:Switch>` tags
+in them too.
+
+If you override the `components/Switch.html.twig` template itself, add the
+`color` prop to it and build its CSS class with `color ?? variant`: the
+templates of the bundle now pass `color`, which your old copy ignores.
+
 ## EasyAdmin 5.11.0
 
 ### The Default Size of `AvatarField` on the `index` Page Is Now 28px

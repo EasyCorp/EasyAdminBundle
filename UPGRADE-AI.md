@@ -3,6 +3,110 @@ AI Upgrade Guide
 
 This guide is for AI agents. If you are a human, read [UPGRADE.md](UPGRADE.md) instead.
 
+## EasyAdmin 5.12.0
+
+Use this prompt to upgrade backends for the changes made in EasyAdmin 5.12.0.
+
+<upgrade-prompt version="5.12.0">
+
+EasyAdmin 5.12.0 makes these changes:
+
+- the `<twig:ea:Switch>` component defines its color with the new `color` prop
+  (`success`, `warning`, `danger`). The `variant` prop still works but triggers
+  a deprecation when it's passed.
+- the `<twig:ea:Switch>` component has a new `label` prop and a `label` block.
+  When one of them is set, the component renders a `<label class="ea-switch-field">`
+  that wraps the switch and the text.
+
+Search the project (Twig templates in `templates/`, including the overridden
+templates in `templates/bundles/EasyAdminBundle/`) and apply what's relevant.
+Skip what doesn't apply.
+
+## Required changes
+
+1. Find `<twig:ea:Switch` tags with a `variant=` attribute (also in overrides of
+   `crud/field/boolean.html.twig` and of the `checkbox_widget` block of the form
+   theme). Rename the attribute to `color=` and keep its value:
+
+   ```twig
+   {# before #}
+   <twig:ea:Switch variant="success" checked />
+   <twig:ea:Switch variant="{{ field.customOptions.get('switchVariant') }}" />
+   {# after #}
+   <twig:ea:Switch color="success" checked />
+   <twig:ea:Switch color="{{ field.customOptions.get('switchVariant') }}" />
+   ```
+
+   Don't rename `BooleanField::renderAs*Switch()`, the `switchVariant` custom
+   option or the `ea-switch-success`, `ea-switch-warning` and `ea-switch-danger`
+   CSS classes: they don't change.
+
+2. If `templates/bundles/EasyAdminBundle/components/Switch.html.twig` exists,
+   add a `color = null` prop to its `{% props %}` tag and build the color class
+   from `color ?? variant`:
+
+   ```twig
+   {# before #}
+   {% set variant_value = variant.value is defined ? variant.value : variant %}
+   {# after #}
+   {% set color_value = color ?? variant %}
+   {% set color_value = color_value.value is defined ? color_value.value : color_value %}
+   ```
+
+   Then replace `variant_value` with `color_value` in the rest of the file.
+
+## Optional changes
+
+1. If `templates/bundles/EasyAdminBundle/components/Switch.html.twig` exists,
+   add label support to it. Add a `label = null` prop to its `{% props %}` tag
+   and add this code after that tag:
+
+   ```twig
+   {% set label = label.trans is defined ? label|trans : label %}
+   {% set label_content %}
+       {%- block label %}{{ label }}{% endblock -%}
+   {% endset %}
+   {% set has_label = label_content|trim is not empty %}
+   ```
+
+   Then wrap the root element of the template (by default,
+   `<span class="{{ css_class }}">`) and keep its contents unchanged:
+
+   ```twig
+   {# before #}
+   <span class="{{ css_class }}">
+       {# ... #}
+   </span>
+   {# after #}
+   {%- if has_label %}<label class="ea-switch-field">{% endif -%}
+   <span class="{{ css_class }}">
+       {# ... #}
+   </span>
+   {%- if has_label -%}
+       <span class="ea-switch-label">{{ label_content }}</span></label>
+   {%- endif -%}
+   ```
+
+2. Apply this change only if the project doesn't override `Switch.html.twig` or
+   the override supports the `label` prop (see the previous item).
+
+   Find `<twig:ea:Switch` tags with an `id=` attribute followed by a
+   `<label for="...">` element that points to that `id` and contains only text.
+   Replace the element with the `label` prop and remove the `id` when nothing
+   else uses it:
+
+   ```twig
+   {# before #}
+   <twig:ea:Switch id="newsletter" name="newsletter" />
+   <label for="newsletter">Send me the newsletter</label>
+   {# after #}
+   <twig:ea:Switch name="newsletter" label="Send me the newsletter" />
+   ```
+
+   Skip the labels that are styled or placed apart from the switch on purpose.
+
+</upgrade-prompt>
+
 ## EasyAdmin 5.11.0
 
 Use this prompt to upgrade backends for the changes made in EasyAdmin 5.11.0.

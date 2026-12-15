@@ -7,28 +7,49 @@
     name = null,
     ## string The value submitted when the switch is checked.
     value = '1',
-    ## string|null The `id` attribute of the input (to wire an external `<label for="...">`).
+    ## string|null The `id` attribute of the input (e.g. to wire an external `<label for="...">`).
     id = null,
     ## bool Whether the switch is required.
     required = false,
     ## 'sm'|'md'|Size The size of the switch (a string or a `Size` enum case).
     size = 'md',
-    ## 'success'|'warning'|'danger'|null The color of the checked state (it matches the button colors).
+    ## 'primary'|'success'|'warning'|'danger'|'info'|Color|null The color of the checked state (a string or a `Color` enum case); null keeps the default look (the primary color of the backend).
+    color = null,
+    ## 'success'|'warning'|'danger'|null Deprecated since 5.12.0, use the `color` prop instead.
     variant = null,
-    ## string|null The accessible name of the switch, needed when there is no visible label.
+    ## string|TranslatableInterface|null The visible text of the switch, rendered inside a `<label>` that wraps the switch (clicking the text toggles it).
+    label = null,
+    ## string|TranslatableInterface|null The accessible name of the switch, needed when there is no visible label.
     ariaLabel = null,
 %}
 
+{% if variant is not null %}
+    {% deprecated 'The "variant" prop of the "ea:Switch" component is deprecated, use the "color" prop instead.' package = 'easycorp/easyadmin-bundle' version = '5.12.0' %}
+{% endif %}
+
+{% set label = label.trans is defined ? label|trans : label %}
+{% set ariaLabel = ariaLabel.trans is defined ? ariaLabel|trans : ariaLabel %}
 {% set size_value = size.value is defined ? size.value : size %}
+{% set color_value = color.value is defined ? color.value : color %}
 {% set variant_value = variant.value is defined ? variant.value : variant %}
+{% set color_class = color is not null
+    ? (color_value in ['primary', 'success', 'warning', 'danger', 'info'] ? 'ea-switch-' ~ color_value)
+    : (variant_value in ['success', 'warning', 'danger'] ? 'ea-switch-' ~ variant_value) %}
 {% set css_class = html_classes('ea-switch',
     size_value != 'md' ? 'ea-switch-' ~ size_value,
-    variant_value in ['success', 'warning', 'danger'] ? 'ea-switch-' ~ variant_value,
+    color_class,
     {
         'ea-switch-disabled': disabled,
     },
 ) %}
+{# the block is rendered only once because its contents may not be repeatable (e.g. a loop over a generator) #}
+{% set label_content %}
+    {##- The visible text of the switch (by default, the `label` prop); use it for rich contents like links. -#}
+    {%- block label %}{{ label }}{% endblock -%}
+{% endset %}
+{% set has_label = label_content|trim is not empty %}
 
+{%- if has_label %}<label class="ea-switch-field">{% endif -%}
 <span class="{{ css_class }}">
     <input type="checkbox" role="switch" class="{{ html_classes('ea-switch-input', attributes.render('class')|default('')) }}"
         {% if id %}id="{{ id }}"{% endif %}
@@ -39,4 +60,7 @@
         autocomplete="off"
         {{ attributes }}>
     <span class="ea-switch-track" aria-hidden="true"><span class="ea-switch-thumb"></span></span>
-</span>{#--#}
+</span>
+{%- if has_label -%}
+    <span class="ea-switch-label">{{ label_content }}</span></label>
+{%- endif -%}

@@ -3,6 +3,60 @@ AI Upgrade Guide
 
 This guide is for AI agents. If you are a human, read [UPGRADE.md](UPGRADE.md) instead.
 
+## EasyAdmin 5.12.0
+
+Use this prompt to upgrade backends for the changes made in EasyAdmin 5.12.0.
+
+<upgrade-prompt version="5.12.0">
+
+EasyAdmin 5.12.0 makes these changes:
+
+- the `withDismissButton` prop of the `<twig:ea:Alert>` component is deprecated
+  and replaced by the `dismissible` prop. The old prop still works and triggers a
+  deprecation.
+- the `<twig:ea:Alert>` component renders `role="alert"` only for the `danger`,
+  `error` and `warning` variants; the other variants render `role="status"`. A
+  `role` attribute passed to the component still wins.
+
+Search the project (Twig and PHP) and apply what's relevant. Skip what doesn't apply.
+
+## Required changes
+
+1. Find `<twig:ea:Alert` tags that use the `withDismissButton` prop (search for
+   `withDismissButton` in `*.twig` files) and rename the prop to `dismissible`:
+
+   ```twig
+   {# before #}
+   <twig:ea:Alert variant="success" withDismissButton>Saved.</twig:ea:Alert>
+   {# after #}
+   <twig:ea:Alert variant="success" dismissible>Saved.</twig:ea:Alert>
+   ```
+
+   Also rename `withDismissButton: true` to `dismissible: true` in
+   `component('ea:Alert', {...})` calls, and `this.withDismissButton` to
+   `this.isDismissible()` in overridden `components/Alert.html.twig` templates.
+
+## Optional changes
+
+1. Find `<twig:ea:Alert` tags whose variant is not `danger`, `error` or `warning`
+   and whose message must interrupt screen readers (e.g. a session that is about
+   to expire). Add `role="alert"` to them:
+
+   ```twig
+   {# before #}
+   <twig:ea:Alert variant="info">Your session will expire in 2 minutes.</twig:ea:Alert>
+   {# after #}
+   <twig:ea:Alert variant="info" role="alert">Your session will expire in 2 minutes.</twig:ea:Alert>
+   ```
+
+2. Find tests (functional tests, end-to-end tests) that look for `role="alert"`
+   or `[role=alert]` to find a flash message or alert whose variant is not
+   `danger`, `error` or `warning` and that doesn't set a `role` attribute.
+   Change only those tests to look for `role="status"`. Keep the tests that
+   look for `role="alert"` in `danger`, `error` and `warning` alerts.
+
+</upgrade-prompt>
+
 ## EasyAdmin 5.11.0
 
 Use this prompt to upgrade backends for the changes made in EasyAdmin 5.11.0.

@@ -33,7 +33,7 @@ final class MoneyField implements FieldInterface
             ->setDefaultColumns('col-md-6 col-xxl-5')
             ->setCustomOption(self::OPTION_CURRENCY, null)
             ->setCustomOption(self::OPTION_CURRENCY_PROPERTY_PATH, null)
-            ->setCustomOption(self::OPTION_NUM_DECIMALS, 2)
+            ->setCustomOption(self::OPTION_NUM_DECIMALS, null)
             ->setCustomOption(self::OPTION_STORED_AS_CENTS, true)
             ->setCustomOption(self::OPTION_USE_MONEY_OBJECT, null);
     }

@@ -79,8 +79,10 @@ of a formatted amount of money. The same happens with the currency of
 ``setNumDecimals``
 ~~~~~~~~~~~~~~~~~~
 
-By default, money amounts are displayed formatted with 2 decimal numbers. Use
-this option if you want to format values with a different number of decimals::
+By default, a ``Money\Money`` object uses its currency's fraction digits
+(e.g. 0 for JPY and 3 for BHD). Scalar amounts and money objects with a
+nonstandard divisor use 2 decimal places. To override this default, use
+the ``setNumDecimals()`` method::
 
     yield MoneyField::new('...')->setNumDecimals(0);
 

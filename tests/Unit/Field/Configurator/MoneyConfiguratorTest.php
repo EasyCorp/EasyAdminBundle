@@ -9,9 +9,11 @@ use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\FieldDto;
 use EasyCorp\Bundle\EasyAdminBundle\Field\Configurator\MoneyConfigurator;
 use EasyCorp\Bundle\EasyAdminBundle\Field\MoneyField;
+use EasyCorp\Bundle\EasyAdminBundle\Intl\IntlFormatter;
 use Money\Money;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Form\Forms;
 use Symfony\Component\PropertyAccess\PropertyAccess;
 
 class MoneyConfiguratorTest extends TestCase
@@ -37,16 +39,45 @@ class MoneyConfiguratorTest extends TestCase
         yield 'BHD (3 fraction digits)' => [Money::BHD('12345'), 1000, '12.345'];
     }
 
+    #[DataProvider('provideMoneyValues')]
+    public function testUnchangedAmountKeepsItsMinorUnits(Money $value, int $expectedDivisor, string $expectedAmount): void
+    {
+        $field = MoneyField::new('price')->useMoneyObject()->setValue($value)->getAsDto();
+        $formatter = new IntlFormatter();
+        $configurator = new MoneyConfigurator($formatter, PropertyAccess::createPropertyAccessor());
+        $configurator->configure($field, new EntityDto(\stdClass::class, new ClassMetadata(\stdClass::class)), AdminContext::forTesting());
+
+        $this->assertSame($expectedDivisor, $field->getFormTypeOption('divisor'));
+        $form = Forms::createFormFactory()->create($field->getFormType(), null, $field->getFormTypeOptions());
+        $form->setData($value);
+        $form->submit($form->getViewData());
+
+        $this->assertTrue($form->isValid());
+        $this->assertEquals($value, $form->getData());
+        $this->assertSame($formatter->formatCurrency((float) $expectedAmount, $value->getCurrency()->getCode()), $field->getFormattedValue());
+    }
+
     public function testExplicitDivisorIsNotOverridden(): void
     {
         $fieldDto = $this->configureField(Money::JPY('1000'), customDivisor: 100);
 
         $this->assertSame(100, $fieldDto->getFormTypeOption('divisor'));
+        $this->assertSame(2, $fieldDto->getFormTypeOption('scale'));
     }
 
-    private function configureField(Money $value, ?int $customDivisor = null): FieldDto
+    public function testExplicitPrecisionIsNotOverridden(): void
+    {
+        $field = $this->configureField(Money::BHD('12345'), numDecimals: 2);
+
+        $this->assertSame(2, $field->getFormTypeOption('scale'));
+    }
+
+    private function configureField(Money $value, ?int $customDivisor = null, ?int $numDecimals = null): FieldDto
     {
         $field = MoneyField::new('price');
+        if (null !== $numDecimals) {
+            $field->setNumDecimals($numDecimals);
+        }
         if (null !== $customDivisor) {
             $field->setFormTypeOption('divisor', $customDivisor);
         }

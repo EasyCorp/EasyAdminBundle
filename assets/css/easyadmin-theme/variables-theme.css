@@ -299,6 +299,15 @@
     --form-fieldset-icon-color: var(--gray-500);
     --form-fieldset-collapse-marker-color: var(--gray-400);
     --form-collection-item-collapse-marker-color: var(--gray-400);
+    --avatar-size-sm: 24px;
+    --avatar-size-md: 32px;
+    --avatar-size-lg: 40px;
+    --avatar-bg: var(--gray-100);
+    --avatar-color: var(--gray-600);
+    /* a subtle edge that keeps images with light borders apart from the page */
+    --avatar-border-color: color-mix(in srgb, var(--black) 10%, transparent);
+    /* the color of the page behind the group, so the avatars look cut out of each other */
+    --avatar-group-ring-color: var(--content-bg);
     /* each badge color defines a tone (the solid background and the base of
        the light background and border), a text color for the light, outline
        and dot variants and a text color for the solid variant */
@@ -807,6 +816,9 @@
     --form-fieldset-icon-color: var(--gray-400);
     --form-fieldset-collapse-marker-color: var(--gray-500);
     --form-collection-item-collapse-marker-color: var(--gray-500);
+    --avatar-bg: var(--gray-800);
+    --avatar-color: var(--gray-300);
+    --avatar-border-color: color-mix(in srgb, var(--white) 10%, transparent);
     --badge-tint-bg-amount: 15%;
     --badge-tint-border-amount: 25%;
     /* solid colors are toned down on dark surfaces, where full-intensity colors look too bright */

@@ -11,6 +11,7 @@
 @import "./prose.css" layer(prose);
 
 @import "./action-menu.css" layer(components);
+@import "./avatars.css" layer(components);
 @import "./pagination.css" layer(components);
 @import "./modals.css" layer(components);
 @import "./sidebar.css" layer(components);

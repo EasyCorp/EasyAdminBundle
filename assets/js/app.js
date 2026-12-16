@@ -3,6 +3,7 @@ require('../css/app.css');
 import bootstrap from 'bootstrap/dist/js/bootstrap.bundle';
 import Mark from 'mark.js/src/vanilla';
 import Autocomplete from './autocomplete';
+import { initAvatarImages } from './components/avatar';
 import { sanitizeUrl, toggleVisibilityClasses } from './helpers';
 import { initTabs } from './tabs';
 
@@ -12,6 +13,9 @@ window.bootstrap = bootstrap;
 const buttonColorClasses = ['btn-secondary', 'btn-primary', 'btn-success', 'btn-warning', 'btn-danger', 'btn-info'];
 const confirmationButtonColorClass = (actionColor) =>
     'danger' === (actionColor || 'danger') ? 'btn-danger' : 'btn-primary';
+
+// installed right away (not on DOMContentLoaded) to see the load/error events of every image
+initAvatarImages();
 
 document.addEventListener('DOMContentLoaded', () => {
     window.EasyAdminApp = new App();

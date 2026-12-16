@@ -107,6 +107,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Security\CrudPermissionChecker;
 use EasyCorp\Bundle\EasyAdminBundle\Security\SecurityVoter;
 use EasyCorp\Bundle\EasyAdminBundle\Translation\EntityTranslationIdGenerator;
 use EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Alert;
+use EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Avatar;
 use EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Badge;
 use EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Button;
 use EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Flag;
@@ -539,6 +540,10 @@ return static function (ContainerConfigurator $container) {
             ->tag('twig.component')
 
         ->set(Alert::class)
+            ->tag('twig.component')
+
+        ->set(Avatar::class)
+            ->arg(0, service('translator'))
             ->tag('twig.component')
 
         ->set(ComponentDefaultsProvider::class)

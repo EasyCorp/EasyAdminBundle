@@ -33,17 +33,29 @@ export type EAFormErrorEvent = CustomEvent<{
     page: 'new' | 'edit';
     form: HTMLFormElement;
 }>;
+//ea.copy-button.copied
+export type EACopyButtonCopiedEvent = CustomEvent<{
+    text: string;
+}>;
+//ea.copy-button.failed
+export type EACopyButtonFailedEvent = CustomEvent<{
+    text: string;
+}>;
 
 declare global {
     interface HTMLElementEventMap {
         'ea.autocomplete.connect': EAAutocompleteConnectEvent;
         'ea.autocomplete.pre-connect': EAAutocompletePreConnectEvent;
+        'ea.copy-button.copied': EACopyButtonCopiedEvent;
+        'ea.copy-button.failed': EACopyButtonFailedEvent;
     }
     interface DocumentEventMap {
         'ea.autocomplete.connect': EAAutocompleteConnectEvent;
         'ea.autocomplete.pre-connect': EAAutocompletePreConnectEvent;
         'ea.collection.item-added': EACollectionItemAddedEvent;
         'ea.collection.item-removed': EACollectionItemRemovedEvent;
+        'ea.copy-button.copied': EACopyButtonCopiedEvent;
+        'ea.copy-button.failed': EACopyButtonFailedEvent;
         'ea.form.submit': EAFormSubmitEvent;
         'ea.form.error': EAFormErrorEvent;
     }

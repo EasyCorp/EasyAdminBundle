@@ -133,8 +133,9 @@ the ``AdminUrlGenerator`` service to :ref:`build the admin URL dynamically <gene
 JavaScript Events
 -----------------
 
-EasyAdmin triggers several `JavaScript events`_ during user interactions with the
-entity forms displayed in the :ref:`form pages <crud-pages>`:
+EasyAdmin triggers several `JavaScript events`_ during user interactions. Most
+of them are related to the entity forms displayed in the
+:ref:`form pages <crud-pages>`:
 
 =================================  ==============================================  ================================  ==========
 Event type                         Occurs when                                     Event detail                      Cancelable
@@ -143,13 +144,17 @@ Event type                         Occurs when                                  
 ``'ea.autocomplete.connect'``      After an autocomplete field is initialized      ``{tomSelect, config, prefix}``   false
 ``'ea.collection.item-added'``     Item added to collection                        ``{newElement, collection}``      false
 ``'ea.collection.item-removed'``   Item removed from collection                    ``{deletedElement, collection}``  false
+``'ea.copy-button.copied'``        A copy button copies a text to the clipboard    ``{text}``                        false
+``'ea.copy-button.failed'``        A copy button can't copy a text                 ``{text}``                        false
 ``'ea.form.error'``                User submits a form that has validation errors  ``{page, form}``                  true
 ``'ea.form.submit'``               User submits a form                             ``{page, form}``                  true
 =================================  ==============================================  ================================  ==========
 
 All these events can be listened to on ``document``. The ``ea.autocomplete.*``
 events are dispatched on the autocomplete form field element and bubble up,
-so you can also listen to them on the field itself or any of its ancestors.
+so you can also listen to them on the field itself or any of its ancestors. The
+``ea.copy-button.*`` events are dispatched on the button of the
+:doc:`CopyButton component </components>` and bubble up too.
 
 .. tip::
 

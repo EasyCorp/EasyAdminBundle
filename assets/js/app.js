@@ -3,6 +3,7 @@ require('../css/app.css');
 import bootstrap from 'bootstrap/dist/js/bootstrap.bundle';
 import Mark from 'mark.js/src/vanilla';
 import Autocomplete from './autocomplete';
+import { initCopyButtons } from './components/copy-button';
 import { sanitizeUrl, toggleVisibilityClasses } from './helpers';
 import { initTabs } from './tabs';
 
@@ -12,6 +13,9 @@ window.bootstrap = bootstrap;
 const buttonColorClasses = ['btn-secondary', 'btn-primary', 'btn-success', 'btn-warning', 'btn-danger', 'btn-info'];
 const confirmationButtonColorClass = (actionColor) =>
     'danger' === (actionColor || 'danger') ? 'btn-danger' : 'btn-primary';
+
+// app.js is the only script loaded on every page, including the login page
+initCopyButtons();
 
 document.addEventListener('DOMContentLoaded', () => {
     window.EasyAdminApp = new App();

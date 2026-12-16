@@ -284,6 +284,61 @@ Other props are ``size`` (``sm``, ``md`` or ``lg``), ``withTrailingIcon`` (to
 display the icon after the label), ``inactive`` (to disable the button) and
 ``isBlock`` (to take all the available width).
 
+CopyButton
+----------
+
+Renders a button that copies a text to the clipboard. Pass the text in the
+``value`` prop:
+
+.. code-block:: twig
+
+    <twig:ea:CopyButton value="{{ order.number }}"/>
+
+After copying, the button displays a check icon for two seconds, and screen
+readers announce "Copied". Use the ``copiedLabel`` prop to change that
+message. If the browser doesn't allow copying the text or there's nothing to
+copy (e.g. the value is empty), the button displays an error icon instead,
+and screen readers announce "Couldn't copy" (change it with the
+``failedLabel`` prop).
+
+Without contents, the button only displays an icon. Its accessible name is
+"Copy", so use the ``aria-label`` attribute to describe what it copies. The
+contents of the component are displayed as a visible label instead:
+
+.. code-block:: twig
+
+    <twig:ea:CopyButton value="{{ apiKey }}"
+        aria-label="{{ 'Copy API key'|trans }}"/>
+
+    <twig:ea:CopyButton value="{{ invoiceUrl }}">
+        Copy invoice link
+    </twig:ea:CopyButton>
+
+To copy the contents of another element, pass its CSS selector in the
+``target`` prop. Form fields (``<input>``, ``<textarea>`` and ``<select>``)
+copy their value and other elements copy their text as displayed on the page
+(for example, ``<pre>`` elements keep their spaces and new lines). The button
+always copies the current contents:
+
+.. code-block:: twig
+
+    <input type="text" id="api-key" value="{{ apiKey }}" readonly>
+    <twig:ea:CopyButton target="#api-key" aria-label="{{ 'Copy API key'|trans }}"/>
+
+This component wraps the ``ea:Button`` component, so it accepts all its props
+(``color``, ``variant``, ``size``, etc.). Use the ``icon`` prop to display
+another icon before copying.
+
+.. tip::
+
+    The button copies the text with the Clipboard API of the browser,
+    which only works in secure contexts (HTTPS and ``localhost``). On other
+    sites, it uses an older copy command that works in most browsers. After
+    copying, the button dispatches the ``ea.copy-button.copied`` JavaScript
+    event. If the text can't be copied, it dispatches the
+    ``ea.copy-button.failed`` event instead (read the
+    :doc:`events docs </events>`).
+
 Flag
 ----
 

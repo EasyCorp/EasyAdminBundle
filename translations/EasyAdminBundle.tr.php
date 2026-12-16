@@ -32,7 +32,7 @@ return [
         'true' => 'Evet',
         'false' => 'Hayır',
         'empty' => 'Boş',
-        'null' => 'Boş',
+        'null' => 'Değer yok',
         'object' => 'PHP Objesi',
         'inaccessible' => 'Erişilemez',
         'inaccessible.explanation' => 'Özelliğin getter methodu tanımlanmamış veya özellik açık değil',

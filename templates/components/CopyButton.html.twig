@@ -1,0 +1,46 @@
+{# A button that copies a text to the clipboard and confirms it for a moment.
+   It renders a Button component, so it accepts all its props (color, variant, size, etc.).
+   Without contents, its accessible name is "Copy" (translated); pass an aria-label attribute to change it.
+   The copy logic is a delegated click listener in assets/js/components/copy-button.js #}
+{% props
+    ## string|null The text copied to the clipboard.
+    value = null,
+    ## string|null The CSS selector of the element to copy when there's no value: form fields copy their value and other elements copy their text.
+    target = null,
+    ## string|TranslatableInterface|null The text announced to screen readers after copying (default: "Copied", translated).
+    copiedLabel = null,
+    ## string|TranslatableInterface|null The text displayed and announced to screen readers when the text can't be copied (default: "Couldn't copy", translated).
+    failedLabel = null,
+    ## string The name of the icon displayed before copying.
+    icon = 'internal:copy',
+%}
+
+{% set visible_label %}
+    {##- The optional visible label of the button; without it, the button only displays the icon. -#}
+    {%- block content %}{% endblock -%}
+{% endset %}
+{% set has_visible_label = visible_label|trim is not empty %}
+{% set copy_icon_name = icon %}
+{% set copied_message = copiedLabel is null ? 'action.copied'|trans(domain: 'EasyAdminBundle') : (copiedLabel.trans is defined ? copiedLabel|trans : copiedLabel) %}
+{% set failed_message = failedLabel is null ? 'action.copy_failed'|trans(domain: 'EasyAdminBundle') : (failedLabel.trans is defined ? failedLabel|trans : failedLabel) %}
+
+{% set copy_defaults = {
+    class: html_classes('ea-copy-button', {'ea-copy-button-icon-only': not has_visible_label}),
+    type: 'button',
+    'data-ea-copy-copied-label': copied_message,
+    'data-ea-copy-failed-label': failed_message,
+} %}
+{# without a value and a target, the empty value makes the button report that it can't copy anything #}
+{% if value is null and target is not null %}
+    {% set copy_defaults = copy_defaults|merge({'data-ea-copy-target': target}) %}
+{% else %}
+    {% set copy_defaults = copy_defaults|merge({'data-ea-copy-value': value ~ ''}) %}
+{% endif %}
+{% if not has_visible_label %}
+    {% set copy_defaults = copy_defaults|merge({'aria-label': 'action.copy'|trans(domain: 'EasyAdminBundle')}) %}
+{% endif %}
+
+{# Button wraps all these elements in its label, which is styled with 'display: contents'
+   so they are laid out as the icon and the label of a regular button. The 'Copied' and
+   'Couldn't copy' messages are announced from a live region that the script creates outside the button #}
+<twig:ea:Button {{ ...attributes.defaults(copy_defaults) }}><twig:ea:Icon name="{{ copy_icon_name }}" class="btn-icon ea-copy-button-icon" aria-hidden="true" /><twig:ea:Icon name="internal:check" class="btn-icon ea-copy-button-copied-icon" aria-hidden="true" /><twig:ea:Icon name="internal:circle-exclamation" class="btn-icon ea-copy-button-failed-icon" aria-hidden="true" />{% if has_visible_label %}<span class="ea-copy-button-label">{{ visible_label }}</span>{% endif %}</twig:ea:Button>

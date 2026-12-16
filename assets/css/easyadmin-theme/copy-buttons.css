@@ -1,0 +1,75 @@
+/* Copy buttons
+   The icons and the label of the button are rendered inside the label element of the
+   Button component. That label uses 'display: contents', so its children are laid out as
+   flex items of the button; that's why the icon rules of buttons.css (which select direct
+   children of .btn) are repeated here for the copy button elements. The selector includes
+   .btn to win over '.btn > .btn-label' regardless of the order of the CSS files.
+/* ------------------------------------------------------------------------- */
+.btn.ea-copy-button > .btn-label {
+    display: contents;
+}
+
+.ea-copy-button .ea-copy-button-icon,
+.ea-copy-button .ea-copy-button-copied-icon,
+.ea-copy-button .ea-copy-button-failed-icon {
+    color: var(--button-icon-color, currentColor);
+    flex-shrink: 0;
+    inline-size: 1em;
+}
+
+.ea-copy-button .ea-copy-button-copied-icon,
+.ea-copy-button .ea-copy-button-failed-icon,
+.ea-copy-button.ea-copy-button-copied .ea-copy-button-icon,
+.ea-copy-button.ea-copy-button-failed .ea-copy-button-icon {
+    display: none;
+}
+
+.ea-copy-button.ea-copy-button-copied .ea-copy-button-copied-icon,
+.ea-copy-button.ea-copy-button-failed .ea-copy-button-failed-icon {
+    display: inline-flex;
+}
+
+.ea-copy-button.ea-copy-button-failed .ea-copy-button-failed-icon {
+    --button-icon-color: var(--color-danger);
+}
+
+.ea-copy-button-label {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ea-copy-button:not(.ea-copy-button-icon-only) {
+    padding-inline-start: calc(var(--button-padding-x, var(--button-padding-x-md)) - var(--ea-sp-1));
+}
+
+.ea-copy-button.ea-copy-button-icon-only {
+    justify-content: center;
+    min-inline-size: var(--button-height, var(--ea-control-height));
+    padding: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .ea-copy-button.ea-copy-button-copied .ea-copy-button-copied-icon,
+    .ea-copy-button.ea-copy-button-failed .ea-copy-button-failed-icon {
+        animation: ea-copy-button-copied var(--ea-duration-slow) var(--ea-ease-out);
+    }
+}
+
+@keyframes ea-copy-button-copied {
+    from {
+        opacity: 0;
+        scale: 0.5;
+    }
+}
+
+/* the temporary field used to copy texts in browsers without the Clipboard API */
+.ea-copy-button-legacy-field {
+    /* iOS zooms in the page when focusing fields with a smaller font */
+    font-size: 16px;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    opacity: 0;
+    pointer-events: none;
+    position: fixed;
+}

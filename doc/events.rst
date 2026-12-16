@@ -145,6 +145,8 @@ Event type                         Occurs when                                  
 ``'ea.badge.dismiss'``             User clicks the dismiss button of a badge       ``{badge}``                       true
 ``'ea.collection.item-added'``     Item added to collection                        ``{newElement, collection}``      false
 ``'ea.collection.item-removed'``   Item removed from collection                    ``{deletedElement, collection}``  false
+``'ea.copy-button.copied'``        A copy button copies a text to the clipboard    ``{text}``                        false
+``'ea.copy-button.failed'``        A copy button can't copy a text                 ``{text}``                        false
 ``'ea.form.error'``                User submits a form that has validation errors  ``{page, form}``                  true
 ``'ea.form.submit'``               User submits a form                             ``{page, form}``                  true
 =================================  ==============================================  ================================  ==========
@@ -152,9 +154,12 @@ Event type                         Occurs when                                  
 All these events can be listened to on ``document``. The ``ea.autocomplete.*``
 events are dispatched on the autocomplete form field element and bubble up,
 so you can also listen to them on the field itself or any of its ancestors.
-The same applies to the ``ea.badge.dismiss`` event, which is dispatched on
-the badge; cancel it to keep the badge on the page (read the
-:ref:`Badge component <components-badge>` docs for an example).
+The same applies to the events of Twig components:
+
+* ``ea.badge.dismiss`` is dispatched on the badge; cancel it to keep the badge on
+  the page (read the :ref:`Badge component <components-badge>` docs for an example);
+* ``ea.copy-button.*`` events are dispatched on the button of the
+  :doc:`CopyButton component </components>`.
 
 .. tip::
 

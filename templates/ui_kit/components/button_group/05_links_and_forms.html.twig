@@ -1,0 +1,8 @@
+{# Links and forms
+   Buttons rendered as links (with the href prop) and as forms (with the action
+   prop) can be mixed in the same group. #}
+<twig:ea:ButtonGroup aria-label="Invoice actions">
+    <twig:ea:Button href="#" icon="internal:detail">View</twig:ea:Button>
+    <twig:ea:Button href="#" icon="internal:edit">Edit</twig:ea:Button>
+    <twig:ea:Button action="#" method="DELETE" icon="internal:delete">Delete</twig:ea:Button>
+</twig:ea:ButtonGroup>

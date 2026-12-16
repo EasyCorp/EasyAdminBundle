@@ -1,0 +1,25 @@
+{# Variants
+   Groups work with every button variant and color. Solid and light buttons
+   display a thin line between them. #}
+<div class="d-flex flex-column align-items-start gap-3">
+    <twig:ea:ButtonGroup aria-label="Publish options">
+        <twig:ea:Button color="primary" variant="solid" type="button">Publish</twig:ea:Button>
+        <twig:ea:Button color="primary" variant="solid" type="button">Schedule</twig:ea:Button>
+        <twig:ea:Button color="primary" variant="solid" icon="internal:dots-horizontal" aria-label="More options" type="button" />
+    </twig:ea:ButtonGroup>
+
+    <twig:ea:ButtonGroup aria-label="Report actions">
+        <twig:ea:Button variant="outline" icon="internal:download" type="button">Export</twig:ea:Button>
+        <twig:ea:Button variant="outline" icon="internal:gear" type="button">Settings</twig:ea:Button>
+    </twig:ea:ButtonGroup>
+
+    <twig:ea:ButtonGroup aria-label="Review">
+        <twig:ea:Button color="success" variant="light" icon="internal:check" type="button">Approve</twig:ea:Button>
+        <twig:ea:Button color="danger" variant="light" icon="internal:xmark" type="button">Reject</twig:ea:Button>
+    </twig:ea:ButtonGroup>
+
+    <twig:ea:ButtonGroup aria-label="Editing">
+        <twig:ea:Button variant="ghost" icon="internal:edit" type="button">Edit</twig:ea:Button>
+        <twig:ea:Button variant="ghost" icon="internal:delete" type="button">Delete</twig:ea:Button>
+    </twig:ea:ButtonGroup>
+</div>

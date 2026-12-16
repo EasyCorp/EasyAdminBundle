@@ -1,0 +1,22 @@
+{# Sizes
+   Groups take the size of their buttons. Give the same size to the
+   ButtonGroup:Text sub-components of the group. #}
+<div class="d-flex flex-column align-items-start gap-3">
+    <twig:ea:ButtonGroup aria-label="Zoom">
+        <twig:ea:Button size="sm" type="button" aria-label="Zoom out">-</twig:ea:Button>
+        <twig:ea:ButtonGroup:Text size="sm">100%</twig:ea:ButtonGroup:Text>
+        <twig:ea:Button size="sm" type="button" aria-label="Zoom in">+</twig:ea:Button>
+    </twig:ea:ButtonGroup>
+
+    <twig:ea:ButtonGroup aria-label="Zoom">
+        <twig:ea:Button type="button" aria-label="Zoom out">-</twig:ea:Button>
+        <twig:ea:ButtonGroup:Text>100%</twig:ea:ButtonGroup:Text>
+        <twig:ea:Button type="button" aria-label="Zoom in">+</twig:ea:Button>
+    </twig:ea:ButtonGroup>
+
+    <twig:ea:ButtonGroup aria-label="Zoom">
+        <twig:ea:Button size="lg" type="button" aria-label="Zoom out">-</twig:ea:Button>
+        <twig:ea:ButtonGroup:Text size="lg">100%</twig:ea:ButtonGroup:Text>
+        <twig:ea:Button size="lg" type="button" aria-label="Zoom in">+</twig:ea:Button>
+    </twig:ea:ButtonGroup>
+</div>

@@ -98,6 +98,7 @@ final class UiKitController
     // the names people write with their icon set: [FontAwesome name, Lucide name of UX Icons]
     private const DISPLAYED_ICON_NAMES = [
         'check' => ['fa-solid fa-check', 'check'],
+        'chevron-left' => ['fa-solid fa-chevron-left', 'chevron-left'],
         'chevron-right' => ['fa-solid fa-chevron-right', 'chevron-right'],
         'circle-exclamation' => ['fa-solid fa-circle-exclamation', 'circle-alert'],
         'circle-info' => ['fa-solid fa-circle-info', 'info'],

@@ -284,6 +284,47 @@ Other props are ``size`` (``sm``, ``md`` or ``lg``), ``withTrailingIcon`` (to
 display the icon after the label), ``inactive`` (to disable the button) and
 ``isBlock`` (to take all the available width).
 
+ButtonGroup
+-----------
+
+Joins related buttons into a single control, such as the "previous" and
+"next" buttons of a list or a section of a toolbar. Only the outer corners
+of the group are rounded and the borders of the buttons don't double:
+
+.. code-block:: twig
+
+    <twig:ea:ButtonGroup aria-label="Pagination">
+        <twig:ea:Button type="button">Previous</twig:ea:Button>
+        <twig:ea:Button type="button">Next</twig:ea:Button>
+    </twig:ea:ButtonGroup>
+
+Use the ``aria-label`` attribute to set the name that screen readers announce
+for the group. The group works with all the button variants and colors, and
+with buttons rendered as links (``href`` prop) or forms (``action`` prop).
+Hidden buttons (``hidden`` attribute or ``d-none`` class) are skipped when
+rounding the corners. This doesn't work with responsive display classes (e.g.
+``d-none d-md-inline-flex``), because the group can't detect if the button is
+visible at each screen size. Set the ``orientation`` prop to ``vertical`` (or
+to the ``Orientation::Vertical`` case of the
+``EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Option\Orientation`` enum)
+to stack the buttons from top to bottom.
+
+Use the ``ButtonGroup:Text`` sub-component to join a text that can't be
+clicked (e.g. the current page) to the buttons. Give it the same ``size`` as
+the buttons of the group:
+
+.. code-block:: twig
+
+    <twig:ea:ButtonGroup aria-label="Zoom">
+        <twig:ea:Button size="sm" type="button" aria-label="Zoom out">-</twig:ea:Button>
+        <twig:ea:ButtonGroup:Text size="sm">100%</twig:ea:ButtonGroup:Text>
+        <twig:ea:Button size="sm" type="button" aria-label="Zoom in">+</twig:ea:Button>
+    </twig:ea:ButtonGroup>
+
+To build a toolbar, nest several groups inside another group. A group that
+contains other groups displays its contents with a small space between them
+instead of joining them.
+
 Flag
 ----
 

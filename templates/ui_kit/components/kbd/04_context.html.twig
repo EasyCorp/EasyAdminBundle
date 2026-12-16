@@ -1,0 +1,20 @@
+{# In buttons and muted text
+   Keys take their colors from the text around them, so they stay readable
+   inside colored buttons and secondary texts. #}
+<div class="d-flex flex-column gap-3">
+    <div class="d-flex flex-wrap gap-2">
+        <twig:ea:Button color="primary" type="button">
+            Save
+            <twig:ea:Kbd:Group>
+                <twig:ea:Kbd><span aria-hidden="true">⌘</span><span class="visually-hidden">Command</span></twig:ea:Kbd>
+                <twig:ea:Kbd>S</twig:ea:Kbd>
+            </twig:ea:Kbd:Group>
+        </twig:ea:Button>
+        <twig:ea:Button type="button">Search <twig:ea:Kbd>/</twig:ea:Kbd></twig:ea:Button>
+        <twig:ea:Button color="danger" type="button">Delete <twig:ea:Kbd>Del</twig:ea:Kbd></twig:ea:Button>
+    </div>
+    <p class="mb-0 text-secondary">
+        Select several rows by holding
+        <twig:ea:Kbd>Shift</twig:ea:Kbd> while you click them.
+    </p>
+</div>

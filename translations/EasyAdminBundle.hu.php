@@ -28,6 +28,11 @@ return [
         'more_pages' => 'További oldalak',
     ],
 
+    'rating' => [
+        'label' => 'Értékelés',
+        'value' => '%value% / %max%',
+    ],
+
     'label' => [
         'true' => 'Igen',
         'false' => 'Nem',

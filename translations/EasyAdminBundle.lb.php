@@ -28,6 +28,11 @@ return [
         'more_pages' => 'More pages', // TODO: translate
     ],
 
+    'rating' => [
+        'label' => 'Bewäertung',
+        'value' => '%value% vun %max%',
+    ],
+
     'label' => [
         'true' => 'Jo',
         'false' => 'Nee',

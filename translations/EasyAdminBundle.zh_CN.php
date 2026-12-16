@@ -28,6 +28,11 @@ return [
         'more_pages' => '更多页面',
     ],
 
+    'rating' => [
+        'label' => '评分',
+        'value' => '%value%/%max%',
+    ],
+
     'label' => [
         'true' => '可用',
         'false' => '不可用',

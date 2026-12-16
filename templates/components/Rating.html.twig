@@ -1,0 +1,65 @@
+{# Displays a score as a row of stars (fractional values are drawn partially
+   filled) or, when the 'name' prop is set, renders a form field to pick a score
+   using native radio inputs (no JavaScript needed).
+   The accessible name defaults to the score in display mode and to a generic
+   "Rating" text (a hidden <legend>) in input mode; an aria-label attribute
+   overrides both because it lands on the root element and takes precedence
+   over the legend. #}
+{% props
+    ## float|int The score (e.g. 3.5). In input mode, the option checked initially (rounded to the nearest integer; 0 checks nothing).
+    value = 0,
+    ## int The number of stars.
+    max = 5,
+    ## 'sm'|'md'|'lg'|Size The size of the stars (a string or a `Size` enum case).
+    size = 'md',
+    ## 'primary'|'success'|'warning'|'danger'|'info'|Color|null The color of the stars (a string or a `Color` enum case); null keeps the default look (yellow stars).
+    color = null,
+    ## string|null The `name` attribute of the radio inputs. When set, the component renders a form field to pick a score instead of displaying it.
+    name = null,
+    ## bool Input mode only: whether picking a score is mandatory to submit the form.
+    required = false,
+    ## bool Input mode only: whether the field is disabled.
+    disabled = false,
+%}
+
+{% set size_value = size.value is defined ? size.value : size %}
+{% set color_value = color.value is defined ? color.value : color %}
+{% set star_count = max(1, max|round) %}
+{% set score = min(max(value, 0), star_count) %}
+{% set is_input = name is not empty %}
+{% set css_class = html_classes('ea-rating',
+    size_value in ['sm', 'lg'] ? 'ea-rating-' ~ size_value,
+    color_value in ['primary', 'success', 'warning', 'danger', 'info'] ? 'ea-rating-' ~ color_value,
+    is_input ? 'ea-rating-input',
+) %}
+{% set solid_star %}<twig:ea:Icon name="internal:star" class="ea-rating-icon ea-rating-icon-solid" aria-hidden="true" />{% endset %}
+{% set outline_star %}<twig:ea:Icon name="internal:star-outline" class="ea-rating-icon ea-rating-icon-outline" aria-hidden="true" />{% endset %}
+
+{% if is_input %}
+    {% set checked_value = score|round %}
+    <fieldset {{- attributes.defaults({class: css_class}) }} {{ disabled ? 'disabled' }}>
+        <legend class="visually-hidden">{{ 'rating.label'|trans(domain: 'EasyAdminBundle') }}</legend>
+        {% for i in 1..star_count %}
+            <label class="ea-rating-item">
+                <input type="radio" class="ea-rating-radio" name="{{ name }}" value="{{ i }}" {{ i == checked_value ? 'checked' }} {{ required ? 'required' }}>
+                {{- outline_star -}}
+                {{- solid_star -}}
+                <span class="visually-hidden">{{ 'rating.value'|trans({'%value%': i, '%max%': star_count}, 'EasyAdminBundle') }}</span>
+            </label>
+        {% endfor %}
+    </fieldset>
+{% else %}
+    <span {{- attributes.defaults({class: css_class, role: 'img', 'aria-label': 'rating.value'|trans({'%value%': score|round(2), '%max%': star_count}, 'EasyAdminBundle')}) }}>
+        {%- for i in 1..star_count -%}
+            {#- fractions are rounded to tenths, which is precise enough for stars and needs only 9 CSS classes -#}
+            {%- set fill_percent = (min(max(score - i + 1, 0), 1) * 10)|round * 10 -%}
+            {%- if fill_percent >= 100 -%}
+                <span class="ea-rating-item ea-rating-item-filled">{{ solid_star }}</span>
+            {%- elseif fill_percent > 0 -%}
+                <span class="ea-rating-item ea-rating-item-partial ea-rating-item-partial-{{ fill_percent }}">{{ outline_star }}<span class="ea-rating-fill">{{ solid_star }}</span></span>
+            {%- else -%}
+                <span class="ea-rating-item">{{ outline_star }}</span>
+            {%- endif -%}
+        {%- endfor -%}
+    </span>
+{% endif %}

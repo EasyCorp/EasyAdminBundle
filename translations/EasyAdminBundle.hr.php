@@ -28,6 +28,11 @@ return [
         'more_pages' => 'Više stranica',
     ],
 
+    'rating' => [
+        'label' => 'Ocjena',
+        'value' => '%value% od %max%',
+    ],
+
     'label' => [
         'true' => 'Da',
         'false' => 'Ne',

@@ -28,6 +28,11 @@ return [
         'more_pages' => 'لاپەڕەی زیاتر',
     ],
 
+    'rating' => [
+        'label' => 'Rating',
+        'value' => '%value% out of %max%',
+    ],
+
     'label' => [
         'true' => 'بەڵێ',
         'false' => 'نەخێر',

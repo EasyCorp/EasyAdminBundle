@@ -28,6 +28,11 @@ return [
         'more_pages' => 'More pages', // TODO: translate
     ],
 
+    'rating' => [
+        'label' => 'דירוג',
+        'value' => '%value% מתוך %max%',
+    ],
+
     'label' => [
         'true' => 'כן',
         'false' => 'לא',

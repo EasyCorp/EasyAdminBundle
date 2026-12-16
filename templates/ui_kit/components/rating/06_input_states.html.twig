@@ -1,0 +1,7 @@
+{# Required and disabled fields
+   A required field can't be submitted until users pick a score. Users
+   can't change a disabled field and the form doesn't send its value. #}
+<form class="d-flex flex-column gap-2">
+    <twig:ea:Rating name="review[product]" aria-label="Product rating" required />
+    <twig:ea:Rating name="review[support]" aria-label="Support rating" value="{{ 2 }}" color="primary" disabled />
+</form>

@@ -1,0 +1,22 @@
+{# Shortcuts
+   Wrap the keys pressed together with Kbd:Group. Add the text between them
+   (e.g. "+") yourself, or leave it out for symbols. Screen readers may skip
+   symbols or read them wrong, so hide them and add the name of the key. #}
+<div class="d-flex flex-column gap-2">
+    <p class="mb-0">
+        Open the search with
+        <twig:ea:Kbd:Group>
+            <twig:ea:Kbd>Ctrl</twig:ea:Kbd>
+            +
+            <twig:ea:Kbd>K</twig:ea:Kbd>
+        </twig:ea:Kbd:Group>
+    </p>
+    <p class="mb-0">
+        Duplicate the selected order with
+        <twig:ea:Kbd:Group>
+            <twig:ea:Kbd><span aria-hidden="true">⌘</span><span class="visually-hidden">Command</span></twig:ea:Kbd>
+            <twig:ea:Kbd><span aria-hidden="true">⇧</span><span class="visually-hidden">Shift</span></twig:ea:Kbd>
+            <twig:ea:Kbd>D</twig:ea:Kbd>
+        </twig:ea:Kbd:Group>
+    </p>
+</div>

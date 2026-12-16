@@ -390,6 +390,53 @@ and they work with every icon set:
     icons. Use the ``size`` prop instead to make your templates work with any
     icon set.
 
+Kbd
+---
+
+Renders a key of the keyboard. Use it in help texts, menus and buttons to
+show which key to press:
+
+.. code-block:: twig
+
+    Press <twig:ea:Kbd>Enter</twig:ea:Kbd> to save the changes.
+
+When a shortcut needs several keys pressed at the same time, wrap them with
+the ``Kbd:Group`` component, which renders a ``<kbd>`` element that
+contains the ``<kbd>`` elements of each key (this is how HTML marks up key
+combinations). Add the text between the keys (e.g. ``+``) yourself:
+
+.. code-block:: twig
+
+    <twig:ea:Kbd:Group>
+        <twig:ea:Kbd>Ctrl</twig:ea:Kbd> + <twig:ea:Kbd>K</twig:ea:Kbd>
+    </twig:ea:Kbd:Group>
+
+Screen readers may skip symbols like ``⌘`` or read them wrong. When a key
+displays a symbol or an icon, hide it from screen readers and add the name
+of the key as a visually hidden text:
+
+.. code-block:: twig
+
+    <twig:ea:Kbd:Group>
+        <twig:ea:Kbd>
+            <span aria-hidden="true">⌘</span>
+            <span class="visually-hidden">Command</span>
+        </twig:ea:Kbd>
+        <twig:ea:Kbd>K</twig:ea:Kbd>
+    </twig:ea:Kbd:Group>
+
+Use ``size="sm"`` to render smaller keys next to small text, such as the help
+messages of form fields:
+
+.. code-block:: twig
+
+    <twig:ea:Kbd size="sm">Tab</twig:ea:Kbd>
+
+The colors of the keys are based on the color of the text around them, so
+they work inside colored buttons and secondary texts without any change.
+Override the ``--kbd-bg``, ``--kbd-border-color`` and ``--kbd-color`` CSS
+variables to change them.
+
 .. _components-modal:
 
 Modal

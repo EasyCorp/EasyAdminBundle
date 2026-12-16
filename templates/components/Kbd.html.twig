@@ -1,0 +1,13 @@
+{# A key of the keyboard; use Kbd:Group for shortcuts made of several keys.
+   Based on shadcn's Kbd: https://ui.shadcn.com/docs/components/base/kbd #}
+{% props
+    ## 'sm'|'md'|Size The size of the key (a string or a `Size` enum case).
+    size = 'md',
+%}
+
+{%- set size_value = size.value is defined ? size.value : size -%}
+
+<kbd {{- attributes.defaults({class: html_classes('ea-kbd', {'ea-kbd-sm': 'sm' == size_value})}) }}>
+    {##- The text of the key (e.g. "Ctrl", "⌘", "Enter"). -#}
+    {%- block content %}{% endblock -%}
+</kbd>{# Twig removes the newline after a comment, so keys don't add a space before the text that follows them #}

@@ -93,7 +93,7 @@ final class UiKitController
     // the namespace mapped to the 'ea:' prefix in EasyAdminExtension::prepend()
     private const COMPONENTS_NAMESPACE = 'EasyCorp\\Bundle\\EasyAdminBundle\\Twig\\Component\\';
     // these examples use FontAwesome icon names, which only work when the dashboard uses that icon set
-    private const FONTAWESOME_EXAMPLES = ['icon/01_fontawesome'];
+    private const FONTAWESOME_EXAMPLES = ['icon/01_fontawesome', 'kbd/05_icons'];
     // examples render internal icons so they work with any icon set, but their source shows
     // the names people write with their icon set: [FontAwesome name, Lucide name of UX Icons]
     private const DISPLAYED_ICON_NAMES = [

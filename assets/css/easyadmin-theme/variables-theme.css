@@ -299,6 +299,11 @@
     --form-fieldset-icon-color: var(--gray-500);
     --form-fieldset-collapse-marker-color: var(--gray-400);
     --form-collection-item-collapse-marker-color: var(--gray-400);
+    /* currentColor resolves where the token is used, so keys follow the text around them;
+       keys have no fill because any tint behind muted text drops it under 4.5:1 contrast */
+    --kbd-bg: transparent;
+    --kbd-border-color: color-mix(in oklab, currentColor 30%, transparent);
+    --kbd-color: currentColor;
     /* each badge color defines a tone (the solid background and the base of
        the light background and border), a text color for the light, outline
        and dot variants and a text color for the solid variant */
@@ -807,6 +812,7 @@
     --form-fieldset-icon-color: var(--gray-400);
     --form-fieldset-collapse-marker-color: var(--gray-500);
     --form-collection-item-collapse-marker-color: var(--gray-500);
+    --kbd-border-color: color-mix(in oklab, currentColor 35%, transparent);
     --badge-tint-bg-amount: 15%;
     --badge-tint-border-amount: 25%;
     /* solid colors are toned down on dark surfaces, where full-intensity colors look too bright */

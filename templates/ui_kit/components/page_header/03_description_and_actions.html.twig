@@ -1,0 +1,9 @@
+{# Description and actions
+   The description is displayed below the title and the actions at the end of
+   the header. On small screens, the actions move below the title. #}
+<twig:ea:PageHeader title="Monthly sales report" description="Revenue, orders and refunds of the last 30 days.">
+    <twig:block name="actions">
+        <twig:ea:Button icon="internal:download">Export to CSV</twig:ea:Button>
+        <twig:ea:Button color="primary">Send by email</twig:ea:Button>
+    </twig:block>
+</twig:ea:PageHeader>

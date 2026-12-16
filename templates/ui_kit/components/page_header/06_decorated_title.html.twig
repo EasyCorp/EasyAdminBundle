@@ -1,0 +1,14 @@
+{# Decorated title
+   Call parent() inside the title block to keep the value of the title prop and
+   add contents before or after it. #}
+<twig:ea:PageHeader title="Lucia Fernandez">
+    <twig:block name="title">
+        <small class="text-secondary">#10427</small>
+        {{ parent() }}
+        <twig:ea:Icon name="internal:lock" aria-hidden="true" />
+        <span class="visually-hidden">(locked account)</span>
+    </twig:block>
+    <twig:block name="title_end">
+        <twig:ea:Badge color="success">Active</twig:ea:Badge>
+    </twig:block>
+</twig:ea:PageHeader>

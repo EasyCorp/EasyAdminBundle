@@ -449,6 +449,136 @@ with the ``icon`` prop, or stacked on top of the contents with ``topIcon``:
         </twig:block>
     </twig:ea:Modal>
 
+PageHeader
+----------
+
+Renders the header displayed at the top of a page: a title, an optional
+description below it and the page actions at the end. On small screens, the
+actions are displayed below the title:
+
+.. code-block:: twig
+
+    <twig:ea:PageHeader title="Monthly sales report" description="Revenue, orders and refunds of the last 30 days.">
+        <twig:block name="actions">
+            <twig:ea:Button icon="internal:download">Export to CSV</twig:ea:Button>
+            <twig:ea:Button color="primary">Send by email</twig:ea:Button>
+        </twig:block>
+    </twig:ea:PageHeader>
+
+Use the ``icon`` prop to display a decorative icon before the title
+(e.g. ``icon="internal:user"``).
+
+The ``title`` and ``description`` props are displayed as plain text. To
+display HTML contents or other components, use the ``title`` and
+``description`` blocks instead. When one of these blocks renders nothing
+(e.g. because of an ``{% if %}`` condition), the component displays the
+value of the prop instead. Call ``parent()`` inside the block to keep the
+value of the prop and add contents around it:
+
+.. code-block:: twig
+
+    <twig:ea:PageHeader title="{{ customer.name }}">
+        <twig:block name="title"><small>#{{ customer.id }}</small> {{ parent() }}</twig:block>
+    </twig:ea:PageHeader>
+
+The component has other blocks to place contents around the title. They
+are displayed in this order:
+
+* ``context``: above everything else (e.g. a breadcrumb, a link to the
+  parent page or a short text above the title);
+* ``media``: at the start of the title, the description and the metadata
+  (e.g. an avatar or a logo);
+* ``title_end``: next to the title (e.g. badges with the status of the
+  item). It's displayed outside the heading element, so these contents are
+  not part of the title of the page;
+* ``metadata``: a row of secondary details below the description (e.g.
+  dates, the author or an ID);
+* ``actions``: at the end of the header (e.g. buttons, a search form or
+  filters);
+* the contents of the component: below everything else, using the whole
+  width of the header (e.g. tabs or filters).
+
+.. code-block:: twig
+
+    <twig:ea:PageHeader title="{{ customer.name }}" description="{{ customer.email }}">
+        <twig:block name="context">
+            <a href="{{ path('admin_customer_index') }}">Customers</a>
+        </twig:block>
+        <twig:block name="media">
+            <img src="{{ customer.avatarUrl }}" alt="">
+        </twig:block>
+        <twig:block name="title_end">
+            <twig:ea:Badge color="success">Active</twig:ea:Badge>
+            <twig:ea:Badge color="warning">VIP</twig:ea:Badge>
+        </twig:block>
+        <twig:block name="metadata">
+            <span>Customer #{{ customer.id }}</span>
+            <span>Member since {{ customer.createdAt|date('Y') }}</span>
+        </twig:block>
+        <twig:block name="actions">
+            <twig:ea:Button icon="internal:edit">Edit</twig:ea:Button>
+        </twig:block>
+
+        <twig:ea:Tabs>
+            <twig:ea:Tabs:Item paneId="customer-orders" label="Orders" active/>
+            <twig:ea:Tabs:Item paneId="customer-addresses" label="Addresses"/>
+        </twig:ea:Tabs>
+    </twig:ea:PageHeader>
+
+    <div class="tab-content">
+        <div class="tab-pane active" id="customer-orders">...</div>
+        <div class="tab-pane" id="customer-addresses">...</div>
+    </div>
+
+Images placed in the ``media`` block, also inside a link or a
+``<picture>`` element, are displayed at most 56 pixels wide and high. Images
+rendered by other components keep their own size.
+
+Attributes that start with the name of a part of the header followed by a
+colon are added to the HTML element of that part instead of the root
+element. The parts are ``context``, ``media``, ``title``, ``title_end``,
+``description``, ``metadata``, ``actions``, ``content`` and ``icon`` (e.g.
+``title:id="customer-title"`` or ``metadata:class="small"``).
+
+The title is rendered as an ``<h1>`` element. If the page already has a main
+heading, use the ``headingLevel`` prop (from ``1`` to ``6``) to render
+another level (e.g. ``headingLevel="{{ 2 }}"``).
+
+The ``title`` and ``description`` props also accept translatable objects
+(e.g. ``title="{{ t('sales_report.title') }}"``).
+
+The component doesn't add any spacing around it. In
+:ref:`custom admin pages <content-page-template>`, render it inside the
+``content_header`` block. This block replaces the default title and actions
+of the page, and its container already adds the same spacing as the header
+of the built-in pages. Keep the ``content_title`` block too, because the
+layout uses it as the ``<title>`` of the browser tab, and pass its contents
+to the ``title`` prop so you don't repeat the title:
+
+.. code-block:: twig
+
+    {# templates/admin/sales_report.html.twig #}
+    {% extends '@EasyAdmin/page/content.html.twig' %}
+
+    {% block content_title %}Monthly sales report{% endblock %}
+
+    {% block content_header %}
+        <twig:ea:PageHeader title="{{ block('content_title') }}" description="Revenue, orders and refunds of the last 30 days.">
+            <twig:block name="actions">
+                <twig:ea:Button href="{{ path('admin_sales_export') }}">Export to CSV</twig:ea:Button>
+            </twig:block>
+        </twig:ea:PageHeader>
+    {% endblock %}
+
+    {% block main %}
+        {# ... the contents of the page #}
+    {% endblock %}
+
+Don't render the component inside the ``main`` block (the layout would
+still display its own empty ``<h1>`` title above it) or inside the
+``content_title`` block (that block is already rendered inside an
+``<h1>`` element).
+
 Pagination
 ----------
 

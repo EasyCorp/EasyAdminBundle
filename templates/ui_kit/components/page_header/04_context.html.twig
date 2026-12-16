@@ -1,0 +1,10 @@
+{# Context
+   The context block is displayed above everything else. Use it for a
+   breadcrumb, a link to the parent page or a short text above the title. #}
+<twig:ea:PageHeader title="Notifications" description="Choose which emails your team receives.">
+    <twig:block name="context">
+        <nav aria-label="Breadcrumb">
+            <a href="#">Settings</a> / <a href="#">Team</a> / <span aria-current="page">Notifications</span>
+        </nav>
+    </twig:block>
+</twig:ea:PageHeader>

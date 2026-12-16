@@ -107,6 +107,7 @@ final class UiKitController
         'download' => ['fa-solid fa-download', 'download'],
         'edit' => ['fa-solid fa-pen', 'pencil'],
         'file-lines' => ['fa-regular fa-file-lines', 'file-text'],
+        'filter' => ['fa-solid fa-filter', 'funnel'],
         'folder-open' => ['fa-regular fa-folder-open', 'folder-open'],
         'gear' => ['fa-solid fa-gear', 'settings'],
         'home' => ['fa-solid fa-house', 'house'],

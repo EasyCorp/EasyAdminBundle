@@ -1,0 +1,17 @@
+{# Statuses next to the title
+   The title_end block is displayed next to the title, outside the heading
+   element, so the statuses are not part of the title of the page. Use the
+   title and description blocks for HTML contents or other components. #}
+<twig:ea:PageHeader title="Order #10427">
+    <twig:block name="title_end">
+        <twig:ea:Badge color="success">Paid</twig:ea:Badge>
+        <twig:ea:Badge color="warning">Pending shipment</twig:ea:Badge>
+    </twig:block>
+    <twig:block name="description">
+        Placed by <a href="#">Lucia Fernandez</a> on December 3, 2026.
+    </twig:block>
+    <twig:block name="actions">
+        <twig:ea:Button icon="internal:edit">Edit</twig:ea:Button>
+        <twig:ea:Button color="primary">Ship order</twig:ea:Button>
+    </twig:block>
+</twig:ea:PageHeader>

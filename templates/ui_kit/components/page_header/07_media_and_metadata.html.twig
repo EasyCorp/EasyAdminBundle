@@ -1,0 +1,28 @@
+{# Media and metadata
+   The media block (e.g. an avatar or a logo) is displayed at the start of the
+   title and the description. The metadata block displays a row of secondary
+   details below the description. #}
+<twig:ea:PageHeader title="Lucia Fernandez" description="lucia.fernandez@example.com">
+    <twig:block name="context">
+        <a href="#">Customers</a>
+    </twig:block>
+    <twig:block name="media">
+        <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true">
+            <circle cx="28" cy="28" r="28" fill="var(--ea-primary-soft)" />
+            <text x="28" y="34" text-anchor="middle" font-size="18" font-weight="600" fill="var(--ea-primary-text)">LF</text>
+        </svg>
+    </twig:block>
+    <twig:block name="title_end">
+        <twig:ea:Badge color="success">Active</twig:ea:Badge>
+        <twig:ea:Badge color="warning">VIP</twig:ea:Badge>
+    </twig:block>
+    <twig:block name="metadata">
+        <span>Customer #1234</span>
+        <span>Member since 2021</span>
+        <span>17 orders</span>
+    </twig:block>
+    <twig:block name="actions">
+        <twig:ea:Button icon="internal:edit">Edit</twig:ea:Button>
+        <twig:ea:Button color="danger" icon="internal:delete">Delete</twig:ea:Button>
+    </twig:block>
+</twig:ea:PageHeader>

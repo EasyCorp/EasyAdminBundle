@@ -1,0 +1,19 @@
+{# Navigation below
+   The contents of the component (e.g. tabs) are displayed below the title
+   and the actions, using the whole width of the header. #}
+<twig:ea:PageHeader title="Product catalog">
+    <twig:block name="actions">
+        <twig:ea:Button color="primary" icon="internal:plus">Add product</twig:ea:Button>
+    </twig:block>
+    <twig:ea:Tabs>
+        <twig:ea:Tabs:Item paneId="ui-kit-page-header-published" label="Published" active />
+        <twig:ea:Tabs:Item paneId="ui-kit-page-header-drafts" label="Drafts" />
+        <twig:ea:Tabs:Item paneId="ui-kit-page-header-archived" label="Archived" />
+    </twig:ea:Tabs>
+</twig:ea:PageHeader>
+
+<div class="tab-content mt-3">
+    <div class="tab-pane active" id="ui-kit-page-header-published">42 products are visible in the store.</div>
+    <div class="tab-pane" id="ui-kit-page-header-drafts">7 products are not published yet.</div>
+    <div class="tab-pane" id="ui-kit-page-header-archived">13 products are no longer sold.</div>
+</div>

@@ -1,0 +1,19 @@
+{# Filters
+   The actions and the contents below accept any HTML, such as a search form
+   or some filters. #}
+<twig:ea:PageHeader title="Invoices" description="All the invoices issued this year.">
+    <twig:block name="actions">
+        <twig:ea:Button color="primary" icon="internal:plus">New invoice</twig:ea:Button>
+    </twig:block>
+    <form method="get" class="d-flex flex-wrap gap-2" role="search">
+        <label class="visually-hidden" for="ui-kit-page-header-query">Search invoices</label>
+        <input type="search" id="ui-kit-page-header-query" name="query" class="form-control w-auto" placeholder="Search invoices">
+        <label class="visually-hidden" for="ui-kit-page-header-status">Status</label>
+        <select id="ui-kit-page-header-status" name="status" class="form-select w-auto">
+            <option value="">All statuses</option>
+            <option value="paid">Paid</option>
+            <option value="overdue">Overdue</option>
+        </select>
+        <twig:ea:Button type="submit" icon="internal:filter">Filter</twig:ea:Button>
+    </form>
+</twig:ea:PageHeader>

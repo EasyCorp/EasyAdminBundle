@@ -33,6 +33,7 @@ return [
         'false' => 'Ei',
         'empty' => 'Tyhjä',
         'null' => 'Ei asetettu',
+        'loading' => 'Ladataan',
         'object' => 'PHP-objekti',
         'inaccessible' => 'Ei saatavilla',
         'inaccessible.explanation' => 'Arvo ei ole julkinen, tai sille ei ole asetettu get-metodia',

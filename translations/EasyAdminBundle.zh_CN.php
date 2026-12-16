@@ -33,6 +33,7 @@ return [
         'false' => '不可用',
         'empty' => '空',
         'null' => '未赋值',
+        'loading' => '加载中',
         'object' => 'PHP对象',
         'inaccessible' => '无法获取',
         'inaccessible.explanation' => '该字段的Getter方法缺失或该字段不是公共属性',

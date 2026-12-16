@@ -33,6 +33,7 @@ return [
         'false' => 'Nie',
         'empty' => 'Pusty',
         'null' => 'Brak',
+        'loading' => 'Ładowanie',
         'object' => 'Obiekt PHP',
         'inaccessible' => 'Niedostępny',
         'inaccessible.explanation' => 'Metoda pobierająca (<i>ang. getter</i>) nie istnieje  dla tego pola lub właściwość (<i>ang. field</i>) nie jest publiczna',

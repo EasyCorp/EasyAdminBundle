@@ -577,6 +577,89 @@ hovering an item shows a tooltip with its label, hovering an item with a
 submenu shows the submenu as a flyout panel, and the footer is hidden
 (arbitrary contents can't fit in the icon rail).
 
+Spinner
+-------
+
+Renders an animated ring to show that something is loading. It includes a
+visually hidden "Loading" text for screen readers (translated to the language
+of the backend). Use the ``label`` prop to change that text (e.g. to describe
+what is loading):
+
+.. code-block:: twig
+
+    <twig:ea:Spinner/>
+
+    <twig:ea:Spinner label="Loading recent orders"/>
+
+Use the ``variant`` prop to change the style of the animation:
+
+* ``ring`` (default): an open ring that rotates;
+* ``braille``: a rectangle of 2x4 dots, like a braille character, with a
+  light that runs around it;
+* ``spokes``: short lines placed in a circle that light up in turn;
+* ``dots``: three dots that jump one after another;
+* ``bars``: three vertical bars that grow one after another.
+
+.. code-block:: twig
+
+    <twig:ea:Spinner variant="braille"/>
+
+    <twig:ea:Spinner variant="dots"/>
+
+Use the ``size`` prop (``sm``, ``md`` or ``lg``) to change its size. The
+default size is the same as the size of icons displayed next to text:
+
+.. code-block:: twig
+
+    <twig:ea:Spinner size="sm"/>
+
+    <twig:ea:Spinner size="lg"/>
+
+Set the ``--spinner-size`` CSS property of the spinner to use any other size.
+For example, use ``1em`` to make it as big as the text around it:
+
+.. code-block:: twig
+
+    <twig:ea:Spinner style="--spinner-size: 1em"/>
+
+The spinner doesn't define its own color. It uses the text color of its
+container, so it matches the button, alert or text where you display it. Use
+any CSS class that sets the text color to change it:
+
+.. code-block:: twig
+
+    <twig:ea:Spinner class="text-success"/>
+
+When a visible text already says what is loading (e.g. inside a button or
+next to a message), pass an empty ``label``. This hides the spinner from
+screen readers, so they don't announce the same thing twice:
+
+.. code-block:: twig
+
+    <twig:ea:Button inactive>
+        <twig:ea:Spinner size="sm" label=""/> Saving changes
+    </twig:ea:Button>
+
+    <div role="status">
+        <twig:ea:Spinner label=""/> Loading recent orders...
+    </div>
+
+Screen readers usually announce only the changes made inside an element with
+``role="status"`` that is already in the page. If you add the spinner with
+JavaScript, its text might not be announced. To make this more reliable,
+render an empty element first and add the spinner (with an empty ``label``)
+and the visible text to it when the loading starts:
+
+.. code-block:: html
+
+    <!-- render this empty element when the page loads -->
+    <div id="orders-status" role="status"></div>
+
+.. note::
+
+    When the user configures their system to reduce motion, the spinner
+    doesn't stop, but it moves more slowly.
+
 Switch
 ------
 

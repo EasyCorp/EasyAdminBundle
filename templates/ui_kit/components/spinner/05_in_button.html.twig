@@ -1,0 +1,15 @@
+{# Inside a button
+   Add the spinner to the contents of an inactive button while its action runs.
+   The spinner takes the text color of each button. Its label is empty because
+   the button text already says what is happening. #}
+<div class="d-flex flex-wrap gap-2">
+    <twig:ea:Button inactive>
+        <twig:ea:Spinner size="sm" label="" /> Saving changes
+    </twig:ea:Button>
+    <twig:ea:Button color="primary" inactive>
+        <twig:ea:Spinner size="sm" label="" /> Publishing
+    </twig:ea:Button>
+    <twig:ea:Button color="danger" inactive>
+        <twig:ea:Spinner size="sm" label="" /> Deleting
+    </twig:ea:Button>
+</div>

@@ -1,0 +1,162 @@
+/* Spinners
+/* ------------------------------------------------------------------------- */
+
+/* all variants are drawn with 'currentColor', so they follow the text color of their
+   container */
+.ea-spinner {
+    --spinner-size: var(--icon-size-sm);
+    display: inline-block;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    inline-size: var(--spinner-size);
+    block-size: var(--spinner-size);
+    /* 'middle' aligns the center with the lowercase letters and looks too low next to
+       capitals; this aligns it with the middle of the capital letters instead */
+    vertical-align: calc(0.35em - var(--spinner-size) / 2);
+    background-repeat: no-repeat;
+}
+
+/* icon sizes are a separate axis from the spacing grid (see --icon-size-*) */
+.ea-spinner-sm {
+    --spinner-size: 12px;
+}
+.ea-spinner-lg {
+    --spinner-size: var(--icon-size-lg);
+}
+
+/* a braille cell (2x4 dots) with a light that runs around it. It's not a real braille
+   character because its shape and size change from one font to another */
+.ea-spinner-braille {
+    --spinner-duration: 800ms;
+    --spinner-trail-1: color-mix(in srgb, currentColor 65%, transparent);
+    --spinner-trail-2: color-mix(in srgb, currentColor 35%, transparent);
+    --spinner-track: color-mix(in srgb, currentColor 25%, transparent);
+    inline-size: calc(var(--spinner-size) / 2);
+    background-image: linear-gradient(currentColor, currentColor),
+        linear-gradient(var(--spinner-trail-1), var(--spinner-trail-1)),
+        linear-gradient(var(--spinner-trail-2), var(--spinner-trail-2)),
+        linear-gradient(var(--spinner-track), var(--spinner-track));
+    background-size: 50% 25%, 50% 25%, 50% 25%, 100% 100%;
+    mask-image: radial-gradient(circle closest-side, black 70%, transparent 90%);
+    mask-size: 50% 25%;
+    animation: ea-spinner-braille var(--spinner-duration) step-end infinite;
+}
+
+.ea-spinner-ring {
+    --spinner-duration: 750ms;
+    border: 2px solid currentColor;
+    border-block-start-color: transparent;
+    border-radius: var(--border-radius-full);
+    animation: ea-spinner-rotate var(--spinner-duration) linear infinite;
+}
+.ea-spinner-ring.ea-spinner-sm {
+    border-width: 1.5px;
+}
+
+.ea-spinner-spokes {
+    --spinner-duration: 800ms;
+    background-image: linear-gradient(currentColor, currentColor);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M12 2.5v4.5' opacity='1' transform='rotate(0 12 12)'/%3E%3Cpath d='M12 2.5v4.5' opacity='0.2' transform='rotate(45 12 12)'/%3E%3Cpath d='M12 2.5v4.5' opacity='0.25' transform='rotate(90 12 12)'/%3E%3Cpath d='M12 2.5v4.5' opacity='0.3' transform='rotate(135 12 12)'/%3E%3Cpath d='M12 2.5v4.5' opacity='0.4' transform='rotate(180 12 12)'/%3E%3Cpath d='M12 2.5v4.5' opacity='0.5' transform='rotate(225 12 12)'/%3E%3Cpath d='M12 2.5v4.5' opacity='0.65' transform='rotate(270 12 12)'/%3E%3Cpath d='M12 2.5v4.5' opacity='0.8' transform='rotate(315 12 12)'/%3E%3C/svg%3E")
+        center / 100% 100% no-repeat;
+    animation: ea-spinner-rotate var(--spinner-duration) steps(8) infinite;
+}
+
+.ea-spinner-dots {
+    --spinner-duration: 1s;
+    --spinner-dot: radial-gradient(circle closest-side, currentColor 85%, transparent);
+    background-image: var(--spinner-dot), var(--spinner-dot), var(--spinner-dot);
+    background-size: 28% 28%;
+    animation: ea-spinner-dots var(--spinner-duration) ease-in-out infinite;
+}
+
+.ea-spinner-bars {
+    --spinner-duration: 1s;
+    --spinner-bar: linear-gradient(currentColor, currentColor);
+    background-image: var(--spinner-bar), var(--spinner-bar), var(--spinner-bar);
+    background-position: 0 50%, 50% 50%, 100% 50%;
+    animation: ea-spinner-bars var(--spinner-duration) ease-in-out infinite;
+}
+
+/* forced colors mode removes the gradients that draw the spinners and paints the
+   transparent part of the ring, so spinners keep their own styles with a system color */
+@media (forced-colors: active) {
+    .ea-spinner {
+        color: CanvasText;
+        forced-color-adjust: none;
+    }
+}
+
+/* a spinner that doesn't move looks like a broken page, so it only moves slower */
+@media (prefers-reduced-motion: reduce) {
+    .ea-spinner {
+        --spinner-duration: 2s;
+    }
+}
+
+@keyframes ea-spinner-braille {
+    0%,
+    100% {
+        background-position: 0 0, 0 33.33%, 0 66.67%, 0 0;
+    }
+    12.5% {
+        background-position: 100% 0, 0 0, 0 33.33%, 0 0;
+    }
+    25% {
+        background-position: 100% 33.33%, 100% 0, 0 0, 0 0;
+    }
+    37.5% {
+        background-position: 100% 66.67%, 100% 33.33%, 100% 0, 0 0;
+    }
+    50% {
+        background-position: 100% 100%, 100% 66.67%, 100% 33.33%, 0 0;
+    }
+    62.5% {
+        background-position: 0 100%, 100% 100%, 100% 66.67%, 0 0;
+    }
+    75% {
+        background-position: 0 66.67%, 0 100%, 100% 100%, 0 0;
+    }
+    87.5% {
+        background-position: 0 33.33%, 0 66.67%, 0 100%, 0 0;
+    }
+}
+
+@keyframes ea-spinner-rotate {
+    to {
+        rotate: 360deg;
+    }
+}
+
+@keyframes ea-spinner-dots {
+    0%,
+    80%,
+    100% {
+        background-position: 0 65%, 50% 65%, 100% 65%;
+    }
+    20% {
+        background-position: 0 15%, 50% 65%, 100% 65%;
+    }
+    40% {
+        background-position: 0 65%, 50% 15%, 100% 65%;
+    }
+    60% {
+        background-position: 0 65%, 50% 65%, 100% 15%;
+    }
+}
+
+@keyframes ea-spinner-bars {
+    0%,
+    80%,
+    100% {
+        background-size: 22% 45%, 22% 45%, 22% 45%;
+    }
+    20% {
+        background-size: 22% 100%, 22% 45%, 22% 45%;
+    }
+    40% {
+        background-size: 22% 45%, 22% 100%, 22% 45%;
+    }
+    60% {
+        background-size: 22% 45%, 22% 45%, 22% 100%;
+    }
+}

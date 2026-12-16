@@ -33,6 +33,7 @@ return [
         'false' => 'Ոչ',
         'empty' => 'Դատարկ',
         'null' => 'Null',
+        'loading' => 'Բեռնում',
         'object' => 'PHP-օբյեկտ',
         'inaccessible' => 'Անհասանելի է',
         'inaccessible.explanation' => 'Այս դաշտի համար չկա կատարողը, կամ հատկանիշները հասանելի չեն',

@@ -33,6 +33,7 @@ return [
         'false' => 'Nee',
         'empty' => 'Eidel',
         'null' => 'Null',
+        'loading' => 'Gëtt gelueden',
         'object' => 'PHP-Objet',
         'inaccessible' => 'Net disponibel',
         'inaccessible.explanation' => 'Et gët keng Getter-Method fir dës Eegeschaft oder d\'Eegeschaft ass net ëffentlech',

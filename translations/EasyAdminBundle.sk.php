@@ -33,6 +33,7 @@ return [
         'false' => 'Nie',
         'empty' => 'Prázdne',
         'null' => 'Nulové',
+        'loading' => 'Načítava sa',
         'object' => 'PHP Objekt',
         'inaccessible' => 'Neprístupné',
         'inaccessible.explanation' => 'Getter metóda pre toto pole neexistuje alebo nieje verejná (public)',

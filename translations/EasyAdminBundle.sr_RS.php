@@ -33,6 +33,7 @@ return [
         'false' => 'Ne',
         'empty' => 'Prazno',
         'null' => 'Ništa',
+        'loading' => 'Učitavanje',
         'object' => 'PHP Objekat',
         'inaccessible' => 'Nedostupno',
         'inaccessible.explanation' => 'Getter metoda ne postoji za ovo polje ili je nedostupna',

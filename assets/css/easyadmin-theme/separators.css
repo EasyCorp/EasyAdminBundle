@@ -1,0 +1,53 @@
+/* Separators
+/* ------------------------------------------------------------------------- */
+
+/* lines are borders, not backgrounds, so they stay visible when printing and in
+   forced colors mode, where backgrounds are removed */
+.ea-separator {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: var(--ea-sp-6);
+    inline-size: 100%;
+    border-block-start: var(--border-width) var(--border-style) var(--border-color);
+}
+
+.ea-separator-vertical {
+    display: inline-flex;
+    flex-direction: column;
+    align-self: stretch;
+    inline-size: auto;
+    min-block-size: 1em;
+    vertical-align: middle;
+    border-block-start: 0;
+    border-inline-start: var(--border-width) var(--border-style) var(--border-color);
+}
+
+/* with a label, the line is drawn at both sides of the text */
+.ea-separator-with-label {
+    border: 0;
+}
+.ea-separator-with-label::before,
+.ea-separator-with-label::after {
+    content: "";
+    flex: 1;
+    /* a long label that wraps takes all the free space, so the lines need a minimum length */
+    min-inline-size: var(--ea-sp-4);
+    border-block-start: var(--border-width) var(--border-style) var(--border-color);
+}
+.ea-separator-vertical.ea-separator-with-label::before,
+.ea-separator-vertical.ea-separator-with-label::after {
+    /* in a row whose height comes from the separator itself, the free space is zero */
+    min-block-size: var(--ea-sp-4);
+    min-inline-size: 0;
+    border-block-start: 0;
+    border-inline-start: var(--border-width) var(--border-style) var(--border-color);
+}
+
+.ea-separator-label {
+    color: var(--text-secondary-color);
+    font-size: var(--font-size-sm);
+    line-height: 1;
+    overflow-wrap: anywhere;
+    text-align: center;
+}

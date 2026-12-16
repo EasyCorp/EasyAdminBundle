@@ -493,6 +493,45 @@ Several props toggle the elements displayed by the component:
     ``<twig:ea:Pagination paginator="{{ paginator }}"/>``. Both ways of configuring
     the component are mutually exclusive.
 
+Separator
+---------
+
+Renders a line that separates two blocks of contents. Separators don't add
+any spacing around them; use a CSS class for that:
+
+.. code-block:: twig
+
+    <twig:ea:Separator class="my-3"/>
+
+Use the ``orientation`` prop to render a vertical line (e.g. between the links
+of a toolbar). It accepts the ``'horizontal'`` and ``'vertical'`` strings or a
+case of the ``Orientation`` enum. Inside a flex container, vertical separators
+are as tall as the container; elsewhere, they are as tall as the text around
+them:
+
+.. code-block:: twig
+
+    <div class="d-flex gap-3">
+        <a href="...">Profile</a>
+        <twig:ea:Separator orientation="vertical"/>
+        <a href="...">Security</a>
+    </div>
+
+The contents of the component are displayed as a label in the middle of the
+line:
+
+.. code-block:: twig
+
+    <twig:ea:Separator>or</twig:ea:Separator>
+
+.. tip::
+
+    Separators are decorative by default, so screen readers ignore the line
+    (they still read its label as plain text). If the line splits contents
+    that are not related, add ``decorative="{{ false }}"`` to announce it as
+    a separator. Its name is its label or your own ``aria-label`` attribute,
+    which is ignored in decorative separators.
+
 Sidebar
 -------
 

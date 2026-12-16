@@ -69,7 +69,7 @@ return [
     ],
 
     'batch_action_modal' => [
-        'title' => 'Seçili öğeleri değiştirmek istediğinize emin misiniz?',
+        'title' => 'Seçilen %num_items% öğeye "%action_name%" işlemini uygulamak istediğinizden emin misiniz?',
         'content' => 'Bu işlem geri alınamaz.',
         'action' => 'İlerle',
     ],

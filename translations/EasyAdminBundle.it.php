@@ -33,6 +33,7 @@ return [
         'false' => 'No',
         'empty' => 'Vuoto',
         'null' => 'Null',
+        'loading' => 'Caricamento',
         'object' => 'Oggetto PHP',
         'inaccessible' => 'Inaccessibile',
         'inaccessible.explanation' => 'Il metodo getter non esiste per questo campo o la proprietà non è pubblica',

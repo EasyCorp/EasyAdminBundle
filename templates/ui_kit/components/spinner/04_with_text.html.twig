@@ -1,0 +1,8 @@
+{# With text
+   When a visible text says what is loading, pass an empty label to hide the
+   spinner from screen readers, so they don't read the same thing twice, and
+   add role="status" to the element that holds the text. #}
+<div class="d-flex align-items-center gap-2 text-secondary" role="status">
+    <twig:ea:Spinner label="" />
+    <span>Loading recent orders…</span>
+</div>

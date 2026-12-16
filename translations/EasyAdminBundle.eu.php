@@ -33,6 +33,7 @@ return [
         'false' => 'Ez',
         'empty' => 'Hutsik',
         'null' => 'Nulu',
+        'loading' => 'Kargatzen',
         'object' => 'PHP Objektua',
         'inaccessible' => 'Helezina',
         'inaccessible.explanation' => 'Eremu honek ez du getter metodo bat edo honi loturiko propietatea ez da publikoa',

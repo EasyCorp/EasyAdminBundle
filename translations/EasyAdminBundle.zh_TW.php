@@ -33,6 +33,7 @@ return [
         'false' => '否',
         'empty' => '空',
         'null' => 'Null',
+        'loading' => '載入中',
         'object' => 'PHP 物件',
         'inaccessible' => '無法存取',
         'inaccessible.explanation' => '此欄位的 Getter 方法不存在或欄位不是 public',

@@ -33,6 +33,7 @@ return [
         'false' => 'Ne',
         'empty' => 'Tuščia',
         'null' => 'Null',
+        'loading' => 'Kraunama',
         'object' => 'PHP Objektas',
         'inaccessible' => 'Nepasiekiama',
         'inaccessible.explanation' => 'Getter metodas neegzistuoja šiame lauke arba nuosavybė nėra vieša',

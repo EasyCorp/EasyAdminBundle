@@ -33,6 +33,7 @@ return [
         'false' => 'Не',
         'empty' => 'Празно',
         'null' => 'Null',
+        'loading' => 'Зареждане',
         'object' => 'PHP обект',
         'inaccessible' => 'Недостъпно',
         'inaccessible.explanation' => 'Не съществува getter метод за това поле или то не е публично',

@@ -33,6 +33,7 @@ return [
         'false' => 'לא',
         'empty' => 'ריק',
         'null' => 'Null',
+        'loading' => 'טוען',
         'object' => 'אובייקט PHP',
         'inaccessible' => 'לא נגיש',
         'inaccessible.explanation' => 'שיטת "גטר" לא קיימת לשדה זה, או שהשדה לא מוגדר כציבורי',

@@ -33,6 +33,7 @@ return [
         'false' => 'Ні',
         'empty' => 'Порожньо',
         'null' => 'Null',
+        'loading' => 'Завантаження',
         'object' => 'PHP Об\'єкт',
         'inaccessible' => 'Недоступно',
         'inaccessible.explanation' => 'Немає геттера для цього поля або поле не публічне',

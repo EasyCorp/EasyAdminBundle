@@ -33,6 +33,7 @@ return [
         'false' => 'نەخێر',
         'empty' => 'بەتاڵ',
         'null' => 'Null',
+        'loading' => 'بارکردن',
         'object' => 'ئۆبجێکتی PHP',
         'inaccessible' => 'دەستپێنەگەیشتوو',
         'inaccessible.explanation' => 'میتۆدی Getter بۆ ئەم خانەیە بوونی نییە یان خانەکە گشتی (public) نییە',

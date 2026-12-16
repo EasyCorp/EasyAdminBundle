@@ -28,6 +28,11 @@ return [
         'more_pages' => 'Більше сторінок',
     ],
 
+    'rating' => [
+        'label' => 'Рейтинг',
+        'value' => '%value% з %max%',
+    ],
+
     'label' => [
         'true' => 'Так',
         'false' => 'Ні',

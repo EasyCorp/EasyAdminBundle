@@ -260,6 +260,12 @@
     --slider-warning-fill-bg: var(--button-warning-tone);
     --slider-danger-fill-bg: var(--button-danger-tone);
     --slider-info-fill-bg: var(--button-info-tone);
+    --rating-filled-color: var(--amber-500);
+    --rating-primary-color: var(--button-primary-tone);
+    --rating-success-color: var(--button-success-tone);
+    --rating-warning-color: var(--button-warning-tone);
+    --rating-danger-color: var(--button-danger-tone);
+    --rating-info-color: var(--button-info-tone);
     --form-type-check-input-border-color: var(--gray-400);
     --form-type-check-input-box-shadow: none; /* deprecated: kept for backward compatibility */
     --form-type-check-input-checked-bg: var(--ea-primary);
@@ -782,6 +788,8 @@
     --switch-focus-ring: var(--form-focus-ring-color);
     --slider-track-bg: var(--gray-700);
     --slider-thumb-bg: var(--gray-200);
+    --rating-filled-color: var(--amber-400);
+    --rating-danger-color: color-mix(in oklab, var(--button-danger-tone) 90%, var(--white));
     --form-type-check-input-border-color: color-mix(in oklab, var(--white) 25%, transparent);
     --form-type-check-input-box-shadow: none;
     --form-type-check-input-checked-bg: var(--ea-primary);

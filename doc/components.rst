@@ -1008,6 +1008,56 @@ Several props toggle the elements displayed by the component:
     ``<twig:ea:Pagination paginator="{{ paginator }}"/>``. Both ways of configuring
     the component are mutually exclusive.
 
+Rating
+------
+
+Displays a score as a row of stars (e.g. the reviews of a product). Pass the
+score in the ``value`` prop. It can have decimals: the last star is filled
+partially:
+
+.. code-block:: twig
+
+    <twig:ea:Rating value="{{ product.averageRating }}"/>
+
+    {# use 'max' to change the number of stars (default: 5) #}
+    <twig:ea:Rating value="{{ 7.5 }}" max="{{ 10 }}"/>
+
+Screen readers announce the score as text (e.g. "3.5 out of 5"). Add the
+``aria-label`` attribute to change that text.
+
+Use the ``size`` prop (``sm``, ``md`` or ``lg``) to change the size of the
+stars. Stars are yellow by default and empty stars are drawn as outlines.
+Use the ``color`` prop (``primary``, ``success``, ``warning``, ``danger`` or
+``info``) to change the color of the stars. To use any other color, set the
+``--rating-filled-color`` CSS variable in a CSS class and add that class to
+the component:
+
+.. code-block:: twig
+
+    {# in your CSS: .rating-brand { --rating-filled-color: #e11d48; } #}
+    <twig:ea:Rating value="{{ 4 }}" class="rating-brand"/>
+
+When you set the ``name`` prop, the component renders a form field to pick a
+score instead. Each star is a native radio button, so it works without
+JavaScript, users can change the score with the keyboard arrows, and the
+form sends the value of the selected star (from ``1`` to ``max``):
+
+.. code-block:: twig
+
+    {# if users don't change the score, the form sends review[score]=4 #}
+    <twig:ea:Rating name="review[score]" value="{{ 4 }}" aria-label="Your score"/>
+
+    <twig:ea:Rating name="review[delivery]" aria-label="Rate the delivery" required/>
+
+    <twig:ea:Rating name="review[support]" value="{{ 2 }}" disabled/>
+
+Screen readers announce the field with the generic "Rating" text. Add the
+``aria-label`` attribute to change that text (it's not displayed).
+Add the ``required`` prop to make it mandatory in your form and the
+``disabled`` prop to disable it. As with any other disabled field, the form
+doesn't send its value. To display a score that users can't change, don't
+set the ``name`` prop.
+
 Separator
 ---------
 

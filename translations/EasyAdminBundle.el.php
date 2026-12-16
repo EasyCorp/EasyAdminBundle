@@ -28,6 +28,11 @@ return [
         'more_pages' => 'Περισσότερες σελίδες',
     ],
 
+    'rating' => [
+        'label' => 'Βαθμολογία',
+        'value' => '%value% από %max%',
+    ],
+
     'label' => [
         'true' => 'Ναι',
         'false' => 'Όχι',

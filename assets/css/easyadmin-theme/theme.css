@@ -13,6 +13,7 @@
 @import "./action-menu.css" layer(components);
 @import "./page-headers.css" layer(components);
 @import "./pagination.css" layer(components);
+@import "./ratings.css" layer(components);
 @import "./modals.css" layer(components);
 @import "./separators.css" layer(components);
 @import "./sidebar.css" layer(components);

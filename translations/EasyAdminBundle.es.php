@@ -28,6 +28,11 @@ return [
         'more_pages' => 'Más páginas',
     ],
 
+    'rating' => [
+        'label' => 'Valoración',
+        'value' => '%value% de %max%',
+    ],
+
     'label' => [
         'true' => 'Si',
         'false' => 'No',

@@ -28,6 +28,11 @@ return [
         'more_pages' => 'Více stránek',
     ],
 
+    'rating' => [
+        'label' => 'Hodnocení',
+        'value' => '%value% z %max%',
+    ],
+
     'label' => [
         'true' => 'Ano',
         'false' => 'Ne',

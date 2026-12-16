@@ -28,6 +28,11 @@ return [
         'more_pages' => 'Daha fazla sayfa',
     ],
 
+    'rating' => [
+        'label' => 'Değerlendirme',
+        'value' => '%max% üzerinden %value%',
+    ],
+
     'label' => [
         'true' => 'Evet',
         'false' => 'Hayır',

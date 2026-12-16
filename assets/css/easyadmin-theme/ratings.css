@@ -1,0 +1,185 @@
+/* Ratings
+/* ------------------------------------------------------------------------- */
+
+.ea-rating {
+    --ea-rating-filled-color: var(--rating-filled-color);
+    --ea-rating-gap: var(--ea-sp-1);
+
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ea-rating-gap);
+    font-size: var(--icon-size-md);
+    line-height: 1;
+    vertical-align: middle;
+}
+.ea-rating-sm {
+    font-size: var(--icon-size-sm);
+}
+.ea-rating-lg {
+    font-size: var(--icon-size-lg);
+}
+
+.ea-rating-primary {
+    --ea-rating-filled-color: var(--rating-primary-color);
+}
+.ea-rating-success {
+    --ea-rating-filled-color: var(--rating-success-color);
+}
+.ea-rating-warning {
+    --ea-rating-filled-color: var(--rating-warning-color);
+}
+.ea-rating-danger {
+    --ea-rating-filled-color: var(--rating-danger-color);
+}
+.ea-rating-info {
+    --ea-rating-filled-color: var(--rating-info-color);
+}
+
+.ea-rating-item {
+    position: relative;
+    display: inline-flex;
+}
+
+.ea-rating-icon {
+    color: var(--ea-rating-filled-color);
+    /* the stars are exactly 1em wide (generic icons reserve some extra space around them) */
+    inline-size: 1em;
+    block-size: 1em;
+    vertical-align: 0;
+}
+/* partial stars draw a solid star over the outline one and clip it; a class per
+   step avoids inline styles, which would break strict Content Security Policies */
+.ea-rating-fill {
+    position: absolute;
+    inset: 0;
+    display: inline-flex;
+    clip-path: inset(0 calc(100% - var(--ea-rating-fill-amount)) 0 0);
+}
+/* clip-path insets are physical: in RTL the star fills from the right side */
+.ea-rating-fill:dir(rtl) {
+    clip-path: inset(0 0 0 calc(100% - var(--ea-rating-fill-amount)));
+}
+.ea-rating-item-partial-10 {
+    --ea-rating-fill-amount: 10%;
+}
+.ea-rating-item-partial-20 {
+    --ea-rating-fill-amount: 20%;
+}
+.ea-rating-item-partial-30 {
+    --ea-rating-fill-amount: 30%;
+}
+.ea-rating-item-partial-40 {
+    --ea-rating-fill-amount: 40%;
+}
+.ea-rating-item-partial-50 {
+    --ea-rating-fill-amount: 50%;
+}
+.ea-rating-item-partial-60 {
+    --ea-rating-fill-amount: 60%;
+}
+.ea-rating-item-partial-70 {
+    --ea-rating-fill-amount: 70%;
+}
+.ea-rating-item-partial-80 {
+    --ea-rating-fill-amount: 80%;
+}
+.ea-rating-item-partial-90 {
+    --ea-rating-fill-amount: 90%;
+}
+
+/* input mode: a fieldset of visually hidden radio inputs, one per star */
+.ea-rating-input {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+/* stars of the default size need this gap to be 24px apart, the minimum that WCAG asks for
+   pointer targets; small stars keep the dense look */
+.ea-rating-input:not(.ea-rating-sm) {
+    --ea-rating-gap: var(--ea-sp-2);
+}
+.ea-rating-input .ea-rating-item {
+    border-radius: var(--border-radius-sm);
+    cursor: pointer;
+    /* each star is a <label>, so this resets the styles of the labels of form fields */
+    font-size: inherit;
+    line-height: inherit;
+    margin: 0;
+    padding: 0;
+}
+/* each item renders both stars and shows the solid one only when it's "on" */
+.ea-rating-input .ea-rating-item {
+    --ea-rating-outline-display: inline-flex;
+    --ea-rating-solid-display: none;
+}
+.ea-rating-input .ea-rating-item > .ea-rating-icon-outline {
+    display: var(--ea-rating-outline-display);
+}
+.ea-rating-input .ea-rating-item > .ea-rating-icon-solid {
+    display: var(--ea-rating-solid-display);
+}
+/* the clickable area is bigger than the star: it fills the gap between stars and is at
+   least 24px tall */
+.ea-rating-radio {
+    position: absolute;
+    inset-block-start: min(0px, (100% - 24px) / 2);
+    inset-inline-start: calc(var(--ea-rating-gap) / -2);
+    inline-size: calc(100% + var(--ea-rating-gap));
+    block-size: max(100%, 24px);
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+}
+
+/* the stars up to the checked one are "on"; while hovering the field, the
+   stars up to the hovered one are "on" instead (later rules win on purpose),
+   unless the keyboard is in use: otherwise a pointer resting on a star would hide
+   the score picked with the arrows */
+.ea-rating-input:has(.ea-rating-radio:checked) .ea-rating-item {
+    --ea-rating-outline-display: none;
+    --ea-rating-solid-display: inline-flex;
+}
+.ea-rating-input .ea-rating-item:has(.ea-rating-radio:checked) ~ .ea-rating-item {
+    --ea-rating-outline-display: inline-flex;
+    --ea-rating-solid-display: none;
+}
+/* touch screens keep ':hover' on the last tapped element, so hover is only used with real pointers */
+@media (hover: hover) {
+    .ea-rating-input:enabled:not(:has(.ea-rating-radio:focus-visible)):has(.ea-rating-item:hover) .ea-rating-item {
+        --ea-rating-outline-display: none;
+        --ea-rating-solid-display: inline-flex;
+    }
+    .ea-rating-input:enabled:not(:has(.ea-rating-radio:focus-visible)) .ea-rating-item:hover ~ .ea-rating-item {
+        --ea-rating-outline-display: inline-flex;
+        --ea-rating-solid-display: none;
+    }
+}
+
+.ea-rating-item:has(.ea-rating-radio:focus-visible) {
+    box-shadow: 0 0 0 var(--ea-focus-ring-width) var(--form-focus-ring-color);
+}
+
+.ea-rating-input:disabled {
+    opacity: var(--form-control-disabled-opacity);
+}
+.ea-rating-input:disabled .ea-rating-item {
+    cursor: not-allowed;
+}
+
+/* forced colors replace every color with the same text color (only the outline
+   and solid shapes tell the stars apart) and remove box shadows (so the focus
+   ring disappears) */
+@media (forced-colors: active) {
+    .ea-rating {
+        --ea-rating-filled-color: CanvasText;
+
+        forced-color-adjust: none;
+    }
+    .ea-rating-input:disabled {
+        --ea-rating-filled-color: GrayText;
+    }
+    .ea-rating-item:has(.ea-rating-radio:focus-visible) {
+        outline: var(--ea-focus-ring-width) solid Highlight;
+    }
+}

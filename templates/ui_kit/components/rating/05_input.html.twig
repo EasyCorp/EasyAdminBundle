@@ -1,0 +1,8 @@
+{# Form field
+   Set the name option to let users pick a score in a form. It works without
+   JavaScript: each star is a radio input, so the keyboard arrows also change
+   the score. The value option checks a score initially. #}
+<form>
+    <p class="mb-1">How was the delivery?</p>
+    <twig:ea:Rating name="review[delivery]" aria-label="Delivery rating" value="{{ 4 }}" size="lg" />
+</form>

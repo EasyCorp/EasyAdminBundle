@@ -28,6 +28,11 @@ return [
         'more_pages' => 'More pages', // TODO: translate
     ],
 
+    'rating' => [
+        'label' => 'Įvertinimas',
+        'value' => '%value% iš %max%',
+    ],
+
     'label' => [
         'true' => 'Taip',
         'false' => 'Ne',

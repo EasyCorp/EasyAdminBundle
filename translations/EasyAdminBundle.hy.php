@@ -28,6 +28,11 @@ return [
         'more_pages' => 'More pages', // TODO: translate
     ],
 
+    'rating' => [
+        'label' => 'Գնահատական',
+        'value' => '%value% / %max%',
+    ],
+
     'label' => [
         'true' => 'Այո',
         'false' => 'Ոչ',

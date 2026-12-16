@@ -600,6 +600,8 @@ label.form-check-label {
     display: grid;
     grid-template-rows: 0fr;
     padding-block: 0;
+    /* makes 'overflow: clip' also clip absolutely positioned content (e.g. autocomplete selects) */
+    position: relative;
     visibility: hidden;
 }
 .form-fieldset-header:has([aria-expanded="false"]) {

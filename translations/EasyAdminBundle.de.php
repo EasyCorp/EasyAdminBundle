@@ -33,6 +33,11 @@ return [
         'value' => '%value% von %max%',
     ],
 
+    'breadcrumb' => [
+        'label' => 'Brotkrümelnavigation',
+        'more_levels' => 'Weitere Ebenen',
+    ],
+
     'label' => [
         'true' => 'Ja',
         'false' => 'Nein',

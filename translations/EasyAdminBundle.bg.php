@@ -33,6 +33,11 @@ return [
         'value' => '%value% от %max%',
     ],
 
+    'breadcrumb' => [
+        'label' => 'Навигационна пътека',
+        'more_levels' => 'Още нива',
+    ],
+
     'label' => [
         'true' => 'Да',
         'false' => 'Не',

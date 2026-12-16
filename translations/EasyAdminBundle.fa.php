@@ -33,6 +33,11 @@ return [
         'value' => '%value% از %max%',
     ],
 
+    'breadcrumb' => [
+        'label' => 'مسیر راهنما',
+        'more_levels' => 'سطوح بیشتر',
+    ],
+
     'label' => [
         'true' => 'بله',
         'false' => 'خیر',

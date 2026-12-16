@@ -33,6 +33,11 @@ return [
         'value' => '%value% z %max%',
     ],
 
+    'breadcrumb' => [
+        'label' => 'Navigačná cesta',
+        'more_levels' => 'Ďalšie úrovne',
+    ],
+
     'label' => [
         'true' => 'Áno',
         'false' => 'Nie',

@@ -33,6 +33,11 @@ return [
         'value' => '%value% dari %max%',
     ],
 
+    'breadcrumb' => [
+        'label' => 'Remah roti',
+        'more_levels' => 'Level lainnya',
+    ],
+
     'label' => [
         'true' => 'Ya',
         'false' => 'Tidak',

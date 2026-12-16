@@ -4,6 +4,7 @@ import bootstrap from 'bootstrap/dist/js/bootstrap.bundle';
 import Mark from 'mark.js/src/vanilla';
 import Autocomplete from './autocomplete';
 import { initAvatarImages } from './components/avatar';
+import { initBreadcrumb } from './components/breadcrumb';
 import { initCopyButtons } from './components/copy-button';
 import { initSliders } from './components/slider';
 import { initToggleGroups } from './components/toggle-group';
@@ -22,6 +23,7 @@ const indexRowsAddedEventName = 'ea.index.rows-added';
 initCopyButtons();
 initSliders();
 initToggleGroups();
+initBreadcrumb();
 
 // installed right away (not on DOMContentLoaded) to see the load/error events of every image
 initAvatarImages();

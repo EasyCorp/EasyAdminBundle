@@ -33,6 +33,11 @@ return [
         'value' => '%value% z %max%',
     ],
 
+    'breadcrumb' => [
+        'label' => 'Ścieżka nawigacji',
+        'more_levels' => 'Więcej poziomów',
+    ],
+
     'label' => [
         'true' => 'Tak',
         'false' => 'Nie',

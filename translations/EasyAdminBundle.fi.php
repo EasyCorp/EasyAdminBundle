@@ -33,6 +33,11 @@ return [
         'value' => '%value% / %max%',
     ],
 
+    'breadcrumb' => [
+        'label' => 'Murupolku',
+        'more_levels' => 'Lisää tasoja',
+    ],
+
     'label' => [
         'true' => 'Kyllä',
         'false' => 'Ei',

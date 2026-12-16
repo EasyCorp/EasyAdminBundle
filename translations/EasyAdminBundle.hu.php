@@ -33,6 +33,11 @@ return [
         'value' => '%value% / %max%',
     ],
 
+    'breadcrumb' => [
+        'label' => 'Morzsamenü',
+        'more_levels' => 'További szintek',
+    ],
+
     'label' => [
         'true' => 'Igen',
         'false' => 'Nem',

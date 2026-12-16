@@ -33,6 +33,11 @@ return [
         'value' => '%value% od %max%',
     ],
 
+    'breadcrumb' => [
+        'label' => 'Drobtinice',
+        'more_levels' => 'Več ravni',
+    ],
+
     'label' => [
         'true' => 'Da',
         'false' => 'Ne',

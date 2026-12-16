@@ -33,6 +33,11 @@ return [
         'value' => '%value%/%max%',
     ],
 
+    'breadcrumb' => [
+        'label' => '麵包屑導覽',
+        'more_levels' => '更多層級',
+    ],
+
     'label' => [
         'true' => '是',
         'false' => '否',

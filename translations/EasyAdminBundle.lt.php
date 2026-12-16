@@ -33,6 +33,11 @@ return [
         'value' => '%value% iš %max%',
     ],
 
+    'breadcrumb' => [
+        'label' => 'Naršymo kelias',
+        'more_levels' => 'Daugiau lygių',
+    ],
+
     'label' => [
         'true' => 'Taip',
         'false' => 'Ne',

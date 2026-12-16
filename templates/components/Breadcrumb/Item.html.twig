@@ -1,0 +1,27 @@
+{# One level of the Breadcrumb component.
+   Extra attributes go to the <li> element, not to the link, so hiding an item also hides its separator;
+   the ones prefixed with 'link:' go to the link. #}
+{% props
+    ## string|null The URL of the level; when it's null or empty, the item is displayed as plain text.
+    href = null,
+    ## bool Whether this item is the current page; it's displayed as plain text even when it has an `href`.
+    active = false,
+    ## string|null The name of the optional icon displayed before the label.
+    icon = null,
+%}
+
+{% set is_link = href is not empty and not active %}
+
+<li {{- attributes.defaults({class: 'ea-breadcrumb-item'}) }}>
+    {%- if is_link -%}
+        <a {{- attributes.nested('link').defaults({class: 'ea-breadcrumb-link', href: href}) }}>
+    {%- elseif active -%}
+        <span class="ea-breadcrumb-text ea-breadcrumb-active" aria-current="page">
+    {%- else -%}
+        <span class="ea-breadcrumb-text">
+    {%- endif -%}
+    {%- if icon %}<twig:ea:Icon name="{{ icon }}" class="ea-breadcrumb-icon" aria-hidden="true" />{% endif -%}
+    {##- The label of the item. -#}
+    {%- block content %}{% endblock -%}
+    {%- if is_link %}</a>{% else %}</span>{% endif -%}
+</li>

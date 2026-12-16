@@ -430,6 +430,11 @@
     --button-focus-outline-color: var(--ea-primary-strong);
     --button-focus-outline-offset: -2px;
 
+    /* the texts of button groups look like a default button that can't be clicked */
+    --button-group-text-bg: var(--button-default-light-bg);
+    --button-group-text-color: var(--text-color);
+    --button-group-text-border-color: var(--button-default-outline-border-color);
+
     /* each button color defines the same values, which the button variants (solid, outline,
        light, ghost and link) combine in buttons.css:
        -tone: the fill of solid buttons; -solid-color: the text on that fill;

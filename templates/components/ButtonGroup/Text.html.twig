@@ -1,0 +1,12 @@
+{# A non-interactive label joined to the buttons of a ButtonGroup (e.g. a prefix or the current page) #}
+{% props
+    ## 'sm'|'md'|'lg'|Size The size of the text; use the same size as the buttons of the group (a string or a `Size` enum case).
+    size = 'md',
+%}
+
+{% set size_value = size.value is defined ? size.value : size %}
+
+<div {{- attributes.defaults({class: html_classes('ea-button-group-text', size_value in ['sm', 'lg'] ? 'ea-button-group-text-' ~ size_value)}) }}>
+    {##- The contents of the text (e.g. a label, an icon or a number). -#}
+    {%- block content %}{% endblock -%}
+</div>

@@ -1,0 +1,184 @@
+/* Button groups
+   Joins buttons (rendered as <button>, <a> or <form>), dropdowns and texts into a single control:
+   only the outer corners are rounded and the borders of adjacent items overlap. Items are found
+   with the general sibling combinator (~) and skip hidden items, so the corners stay right when
+   a button is hidden or when the group has children that are not items. Selectors can't know the
+   computed display, so responsive display utilities (e.g. .d-none .d-md-inline-flex) are not
+   supported. The :has(~ ...) lists check the wrapped button because :has() can't be nested.
+/* ------------------------------------------------------------------------- */
+.ea-button-group {
+    align-items: stretch;
+    display: inline-flex;
+    vertical-align: middle;
+}
+
+.ea-button-group-vertical {
+    flex-direction: column;
+}
+
+/* a group that contains other groups (of buttons or toggles) is a toolbar: its children are
+   spaced instead of joined */
+.ea-button-group:has(> :is(.ea-button-group, .ea-toggle-group)) {
+    gap: var(--ea-sp-4);
+}
+
+/* buttons rendered as forms and dropdown toggles are wrapped in another element, which must
+   stretch like the other items */
+.ea-button-group > :is(form, .dropdown) {
+    display: flex;
+}
+.ea-button-group > :is(form, .dropdown) > .btn {
+    flex: 1 1 auto;
+}
+/* the 'hidden' attribute and the 'd-none' class are applied to the button and not to its
+   wrapper, which would remain in the group as an empty item */
+.ea-button-group > :is(form, .dropdown):has(> .btn:is([hidden], .d-none)) {
+    display: none;
+}
+
+/* in vertical groups all items take the width of the widest one, so their contents are centered */
+.ea-button-group-vertical > :is(.btn, .ea-button-group-text),
+.ea-button-group-vertical > :is(form, .dropdown) > .btn {
+    justify-content: center;
+}
+
+.ea-button-group:not(.ea-button-group-vertical, :has(> :is(.ea-button-group, .ea-toggle-group)))
+    > :is(.btn, form, .dropdown, .ea-button-group-text):not([hidden], .d-none, :has(> .btn:is([hidden], .d-none)))
+    ~ :is(.btn, form, .dropdown, .ea-button-group-text) {
+    margin-inline-start: calc(-1 * var(--border-width));
+}
+.ea-button-group:not(.ea-button-group-vertical, :has(> :is(.ea-button-group, .ea-toggle-group)))
+    > :is(.btn, .ea-button-group-text):has(
+        ~ :is(.btn, .ea-button-group-text):not([hidden], .d-none),
+        ~ :is(form, .dropdown):not([hidden], .d-none) > .btn:not([hidden], .d-none)
+    ),
+.ea-button-group:not(.ea-button-group-vertical, :has(> :is(.ea-button-group, .ea-toggle-group)))
+    > :is(form, .dropdown):has(
+        ~ :is(.btn, .ea-button-group-text):not([hidden], .d-none),
+        ~ :is(form, .dropdown):not([hidden], .d-none) > .btn:not([hidden], .d-none)
+    )
+    > .btn {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+}
+.ea-button-group:not(.ea-button-group-vertical, :has(> :is(.ea-button-group, .ea-toggle-group)))
+    > :is(.btn, form, .dropdown, .ea-button-group-text):not([hidden], .d-none, :has(> .btn:is([hidden], .d-none)))
+    ~ :is(.btn, .ea-button-group-text),
+.ea-button-group:not(.ea-button-group-vertical, :has(> :is(.ea-button-group, .ea-toggle-group)))
+    > :is(.btn, form, .dropdown, .ea-button-group-text):not([hidden], .d-none, :has(> .btn:is([hidden], .d-none)))
+    ~ :is(form, .dropdown)
+    > .btn {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+}
+
+.ea-button-group-vertical:not(:has(> :is(.ea-button-group, .ea-toggle-group)))
+    > :is(.btn, form, .dropdown, .ea-button-group-text):not([hidden], .d-none, :has(> .btn:is([hidden], .d-none)))
+    ~ :is(.btn, form, .dropdown, .ea-button-group-text) {
+    margin-block-start: calc(-1 * var(--border-width));
+}
+.ea-button-group-vertical:not(:has(> :is(.ea-button-group, .ea-toggle-group)))
+    > :is(.btn, .ea-button-group-text):has(
+        ~ :is(.btn, .ea-button-group-text):not([hidden], .d-none),
+        ~ :is(form, .dropdown):not([hidden], .d-none) > .btn:not([hidden], .d-none)
+    ),
+.ea-button-group-vertical:not(:has(> :is(.ea-button-group, .ea-toggle-group)))
+    > :is(form, .dropdown):has(
+        ~ :is(.btn, .ea-button-group-text):not([hidden], .d-none),
+        ~ :is(form, .dropdown):not([hidden], .d-none) > .btn:not([hidden], .d-none)
+    )
+    > .btn {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+}
+.ea-button-group-vertical:not(:has(> :is(.ea-button-group, .ea-toggle-group)))
+    > :is(.btn, form, .dropdown, .ea-button-group-text):not([hidden], .d-none, :has(> .btn:is([hidden], .d-none)))
+    ~ :is(.btn, .ea-button-group-text),
+.ea-button-group-vertical:not(:has(> :is(.ea-button-group, .ea-toggle-group)))
+    > :is(.btn, form, .dropdown, .ea-button-group-text):not([hidden], .d-none, :has(> .btn:is([hidden], .d-none)))
+    ~ :is(form, .dropdown)
+    > .btn {
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+}
+
+/* solid and light buttons have no visible border, so the joined border is painted with a divider
+   color (solid buttons reuse the one of split buttons); the light selector mirrors the one of
+   buttons.css, where success/warning/danger/info buttons without a variant class are light */
+.ea-button-group
+    > :is(.btn-light, .btn-success, .btn-warning, .btn-danger, .btn-info):not(
+        .btn-solid,
+        .btn-outline,
+        .btn-ghost,
+        .btn-link,
+        .btn-invisible
+    ),
+.ea-button-group
+    > :is(form, .dropdown)
+    > :is(.btn-light, .btn-success, .btn-warning, .btn-danger, .btn-info):not(
+        .btn-solid,
+        .btn-outline,
+        .btn-ghost,
+        .btn-link,
+        .btn-invisible
+    ) {
+    --button-split-divider-color: color-mix(in srgb, var(--button-c-color) 15%, transparent);
+}
+.ea-button-group:not(.ea-button-group-vertical, :has(> :is(.ea-button-group, .ea-toggle-group)))
+    > :is(.btn, form, .dropdown, .ea-button-group-text):not([hidden], .d-none, :has(> .btn:is([hidden], .d-none)))
+    ~ .btn,
+.ea-button-group:not(.ea-button-group-vertical, :has(> :is(.ea-button-group, .ea-toggle-group)))
+    > :is(.btn, form, .dropdown, .ea-button-group-text):not([hidden], .d-none, :has(> .btn:is([hidden], .d-none)))
+    ~ :is(form, .dropdown)
+    > .btn {
+    border-inline-start-color: var(--button-split-divider-color, var(--button-border-color));
+}
+.ea-button-group-vertical:not(:has(> :is(.ea-button-group, .ea-toggle-group)))
+    > :is(.btn, form, .dropdown, .ea-button-group-text):not([hidden], .d-none, :has(> .btn:is([hidden], .d-none)))
+    ~ .btn,
+.ea-button-group-vertical:not(:has(> :is(.ea-button-group, .ea-toggle-group)))
+    > :is(.btn, form, .dropdown, .ea-button-group-text):not([hidden], .d-none, :has(> .btn:is([hidden], .d-none)))
+    ~ :is(form, .dropdown)
+    > .btn {
+    border-block-start-color: var(--button-split-divider-color, var(--button-border-color));
+}
+
+/* the hovered or focused button is painted above its neighbors, so its border and focus
+   ring are not hidden by the overlapping borders; the group doesn't create a stacking
+   context (no isolation), so the menus of dropdowns inside the group can cover the page */
+.ea-button-group > .btn:is(:hover, :active),
+.ea-button-group > :is(form, .dropdown) > .btn:is(:hover, :active) {
+    z-index: 1;
+}
+.ea-button-group > .btn:focus-visible,
+.ea-button-group > :is(form, .dropdown) > .btn:focus-visible {
+    z-index: 2;
+}
+
+.ea-button-group-text {
+    align-items: center;
+    background-color: var(--button-group-text-bg);
+    border: var(--border-width) solid var(--button-group-text-border-color);
+    border-radius: var(--button-border-radius);
+    color: var(--button-group-text-color);
+    display: flex;
+    font-size: var(--button-font-size-md);
+    font-weight: var(--font-weight-medium);
+    gap: var(--ea-sp-3);
+    line-height: var(--button-line-height);
+    min-block-size: var(--ea-control-height);
+    padding-inline: var(--button-padding-x-md);
+    white-space: nowrap;
+}
+.ea-button-group-text-sm {
+    border-radius: var(--button-border-radius-sm);
+    font-size: var(--button-font-size-sm);
+    gap: var(--ea-sp-2);
+    min-block-size: var(--ea-control-height-sm);
+    padding-inline: var(--button-padding-x-sm);
+}
+.ea-button-group-text-lg {
+    font-size: var(--button-font-size-lg);
+    min-block-size: var(--ea-control-height-lg);
+    padding-inline: var(--button-padding-x-lg);
+}

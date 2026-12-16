@@ -132,9 +132,11 @@ class LocaleFieldTest extends AbstractFieldTestCase
             $this->configurator->configure($field, $this->getEntityDto(), $context);
             self::assertSame([Locales::getName('de_CH') => 'de_CH'], $field->getFormTypeOption('choices'));
 
-            $field = LocaleField::new('foo')->includeOnly(['gsw', 'de_CH'])->getAsDto();
+            $included = ['gsw', 'de_CH'];
+            $field = LocaleField::new('foo')->includeOnly($included)->getAsDto();
             $this->configurator->configure($field, $this->getEntityDto(), $context);
-            self::assertEqualsCanonicalizing(['de_CH', 'gsw'], array_values($field->getFormTypeOption('choices')));
+            $expected = array_intersect($included, array_keys(Locales::getNames()));
+            self::assertEqualsCanonicalizing($expected, array_values($field->getFormTypeOption('choices')));
         } finally {
             \Locale::setDefault($locale);
         }

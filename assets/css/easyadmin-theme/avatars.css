@@ -1,0 +1,149 @@
+/* Avatars
+/* ------------------------------------------------------------------------- */
+
+.ea-avatar {
+    --avatar-size: var(--avatar-size-md);
+    --avatar-radius: var(--border-radius-full);
+
+    align-items: center;
+    background-color: var(--avatar-bg);
+    block-size: var(--avatar-size);
+    color: var(--avatar-color);
+    display: inline-flex;
+    flex-shrink: 0;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    inline-size: var(--avatar-size);
+    justify-content: center;
+    line-height: 1;
+    overflow: hidden;
+    position: relative;
+    user-select: none;
+    vertical-align: middle;
+}
+.ea-avatar.ea-rounded-none {
+    --avatar-radius: var(--border-radius-none);
+}
+.ea-avatar.ea-rounded-sm {
+    --avatar-radius: var(--border-radius-sm);
+}
+.ea-avatar.ea-rounded-md {
+    --avatar-radius: var(--border-radius);
+}
+.ea-avatar.ea-rounded-lg {
+    --avatar-radius: var(--border-radius-lg);
+}
+.ea-avatar.ea-rounded-full {
+    --avatar-radius: var(--border-radius-full);
+}
+.ea-avatar::after {
+    border: 1px solid var(--avatar-border-color);
+    border-radius: inherit;
+    content: "";
+    inset: 0;
+    pointer-events: none;
+    position: absolute;
+}
+
+.ea-avatar-sm,
+.ea-avatar-group-sm .ea-avatar {
+    --avatar-size: var(--avatar-size-sm);
+
+    font-size: var(--font-size-xs);
+}
+.ea-avatar-group-md .ea-avatar {
+    --avatar-size: var(--avatar-size-md);
+
+    font-size: var(--font-size-sm);
+}
+.ea-avatar-lg,
+.ea-avatar-group-lg .ea-avatar {
+    --avatar-size: var(--avatar-size-lg);
+
+    font-size: var(--font-size-base);
+}
+
+/* 'plaintext' takes the direction from the initials, not from the page,
+   so '+3' doesn't become '3+' in right-to-left pages */
+.ea-avatar-initials {
+    unicode-bidi: plaintext;
+    white-space: nowrap;
+}
+
+/* font-size is the size of the icon, not of text */
+.ea-avatar .ea-avatar-icon,
+.ea-avatar-group-md .ea-avatar .ea-avatar-icon {
+    font-size: var(--icon-size-sm);
+}
+.ea-avatar-sm .ea-avatar-icon,
+.ea-avatar-group-sm .ea-avatar .ea-avatar-icon {
+    font-size: var(--icon-size-xs);
+}
+.ea-avatar-lg .ea-avatar-icon,
+.ea-avatar-group-lg .ea-avatar .ea-avatar-icon {
+    font-size: var(--icon-size-md);
+}
+
+/* the image covers the initials or the icon. When it fails to load, browsers
+   don't paint images with an empty alt text and no width or height, so the
+   fallback is visible. That's why the size is set with min and max values;
+   with 'inline-size: 100%', Chrome displays its broken image icon. The 1px
+   clip hides the frame that Firefox draws around broken images (that pixel
+   sits under the border of the avatar); it uses the radius of the avatar,
+   because a rectangular clip flattens the edges of round images. Safari
+   still displays its broken image icon, so JavaScript adds a class to
+   broken images to hide them (see assets/js/components/avatar.js) */
+.ea-avatar-image {
+    border-radius: inherit;
+    clip-path: inset(1px round var(--avatar-radius));
+    color: transparent;
+    inset: 0;
+    margin: 0;
+    max-block-size: 100%;
+    max-inline-size: 100%;
+    min-block-size: 100%;
+    min-inline-size: 100%;
+    object-fit: cover;
+    position: absolute;
+}
+
+.ea-avatar-group {
+    align-items: center;
+    display: inline-flex;
+}
+/* avatars can be wrapped in other elements (e.g. links); this removes the space that
+   the line height of the wrapper adds around them */
+.ea-avatar-group > :not(.ea-avatar) {
+    display: flex;
+}
+/* the next avatar would cover part of the focus ring */
+.ea-avatar-group > :focus-visible {
+    position: relative;
+    z-index: 1;
+}
+.ea-avatar-group .ea-avatar {
+    box-shadow: 0 0 0 2px var(--avatar-group-ring-color);
+}
+.ea-avatar-group > * + * {
+    margin-inline-start: calc(-1 * var(--ea-sp-4));
+}
+/* small avatars overlap less, so their initials remain readable */
+.ea-avatar-group-sm > * + * {
+    margin-inline-start: calc(-1 * var(--ea-sp-2));
+}
+
+/* forced colors mode removes the box shadow that separates the avatars */
+@media (forced-colors: active) {
+    .ea-avatar-group .ea-avatar {
+        outline: 2px solid Canvas;
+    }
+}
+
+/* 'visibility' instead of 'display', so a lazy image still loads if its src changes */
+.ea-avatar-image-broken {
+    visibility: hidden;
+}
+/* covers the fallback, which would be visible through transparent images (e.g. logos) */
+.ea-avatar-image-loaded {
+    background-color: var(--avatar-bg);
+}

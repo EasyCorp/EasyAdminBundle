@@ -1,0 +1,16 @@
+{# A row of overlapping avatars (e.g. the members of a team).
+   Based on shadcn's AvatarGroup: https://ui.shadcn.com/docs/components/base/avatar #}
+{% props
+    ## 'sm'|'md'|'lg'|Size|null The size of all the avatars of the group (a string or a `Size` enum case); null keeps the size of each avatar.
+    size = null,
+%}
+
+{% set size_value = size.value is defined ? size.value : size %}
+{% set css_class = html_classes('ea-avatar-group',
+    size_value in ['sm', 'md', 'lg'] ? 'ea-avatar-group-' ~ size_value,
+) %}
+
+<div {{- attributes.defaults({class: css_class, role: 'group'}) }}>
+    {##- The avatars of the group, including an optional last avatar that counts the hidden items (e.g. initials="+3"). -#}
+    {%- block content %}{% endblock -%}
+</div>

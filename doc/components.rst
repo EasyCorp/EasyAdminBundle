@@ -227,6 +227,87 @@ links in the ``actions`` block:
         </twig:block>
     </twig:ea:Alert>
 
+Avatar
+------
+
+Renders the picture of a user, a company or any other entity. Pass the URL
+of the image in the ``src`` prop and the name of the entity in the ``name``
+prop:
+
+.. code-block:: twig
+
+    <twig:ea:Avatar src="{{ user.avatarUrl }}" name="{{ user.fullName }}"/>
+
+When there is no image, the avatar displays the initials of the name (the
+first letter of its first and last words; e.g. ``MN`` for *María José
+Núñez*). When there is no name either, it displays a user icon. The avatar
+also displays the initials when the image can't be loaded (e.g. when the file
+was deleted), so you can always pass both props.
+
+.. note::
+
+    The initials are rendered below the image. EasyAdmin's JavaScript hides
+    the images that can't be loaded and adds a background to the images that
+    load, so the initials aren't visible through transparent areas (e.g. in
+    company logos). Without that JavaScript, transparent areas show the
+    initials, and Safari shows its broken image icon on top of them.
+
+The other attributes that you pass to the component are added to its root
+element. Add the ``image:`` prefix to add them to the ``<img>`` element
+instead (e.g. images are loaded lazily by default):
+
+.. code-block:: twig
+
+    <twig:ea:Avatar src="{{ user.avatarUrl }}" name="{{ user.fullName }}"
+        image:loading="eager"/>
+
+Use the ``initials`` prop to display other text instead of the initials of
+the name (use 1 or 2 characters; 3 narrow characters fit in the default and
+large sizes) and the ``icon`` prop to display another icon when there's no
+name:
+
+.. code-block:: twig
+
+    <twig:ea:Avatar name="Northwind Traders" initials="NWT"/>
+
+    <twig:ea:Avatar icon="fa-building"/>
+
+Choose the size with ``size`` (``sm``, ``md`` or ``lg``) and change the shape
+with the ``radius`` prop. Avatars are round by default (``radius="full"``),
+but less rounded corners work better for things that are not people:
+
+.. code-block:: twig
+
+    <twig:ea:Avatar name="{{ company.name }}" size="lg" radius="md"/>
+
+Use the ``Avatar:Group`` component to display several overlapping avatars
+(e.g. the members of a team). Its ``size`` prop changes the size of all its
+avatars; if you don't set it, each avatar keeps its own size. The avatars can
+also be wrapped in other elements (e.g. a link to each profile). To show how
+many items are not displayed, add a last avatar with the number in its
+``initials`` prop:
+
+.. code-block:: twig
+
+    {% set hidden_members = team.members|length - 4 %}
+    <twig:ea:Avatar:Group size="sm" aria-label="Members of the team">
+        {% for member in team.members|slice(0, 4) %}
+            <twig:ea:Avatar src="{{ member.avatarUrl }}" name="{{ member.name }}"/>
+        {% endfor %}
+        {% if hidden_members > 0 %}
+            <twig:ea:Avatar initials="+{{ hidden_members }}"
+                name="{{ hidden_members }} more members"/>
+        {% endif %}
+    </twig:ea:Avatar:Group>
+
+.. tip::
+
+    The ``name`` is also what screen readers announce for the avatar. If you
+    don't set it, screen readers ignore the avatar, so always set it when
+    the avatar is the only place that tells who or what it is (like the
+    avatar that counts the hidden members of a group, or an avatar that is
+    the only content of a link).
+
 .. _components-badge:
 
 Badge

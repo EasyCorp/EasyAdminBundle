@@ -1,0 +1,28 @@
+{# The fallback (initials or icon) is always rendered and the image covers it, so
+   the fallback is visible when the image fails to load (CSS hides broken images in
+   most browsers; assets/js/components/avatar.js hides them in all of them) #}
+{% set accessible_name = this.accessibleName %}
+{# blank, null or valueless labels don't name the avatar; they're removed so they don't replace the name #}
+{% set avatar_attributes = attributes %}
+{% for label in ['aria-label', 'aria-labelledby'] -%}
+    {%- set value = attributes.all()[label] ?? null -%}
+    {%- if attributes.has(label) and (value is same as(true) or (value ?? '')|trim is empty) -%}
+        {%- set avatar_attributes = avatar_attributes.without(label) -%}
+    {%- endif -%}
+{%- endfor %}
+{% set has_accessible_name = accessible_name is not null or avatar_attributes.has('aria-label') or avatar_attributes.has('aria-labelledby') %}
+{% set default_attributes = has_accessible_name
+    ? {class: this.defaultCssClass(), role: 'img'}|merge(accessible_name is null ? {} : {'aria-label': accessible_name})
+    : {class: this.defaultCssClass(), 'aria-hidden': 'true'}
+%}
+{% set initials = this.displayedInitials %}
+{# a blank src would make browsers request the current page as an image #}
+{% set src = (this.src ?? '')|trim %}
+<span {{- avatar_attributes.defaults(default_attributes) }}>
+    {%- if initials is not empty -%}
+        <span class="ea-avatar-initials">{{ initials }}</span>
+    {%- else -%}
+        <twig:ea:Icon name="{{ this.icon ?: 'internal:user' }}" class="ea-avatar-icon" />
+    {%- endif -%}
+    {%- if src is not empty %}<img {{- attributes.nested('image').defaults({class: 'ea-avatar-image', src: src, alt: '', loading: 'lazy'}) }}>{% endif -%}
+</span>{#--#}

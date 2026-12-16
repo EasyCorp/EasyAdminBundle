@@ -28,6 +28,11 @@ return [
         'more_pages' => 'More pages', // TODO: translate
     ],
 
+    'breadcrumb' => [
+        'label' => 'Naršymo kelias',
+        'more_levels' => 'Daugiau lygių',
+    ],
+
     'label' => [
         'true' => 'Taip',
         'false' => 'Ne',

@@ -77,6 +77,12 @@
         {% if example.description %}<p>{{ example.description }}</p>{% endif %}
 
         <div class="ea-ui-kit-preview">
+            {% if example.is_resizable %}
+                <label class="ea-ui-kit-width-control">
+                    Available width
+                    <input type="range" min="20" max="100" value="100" autocomplete="off" data-ea-ui-kit-width-control>
+                </label>
+            {% endif %}
             <div class="ea-ui-kit-preview-content ea-not-prose" data-component="{{ component_dir_name }}">
                 {{ include(example.template) }}
             </div>
@@ -136,4 +142,20 @@
             {% endfor %}
         </section>
     {% endif %}
+{% endblock %}
+
+{% block body_javascript %}
+    {{ parent() }}
+    {% guard function csp_nonce %}
+    <script nonce="{{ csp_nonce('script') }}">
+    {% else %}
+    <script>
+    {% endguard %}
+        document.querySelectorAll('[data-ea-ui-kit-width-control]').forEach((slider) => {
+            const content = slider.closest('.ea-ui-kit-preview').querySelector('.ea-ui-kit-preview-content');
+            slider.addEventListener('input', () => {
+                content.style.maxInlineSize = `${slider.value}%`;
+            });
+        });
+    </script>
 {% endblock %}

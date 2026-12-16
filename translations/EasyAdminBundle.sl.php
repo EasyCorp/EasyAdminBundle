@@ -28,6 +28,11 @@ return [
         'more_pages' => 'More pages', // TODO: translate
     ],
 
+    'breadcrumb' => [
+        'label' => 'Drobtinice',
+        'more_levels' => 'Več ravni',
+    ],
+
     'label' => [
         'true' => 'Da',
         'false' => 'Ne',

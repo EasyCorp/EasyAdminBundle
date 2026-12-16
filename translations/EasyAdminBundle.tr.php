@@ -28,6 +28,11 @@ return [
         'more_pages' => 'Daha fazla sayfa',
     ],
 
+    'breadcrumb' => [
+        'label' => 'İçerik haritası',
+        'more_levels' => 'Diğer düzeyler',
+    ],
+
     'label' => [
         'true' => 'Evet',
         'false' => 'Hayır',

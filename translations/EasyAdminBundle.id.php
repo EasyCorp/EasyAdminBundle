@@ -28,6 +28,11 @@ return [
         'more_pages' => 'More pages', // TODO: translate
     ],
 
+    'breadcrumb' => [
+        'label' => 'Remah roti',
+        'more_levels' => 'Level lainnya',
+    ],
+
     'label' => [
         'true' => 'Ya',
         'false' => 'Tidak',

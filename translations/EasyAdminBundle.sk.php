@@ -28,6 +28,11 @@ return [
         'more_pages' => 'Viac stránok',
     ],
 
+    'breadcrumb' => [
+        'label' => 'Navigačná cesta',
+        'more_levels' => 'Ďalšie úrovne',
+    ],
+
     'label' => [
         'true' => 'Áno',
         'false' => 'Nie',

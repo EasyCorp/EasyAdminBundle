@@ -28,6 +28,11 @@ return [
         'more_pages' => 'لاپەڕەی زیاتر',
     ],
 
+    'breadcrumb' => [
+        'label' => 'Breadcrumb', // TODO: translate
+        'more_levels' => 'More levels', // TODO: translate
+    ],
+
     'label' => [
         'true' => 'بەڵێ',
         'false' => 'نەخێر',

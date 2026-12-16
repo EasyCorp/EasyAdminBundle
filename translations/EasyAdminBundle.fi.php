@@ -28,6 +28,11 @@ return [
         'more_pages' => 'Lisää sivuja',
     ],
 
+    'breadcrumb' => [
+        'label' => 'Murupolku',
+        'more_levels' => 'Lisää tasoja',
+    ],
+
     'label' => [
         'true' => 'Kyllä',
         'false' => 'Ei',

@@ -28,6 +28,11 @@ return [
         'more_pages' => 'Meer pagina\'s',
     ],
 
+    'breadcrumb' => [
+        'label' => 'Kruimelpad',
+        'more_levels' => 'Meer niveaus',
+    ],
+
     'label' => [
         'true' => 'Ja',
         'false' => 'Nee',

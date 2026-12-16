@@ -28,6 +28,11 @@ return [
         'more_pages' => '更多页面',
     ],
 
+    'breadcrumb' => [
+        'label' => '面包屑导航',
+        'more_levels' => '更多层级',
+    ],
+
     'label' => [
         'true' => '可用',
         'false' => '不可用',

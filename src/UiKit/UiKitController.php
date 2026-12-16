@@ -94,6 +94,8 @@ final class UiKitController
     private const COMPONENTS_NAMESPACE = 'EasyCorp\\Bundle\\EasyAdminBundle\\Twig\\Component\\';
     // these examples use FontAwesome icon names, which only work when the dashboard uses that icon set
     private const FONTAWESOME_EXAMPLES = ['icon/01_fontawesome'];
+    // these examples include a slider to change their width
+    private const RESIZABLE_EXAMPLES = ['breadcrumb/06_long_trails'];
     // examples render internal icons so they work with any icon set, but their source shows
     // the names people write with their icon set: [FontAwesome name, Lucide name of UX Icons]
     private const DISPLAYED_ICON_NAMES = [
@@ -630,6 +632,7 @@ final class UiKitController
                 'description' => $description,
                 'highlighted_code' => $this->highlighter->highlight(rtrim($source)),
                 'uses_approximate_icon_names' => $usesApproximateIconNames,
+                'is_resizable' => \in_array($componentDirName.'/'.$fileName, self::RESIZABLE_EXAMPLES, true),
             ];
         }
 

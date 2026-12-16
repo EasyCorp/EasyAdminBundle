@@ -28,6 +28,11 @@ return [
         'more_pages' => 'More pages', // TODO: translate
     ],
 
+    'breadcrumb' => [
+        'label' => 'Патека за навигација',
+        'more_levels' => 'Повеќе нивоа',
+    ],
+
     'label' => [
         'true' => 'Да',
         'false' => 'Не',

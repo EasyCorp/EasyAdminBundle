@@ -1,0 +1,9 @@
+{# Icons
+   The icon prop displays an icon before the label of the item. When an item
+   displays only an icon, put its label in a visually hidden element so screen
+   readers can still announce it. #}
+<twig:ea:Breadcrumb>
+    <twig:ea:Breadcrumb:Item href="#" icon="internal:home"><span class="visually-hidden">Dashboard</span></twig:ea:Breadcrumb:Item>
+    <twig:ea:Breadcrumb:Item href="#" icon="internal:user">Customers</twig:ea:Breadcrumb:Item>
+    <twig:ea:Breadcrumb:Item active>Emma Johnson</twig:ea:Breadcrumb:Item>
+</twig:ea:Breadcrumb>

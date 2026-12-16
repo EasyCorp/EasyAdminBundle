@@ -28,6 +28,11 @@ return [
         'more_pages' => 'További oldalak',
     ],
 
+    'breadcrumb' => [
+        'label' => 'Morzsamenü',
+        'more_levels' => 'További szintek',
+    ],
+
     'label' => [
         'true' => 'Igen',
         'false' => 'Nem',

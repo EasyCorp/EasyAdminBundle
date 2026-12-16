@@ -28,6 +28,11 @@ return [
         'more_pages' => 'Više stranica',
     ],
 
+    'breadcrumb' => [
+        'label' => 'Navigaciona putanja',
+        'more_levels' => 'Više nivoa',
+    ],
+
     'label' => [
         'true' => 'Da',
         'false' => 'Ne',

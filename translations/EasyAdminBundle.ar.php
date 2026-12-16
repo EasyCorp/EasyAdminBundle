@@ -28,6 +28,11 @@ return [
         'more_pages' => 'More pages', // TODO: translate
     ],
 
+    'breadcrumb' => [
+        'label' => 'مسار التنقل',
+        'more_levels' => 'مستويات أخرى',
+    ],
+
     'label' => [
         'true' => 'نعم',
         'false' => 'لا',

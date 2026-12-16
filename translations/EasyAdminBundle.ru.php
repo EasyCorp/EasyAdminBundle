@@ -28,6 +28,11 @@ return [
         'more_pages' => 'Ещё страницы',
     ],
 
+    'breadcrumb' => [
+        'label' => 'Навигационная цепочка',
+        'more_levels' => 'Другие уровни',
+    ],
+
     'label' => [
         'true' => 'Да',
         'false' => 'Нет',

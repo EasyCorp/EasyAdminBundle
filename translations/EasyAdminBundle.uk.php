@@ -28,6 +28,11 @@ return [
         'more_pages' => 'Більше сторінок',
     ],
 
+    'breadcrumb' => [
+        'label' => 'Навігаційний ланцюжок',
+        'more_levels' => 'Інші рівні',
+    ],
+
     'label' => [
         'true' => 'Так',
         'false' => 'Ні',

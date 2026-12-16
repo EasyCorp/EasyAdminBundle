@@ -28,6 +28,11 @@ return [
         'more_pages' => 'More pages',
     ],
 
+    'breadcrumb' => [
+        'label' => 'Breadcrumb',
+        'more_levels' => 'More levels',
+    ],
+
     'label' => [
         'true' => 'Yes',
         'false' => 'No',

@@ -28,6 +28,11 @@ return [
         'more_pages' => 'Więcej stron',
     ],
 
+    'breadcrumb' => [
+        'label' => 'Ścieżka nawigacji',
+        'more_levels' => 'Więcej poziomów',
+    ],
+
     'label' => [
         'true' => 'Tak',
         'false' => 'Nie',

@@ -28,6 +28,11 @@ return [
         'more_pages' => 'More pages', // TODO: translate
     ],
 
+    'breadcrumb' => [
+        'label' => 'Breadcrumb', // TODO: translate
+        'more_levels' => 'More levels', // TODO: translate
+    ],
+
     'label' => [
         'true' => 'Jo',
         'false' => 'Nee',

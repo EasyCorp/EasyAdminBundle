@@ -28,6 +28,11 @@ return [
         'more_pages' => 'Flere sider',
     ],
 
+    'breadcrumb' => [
+        'label' => 'Brødkrummesti',
+        'more_levels' => 'Flere niveauer',
+    ],
+
     'label' => [
         'true' => 'Ja',
         'false' => 'Nej',

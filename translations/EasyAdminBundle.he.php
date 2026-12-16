@@ -28,6 +28,11 @@ return [
         'more_pages' => 'More pages', // TODO: translate
     ],
 
+    'breadcrumb' => [
+        'label' => 'פירורי לחם',
+        'more_levels' => 'רמות נוספות',
+    ],
+
     'label' => [
         'true' => 'כן',
         'false' => 'לא',

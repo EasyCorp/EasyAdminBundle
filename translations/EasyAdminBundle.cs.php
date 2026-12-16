@@ -28,6 +28,11 @@ return [
         'more_pages' => 'Více stránek',
     ],
 
+    'breadcrumb' => [
+        'label' => 'Drobečková navigace',
+        'more_levels' => 'Další úrovně',
+    ],
+
     'label' => [
         'true' => 'Ano',
         'false' => 'Ne',

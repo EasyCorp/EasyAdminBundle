@@ -28,6 +28,11 @@ return [
         'more_pages' => 'More pages', // TODO: translate
     ],
 
+    'breadcrumb' => [
+        'label' => 'مسیر راهنما',
+        'more_levels' => 'سطوح بیشتر',
+    ],
+
     'label' => [
         'true' => 'بله',
         'false' => 'خیر',

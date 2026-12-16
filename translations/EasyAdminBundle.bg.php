@@ -28,6 +28,11 @@ return [
         'more_pages' => 'Още страници',
     ],
 
+    'breadcrumb' => [
+        'label' => 'Навигационна пътека',
+        'more_levels' => 'Още нива',
+    ],
+
     'label' => [
         'true' => 'Да',
         'false' => 'Не',

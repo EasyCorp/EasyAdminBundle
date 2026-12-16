@@ -28,6 +28,11 @@ return [
         'more_pages' => 'Orrialde gehiago',
     ],
 
+    'breadcrumb' => [
+        'label' => 'Nabigazio-bidea',
+        'more_levels' => 'Maila gehiago',
+    ],
+
     'label' => [
         'true' => 'Bai',
         'false' => 'Ez',

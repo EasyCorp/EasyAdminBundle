@@ -28,6 +28,11 @@ return [
         'more_pages' => '更多頁面',
     ],
 
+    'breadcrumb' => [
+        'label' => '麵包屑導覽',
+        'more_levels' => '更多層級',
+    ],
+
     'label' => [
         'true' => '是',
         'false' => '否',

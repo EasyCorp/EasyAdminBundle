@@ -14,6 +14,7 @@
 @import "./pagination.css" layer(components);
 @import "./modals.css" layer(components);
 @import "./sidebar.css" layer(components);
+@import "./sliders.css" layer(components);
 @import "./datagrids.css" layer(components);
 @import "./detail-page.css" layer(components);
 @import "./fields.css" layer(components);

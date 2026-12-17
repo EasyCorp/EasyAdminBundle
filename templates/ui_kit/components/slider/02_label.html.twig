@@ -1,0 +1,7 @@
+{# Label and value
+   Use the id attribute to link the slider to its label, and set the
+   valueDisplay option to 'inline' to display the current value next to it. #}
+<div class="w-100">
+    <label for="ui-kit-stock-alert" class="form-label">Low stock alert (units)</label>
+    <twig:ea:Slider id="ui-kit-stock-alert" name="stock_alert" value="{{ 25 }}" valueDisplay="inline" />
+</div>

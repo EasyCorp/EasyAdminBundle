@@ -112,6 +112,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Button;
 use EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Flag;
 use EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Icon;
 use EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Pagination;
+use EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Slider;
 use EasyCorp\Bundle\EasyAdminBundle\Twig\EasyAdminTwigExtension;
 use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -550,6 +551,9 @@ return static function (ContainerConfigurator $container) {
 
         ->set(Pagination::class)
             ->arg(0, service(AdminContextProvider::class))
+            ->tag('twig.component')
+
+        ->set(Slider::class)
             ->tag('twig.component')
 
         ->set(Button::class)

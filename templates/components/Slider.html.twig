@@ -1,0 +1,15 @@
+{% set input_attributes = {type: 'range', class: 'ea-slider-input'}
+    |merge(this.name ? {name: this.name} : {})
+    |merge(this.value is not null ? {value: this.value} : {})
+    |merge({min: this.min, max: this.max, step: this.step})
+    |merge(this.disabled ? {disabled: true} : {})
+    |merge(this.vertical ? {'aria-orientation': 'vertical'} : {})
+    |merge({'data-ea-slider-fill': this.fill})
+%}
+
+<span {{- attributes.nested('root').defaults({class: this.defaultCssClass}) }}><input {{- attributes.defaults(input_attributes) }}>
+    {%- if 'inline' == this.valueDisplay.value %}
+        {#- browsers already announce the value of the input, so the output is only visual -#}
+        <output class="ea-slider-value" aria-hidden="true" data-ea-slider-width-hint="{{ this.valueWidthHint }}"{% if this.maxDisplayedDecimals is not null %} data-ea-slider-decimals="{{ this.maxDisplayedDecimals }}"{% endif %}>{{ this.displayedValue }}</output>
+    {%- endif -%}
+</span>{#--#}

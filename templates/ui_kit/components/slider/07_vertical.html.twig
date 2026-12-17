@@ -1,0 +1,8 @@
+{# Vertical
+   Use the orientation option to display the slider vertically. The lowest
+   value is at the bottom. #}
+<div class="d-flex gap-5">
+    <twig:ea:Slider orientation="vertical" aria-label="Bass" value="{{ -4 }}" min="{{ -12 }}" max="{{ 12 }}" valueDisplay="inline" />
+    <twig:ea:Slider orientation="vertical" aria-label="Mid" value="{{ 0 }}" min="{{ -12 }}" max="{{ 12 }}" valueDisplay="inline" />
+    <twig:ea:Slider orientation="vertical" aria-label="Treble" value="{{ 6 }}" min="{{ -12 }}" max="{{ 12 }}" color="success" valueDisplay="inline" />
+</div>

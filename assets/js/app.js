@@ -4,6 +4,7 @@ import bootstrap from 'bootstrap/dist/js/bootstrap.bundle';
 import Mark from 'mark.js/src/vanilla';
 import Autocomplete from './autocomplete';
 import { initCopyButtons } from './components/copy-button';
+import { initSliders } from './components/slider';
 import { sanitizeUrl, toggleVisibilityClasses } from './helpers';
 import { initTabs } from './tabs';
 
@@ -17,6 +18,7 @@ const indexRowsAddedEventName = 'ea.index.rows-added';
 
 // app.js is the only script loaded on every page, including the login page
 initCopyButtons();
+initSliders();
 
 document.addEventListener('DOMContentLoaded', () => {
     window.EasyAdminApp = new App();

@@ -517,6 +517,7 @@
     --content-panel-bg: var(--gray-50);
     --fieldset-bg: var(--blue-gray-50); /* deprecated: kept for backward compatibility, unused internally */
     --code-color: var(--orange-700);
+    --code-block-bg: var(--gray-50);
     --code-editor-string-color: var(--sky-900);
     --code-editor-keyword-color: var(--red-500);
     --code-editor-comment-color: var(--green-700);
@@ -869,6 +870,7 @@
     --content-panel-bg: color-mix(in oklab, var(--gray-800) 50%, var(--gray-900));
     --fieldset-bg: var(--blue-gray-50); /* deprecated: kept for backward compatibility, unused internally */
     --code-color: var(--orange-700);
+    --code-block-bg: color-mix(in oklab, var(--white) 4%, transparent);
     --code-editor-string-color: var(--blue-300);
     --code-editor-keyword-color: var(--red-400);
     --code-editor-comment-color: var(--green-300);

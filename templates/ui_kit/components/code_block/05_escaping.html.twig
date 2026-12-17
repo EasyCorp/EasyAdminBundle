@@ -1,0 +1,10 @@
+{# Escaping
+   Twig escapes the variables printed inside the component, so HTML code is
+   displayed as text. The code written directly inside the component is HTML:
+   wrap it in the apply escape and verbatim tags to display it as text. #}
+{% set link = '<a href="/admin">Back to the dashboard</a>' %}
+<twig:ea:CodeBlock language="html">{{ link }}</twig:ea:CodeBlock>
+<twig:ea:CodeBlock language="twig" class="mt-3">{% apply escape %}{% verbatim %}<a href="{{ path('admin') }}">
+    Back to the dashboard
+</a>
+{% endverbatim %}{% endapply %}</twig:ea:CodeBlock>

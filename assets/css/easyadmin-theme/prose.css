@@ -286,6 +286,10 @@
     padding: 0.75em 1em;
     tab-size: 4;
 }
+/* the CodeBlock component wraps its <pre>, so the wrapper owns the gap above it */
+:where(.ea-prose, body.page-content .content-body) :where(.ea-code-block) {
+    margin-block-start: var(--ea-prose-spacing);
+}
 
 :where(.ea-prose, body.page-content .content-body) :where(blockquote) {
     border-inline-start: 2px solid var(--prose-rule-color);

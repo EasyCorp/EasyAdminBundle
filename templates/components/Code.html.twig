@@ -1,0 +1,20 @@
+{# Inline code (ids, commands, config values). Use the CodeBlock component for snippets of several lines.
+   The bundle doesn't highlight the code: the language is exposed for the highlighter of the app.
+   This template must not print any whitespace of its own: everything outside the tags is trimmed. #}
+{% props
+    ## string|null The language of the code (e.g. `php`), added as a `language-*` CSS class and a `data-language` attribute for the syntax highlighter of your app.
+    language = null,
+    ## 'sm'|'md'|'lg'|Size The size of the text (a string or a `Size` enum case).
+    size = 'md',
+%}
+{%- set size_value = size.value is defined ? size.value : size -%}
+{%- set size_class = size_value in ['sm', 'lg'] ? 'ea-code-' ~ size_value -%}
+{%- set language = (language ?? '')|trim -%}
+{%- set has_language = language is not empty -%}
+{#- a language name with whitespace (e.g. 'Shell Session') must stay a single CSS class: tabs and new lines also separate classes -#}
+{%- set language_class = has_language ? 'language-' ~ language|lower|replace({'\t': ' ', '\n': ' ', '\r': ' ', '\f': ' '})|split(' ')|filter(word => word != '')|join('-') -%}
+
+<code {{- attributes.defaults({class: html_classes('ea-code', size_class, language_class)}|merge(has_language ? {'data-language': language} : {})) }}>
+{##- The code to display. -#}
+{%- block content %}{% endblock -%}
+</code>{#--#}

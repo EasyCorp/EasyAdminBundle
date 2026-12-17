@@ -134,7 +134,9 @@ class LocaleFieldTest extends AbstractFieldTestCase
 
             $field = LocaleField::new('foo')->includeOnly(['gsw', 'de_CH'])->getAsDto();
             $this->configurator->configure($field, $this->getEntityDto(), $context);
-            self::assertEqualsCanonicalizing(['de_CH', 'gsw'], array_values($field->getFormTypeOption('choices')));
+                        // Older versions of symfony/intl do not list gsw in the zh_TW locale.
+            $expected = array_intersect(['de_CH', 'gsw'], array_keys(Locales::getNames()));
+            self::assertEqualsCanonicalizing($expected, array_values($field->getFormTypeOption('choices')));
         } finally {
             \Locale::setDefault($locale);
         }

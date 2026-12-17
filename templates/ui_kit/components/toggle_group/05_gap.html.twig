@@ -1,0 +1,17 @@
+{# Gap and pills
+   The gap prop displays each option as a separate button, and the radius
+   prop changes their border radius ('full' makes them pill-shaped). #}
+<div class="d-flex flex-column align-items-start gap-3">
+    <twig:ea:ToggleGroup aria-label="Product category" gap="sm">
+        <twig:ea:ToggleGroup:Item name="category" value="books" selected>Books</twig:ea:ToggleGroup:Item>
+        <twig:ea:ToggleGroup:Item name="category" value="music">Music</twig:ea:ToggleGroup:Item>
+        <twig:ea:ToggleGroup:Item name="category" value="movies">Movies</twig:ea:ToggleGroup:Item>
+    </twig:ea:ToggleGroup>
+
+    <twig:ea:ToggleGroup aria-label="Customer tags" gap="sm" radius="full" multiple>
+        <twig:ea:ToggleGroup:Item selected>Returning</twig:ea:ToggleGroup:Item>
+        <twig:ea:ToggleGroup:Item>Wholesale</twig:ea:ToggleGroup:Item>
+        <twig:ea:ToggleGroup:Item selected>Newsletter</twig:ea:ToggleGroup:Item>
+        <twig:ea:ToggleGroup:Item>Gift card</twig:ea:ToggleGroup:Item>
+    </twig:ea:ToggleGroup>
+</div>

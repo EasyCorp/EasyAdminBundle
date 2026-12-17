@@ -1,0 +1,56 @@
+{# One option of the ToggleGroup component. It renders a link when it has an `href`, a
+   native radio or checkbox input when it has a `name` (selected and submitted with no
+   JavaScript) and a button otherwise (its pressed state is toggled with JavaScript).
+   Extra attributes are added to the option element (the <label> for inputs) except
+   'aria-label', which names the input, and the 'input:*' ones, added to the input. #}
+{% props
+    ## bool Whether the option is selected: it renders `aria-current` for links, `checked` for inputs and `aria-pressed` for buttons.
+    selected = false,
+    ## bool Whether the option is disabled.
+    disabled = false,
+    ## string|null The URL of the option; when set, the option is rendered as a link.
+    href = null,
+    ## string|null The `name` of the native input; when set (and there is no `href`), the option is rendered as a radio or checkbox input submitted with its form.
+    name = null,
+    ## 'radio'|'checkbox' The type of the native input ('radio' allows selecting one option and 'checkbox' several of them).
+    type = 'radio',
+    ## string|null The value submitted by the native input, or the `value` attribute of the button.
+    value = null,
+    ## string|null The name of the optional icon displayed before the label.
+    icon = null,
+%}
+
+{% set aria_label_attribute = attributes.all['aria-label'] is defined ? {'aria-label': attributes.all['aria-label']} : {} %}
+
+{% if href is not null %}
+    {% set tag = 'a' %}
+    {% set default_attributes = disabled ? {'aria-disabled': 'true', tabindex: '-1'} : {href: href} %}
+    {% set default_attributes = default_attributes|merge(selected ? {'aria-current': 'true'} : {})|merge(aria_label_attribute) %}
+{% elseif name is not null %}
+    {% set tag = 'label' %}
+    {% set default_attributes = {} %}
+    {% set input_attributes = {
+        class: 'ea-toggle-group-input',
+        type: 'checkbox' == type ? 'checkbox' : 'radio',
+        name: name,
+    }
+        |merge(value is not null ? {value: value} : {})
+        |merge(selected ? {checked: true} : {})
+        |merge(disabled ? {disabled: true} : {})
+        |merge(aria_label_attribute)
+    %}
+{% else %}
+    {% set tag = 'button' %}
+    {% set default_attributes = {type: 'button', 'aria-pressed': selected ? 'true' : 'false'}
+        |merge(value is not null ? {value: value} : {})
+        |merge(disabled ? {disabled: true} : {})
+        |merge(aria_label_attribute)
+    %}
+{% endif %}
+
+<{{ tag }} {{- attributes.without('aria-label').defaults({class: 'ea-toggle-group-item'}|merge(default_attributes)) }}>
+    {%- if 'label' == tag %}<input {{- attributes.nested('input').defaults(input_attributes) }}>{% endif -%}
+    {%- if icon %}<twig:ea:Icon name="{{ icon }}" class="ea-toggle-group-item-icon" />{% endif -%}
+    {##- The label of the option; leave it empty for options that only display an icon and add an 'aria-label' attribute instead. -#}
+    {%- block content %}{% endblock -%}
+</{{ tag }}>

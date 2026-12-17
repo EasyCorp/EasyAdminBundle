@@ -1,0 +1,14 @@
+{# Disabled
+   Disabled options can't be selected. Disabled links don't render their URL. #}
+<div class="d-flex flex-wrap gap-3">
+    <twig:ea:ToggleGroup aria-label="Invoice format">
+        <twig:ea:ToggleGroup:Item selected>PDF</twig:ea:ToggleGroup:Item>
+        <twig:ea:ToggleGroup:Item>HTML</twig:ea:ToggleGroup:Item>
+        <twig:ea:ToggleGroup:Item disabled>XML</twig:ea:ToggleGroup:Item>
+    </twig:ea:ToggleGroup>
+
+    <twig:ea:ToggleGroup aria-label="Report" gap="sm">
+        <twig:ea:ToggleGroup:Item href="?report=sales" selected>Sales</twig:ea:ToggleGroup:Item>
+        <twig:ea:ToggleGroup:Item href="?report=taxes" disabled>Taxes</twig:ea:ToggleGroup:Item>
+    </twig:ea:ToggleGroup>
+</div>

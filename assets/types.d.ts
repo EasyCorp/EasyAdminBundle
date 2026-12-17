@@ -33,11 +33,20 @@ export type EAFormErrorEvent = CustomEvent<{
     page: 'new' | 'edit';
     form: HTMLFormElement;
 }>;
+//ea.toggle-group.change
+export type EAToggleGroupChangeEvent = CustomEvent<{
+    item: HTMLButtonElement;
+    group: HTMLElement | null;
+    pressed: boolean;
+    value: string;
+    values: string[];
+}>;
 
 declare global {
     interface HTMLElementEventMap {
         'ea.autocomplete.connect': EAAutocompleteConnectEvent;
         'ea.autocomplete.pre-connect': EAAutocompletePreConnectEvent;
+        'ea.toggle-group.change': EAToggleGroupChangeEvent;
     }
     interface DocumentEventMap {
         'ea.autocomplete.connect': EAAutocompleteConnectEvent;
@@ -46,5 +55,6 @@ declare global {
         'ea.collection.item-removed': EACollectionItemRemovedEvent;
         'ea.form.submit': EAFormSubmitEvent;
         'ea.form.error': EAFormErrorEvent;
+        'ea.toggle-group.change': EAToggleGroupChangeEvent;
     }
 }

@@ -134,22 +134,26 @@ JavaScript Events
 -----------------
 
 EasyAdmin triggers several `JavaScript events`_ during user interactions with the
-entity forms displayed in the :ref:`form pages <crud-pages>`:
+entity forms displayed in the :ref:`form pages <crud-pages>` and with some
+components:
 
-=================================  ==============================================  ================================  ==========
-Event type                         Occurs when                                     Event detail                      Cancelable
-=================================  ==============================================  ================================  ==========
-``'ea.autocomplete.pre-connect'``  Before an autocomplete field is initialized     ``{config, prefix}``              false
-``'ea.autocomplete.connect'``      After an autocomplete field is initialized      ``{tomSelect, config, prefix}``   false
-``'ea.collection.item-added'``     Item added to collection                        ``{newElement, collection}``      false
-``'ea.collection.item-removed'``   Item removed from collection                    ``{deletedElement, collection}``  false
-``'ea.form.error'``                User submits a form that has validation errors  ``{page, form}``                  true
-``'ea.form.submit'``               User submits a form                             ``{page, form}``                  true
-=================================  ==============================================  ================================  ==========
+=================================  ==============================================  ============================================  ==========
+Event type                         Occurs when                                     Event detail                                  Cancelable
+=================================  ==============================================  ============================================  ==========
+``'ea.autocomplete.pre-connect'``  Before an autocomplete field is initialized     ``{config, prefix}``                          false
+``'ea.autocomplete.connect'``      After an autocomplete field is initialized      ``{tomSelect, config, prefix}``               false
+``'ea.collection.item-added'``     Item added to collection                        ``{newElement, collection}``                  false
+``'ea.collection.item-removed'``   Item removed from collection                    ``{deletedElement, collection}``              false
+``'ea.form.error'``                User submits a form that has validation errors  ``{page, form}``                              true
+``'ea.form.submit'``               User submits a form                             ``{page, form}``                              true
+``'ea.toggle-group.change'``       User presses or releases a toggle group button  ``{item, group, pressed, value, values}``     false
+=================================  ==============================================  ============================================  ==========
 
 All these events can be listened to on ``document``. The ``ea.autocomplete.*``
 events are dispatched on the autocomplete form field element and bubble up,
 so you can also listen to them on the field itself or any of its ancestors.
+The same applies to the ``ea.toggle-group.change`` event, which is dispatched
+on the item of the ``ToggleGroup`` component that changes.
 
 .. tip::
 

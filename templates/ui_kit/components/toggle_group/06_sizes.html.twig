@@ -1,0 +1,11 @@
+{# Sizes
+   The medium size is the default one. #}
+<div class="d-flex flex-column align-items-start gap-3">
+    {% for group_size in ['sm', 'md', 'lg'] %}
+        <twig:ea:ToggleGroup aria-label="Chart type" size="{{ group_size }}">
+            <twig:ea:ToggleGroup:Item selected>Lines</twig:ea:ToggleGroup:Item>
+            <twig:ea:ToggleGroup:Item>Bars</twig:ea:ToggleGroup:Item>
+            <twig:ea:ToggleGroup:Item>Areas</twig:ea:ToggleGroup:Item>
+        </twig:ea:ToggleGroup>
+    {% endfor %}
+</div>

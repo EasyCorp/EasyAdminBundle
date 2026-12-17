@@ -1,0 +1,11 @@
+{# Basic
+   Options rendered as buttons. Pressing an option releases the other ones
+   (pressing the selected option releases it too), and the option dispatches an
+   'ea.toggle-group.change' event. Use the aria-label attribute to describe the group
+   to assistive technologies. #}
+<twig:ea:ToggleGroup aria-label="Sales period">
+    <twig:ea:ToggleGroup:Item value="day">Day</twig:ea:ToggleGroup:Item>
+    <twig:ea:ToggleGroup:Item value="week" selected>Week</twig:ea:ToggleGroup:Item>
+    <twig:ea:ToggleGroup:Item value="month">Month</twig:ea:ToggleGroup:Item>
+    <twig:ea:ToggleGroup:Item value="year">Year</twig:ea:ToggleGroup:Item>
+</twig:ea:ToggleGroup>

@@ -58,10 +58,13 @@
 {% block main %}
     <p class="ea-ui-kit-readable">The form fields of EasyAdmin, rendered with the same code as the forms of your CRUD controllers. The form is only a preview, so it can't be saved. <code>AssociationField</code> isn't included because it needs a Doctrine entity; its widget looks like the <code>ChoiceField</code> with autocomplete.</p>
 
-    <nav class="ea-ui-kit-theme-picker" aria-label="Field state">
-        {% for state_name, state_label in states %}
-            <a class="ea-ui-kit-theme-option" href="{{ path(ea().dashboardRouteName ~ '_ea_ui_kit_form_fields', 'default' == state_name ? {} : {state: state_name}) }}" {{ state_name == current_state ? 'aria-current="page"' }}>{{ state_label }}</a>
-        {% endfor %}
+    <nav aria-label="Field state">
+        <twig:ea:ToggleGroup gap="sm" radius="full">
+            {% for state_name, state_label in states %}
+                {% set is_current_state = state_name == current_state %}
+                <twig:ea:ToggleGroup:Item href="{{ path(ea().dashboardRouteName ~ '_ea_ui_kit_form_fields', 'default' == state_name ? {} : {state: state_name}) }}" selected="{{ is_current_state }}" {{ ...(is_current_state ? {'aria-current': 'page'} : {}) }}>{{ state_label }}</twig:ea:ToggleGroup:Item>
+            {% endfor %}
+        </twig:ea:ToggleGroup>
     </nav>
 
     <div class="ea-ui-kit-form-fields">

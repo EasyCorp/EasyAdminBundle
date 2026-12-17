@@ -262,11 +262,13 @@ class UiKitTest extends WebTestCase
         $crawler = $client->request('GET', '/admin/_ea_ui_kit/foundations/colors');
 
         $this->assertResponseIsSuccessful();
-        $grays = $crawler->filter('[data-ea-ui-kit-theme-picker="grays"] .ea-ui-kit-theme-option');
+        $grays = $crawler->filter('[data-ea-ui-kit-theme-picker="grays"] .ea-toggle-group-item');
         $this->assertCount(1 + \count((new \ReflectionClass(GrayScale::class))->getConstants()), $grays);
-        $accentColors = $crawler->filter('[data-ea-ui-kit-theme-picker="accent-colors"] .ea-ui-kit-theme-option');
+        $accentColors = $crawler->filter('[data-ea-ui-kit-theme-picker="accent-colors"] .ea-toggle-group-item');
         $this->assertCount(1 + \count(ThemeColor::cases()), $accentColors);
         $this->assertSame('', $accentColors->eq(0)->attr('data-css'));
+        // the pickers are radio inputs and the current theme is selected without JavaScript
+        $this->assertSame(['', ''], $crawler->filter('[data-ea-ui-kit-theme-picker] input[type="radio"][checked]')->each(static fn (Crawler $input) => $input->attr('value')));
 
         $zinc = $grays->reduce(static fn (Crawler $option) => 'Zinc' === trim($option->text()));
         $this->assertSame('->grays(GrayScale::ZINC)', $zinc->attr('data-php'));
@@ -296,7 +298,7 @@ class UiKitTest extends WebTestCase
         $crawler = $client->request('GET', '/admin/_ea_ui_kit/foundations/fonts');
 
         $this->assertResponseIsSuccessful();
-        $options = $crawler->filter('[data-ea-ui-kit-theme-picker] .ea-ui-kit-theme-option');
+        $options = $crawler->filter('[data-ea-ui-kit-theme-picker] .ea-toggle-group-item');
         $this->assertSame(['Your theme', 'System', 'Inter', 'IBM Plex Sans', 'Rubik', 'Atkinson Hyperlegible Next'], $options->each(static fn (Crawler $option) => trim($option->text())));
 
         $rubik = $options->eq(4);

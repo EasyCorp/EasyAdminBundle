@@ -1,0 +1,10 @@
+{# Links
+   Options with an href are rendered as links. The selected one gets the
+   aria-current attribute ('true' by default; pass aria-current="page" when the
+   link points to the current page). #}
+<twig:ea:ToggleGroup aria-label="Order status">
+    <twig:ea:ToggleGroup:Item href="?status=all" selected>All</twig:ea:ToggleGroup:Item>
+    <twig:ea:ToggleGroup:Item href="?status=pending">Pending</twig:ea:ToggleGroup:Item>
+    <twig:ea:ToggleGroup:Item href="?status=shipped">Shipped</twig:ea:ToggleGroup:Item>
+    <twig:ea:ToggleGroup:Item href="?status=refunded">Refunded</twig:ea:ToggleGroup:Item>
+</twig:ea:ToggleGroup>

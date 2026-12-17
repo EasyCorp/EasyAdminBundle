@@ -104,6 +104,7 @@ final class UiKitController
         'circle-info' => ['fa-solid fa-circle-info', 'info'],
         'code' => ['fa-solid fa-code', 'code'],
         'delete' => ['fa-regular fa-trash-can', 'trash'],
+        'desktop' => ['fa-solid fa-desktop', 'monitor'],
         'detail' => ['fa-regular fa-eye', 'eye'],
         'dots-horizontal' => ['fa-solid fa-ellipsis', 'ellipsis'],
         'download' => ['fa-solid fa-download', 'download'],
@@ -114,8 +115,10 @@ final class UiKitController
         'gear' => ['fa-solid fa-gear', 'settings'],
         'home' => ['fa-solid fa-house', 'house'],
         'lock' => ['fa-solid fa-lock', 'lock'],
+        'moon' => ['fa-solid fa-moon', 'moon'],
         'plus' => ['fa-solid fa-plus', 'plus'],
         'search' => ['fa-solid fa-magnifying-glass', 'search'],
+        'sun' => ['fa-solid fa-sun', 'sun'],
         'user' => ['fa-solid fa-user', 'user'],
         'xmark' => ['fa-solid fa-xmark', 'x'],
     ];

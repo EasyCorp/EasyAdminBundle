@@ -1,0 +1,182 @@
+/* Toggle groups
+   Item rules include the parent class because items rendered as <label> elements
+   would otherwise be restyled by the '.form-group label' rule of forms.css
+/* ------------------------------------------------------------------------- */
+
+.ea-toggle-group {
+    --toggle-group-item-height: var(--ea-control-height);
+    --toggle-group-item-font-size: var(--font-size-base);
+
+    align-items: stretch;
+    border: var(--border-width) solid var(--toggle-group-border-color);
+    border-radius: var(--button-border-radius);
+    display: inline-flex;
+    max-inline-size: 100%;
+    /* on narrow screens, the joined items scroll inside the group instead of making
+       the whole page scroll horizontally */
+    overflow-x: auto;
+    scrollbar-width: thin;
+    vertical-align: middle;
+}
+.ea-toggle-group-sm {
+    --toggle-group-item-height: var(--ea-control-height-sm);
+    --toggle-group-item-font-size: var(--font-size-xs);
+
+    border-radius: var(--button-border-radius-sm);
+}
+.ea-toggle-group-lg {
+    --toggle-group-item-height: var(--ea-control-height-lg);
+}
+
+.ea-toggle-group .ea-toggle-group-item {
+    align-items: center;
+    background-color: transparent;
+    border: 0;
+    border-radius: 0;
+    color: var(--toggle-group-item-color);
+    cursor: pointer;
+    display: inline-flex;
+    flex-shrink: 0;
+    font-family: inherit;
+    font-size: var(--toggle-group-item-font-size);
+    font-weight: var(--font-weight-medium);
+    gap: var(--ea-sp-3);
+    justify-content: center;
+    line-height: var(--line-height-normal);
+    margin: 0;
+    /* the border of the group surrounds the items */
+    min-block-size: calc(var(--toggle-group-item-height) - 2 * var(--border-width));
+    min-inline-size: calc(var(--toggle-group-item-height) - 2 * var(--border-width));
+    padding: 0 var(--ea-sp-5);
+    position: relative;
+    text-decoration: none;
+    transition: var(--ea-transition-duration) var(--ea-transition-timing);
+    transition-property: background-color, border-color, color;
+    user-select: none;
+    white-space: nowrap;
+}
+
+/* without a gap, the items are joined in a single control */
+.ea-toggle-group:not(.ea-toggle-group-separated) .ea-toggle-group-item + .ea-toggle-group-item {
+    border-inline-start: var(--border-width) solid var(--toggle-group-border-color);
+}
+.ea-toggle-group:not(.ea-toggle-group-separated) .ea-toggle-group-item:first-child {
+    border-end-start-radius: inherit;
+    border-start-start-radius: inherit;
+}
+.ea-toggle-group:not(.ea-toggle-group-separated) .ea-toggle-group-item:last-child {
+    border-end-end-radius: inherit;
+    border-start-end-radius: inherit;
+}
+
+.ea-toggle-group-separated {
+    border: 0;
+    flex-wrap: wrap;
+    overflow-x: visible;
+}
+.ea-toggle-group-gap-xs {
+    gap: var(--ea-sp-2);
+}
+.ea-toggle-group-gap-sm {
+    gap: var(--ea-sp-4);
+}
+.ea-toggle-group-gap-md {
+    gap: var(--ea-sp-6);
+}
+.ea-toggle-group-gap-lg {
+    gap: var(--ea-sp-8);
+}
+.ea-toggle-group-gap-xl {
+    gap: var(--ea-sp-12);
+}
+.ea-toggle-group-separated .ea-toggle-group-item {
+    border: var(--border-width) solid var(--toggle-group-border-color);
+    border-radius: inherit;
+    min-block-size: var(--toggle-group-item-height);
+    min-inline-size: var(--toggle-group-item-height);
+}
+
+.ea-toggle-group .ea-toggle-group-item:hover {
+    background-color: var(--toggle-group-item-hover-bg);
+    color: var(--toggle-group-item-color);
+    text-decoration: none;
+}
+
+/* links use aria-current, native inputs the checked state and buttons aria-pressed */
+.ea-toggle-group
+    .ea-toggle-group-item:is(
+        [aria-pressed="true"],
+        [aria-current]:not([aria-current="false"]),
+        :has(> .ea-toggle-group-input:checked)
+    ) {
+    background-color: var(--toggle-group-item-selected-bg);
+    /* the background alone has a low contrast in the light scheme */
+    box-shadow: inset 0 0 0 var(--border-width) var(--toggle-group-item-selected-border-color);
+    color: var(--toggle-group-item-selected-color);
+}
+.ea-toggle-group-separated
+    .ea-toggle-group-item:is(
+        [aria-pressed="true"],
+        [aria-current]:not([aria-current="false"]),
+        :has(> .ea-toggle-group-input:checked)
+    ) {
+    border-color: var(--toggle-group-item-selected-border-color);
+}
+
+.ea-toggle-group .ea-toggle-group-item:is(:focus-visible, :has(> .ea-toggle-group-input:focus-visible)) {
+    outline: var(--ea-focus-ring-width) solid var(--button-focus-outline-color);
+    outline-offset: var(--button-focus-outline-offset);
+    z-index: 1;
+}
+/* the group clips what's outside of it because it scrolls, so the focus ring goes inside the item */
+.ea-toggle-group:not(.ea-toggle-group-separated)
+    .ea-toggle-group-item:is(:focus-visible, :has(> .ea-toggle-group-input:focus-visible)) {
+    outline-offset: calc(-1 * var(--ea-focus-ring-width));
+}
+
+.ea-toggle-group .ea-toggle-group-item:is(:disabled, [aria-disabled="true"], :has(> .ea-toggle-group-input:disabled)) {
+    opacity: var(--button-disabled-opacity);
+    pointer-events: none;
+}
+
+/* the native input is only hidden visually, so it keeps working with the keyboard,
+   assistive technologies and form submissions */
+.ea-toggle-group-input {
+    block-size: 1px;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    margin: 0;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+    position: absolute;
+}
+
+.ea-toggle-group-item-icon {
+    flex-shrink: 0;
+    inline-size: 1em;
+}
+
+/* forced colors remove backgrounds and shadows, so the selected item uses the system highlight */
+@media (forced-colors: active) {
+    .ea-toggle-group
+        .ea-toggle-group-item:is(
+            [aria-pressed="true"],
+            [aria-current]:not([aria-current="false"]),
+            :has(> .ea-toggle-group-input:checked)
+        ) {
+        background-color: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+    }
+    .ea-toggle-group
+        .ea-toggle-group-item:is(:disabled, [aria-disabled="true"], :has(> .ea-toggle-group-input:disabled)) {
+        color: GrayText;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ea-toggle-group .ea-toggle-group-item {
+        transition: none;
+    }
+}

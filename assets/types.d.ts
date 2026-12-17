@@ -47,6 +47,14 @@ export type EACopyButtonCopiedEvent = CustomEvent<{
 export type EACopyButtonFailedEvent = CustomEvent<{
     text: string;
 }>;
+//ea.toggle-group.change
+export type EAToggleGroupChangeEvent = CustomEvent<{
+    item: HTMLButtonElement;
+    group: HTMLElement | null;
+    pressed: boolean;
+    value: string;
+    values: string[];
+}>;
 
 declare global {
     interface HTMLElementEventMap {
@@ -55,6 +63,7 @@ declare global {
         'ea.badge.dismiss': EABadgeDismissEvent;
         'ea.copy-button.copied': EACopyButtonCopiedEvent;
         'ea.copy-button.failed': EACopyButtonFailedEvent;
+        'ea.toggle-group.change': EAToggleGroupChangeEvent;
     }
     interface DocumentEventMap {
         'ea.autocomplete.connect': EAAutocompleteConnectEvent;
@@ -67,5 +76,6 @@ declare global {
         'ea.index.rows-added': EAIndexRowsAddedEvent;
         'ea.form.submit': EAFormSubmitEvent;
         'ea.form.error': EAFormErrorEvent;
+        'ea.toggle-group.change': EAToggleGroupChangeEvent;
     }
 }

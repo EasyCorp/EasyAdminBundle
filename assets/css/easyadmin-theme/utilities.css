@@ -43,6 +43,27 @@
     border-radius: var(--border-radius-full);
 }
 
+/* the gap is the only space between the items of a stack (see stacks.css), so
+   this removes the margins of its direct children: the default ones of <p> or
+   <h2> and the ones that components add for normal flow (e.g. '.alert' or
+   '.badge + .badge'). It lives in this layer to beat every component rule, and
+   it has zero specificity, so utility classes ('mb-3', 'ms-auto') and any CSS
+   of the application still win. '.row' gets back the negative margins that
+   Bootstrap uses to align the gutters of its columns, because this rule also
+   beats them (and the gap that prose adds above a row that follows text).
+   Containers get back the margins that center them */
+:where(.ea-stack > *) {
+    margin: 0;
+}
+:where(.ea-stack > .row) {
+    margin-block-start: calc(-1 * var(--bs-gutter-y));
+    margin-inline: calc(-0.5 * var(--bs-gutter-x));
+}
+:where(.ea-stack)
+    > :where(.container, .container-fluid, .container-sm, .container-md, .container-lg, .container-xl, .container-xxl) {
+    margin-inline: auto;
+}
+
 /* Bootstrap's gutter utilities, re-declared on the spacing scale so that grid
    gutters in user content follow the density knob like everything else
    (values are identical to Bootstrap's at the default --ea-spacing). Being in

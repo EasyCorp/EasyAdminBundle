@@ -9,6 +9,7 @@ How to build UI components in EasyAdmin with [Symfony UX TwigComponent](https://
   - Prefer **shared design tokens** over one-off props. Drive variants from a small, shared scale, not per-component booleans. The canonical example is the shared **radius scale**: the `Radius` backed enum in `Option/` (shadcn's `none/sm/md/lg/full` scale), rendered through utility classes tied to the `--border-radius*` CSS variables — instead of e.g. a `pill` boolean on a single component. Follow this pattern for new scales. The shared `Size` enum (`sm/md/lg`) in `Option/` plays the same role for component sizes; each component renders its own `{prefix}-{size}` class (`md` emits none) and may support only a subset of the scale.
   - Add to the shared scale instead of inventing a per-component option.
   - When a token is unset, inherit the project default — don't hardcode values.
+  - The shared `Spacing` enum (`none/xs/sm/md/lg/xl`) in `Option/` is the scale for layout spacing (e.g. the `gap` of `Stack`, rendered as `ea-stack-gap-{value}`). Map its cases to the `--ea-sp-*` steps listed in its docblock.
 
 ## Two kinds of components
 

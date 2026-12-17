@@ -577,6 +577,68 @@ hovering an item shows a tooltip with its label, hovering an item with a
 submenu shows the submenu as a flyout panel, and the footer is hidden
 (arbitrary contents can't fit in the icon rail).
 
+Stack
+-----
+
+Displays its contents in a column, with the same space between them. Use it
+in your custom pages to lay out contents without writing any CSS:
+
+.. code-block:: twig
+
+    <twig:ea:Stack>
+        <h2>Shipping address</h2>
+        <p>{{ order.shippingAddress }}</p>
+        <twig:ea:Button href="{{ edit_address_url }}">Change address</twig:ea:Button>
+    </twig:ea:Stack>
+
+The stack removes the margins of its direct children (e.g. the bottom
+margin of ``<p>`` elements or the margin between alerts), so the gap is the
+only space between them. Use the ``orientation`` prop to display the
+contents in a row instead (e.g. the buttons of a toolbar) and ``gap`` to
+change the space between them. The gap uses the spacing scale of the
+theme: ``none``, ``xs``, ``sm``, ``md`` (the default), ``lg`` and ``xl``:
+
+.. code-block:: twig
+
+    <twig:ea:Stack orientation="horizontal" gap="sm">
+        <twig:ea:Button href="{{ edit_url }}">Edit</twig:ea:Button>
+        <twig:ea:Button href="{{ export_url }}">Export</twig:ea:Button>
+    </twig:ea:Stack>
+
+The ``orientation`` and ``gap`` props also accept a case of the
+``Orientation`` and ``Spacing`` enums (defined in the
+``EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Option`` namespace),
+which is useful when you compute their values in PHP.
+
+Use ``align`` (``start``, ``center``, ``end``, ``stretch`` or ``baseline``)
+to position the contents in the other axis, ``justify`` (``start``,
+``center``, ``end`` or ``between``) to distribute them along the stack, and
+``wrap`` to move them to a new line when they don't fit in one line. By
+default, the contents of a vertical stack are as wide as the stack (e.g.
+the button of the first example); use ``align="start"`` to keep their
+own width. The contents of a horizontal stack keep their own height and are
+centered; use ``align="stretch"`` to give them the same height (e.g. to
+display several cards in a row):
+
+.. code-block:: twig
+
+    <twig:ea:Stack orientation="horizontal" justify="between">
+        <h2>Pending orders</h2>
+        <twig:ea:Button href="{{ export_url }}">Export</twig:ea:Button>
+    </twig:ea:Stack>
+
+    <twig:ea:Stack orientation="horizontal" gap="xs" wrap>
+        {% for tag in product.tags %}
+            <twig:ea:Badge>{{ tag.name }}</twig:ea:Badge>
+        {% endfor %}
+    </twig:ea:Stack>
+
+.. tip::
+
+    The CSS of your application always wins over the CSS of the stack,
+    including the margins of its children. For example, add a class with
+    ``flex-direction: row`` to change the direction only on large screens.
+
 Switch
 ------
 

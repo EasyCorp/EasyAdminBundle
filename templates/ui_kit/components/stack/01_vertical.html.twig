@@ -1,0 +1,16 @@
+{# Vertical
+   By default, a stack displays its contents in a column with a medium gap
+   between them. It removes the default margins of its direct children, so
+   the gap is the only space between them. Its contents are as wide as the
+   stack; a utility class like align-self-start keeps the width of one. #}
+<twig:ea:Stack class="w-100">
+    <twig:ea:Stack gap="xs">
+        <label class="form-label" for="ui-kit-stack-name">Full name</label>
+        <input type="text" id="ui-kit-stack-name" class="form-control" value="Jane Doe">
+    </twig:ea:Stack>
+    <twig:ea:Stack gap="xs">
+        <label class="form-label" for="ui-kit-stack-email">Email</label>
+        <input type="email" id="ui-kit-stack-email" class="form-control" value="jane.doe@example.com">
+    </twig:ea:Stack>
+    <twig:ea:Button color="primary" type="button" class="align-self-start">Save changes</twig:ea:Button>
+</twig:ea:Stack>

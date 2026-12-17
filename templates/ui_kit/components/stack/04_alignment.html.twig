@@ -1,0 +1,10 @@
+{# Alignment
+   Use justify to distribute the contents along the stack and align to position
+   them in the other axis. By default, rows center their contents vertically. #}
+<twig:ea:Stack orientation="horizontal" justify="between" class="w-100 border rounded p-3">
+    <twig:ea:Stack gap="xs">
+        <strong>Weekly report</strong>
+        <span class="text-secondary">Sent every Monday at 9:00</span>
+    </twig:ea:Stack>
+    <twig:ea:Button size="sm" type="button">Configure</twig:ea:Button>
+</twig:ea:Stack>

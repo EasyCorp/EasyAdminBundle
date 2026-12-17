@@ -1,0 +1,31 @@
+{# Lays out its contents in a column or in a row, with a gap between them.
+   The layout rules have zero specificity, so any CSS class of your app wins. -#}
+{%- props
+    ## 'horizontal'|'vertical'|Orientation Whether the contents are displayed in a column or in a row (a string or an `Orientation` enum case).
+    orientation = 'vertical',
+    ## 'none'|'xs'|'sm'|'md'|'lg'|'xl'|Spacing The space between the contents (a string or a `Spacing` enum case).
+    gap = 'md',
+    ## 'start'|'center'|'end'|'stretch'|'baseline'|null How the contents are aligned in the cross axis (horizontally in vertical stacks, vertically in horizontal ones); null centers them in horizontal stacks and stretches them in vertical ones.
+    align = null,
+    ## 'start'|'center'|'end'|'between'|null How the contents are distributed in the main axis; null keeps the browser default (start).
+    justify = null,
+    ## bool Whether the contents wrap onto several lines when they don't fit in one.
+    wrap = false,
+-%}
+
+{%- set orientation_value = orientation.value is defined ? orientation.value : orientation -%}
+{%- set gap_value = gap.value is defined ? gap.value : gap -%}
+{%- set css_class = html_classes('ea-stack',
+    'horizontal' == orientation_value ? 'ea-stack-horizontal',
+    gap_value in ['none', 'xs', 'sm', 'lg', 'xl'] ? 'ea-stack-gap-' ~ gap_value,
+    align in ['start', 'center', 'end', 'stretch', 'baseline'] ? 'ea-stack-align-' ~ align,
+    justify in ['start', 'center', 'end', 'between'] ? 'ea-stack-justify-' ~ justify,
+    {
+        'ea-stack-wrap': wrap,
+    },
+) -%}
+
+<div {{- attributes.defaults({class: css_class}) }}>
+    {##- The contents laid out by the stack. -#}
+    {%- block content %}{% endblock -%}
+</div>{#--#}

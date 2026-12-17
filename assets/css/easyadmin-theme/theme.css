@@ -27,6 +27,7 @@
 @import "./buttons.css" layer(components);
 @import "./alerts.css" layer(components);
 @import "./badges.css" layer(components);
+@import "./codes.css" layer(components);
 @import "./switches.css" layer(components);
 @import "./autocomplete.css" layer(components);
 @import "./errors.css" layer(components);

@@ -1,0 +1,11 @@
+{# Language
+   EasyAdmin doesn't highlight the code. The language is added as a language-*
+   CSS class and a data-language attribute, so syntax highlighters like Prism
+   and highlight.js can find it. #}
+<twig:ea:CodeBlock language="php">
+public function configureFields(string $pageName): iterable
+{
+    yield TextField::new('name');
+    yield MoneyField::new('price')->setCurrency('EUR');
+}
+</twig:ea:CodeBlock>

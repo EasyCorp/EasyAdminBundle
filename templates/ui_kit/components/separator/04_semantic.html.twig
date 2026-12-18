@@ -1,0 +1,11 @@
+{# Semantic
+   Separators are decorative by default. Set decorative to false when the line
+   splits contents that are not related, so screen readers announce it; its
+   label becomes the name of the separator. #}
+<div class="w-100">
+    <p>Published products</p>
+    <twig:ea:Separator class="my-3" decorative="{{ false }}" />
+    <p>Archived products</p>
+    <twig:ea:Separator class="my-3" decorative="{{ false }}">Drafts</twig:ea:Separator>
+    <p>Draft products</p>
+</div>

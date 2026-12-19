@@ -15,6 +15,7 @@
 /phpstan-baseline.neon export-ignore
 /phpstan.neon.dist export-ignore
 /phpunit.xml.dist export-ignore
+/rector.php export-ignore
 /tests export-ignore
 /webpack.config.js export-ignore
 /yarn.lock export-ignore

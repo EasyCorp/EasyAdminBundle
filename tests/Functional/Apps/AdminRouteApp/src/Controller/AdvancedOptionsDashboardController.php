@@ -5,6 +5,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Co
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\RouteCompiler;
 
 /**
  * Dashboard controller that tests all advanced routing options available
@@ -18,7 +19,7 @@ use Symfony\Component\HttpFoundation\Response;
             'foo' => '.*',
         ],
         'options' => [
-            'compiler_class' => 'Symfony\Component\Routing\RouteCompiler',
+            'compiler_class' => RouteCompiler::class,
         ],
         'defaults' => [
             'foo' => 'bar',

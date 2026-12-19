@@ -32,6 +32,8 @@ linter-cs-fixer: ## Lint PHP code (in dry-run mode, does not edit files)
 	docker run --rm -it --pull always -w=/app -v "$(shell pwd)":/app oskarstark/php-cs-fixer-ga:latest --diff -vvv --dry-run --using-cache=no
 linter-phpstan: ## Lint PHP code (does not edit files)
 	php vendor/bin/phpstan analyse
+linter-rector: ## Check PHP code with Rector (in dry-run mode, does not edit files)
+	php vendor/bin/rector process --dry-run
 linter-docs: ## Lint docs
 	docker run --rm -it --pull always -e DOCS_DIR='/docs' -v "$(shell pwd)"/doc:/docs ghcr.io/oskarstark/doctor-rst:1.90.0 --short
 linter-twig: ## Lint Twig templates (does not edit files)
@@ -46,7 +48,7 @@ build-assets: ## Rebuild assets after changes in JS or SCSS
 	yarn encore production
 	php ./src/Resources/bin/fix-assets-manifest-file.php
 
-checks-before-pr: linter-cs-fixer linter-phpstan linter-docs linter-twig tests ## Runs tests and linters which are also run on PRs
+checks-before-pr: linter-cs-fixer linter-phpstan linter-rector linter-docs linter-twig tests ## Runs tests and linters which are also run on PRs
 
 ## —— Skill ———————————————————————————————————
 skill-api-reference: ## Regenerate skills/easyadmin/references/api.md from src/

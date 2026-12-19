@@ -76,13 +76,13 @@ make checks-before-pr
 ### Pre-Commit Checklist
 Run the relevant target(s) for what you changed:
 
-| Changed          | Run                                                               |
-|------------------|-------------------------------------------------------------------|
-| PHP code         | `make linter-phpstan`, `make linter-cs-fixer`, `make tests`       |
-| JS / CSS         | `yarn ci`, then `make build-assets`                               |
-| Twig templates   | `make linter-twig`                                                |
-| Documentation    | `make linter-docs`                                                |
-| Translations     | keep all locales consistent; use English as placeholder if unsure |
+| Changed          | Run                                                                               |
+|------------------|-----------------------------------------------------------------------------------|
+| PHP code         | `make linter-phpstan`, `make linter-rector`, `make linter-cs-fixer`, `make tests` |
+| JS / CSS         | `yarn ci`, then `make build-assets`                                               |
+| Twig templates   | `make linter-twig`                                                                |
+| Documentation    | `make linter-docs`                                                                |
+| Translations     | keep all locales consistent; use English as placeholder if unsure                 |
 
 Run targeted tests with `make tests ARGS=...` (it also resets the test cache; full guide in `tests/AGENTS.md`):
 ```bash

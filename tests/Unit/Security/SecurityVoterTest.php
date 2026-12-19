@@ -77,7 +77,7 @@ class SecurityVoterTest extends TestCase
             ->with('ROLE_ADMIN', $menuItemDto)
             ->willReturn(true);
 
-        $token = $this->createMock(TokenInterface::class);
+        $token = $this->createStub(TokenInterface::class);
         $result = $this->callVoteOnAttribute(Permission::EA_VIEW_MENU_ITEM, $menuItemDto, $token);
 
         $this->assertTrue($result);
@@ -94,7 +94,7 @@ class SecurityVoterTest extends TestCase
             ->with('ROLE_SUPER_ADMIN', $menuItemDto)
             ->willReturn(false);
 
-        $token = $this->createMock(TokenInterface::class);
+        $token = $this->createStub(TokenInterface::class);
         $result = $this->callVoteOnAttribute(Permission::EA_VIEW_MENU_ITEM, $menuItemDto, $token);
 
         $this->assertFalse($result);
@@ -111,7 +111,7 @@ class SecurityVoterTest extends TestCase
             ->with(null, $menuItemDto)
             ->willReturn(true);
 
-        $token = $this->createMock(TokenInterface::class);
+        $token = $this->createStub(TokenInterface::class);
         $result = $this->callVoteOnAttribute(Permission::EA_VIEW_MENU_ITEM, $menuItemDto, $token);
 
         $this->assertTrue($result);
@@ -132,7 +132,7 @@ class SecurityVoterTest extends TestCase
             ->with('ROLE_EDITOR', $this->anything())
             ->willReturn(true);
 
-        $token = $this->createMock(TokenInterface::class);
+        $token = $this->createStub(TokenInterface::class);
         $subject = ['action' => 'edit', 'entity' => null, 'entityFqcn' => 'App\Entity\Post'];
         $result = $this->callVoteOnAttribute(Permission::EA_EXECUTE_ACTION, $subject, $token);
 
@@ -154,7 +154,7 @@ class SecurityVoterTest extends TestCase
             ->expects($this->never())
             ->method('isGranted');
 
-        $token = $this->createMock(TokenInterface::class);
+        $token = $this->createStub(TokenInterface::class);
         $subject = ['action' => 'delete', 'entity' => null, 'entityFqcn' => 'App\Entity\Post'];
         $result = $this->callVoteOnAttribute(Permission::EA_EXECUTE_ACTION, $subject, $token);
 
@@ -176,7 +176,7 @@ class SecurityVoterTest extends TestCase
             ->with('ROLE_SUPER_ADMIN', $this->anything())
             ->willReturn(false);
 
-        $token = $this->createMock(TokenInterface::class);
+        $token = $this->createStub(TokenInterface::class);
         $subject = ['action' => 'edit', 'entity' => null, 'entityFqcn' => 'App\Entity\Post'];
         $result = $this->callVoteOnAttribute(Permission::EA_EXECUTE_ACTION, $subject, $token);
 
@@ -201,7 +201,7 @@ class SecurityVoterTest extends TestCase
             ->with('ROLE_USER', $this->anything())
             ->willReturn(true);
 
-        $token = $this->createMock(TokenInterface::class);
+        $token = $this->createStub(TokenInterface::class);
         $subject = ['action' => $actionDto, 'entity' => null, 'entityFqcn' => null];
         $result = $this->callVoteOnAttribute(Permission::EA_EXECUTE_ACTION, $subject, $token);
 
@@ -226,7 +226,7 @@ class SecurityVoterTest extends TestCase
             ->with('ROLE_EDITOR', $entityInstance)
             ->willReturn(true);
 
-        $token = $this->createMock(TokenInterface::class);
+        $token = $this->createStub(TokenInterface::class);
         $subject = ['action' => 'edit', 'entity' => $entityDto, 'entityFqcn' => null];
         $result = $this->callVoteOnAttribute(Permission::EA_EXECUTE_ACTION, $subject, $token);
 
@@ -255,7 +255,7 @@ class SecurityVoterTest extends TestCase
             ->with('ROLE_FROM_SUBJECT', $this->anything())
             ->willReturn(true);
 
-        $token = $this->createMock(TokenInterface::class);
+        $token = $this->createStub(TokenInterface::class);
         $subject = ['crud' => $subjectCrud, 'action' => 'detail', 'entity' => null, 'entityFqcn' => 'App\Entity\Post'];
         $result = $this->callVoteOnAttribute(Permission::EA_EXECUTE_ACTION, $subject, $token);
 
@@ -277,7 +277,7 @@ class SecurityVoterTest extends TestCase
             ->with(null, $this->anything())
             ->willReturn(true);
 
-        $token = $this->createMock(TokenInterface::class);
+        $token = $this->createStub(TokenInterface::class);
         $subject = ['action' => 'index', 'entity' => null, 'entityFqcn' => 'App\Entity\Post'];
         $result = $this->callVoteOnAttribute(Permission::EA_EXECUTE_ACTION, $subject, $token);
 
@@ -295,7 +295,7 @@ class SecurityVoterTest extends TestCase
             ->with('ROLE_ADMIN', $fieldDto)
             ->willReturn(true);
 
-        $token = $this->createMock(TokenInterface::class);
+        $token = $this->createStub(TokenInterface::class);
         $result = $this->callVoteOnAttribute(Permission::EA_VIEW_FIELD, $fieldDto, $token);
 
         $this->assertTrue($result);
@@ -312,7 +312,7 @@ class SecurityVoterTest extends TestCase
             ->with('ROLE_SUPER_ADMIN', $fieldDto)
             ->willReturn(false);
 
-        $token = $this->createMock(TokenInterface::class);
+        $token = $this->createStub(TokenInterface::class);
         $result = $this->callVoteOnAttribute(Permission::EA_VIEW_FIELD, $fieldDto, $token);
 
         $this->assertFalse($result);
@@ -329,7 +329,7 @@ class SecurityVoterTest extends TestCase
             ->with('ROLE_VIEWER', $entityInstance)
             ->willReturn(true);
 
-        $token = $this->createMock(TokenInterface::class);
+        $token = $this->createStub(TokenInterface::class);
         $result = $this->callVoteOnAttribute(Permission::EA_ACCESS_ENTITY, $entityDto, $token);
 
         $this->assertTrue($result);
@@ -346,7 +346,7 @@ class SecurityVoterTest extends TestCase
             ->with('ROLE_SUPER_ADMIN', $entityInstance)
             ->willReturn(false);
 
-        $token = $this->createMock(TokenInterface::class);
+        $token = $this->createStub(TokenInterface::class);
         $result = $this->callVoteOnAttribute(Permission::EA_ACCESS_ENTITY, $entityDto, $token);
 
         $this->assertFalse($result);
@@ -360,7 +360,7 @@ class SecurityVoterTest extends TestCase
             ->with($this->logicalOr('IS_IMPERSONATOR', 'ROLE_PREVIOUS_ADMIN'))
             ->willReturn(true);
 
-        $token = $this->createMock(TokenInterface::class);
+        $token = $this->createStub(TokenInterface::class);
         $result = $this->callVoteOnAttribute(Permission::EA_EXIT_IMPERSONATION, null, $token);
 
         $this->assertTrue($result);
@@ -374,7 +374,7 @@ class SecurityVoterTest extends TestCase
             ->with($this->logicalOr('IS_IMPERSONATOR', 'ROLE_PREVIOUS_ADMIN'))
             ->willReturn(false);
 
-        $token = $this->createMock(TokenInterface::class);
+        $token = $this->createStub(TokenInterface::class);
         $result = $this->callVoteOnAttribute(Permission::EA_EXIT_IMPERSONATION, null, $token);
 
         $this->assertFalse($result);
@@ -391,7 +391,7 @@ class SecurityVoterTest extends TestCase
             ->with(null, $fieldDto)
             ->willReturn(true);
 
-        $token = $this->createMock(TokenInterface::class);
+        $token = $this->createStub(TokenInterface::class);
         $result = $this->callVoteOnAttribute(Permission::EA_VIEW_FIELD, $fieldDto, $token);
 
         $this->assertTrue($result);

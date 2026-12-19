@@ -48,7 +48,7 @@ class FileUploadTypeFlysystemTest extends TypeTestCase
 
     public function testUploadDirNormalizerSkipsLocalCheckForFlysystem(): void
     {
-        $fs = $this->createMock(FilesystemOperator::class);
+        $fs = $this->createStub(FilesystemOperator::class);
 
         // This should not throw even though the directory doesn't exist locally
         $form = $this->factory->create(FileUploadType::class, null, [
@@ -61,7 +61,7 @@ class FileUploadTypeFlysystemTest extends TypeTestCase
 
     public function testUploadDirNormalizerAddsTrailingSlashForFlysystem(): void
     {
-        $fs = $this->createMock(FilesystemOperator::class);
+        $fs = $this->createStub(FilesystemOperator::class);
 
         $form = $this->factory->create(FileUploadType::class, null, [
             'upload_dir' => 'remote/uploads',
@@ -73,7 +73,7 @@ class FileUploadTypeFlysystemTest extends TypeTestCase
 
     public function testDataClassIsNullForSingleFileFlysystem(): void
     {
-        $fs = $this->createMock(FilesystemOperator::class);
+        $fs = $this->createStub(FilesystemOperator::class);
 
         // for a single file (multiple => false) with Flysystem storage, the
         // data_class must NOT be File::class, because the model transformer

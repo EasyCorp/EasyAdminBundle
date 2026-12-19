@@ -131,6 +131,6 @@ class ColumnsTest extends AbstractCrudTestCase
 
         // check that form groups inside columns exist
         $formGroups = $leftColumn->filter('.form-group');
-        static::assertTrue($formGroups->count() > 0, 'Should have form groups inside column');
+        static::assertGreaterThan(0, $formGroups->count(), 'Should have form groups inside column');
     }
 }

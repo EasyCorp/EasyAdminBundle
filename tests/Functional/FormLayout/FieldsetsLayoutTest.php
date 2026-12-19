@@ -139,10 +139,10 @@ class FieldsetsLayoutTest extends AbstractCrudTestCase
         $settingsFieldset = $crawler->filter('.fieldset-settings');
         $fieldsetBody = $settingsFieldset->filter('.form-fieldset-body.collapse');
 
-        static::assertTrue($fieldsetBody->count() > 0, 'Fieldset body should have collapse class');
+        static::assertGreaterThan(0, $fieldsetBody->count(), 'Fieldset body should have collapse class');
 
         $collapseLink = $settingsFieldset->filter('.form-fieldset-collapse.collapsed');
-        static::assertTrue($collapseLink->count() > 0, 'Collapsed fieldset should have collapsed class on header');
+        static::assertGreaterThan(0, $collapseLink->count(), 'Collapsed fieldset should have collapsed class on header');
     }
 
     public function testFormSubmissionWorksWithFieldsets(): void

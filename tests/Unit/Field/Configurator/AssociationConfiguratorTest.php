@@ -35,7 +35,7 @@ class AssociationConfiguratorTest extends AbstractFieldTestCase
     {
         $this->rootEntityDto = $this->createEntityDto(BlogPost::class);
 
-        $adminUrlGenerator = $this->getMockBuilder(AdminUrlGeneratorInterface::class)->disableOriginalConstructor()->getMock();
+        $adminUrlGenerator = $this->createMock(AdminUrlGeneratorInterface::class);
 
         $this->requestStack = new RequestStack();
 
@@ -248,7 +248,7 @@ class AssociationConfiguratorTest extends AbstractFieldTestCase
 
     private function buildUrlGeneratorReturning(string $url): AdminUrlGeneratorInterface
     {
-        $generator = $this->getMockBuilder(AdminUrlGeneratorInterface::class)->disableOriginalConstructor()->getMock();
+        $generator = $this->createMock(AdminUrlGeneratorInterface::class);
         $generator->method('setController')->willReturnSelf();
         $generator->method('setAction')->willReturnSelf();
         $generator->method('setEntityId')->willReturnSelf();

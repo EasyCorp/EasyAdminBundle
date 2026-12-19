@@ -27,7 +27,7 @@ class AdminRouteGeneratorTest extends KernelTestCase
     {
         self::bootKernel();
 
-        $cacheMock = $this->getMockBuilder(CacheItemPoolInterface::class)->getMock();
+        $cacheMock = $this->createMock(CacheItemPoolInterface::class);
         $cacheMock->method('getItem')->willReturnCallback(static function ($key) {
             $item = new CacheItem();
             $item->expiresAfter(3600);
@@ -79,7 +79,7 @@ class AdminRouteGeneratorTest extends KernelTestCase
         $adminRouteGenerator = new AdminRouteGenerator(
             [],
             [],
-            $this->getMockBuilder(CacheItemPoolInterface::class)->getMock(),
+            $this->createMock(CacheItemPoolInterface::class),
         );
 
         $method = new \ReflectionMethod($adminRouteGenerator, 'getEntityIdPlaceholderName');
@@ -92,7 +92,7 @@ class AdminRouteGeneratorTest extends KernelTestCase
         $adminRouteGenerator = new AdminRouteGenerator(
             [new InvalidDetailPathDashboardController()],
             [],
-            $this->getMockBuilder(CacheItemPoolInterface::class)->getMock(),
+            $this->createMock(CacheItemPoolInterface::class),
         );
 
         $this->expectException(\RuntimeException::class);
@@ -106,7 +106,7 @@ class AdminRouteGeneratorTest extends KernelTestCase
         $adminRouteGenerator = new AdminRouteGenerator(
             [new DashboardController()],
             [new InvalidDetailPathCrudController()],
-            $this->getMockBuilder(CacheItemPoolInterface::class)->getMock(),
+            $this->createMock(CacheItemPoolInterface::class),
         );
 
         $this->expectException(\RuntimeException::class);

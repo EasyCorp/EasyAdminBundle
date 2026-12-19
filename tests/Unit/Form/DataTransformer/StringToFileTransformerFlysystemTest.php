@@ -34,7 +34,7 @@ class StringToFileTransformerFlysystemTest extends TestCase
 
     public function testTransformNullReturnsNull(): void
     {
-        $fs = $this->createMock(FilesystemOperator::class);
+        $fs = $this->createStub(FilesystemOperator::class);
 
         $this->assertNull($this->createTransformer($fs)->transform(null));
     }
@@ -83,7 +83,7 @@ class StringToFileTransformerFlysystemTest extends TestCase
 
     public function testTransformExistingFlysystemFileReturnedAsIs(): void
     {
-        $fs = $this->createMock(FilesystemOperator::class);
+        $fs = $this->createStub(FilesystemOperator::class);
         $existing = new FlysystemFile('photos/cat.jpg', null, 999);
 
         $result = $this->createTransformer($fs)->transform($existing);
@@ -110,21 +110,21 @@ class StringToFileTransformerFlysystemTest extends TestCase
 
     public function testReverseTransformNullReturnsNull(): void
     {
-        $fs = $this->createMock(FilesystemOperator::class);
+        $fs = $this->createStub(FilesystemOperator::class);
 
         $this->assertNull($this->createTransformer($fs)->reverseTransform(null));
     }
 
     public function testReverseTransformNullReturnsEmptyArrayWhenMultiple(): void
     {
-        $fs = $this->createMock(FilesystemOperator::class);
+        $fs = $this->createStub(FilesystemOperator::class);
 
         $this->assertSame([], $this->createTransformer($fs, multiple: true)->reverseTransform(null));
     }
 
     public function testReverseTransformFlysystemFileReturnsPathRelativeToTheUploadDir(): void
     {
-        $fs = $this->createMock(FilesystemOperator::class);
+        $fs = $this->createStub(FilesystemOperator::class);
         $file = new FlysystemFile('uploads/photos/cat.jpg');
 
         $result = $this->createTransformer($fs)->reverseTransform($file);
@@ -134,7 +134,7 @@ class StringToFileTransformerFlysystemTest extends TestCase
 
     public function testReverseTransformFlysystemFileOutsideTheUploadDirReturnsPathname(): void
     {
-        $fs = $this->createMock(FilesystemOperator::class);
+        $fs = $this->createStub(FilesystemOperator::class);
         $file = new FlysystemFile('photos/cat.jpg');
 
         $result = $this->createTransformer($fs)->reverseTransform($file);
@@ -178,7 +178,7 @@ class StringToFileTransformerFlysystemTest extends TestCase
 
     public function testReverseTransformValidUploadedFileCallsCallables(): void
     {
-        $fs = $this->createMock(FilesystemOperator::class);
+        $fs = $this->createStub(FilesystemOperator::class);
 
         $tmpFile = tempnam(sys_get_temp_dir(), 'ea_test_');
         file_put_contents($tmpFile, 'test content');
@@ -213,7 +213,7 @@ class StringToFileTransformerFlysystemTest extends TestCase
 
     public function testReverseTransformInvalidUploadedFileThrows(): void
     {
-        $fs = $this->createMock(FilesystemOperator::class);
+        $fs = $this->createStub(FilesystemOperator::class);
 
         $tmpFile = tempnam(sys_get_temp_dir(), 'ea_test_');
         file_put_contents($tmpFile, 'test');

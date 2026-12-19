@@ -42,7 +42,7 @@ return [
         'true' => 'Evet',
         'false' => 'Hayır',
         'empty' => 'Boş',
-        'null' => 'Boş',
+        'null' => 'Değer yok',
         'loading' => 'Yükleniyor',
         'object' => 'PHP Objesi',
         'inaccessible' => 'Erişilemez',

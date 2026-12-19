@@ -1502,6 +1502,93 @@ form validation errors of the fields in that tab:
 
         <twig:ea:Tabs tabs="{{ field.getCustomOption('tabs') }}" translationDomain="{{ ea().i18n.translationDomain }}"/>
 
+ToggleGroup
+-----------
+
+Renders a set of options where one or several of them are selected, like
+the buttons that change the period of a chart or the filters of a list.
+Each option is a ``ToggleGroup:Item`` component, and the ``selected`` prop
+marks the selected options:
+
+.. code-block:: twig
+
+    <twig:ea:ToggleGroup aria-label="Sales period">
+        <twig:ea:ToggleGroup:Item value="day">Day</twig:ea:ToggleGroup:Item>
+        <twig:ea:ToggleGroup:Item value="week" selected>Week</twig:ea:ToggleGroup:Item>
+        <twig:ea:ToggleGroup:Item value="month">Month</twig:ea:ToggleGroup:Item>
+    </twig:ea:ToggleGroup>
+
+The ``aria-label`` attribute gives the group an accessible name. Add it when
+there is no visible text that describes the options.
+
+Each item renders a different HTML element depending on its props:
+
+* **Buttons** (the default): clicking an item presses it and releases the
+  other items of the group. Clicking the pressed item releases it, so the
+  group can end up with no pressed items (use form inputs when one option
+  must always be selected). Add the ``multiple`` prop to the group to allow
+  pressing several items at the same time. When an item changes, it
+  dispatches an ``ea.toggle-group.change`` event, which bubbles up and
+  includes the ``item``, the ``group``, the ``pressed`` state and the
+  ``value`` of the item, and the ``values`` of all the pressed items of the
+  group;
+* **Links**: items with an ``href`` prop are rendered as links. The
+  selected link gets the ``aria-current="true"`` attribute (pass
+  ``aria-current="page"`` when the link points to the current page);
+* **Form inputs**: items with a ``name`` prop are rendered as native radio
+  buttons (one selected option) or checkboxes (several selected options,
+  with ``type="checkbox"``). They are submitted with their form and they
+  don't need JavaScript.
+
+.. code-block:: twig
+
+    <twig:ea:ToggleGroup aria-label="Order status">
+        <twig:ea:ToggleGroup:Item href="{{ path('admin_order_index') }}" selected>
+            All
+        </twig:ea:ToggleGroup:Item>
+        {# ... #}
+    </twig:ea:ToggleGroup>
+
+    {# submitting the form sends the value of the selected item #}
+    <twig:ea:ToggleGroup aria-label="Shipping method">
+        <twig:ea:ToggleGroup:Item name="shipping" value="standard" selected>
+            Standard
+        </twig:ea:ToggleGroup:Item>
+        <twig:ea:ToggleGroup:Item name="shipping" value="express">
+            Express
+        </twig:ea:ToggleGroup:Item>
+    </twig:ea:ToggleGroup>
+
+In items rendered as form inputs, the attributes prefixed with ``input:``
+(e.g. ``input:required``) and the ``aria-label`` attribute are added to the
+``<input>`` element; the other attributes are added to its ``<label>``.
+
+Use the ``icon`` prop of the items to display an icon before their label.
+Items without a label need an ``aria-label`` attribute to be accessible.
+The ``disabled`` prop disables an item:
+
+.. code-block:: twig
+
+    <twig:ea:ToggleGroup aria-label="Color scheme">
+        <twig:ea:ToggleGroup:Item icon="fa-solid fa-sun" aria-label="Light" selected/>
+        <twig:ea:ToggleGroup:Item icon="fa-solid fa-moon" aria-label="Dark"/>
+        <twig:ea:ToggleGroup:Item icon="fa-solid fa-desktop" aria-label="System" disabled/>
+    </twig:ea:ToggleGroup>
+
+By default, the items are joined in a single control. Use the ``gap`` prop
+(``xs``, ``sm``, ``md``, ``lg`` or ``xl``) to display each item as a
+separate button with that space between them. Use the ``radius`` prop to
+change their border radius (``none``, ``sm``, ``md``, ``lg`` or ``full``;
+``full`` makes them pill-shaped) and the ``size`` prop to make them smaller
+(``sm``) or larger (``lg``):
+
+.. code-block:: twig
+
+    <twig:ea:ToggleGroup aria-label="Tags" gap="sm" radius="full" size="sm" multiple>
+        <twig:ea:ToggleGroup:Item selected>Returning</twig:ea:ToggleGroup:Item>
+        <twig:ea:ToggleGroup:Item>Wholesale</twig:ea:ToggleGroup:Item>
+    </twig:ea:ToggleGroup>
+
 .. _`Twig Components`: https://symfony.com/bundles/ux-twig-component/current/index.html
 .. _`shadcn/ui Sidebar`: https://ui.shadcn.com/docs/components/base/sidebar
 .. _`FontAwesome icons`: https://fontawesome.com/v6/search?m=free

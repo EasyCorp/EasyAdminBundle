@@ -1,10 +1,12 @@
 {% types {theme_options: 'array', name: 'string', label: 'string'} %}
-<div class="ea-ui-kit-theme-picker ea-ui-kit-theme-picker-{{ name }}" role="group" aria-label="{{ label }}" data-ea-ui-kit-theme-picker="{{ name }}">
-    <button type="button" class="ea-ui-kit-theme-option" aria-pressed="true" data-css="" data-php="">Your theme</button>
+{# the data attributes of the options are used by _theme_picker_script.html.twig #}
+{% set input_name = 'ea-ui-kit-theme-' ~ name %}
+<twig:ea:ToggleGroup aria-label="{{ label }}" gap="sm" radius="full" class="ea-ui-kit-theme-picker ea-ui-kit-theme-picker-{{ name }}" data-ea-ui-kit-theme-picker="{{ name }}">
+    <twig:ea:ToggleGroup:Item name="{{ input_name }}" value="" selected data-css="" data-php="">Your theme</twig:ea:ToggleGroup:Item>
     {% for option in theme_options %}
-        <button type="button" class="ea-ui-kit-theme-option" aria-pressed="false" data-css="{{ option.css }}" data-php="{{ option.php }}">
+        <twig:ea:ToggleGroup:Item name="{{ input_name }}" value="{{ loop.index }}" data-css="{{ option.css }}" data-php="{{ option.php }}">
             {%- if option.swatch is defined %}<span class="ea-ui-kit-swatch" data-swatch="{{ loop.index }}" aria-hidden="true"></span>{% endif -%}
             {{ option.label }}
-        </button>
+        </twig:ea:ToggleGroup:Item>
     {% endfor %}
-</div>
+</twig:ea:ToggleGroup>

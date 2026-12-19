@@ -137,19 +137,20 @@ EasyAdmin triggers several `JavaScript events`_ during user interactions with th
 entity forms displayed in the :ref:`form pages <crud-pages>` and with some
 :doc:`Twig components </components>`:
 
-=================================  ==============================================  ================================  ==========
-Event type                         Occurs when                                     Event detail                      Cancelable
-=================================  ==============================================  ================================  ==========
-``'ea.autocomplete.pre-connect'``  Before an autocomplete field is initialized     ``{config, prefix}``              false
-``'ea.autocomplete.connect'``      After an autocomplete field is initialized      ``{tomSelect, config, prefix}``   false
-``'ea.badge.dismiss'``             User clicks the dismiss button of a badge       ``{badge}``                       true
-``'ea.collection.item-added'``     Item added to collection                        ``{newElement, collection}``      false
-``'ea.collection.item-removed'``   Item removed from collection                    ``{deletedElement, collection}``  false
-``'ea.copy-button.copied'``        A copy button copies a text to the clipboard    ``{text}``                        false
-``'ea.copy-button.failed'``        A copy button can't copy a text                 ``{text}``                        false
-``'ea.form.error'``                User submits a form that has validation errors  ``{page, form}``                  true
-``'ea.form.submit'``               User submits a form                             ``{page, form}``                  true
-=================================  ==============================================  ================================  ==========
+=================================  ==============================================  =========================================  ==========
+Event type                         Occurs when                                     Event detail                               Cancelable
+=================================  ==============================================  =========================================  ==========
+``'ea.autocomplete.pre-connect'``  Before an autocomplete field is initialized     ``{config, prefix}``                       false
+``'ea.autocomplete.connect'``      After an autocomplete field is initialized      ``{tomSelect, config, prefix}``            false
+``'ea.badge.dismiss'``             User clicks the dismiss button of a badge       ``{badge}``                                true
+``'ea.collection.item-added'``     Item added to collection                        ``{newElement, collection}``               false
+``'ea.collection.item-removed'``   Item removed from collection                    ``{deletedElement, collection}``           false
+``'ea.copy-button.copied'``        A copy button copies a text to the clipboard    ``{text}``                                 false
+``'ea.copy-button.failed'``        A copy button can't copy a text                 ``{text}``                                 false
+``'ea.form.error'``                User submits a form that has validation errors  ``{page, form}``                           true
+``'ea.form.submit'``               User submits a form                             ``{page, form}``                           true
+``'ea.toggle-group.change'``       User presses or releases a toggle group button  ``{item, group, pressed, value, values}``  false
+=================================  ==============================================  =========================================  ==========
 
 All these events can be listened to on ``document``. The ``ea.autocomplete.*``
 events are dispatched on the autocomplete form field element and bubble up,
@@ -159,7 +160,9 @@ The same applies to the events of Twig components:
 * ``ea.badge.dismiss`` is dispatched on the badge; cancel it to keep the badge on
   the page (read the :ref:`Badge component <components-badge>` docs for an example);
 * ``ea.copy-button.*`` events are dispatched on the button of the
-  :doc:`CopyButton component </components>`.
+  :doc:`CopyButton component </components>`;
+* ``ea.toggle-group.change`` is dispatched on the item of the ``ToggleGroup``
+  component that changes.
 
 .. tip::
 

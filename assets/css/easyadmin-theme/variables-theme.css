@@ -266,6 +266,12 @@
     --rating-warning-color: var(--button-warning-tone);
     --rating-danger-color: var(--button-danger-tone);
     --rating-info-color: var(--button-info-tone);
+    --toggle-group-border-color: var(--gray-300);
+    --toggle-group-item-color: var(--text-color);
+    --toggle-group-item-hover-bg: var(--gray-100);
+    --toggle-group-item-selected-bg: var(--gray-200);
+    --toggle-group-item-selected-color: var(--gray-950);
+    --toggle-group-item-selected-border-color: var(--gray-500);
     --form-type-check-input-border-color: var(--gray-400);
     --form-type-check-input-box-shadow: none; /* deprecated: kept for backward compatibility */
     --form-type-check-input-checked-bg: var(--ea-primary);
@@ -790,6 +796,12 @@
     --slider-thumb-bg: var(--gray-200);
     --rating-filled-color: var(--amber-400);
     --rating-danger-color: color-mix(in oklab, var(--button-danger-tone) 90%, var(--white));
+    --toggle-group-border-color: color-mix(in oklab, var(--white) 15%, transparent);
+    --toggle-group-item-color: var(--text-color);
+    --toggle-group-item-hover-bg: color-mix(in oklab, var(--white) 8%, transparent);
+    --toggle-group-item-selected-bg: color-mix(in oklab, var(--white) 14%, transparent);
+    --toggle-group-item-selected-color: var(--white);
+    --toggle-group-item-selected-border-color: color-mix(in oklab, var(--white) 35%, transparent);
     --form-type-check-input-border-color: color-mix(in oklab, var(--white) 25%, transparent);
     --form-type-check-input-box-shadow: none;
     --form-type-check-input-checked-bg: var(--ea-primary);

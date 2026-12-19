@@ -12,7 +12,7 @@
             const code = document.querySelector('[data-ea-ui-kit-theme-code]');
 
             const update = () => {
-                const selectedOptions = [...pickers].map((picker) => picker.querySelector('[aria-pressed="true"]'));
+                const selectedOptions = [...pickers].map((picker) => picker.querySelector('input:checked').closest('.ea-toggle-group-item'));
                 style.textContent = selectedOptions.map((option) => option.dataset.css).join('\n');
 
                 const methodCalls = selectedOptions.map((option) => option.dataset.php).filter((php) => '' !== php);
@@ -28,16 +28,10 @@
                 code.textContent = `public function configureDashboard(): Dashboard\n{\n    return Dashboard::new()\n        // ...\n        ->setTheme(${theme});\n}`;
             };
 
-            pickers.forEach((picker) => {
-                picker.addEventListener('click', (event) => {
-                    const option = event.target.closest('.ea-ui-kit-theme-option');
-                    if (null === option) {
-                        return;
-                    }
-
-                    picker.querySelectorAll('.ea-ui-kit-theme-option').forEach((button) => button.setAttribute('aria-pressed', button === option ? 'true' : 'false'));
-                    update();
-                });
-            });
+            pickers.forEach((picker) => picker.addEventListener('change', update));
+            // browsers can restore the option selected before reloading the page
+            if (null !== document.querySelector('[data-ea-ui-kit-theme-picker] input:checked:not([value=""])')) {
+                update();
+            }
         })();
     </script>

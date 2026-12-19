@@ -1,0 +1,17 @@
+{# Icons
+   The icon is displayed before the label. Options without a label need an
+   aria-label to be accessible. Add multiple to press several options at the
+   same time. #}
+<div class="d-flex flex-wrap gap-3">
+    <twig:ea:ToggleGroup aria-label="Color scheme">
+        <twig:ea:ToggleGroup:Item value="light" icon="internal:sun" aria-label="Light" selected />
+        <twig:ea:ToggleGroup:Item value="dark" icon="internal:moon" aria-label="Dark" />
+        <twig:ea:ToggleGroup:Item value="auto" icon="internal:desktop" aria-label="System" />
+    </twig:ea:ToggleGroup>
+
+    <twig:ea:ToggleGroup aria-label="Visible columns" multiple>
+        <twig:ea:ToggleGroup:Item value="author" icon="internal:user" selected>Author</twig:ea:ToggleGroup:Item>
+        <twig:ea:ToggleGroup:Item value="status" icon="internal:check" selected>Status</twig:ea:ToggleGroup:Item>
+        <twig:ea:ToggleGroup:Item value="attachments" icon="internal:file-lines">Attachments</twig:ea:ToggleGroup:Item>
+    </twig:ea:ToggleGroup>
+</div>

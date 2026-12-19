@@ -1,0 +1,20 @@
+{# Form inputs
+   Options with a name are rendered as native inputs submitted with their form:
+   radio buttons by default (one selected option) or checkboxes with
+   type="checkbox" (several selected options). They work without JavaScript: use the
+   arrow keys to move between radio buttons and Tab and Space for checkboxes. #}
+<form class="d-flex flex-column align-items-start gap-3">
+    <twig:ea:ToggleGroup aria-label="Shipping method">
+        <twig:ea:ToggleGroup:Item name="shipping" value="standard" selected>Standard</twig:ea:ToggleGroup:Item>
+        <twig:ea:ToggleGroup:Item name="shipping" value="express">Express</twig:ea:ToggleGroup:Item>
+        <twig:ea:ToggleGroup:Item name="shipping" value="pickup">Store pickup</twig:ea:ToggleGroup:Item>
+    </twig:ea:ToggleGroup>
+
+    <twig:ea:ToggleGroup aria-label="Delivery days">
+        <twig:ea:ToggleGroup:Item name="days[]" type="checkbox" value="mon" selected>Mon</twig:ea:ToggleGroup:Item>
+        <twig:ea:ToggleGroup:Item name="days[]" type="checkbox" value="tue" selected>Tue</twig:ea:ToggleGroup:Item>
+        <twig:ea:ToggleGroup:Item name="days[]" type="checkbox" value="wed">Wed</twig:ea:ToggleGroup:Item>
+        <twig:ea:ToggleGroup:Item name="days[]" type="checkbox" value="thu" selected>Thu</twig:ea:ToggleGroup:Item>
+        <twig:ea:ToggleGroup:Item name="days[]" type="checkbox" value="fri">Fri</twig:ea:ToggleGroup:Item>
+    </twig:ea:ToggleGroup>
+</form>

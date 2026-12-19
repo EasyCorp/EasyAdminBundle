@@ -1,0 +1,32 @@
+{# A set of options where one or several of them are selected (e.g. a segmented control).
+   Its options are ToggleGroup:Item components.
+   Based on shadcn's Toggle Group: https://ui.shadcn.com/docs/components/base/toggle-group #}
+{% props
+    ## 'none'|'xs'|'sm'|'md'|'lg'|'xl'|Spacing The space between the options (a string or a `Spacing` enum case); 'none' joins them in a single control and the other values display each option as a separate button.
+    gap = 'none',
+    ## 'sm'|'md'|'lg'|Size The size of the options (a string or a `Size` enum case).
+    size = 'md',
+    ## 'none'|'sm'|'md'|'lg'|'full'|Radius|null The border radius of the options ('full' makes them pill-shaped); when null, it uses the border radius of the buttons.
+    radius = null,
+    ## bool Whether several options rendered as buttons can be pressed at the same time; options rendered as links or inputs ignore it.
+    multiple = false,
+%}
+
+{% set size_value = size.value is defined ? size.value : size %}
+{% set radius_value = radius.value is defined ? radius.value : radius %}
+{% set gap_value = gap.value is defined ? gap.value : gap %}
+{% set css_class = html_classes('ea-toggle-group',
+    gap_value in ['xs', 'sm', 'md', 'lg', 'xl'] ? 'ea-toggle-group-separated ea-toggle-group-gap-' ~ gap_value,
+    size_value in ['sm', 'lg'] ? 'ea-toggle-group-' ~ size_value,
+    radius_value in ['none', 'sm', 'md', 'lg', 'full'] ? 'ea-rounded-' ~ radius_value,
+) %}
+{% set default_attributes = {
+    class: css_class,
+    role: 'group',
+    'data-ea-toggle-group': multiple ? 'multiple' : 'single',
+} %}
+
+<div {{- attributes.defaults(default_attributes) }}>
+    {##- The options of the group (ToggleGroup:Item components). -#}
+    {%- block content %}{% endblock -%}
+</div>

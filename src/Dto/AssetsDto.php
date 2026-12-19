@@ -27,10 +27,6 @@ final class AssetsDto
     private string $iconSet = IconSet::FontAwesome;
     private string $defaultIconPrefix = '';
 
-    public function __construct()
-    {
-    }
-
     public function addWebpackEncoreAsset(AssetDto $assetDto): void
     {
         if (\array_key_exists($entryName = $assetDto->getValue(), $this->webpackEncoreAssets)) {

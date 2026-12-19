@@ -85,9 +85,6 @@ final class FormField implements FieldInterface
             ->setValue(true);
     }
 
-    /**
-     * @return static
-     */
     public static function addTab(TranslatableInterface|string|false|null $label = null, ?string $icon = null, ?string $propertySuffix = null): self
     {
         $field = new self();

@@ -35,10 +35,6 @@ class IntlFormatterTest extends TestCase
     #[DataProvider('provideFormatDate')]
     public function testFormatDate(?string $expectedResult, ?\DateTimeInterface $date, ?string $dateFormat = 'medium', string $pattern = '', $timezone = null, string $calendar = 'gregorian', ?string $locale = null): void
     {
-        if (\PHP_VERSION_ID < 80200) {
-            $this->markTestSkipped('PHP 8.2 or higher is required to run this test.');
-        }
-
         $intlFormatter = new IntlFormatter();
         $formattedDate = $intlFormatter->formatDate($date, $dateFormat, $pattern, $timezone, $calendar, $locale);
         if (null !== $formattedDate) {
@@ -51,10 +47,6 @@ class IntlFormatterTest extends TestCase
     #[DataProvider('provideFormatTime')]
     public function testFormatTime(?string $expectedResult, ?\DateTimeInterface $date, ?string $timeFormat = 'medium', string $pattern = '', $timezone = null, string $calendar = 'gregorian', ?string $locale = null, string $assertMethod = 'assertSame'): void
     {
-        if (\PHP_VERSION_ID < 80200) {
-            $this->markTestSkipped('PHP 8.2 or higher is required to run this test.');
-        }
-
         $intlFormatter = new IntlFormatter();
         $formattedTime = $intlFormatter->formatTime($date, $timeFormat, $pattern, $timezone, $calendar, $locale);
         if (null !== $formattedTime) {
@@ -67,10 +59,6 @@ class IntlFormatterTest extends TestCase
     #[DataProvider('provideFormatDateTime')]
     public function testFormatDateTime(?string $expectedResult, ?\DateTimeInterface $date, ?string $dateFormat = 'medium', ?string $timeFormat = 'medium', string $pattern = '', $timezone = null, string $calendar = 'gregorian', ?string $locale = null, string $assertMethod = 'assertSame'): void
     {
-        if (\PHP_VERSION_ID < 80200) {
-            $this->markTestSkipped('PHP 8.2 or higher is required to run this test.');
-        }
-
         $intlFormatter = new IntlFormatter();
         $formattedDateTime = $intlFormatter->formatDateTime($date, $dateFormat, $timeFormat, $pattern, $timezone, $calendar, $locale);
         if (null !== $formattedDateTime) {
@@ -83,10 +71,6 @@ class IntlFormatterTest extends TestCase
     #[DataProvider('provideFormatNumber')]
     public function testFormatNumber(?string $expectedResult, int|float $number, array $attrs): void
     {
-        if (\PHP_VERSION_ID < 80200) {
-            $this->markTestSkipped('PHP 8.2 or higher is required to run this test.');
-        }
-
         $intlFormatter = new IntlFormatter();
         $formattedNumber = $intlFormatter->formatNumber($number, $attrs);
 

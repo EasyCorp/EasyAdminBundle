@@ -44,7 +44,7 @@ class NewTest extends AbstractCrudTestCase
 
     public function testNewFormDisplaysForm(): void
     {
-        $crawler = $this->client->request('GET', $this->generateNewFormUrl());
+        $this->client->request('GET', $this->generateNewFormUrl());
 
         $this->assertResponseIsSuccessful();
         $this->assertSelectorExists('form', 'New page should display a form');
@@ -52,7 +52,7 @@ class NewTest extends AbstractCrudTestCase
 
     public function testNewFormHasRequiredFields(): void
     {
-        $crawler = $this->client->request('GET', $this->generateNewFormUrl());
+        $this->client->request('GET', $this->generateNewFormUrl());
 
         $this->assertResponseIsSuccessful();
 

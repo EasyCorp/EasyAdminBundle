@@ -40,7 +40,7 @@ class IndexTest extends AbstractCrudTestCase
 
     public function testIndexPageShowsDatagrid(): void
     {
-        $crawler = $this->client->request('GET', $this->generateIndexUrl());
+        $this->client->request('GET', $this->generateIndexUrl());
 
         $this->assertResponseIsSuccessful();
         $this->assertSelectorExists('.datagrid', 'The index page should display a datagrid');
@@ -51,7 +51,7 @@ class IndexTest extends AbstractCrudTestCase
     {
         CategoryFactory::createMany(3);
 
-        $crawler = $this->client->request('GET', $this->generateIndexUrl());
+        $this->client->request('GET', $this->generateIndexUrl());
 
         $this->assertResponseIsSuccessful();
 
@@ -200,7 +200,7 @@ class IndexTest extends AbstractCrudTestCase
 
     public function testSearchFormExists(): void
     {
-        $crawler = $this->client->request('GET', $this->generateIndexUrl());
+        $this->client->request('GET', $this->generateIndexUrl());
 
         $this->assertResponseIsSuccessful();
 

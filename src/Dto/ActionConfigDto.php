@@ -30,10 +30,6 @@ final class ActionConfigDto
     private array $actionPermissions = [];
     private bool $useAutomaticOrdering = true;
 
-    public function __construct()
-    {
-    }
-
     public function __clone()
     {
         foreach ($this->actions as $pageName => $actions) {

@@ -44,7 +44,7 @@ class DetailTest extends AbstractCrudTestCase
     {
         $entity = CategoryFactory::createOne();
 
-        $crawler = $this->client->request('GET', $this->generateDetailUrl($entity->getId()));
+        $this->client->request('GET', $this->generateDetailUrl($entity->getId()));
 
         $this->assertResponseIsSuccessful();
 
@@ -78,7 +78,7 @@ class DetailTest extends AbstractCrudTestCase
     {
         $entity = CategoryFactory::createOne(['name' => 'Category A']);
 
-        $crawler = $this->client->request('GET', $this->generateDetailUrl($entity->getId()));
+        $this->client->request('GET', $this->generateDetailUrl($entity->getId()));
 
         $this->assertResponseIsSuccessful();
 

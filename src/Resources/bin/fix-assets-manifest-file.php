@@ -55,7 +55,7 @@ function fixFontPathsInCssFiles(string $manifestJsonPath): void
     }
 
     $manifestJsonContents = json_decode($content, associative: true, flags: \JSON_THROW_ON_ERROR);
-    foreach ($manifestJsonContents as $assetName => $assetPath) {
+    foreach ($manifestJsonContents as $assetPath) {
         if (!str_ends_with($assetPath, '.css')) {
             continue;
         }

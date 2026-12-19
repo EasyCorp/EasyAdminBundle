@@ -3,6 +3,8 @@
 namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Component;
 
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\AbstractFieldFunctionalTestCase;
+use EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Option\Size;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\DomCrawler\Crawler;
 
 /**
@@ -11,9 +13,9 @@ use Symfony\Component\DomCrawler\Crawler;
  */
 class PaginationTest extends AbstractFieldFunctionalTestCase
 {
-    private function renderPagination(string $template): Crawler
+    private function renderPagination(string $template, array $context = []): Crawler
     {
-        return new Crawler(static::getContainer()->get('twig')->createTemplate($template)->render());
+        return new Crawler(static::getContainer()->get('twig')->createTemplate($template)->render($context));
     }
 
     public function testDefaultRendering(): void
@@ -37,6 +39,7 @@ class PaginationTest extends AbstractFieldFunctionalTestCase
         $this->assertSame('Pagination', $crawler->filter('nav')->attr('aria-label'));
         $this->assertSame('prev', $crawler->filter('li.page-item-previous a')->attr('rel'));
         $this->assertSame('next', $crawler->filter('li.page-item-next a')->attr('rel'));
+        $this->assertCount(0, $crawler->filter('a.page-link[role], a.page-link[aria-disabled]'));
         $this->assertSame('3', $crawler->filter('.page-item.active a.page-link')->text());
         $this->assertSame('page', $crawler->filter('.page-item.active a.page-link')->attr('aria-current'));
 
@@ -50,10 +53,12 @@ class PaginationTest extends AbstractFieldFunctionalTestCase
         $crawler = $this->renderPagination('<twig:ea:Pagination currentPage="1" lastPage="10" urlPattern="?page={page}" />');
 
         $this->assertCount(1, $crawler->filter('li.page-item-previous.disabled'));
-        $previousLink = $crawler->filter('li.page-item-previous a');
-        $this->assertSame('#', $previousLink->attr('href'));
+        $previousLink = $crawler->filter('li.page-item-previous a.page-link');
+        // without href, the link can't be followed with the keyboard or the screen reader browse mode
+        $this->assertNull($previousLink->attr('href'));
+        $this->assertSame('link', $previousLink->attr('role'));
         $this->assertSame('true', $previousLink->attr('aria-disabled'));
-        $this->assertSame('-1', $previousLink->attr('tabindex'));
+        $this->assertNull($previousLink->attr('tabindex'));
         $this->assertNull($previousLink->attr('rel'));
 
         $this->assertStringContainsString('first-page', $crawler->filter('nav')->attr('class'));
@@ -65,9 +70,11 @@ class PaginationTest extends AbstractFieldFunctionalTestCase
         $crawler = $this->renderPagination('<twig:ea:Pagination currentPage="10" lastPage="10" urlPattern="?page={page}" />');
 
         $this->assertCount(1, $crawler->filter('li.page-item-next.disabled'));
-        $nextLink = $crawler->filter('li.page-item-next a');
-        $this->assertSame('#', $nextLink->attr('href'));
+        $nextLink = $crawler->filter('li.page-item-next a.page-link');
+        $this->assertNull($nextLink->attr('href'));
+        $this->assertSame('link', $nextLink->attr('role'));
         $this->assertSame('true', $nextLink->attr('aria-disabled'));
+        $this->assertNull($nextLink->attr('rel'));
         $this->assertStringContainsString('last-page', $crawler->filter('nav')->attr('class'));
     }
 
@@ -122,7 +129,18 @@ class PaginationTest extends AbstractFieldFunctionalTestCase
 
         $this->assertCount(1, $crawler->filter('li.page-item-first.disabled'));
         $this->assertSame('true', $crawler->filter('li.page-item-first a')->attr('aria-disabled'));
+        $this->assertSame('link', $crawler->filter('li.page-item-first a')->attr('role'));
+        $this->assertNull($crawler->filter('li.page-item-first a')->attr('href'));
         $this->assertCount(0, $crawler->filter('li.page-item-last.disabled'));
+        $this->assertNull($crawler->filter('li.page-item-last a')->attr('aria-disabled'));
+        $this->assertNull($crawler->filter('li.page-item-last a')->attr('role'));
+
+        $crawler = $this->renderPagination('<twig:ea:Pagination currentPage="10" lastPage="10" urlPattern="?page={page}" showFirstLast />');
+
+        $this->assertCount(1, $crawler->filter('li.page-item-last.disabled'));
+        $this->assertSame('true', $crawler->filter('li.page-item-last a')->attr('aria-disabled'));
+        $this->assertSame('link', $crawler->filter('li.page-item-last a')->attr('role'));
+        $this->assertNull($crawler->filter('li.page-item-last a')->attr('href'));
     }
 
     public function testHidingPreviousNextLabelsKeepsThemVisuallyHidden(): void
@@ -140,6 +158,25 @@ class PaginationTest extends AbstractFieldFunctionalTestCase
 
         $this->assertCount(1, $crawler->filter('ul.pagination.pagination-sm'));
         $this->assertCount(0, $crawler->filter('a.page-link:not(.ea-rounded-full)'));
+    }
+
+    #[DataProvider('provideSizes')]
+    public function testSize(string|Size $size, string $expectedListSelector): void
+    {
+        $crawler = $this->renderPagination('<twig:ea:Pagination currentPage="3" lastPage="10" urlPattern="?page={page}" size="{{ size }}" />', ['size' => $size]);
+
+        $this->assertCount(1, $crawler->filter($expectedListSelector));
+    }
+
+    public static function provideSizes(): iterable
+    {
+        yield 'small string' => ['sm', 'ul.pagination.pagination-sm'];
+        yield 'medium string' => ['md', 'ul[class="pagination"]'];
+        yield 'large string' => ['lg', 'ul.pagination.pagination-lg'];
+        yield 'small enum' => [Size::Small, 'ul.pagination.pagination-sm'];
+        yield 'medium enum' => [Size::Medium, 'ul[class="pagination"]'];
+        yield 'large enum' => [Size::Large, 'ul.pagination.pagination-lg'];
+        yield 'unknown size falls back to medium' => ['"><script>alert(1)</script>', 'ul[class="pagination"]'];
     }
 
     public function testPreviousLabelBlockOverride(): void

@@ -5,6 +5,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Twig\Component;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Orm\EntityPaginatorInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Provider\AdminContextProviderInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Option\Radius;
+use EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Option\Size;
 use EasyCorp\Bundle\EasyAdminBundle\Util\PageRangeCalculator;
 
 /**
@@ -46,7 +47,7 @@ final class Pagination
      */
     public ?string $urlPattern = null;
     /**
-     * The size of the control: 'sm' or 'md'.
+     * The size of the control: 'sm', 'md' or 'lg' (it's always stored as a string, even when passing a Size enum case).
      */
     public string $size = 'md';
     /**
@@ -87,7 +88,7 @@ final class Pagination
     ) {
     }
 
-    public function mount(?EntityPaginatorInterface $paginator = null, ?int $currentPage = null, ?int $lastPage = null, ?int $totalItems = null, ?int $pageSize = null, ?string $urlPattern = null, string|Radius|null $radius = null): void
+    public function mount(?EntityPaginatorInterface $paginator = null, ?int $currentPage = null, ?int $lastPage = null, ?int $totalItems = null, ?int $pageSize = null, ?string $urlPattern = null, string|Radius|null $radius = null, string|Size|null $size = null): void
     {
         if (null !== $paginator && (null !== $currentPage || null !== $lastPage || null !== $totalItems || null !== $pageSize || null !== $urlPattern)) {
             throw new \InvalidArgumentException('When passing a "paginator" object to the <twig:ea:Pagination> component, you cannot pass any of the "currentPage", "lastPage", "totalItems", "pageSize" or "urlPattern" props.');
@@ -121,6 +122,12 @@ final class Pagination
         $this->totalItems = $totalItems;
         $this->pageSize = $pageSize;
         $this->urlPattern = $urlPattern;
+        // when omitted, keep the current value because it may have been set before mounting (e.g. in
+        // a PreMountEvent listener); strings are stored as given because overridden templates may
+        // compare 'this.size' with any value; getListCssClass() ignores the unknown ones
+        if (null !== $size) {
+            $this->size = $size instanceof Size ? $size->value : $size;
+        }
 
         if ($radius instanceof Radius || null === $radius) {
             $this->radius = $radius;
@@ -210,7 +217,10 @@ final class Pagination
 
     public function getListCssClass(): string
     {
-        return 'pagination'.('sm' === $this->size ? ' pagination-sm' : '');
+        // the public property can also be changed after mount(), so it's validated again here
+        $size = Size::tryFrom($this->size) ?? Size::Medium;
+
+        return 'pagination'.(Size::Medium === $size ? '' : ' pagination-'.$size->value);
     }
 
     public function getPageLinkCssClass(): string

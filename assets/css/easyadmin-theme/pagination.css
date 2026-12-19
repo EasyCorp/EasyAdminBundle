@@ -29,6 +29,18 @@
 
     margin-block-end: 0;
 }
+/* the Bootstrap .pagination-sm/.pagination-lg values lose against the theme's .pagination
+   tokens (vendor layer), so the sizes are defined here */
+.pager .pagination-sm {
+    --bs-pagination-font-size: var(--font-size-xs);
+    --bs-pagination-padding-y: var(--ea-sp-1);
+    --bs-pagination-padding-x: var(--ea-sp-4);
+}
+.pager .pagination-lg {
+    --bs-pagination-font-size: var(--font-size-base);
+    --bs-pagination-padding-y: var(--ea-sp-3);
+    --bs-pagination-padding-x: var(--ea-sp-6);
+}
 @media (max-width: 991.98px) {
     .pager .pagination {
         margin-block-start: var(--ea-sp-8);

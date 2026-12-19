@@ -1,0 +1,53 @@
+{# A line that separates contents, with an optional label in the middle.
+   Based on shadcn's Separator: https://ui.shadcn.com/docs/components/base/separator #}
+{% props
+    ## 'horizontal'|'vertical'|Orientation The direction of the line (a string or an `Orientation` enum case); vertical separators are as tall as their flex container, or as the text around them in other containers.
+    orientation = 'horizontal',
+    ## bool If true, assistive technologies ignore the line (its label is still read as plain text); set it to false when it splits contents that are not related.
+    decorative = true,
+%}
+
+{% set orientation_value = orientation.value is defined ? orientation.value : orientation %}
+{% set is_vertical = 'vertical' == orientation_value %}
+{# vertical separators can sit in the middle of a text, where a div would close the
+   paragraph that contains it #}
+{% set element = is_vertical ? 'span' : 'div' %}
+{% set label %}
+    {##- The optional label displayed in the middle of the line (e.g. "or"). -#}
+    {%- block content %}{% endblock -%}
+{% endset %}
+{% set has_label = label|trim is not empty %}
+{% set css_class = html_classes('ea-separator', {
+    'ea-separator-vertical': is_vertical,
+    'ea-separator-with-label': has_label,
+}) %}
+{% set default_attributes = {class: css_class, role: decorative ? 'none' : 'separator'} %}
+{% if not decorative and is_vertical %}
+    {% set default_attributes = default_attributes|merge({'aria-orientation': 'vertical'}) %}
+{% endif %}
+{# the children of a separator are hidden from assistive technologies, so its label
+   must be referenced as its accessible name to be announced; a name passed by the
+   caller wins, because aria-labelledby would take precedence over aria-label; empty
+   values don't count, because they render no name (null ones aren't even rendered).
+   Decorative separators have no name: it would expose them to assistive technologies #}
+{% set aria_label = attributes.all()['aria-label'] ?? '' %}
+{% set aria_label = aria_label.trans is defined ? aria_label|trans : aria_label %}
+{% set aria_labelledby = attributes.all()['aria-labelledby'] ?? '' %}
+{% set has_custom_name = (aria_label ~ aria_labelledby)|trim is not empty %}
+{% set attributes = attributes.without('aria-label', 'aria-labelledby') %}
+{% if has_custom_name and not decorative %}
+    {% set default_attributes = default_attributes
+        |merge(aria_label|trim is empty ? {} : {'aria-label': aria_label})
+        |merge(aria_labelledby|trim is empty ? {} : {'aria-labelledby': aria_labelledby})
+    %}
+{% endif %}
+{% set label_id = has_label and not decorative and not has_custom_name ? 'ea-separator-label-' ~ random() : null %}
+{% if label_id %}
+    {% set default_attributes = default_attributes|merge({'aria-labelledby': label_id}) %}
+{% endif %}
+
+<{{ element }} {{- attributes.defaults(default_attributes) }}>
+    {%- if has_label -%}
+        <span class="ea-separator-label"{% if label_id %} id="{{ label_id }}"{% endif %}>{{ label }}</span>
+    {%- endif -%}
+</{{ element }}>

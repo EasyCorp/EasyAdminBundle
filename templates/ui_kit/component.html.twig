@@ -95,6 +95,22 @@
     </section>
 {% endmacro %}
 
+{% block head_javascript %}
+    {{ parent() }}
+    {% guard function csp_nonce %}
+    <script nonce="{{ csp_nonce('script') }}">
+    {% else %}
+    <script>
+    {% endguard %}
+        // the forms of the examples are only a preview: there's no controller to process them
+        document.addEventListener('submit', (event) => {
+            if (event.target.closest('.ea-ui-kit-preview')) {
+                event.preventDefault();
+            }
+        });
+    </script>
+{% endblock %}
+
 {% block main %}
     {% for example in examples %}
         {% if example.is_group %}

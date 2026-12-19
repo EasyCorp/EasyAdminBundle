@@ -29,6 +29,7 @@
 @import "./kbds.css" layer(components);
 @import "./lists.css" layer(components);
 @import "./forms.css" layer(components);
+@import "./form-controls.css" layer(components);
 @import "./tabs.css" layer(components);
 @import "./toggle-groups.css" layer(components);
 @import "./timelines.css" layer(components);

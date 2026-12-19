@@ -1,0 +1,8 @@
+{# Group
+   Radio buttons with the same name belong to the same group, so only one of
+   them can be checked. When one of them is required, the form can't be
+   submitted until one radio button of the group is checked. #}
+<div>
+    <twig:ea:Radio name="plan" value="monthly" label="Monthly ($12 per month)" checked required />
+    <twig:ea:Radio name="plan" value="yearly" label="Yearly ($120 per year)" />
+</div>

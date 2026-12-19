@@ -1,0 +1,8 @@
+{# States
+   Disabled checkboxes can't be changed. Invalid checkboxes display the error
+   style. #}
+<div>
+    <twig:ea:Checkbox name="archived" label="Disabled and checked" disabled checked />
+    <twig:ea:Checkbox name="locked" label="Disabled" disabled />
+    <twig:ea:Checkbox name="terms" label="I accept the terms of service" required invalid />
+</div>

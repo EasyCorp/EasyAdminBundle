@@ -1,0 +1,46 @@
+{# A multi-line text input rendered with the same markup as the textareas of the
+   EasyAdmin form theme. Extra attributes are added to the textarea element. #}
+{% props
+    ## string|null The `name` attribute of the textarea.
+    name = null,
+    ## string|null The value of the textarea, displayed exactly as passed.
+    value = null,
+    ## int|null The number of visible text lines.
+    rows = null,
+    ## string|TranslatableInterface|null The text displayed when the textarea is empty.
+    placeholder = null,
+    ## bool Whether the textarea is disabled.
+    disabled = false,
+    ## bool If true, the value can't be changed and it's displayed as plain text, like the read-only fields of the EasyAdmin forms.
+    readonly = false,
+    ## bool Whether the textarea must have a value to submit the form.
+    required = false,
+    ## bool If true, the textarea is displayed with the error style and gets the `aria-invalid` attribute.
+    invalid = false,
+%}
+
+{% set textarea_attributes = {
+    class: html_classes('form-control', 'ea-textarea', {'is-invalid': invalid}),
+}
+    |merge(name is not null ? {name: name} : {})
+    |merge(rows is not null ? {rows: rows ~ ''} : {})
+    |merge(placeholder is not null ? {placeholder: placeholder.trans is defined ? placeholder|trans : placeholder} : {})
+    |merge(disabled ? {disabled: true} : {})
+    |merge(readonly ? {readonly: true} : {})
+    |merge(required ? {required: true} : {})
+    |merge(invalid ? {'aria-invalid': 'true'} : {})
+%}
+
+{# the contents are trimmed because any whitespace inside a textarea is part of its value,
+   including the indentation of the template that uses the component #}
+{% set textarea_contents %}
+    {##- The value of the textarea without the whitespace around it (by default, the `value` prop, which keeps that whitespace). -#}
+    {%- block content %}{% endblock -%}
+{% endset %}
+{% set textarea_contents = textarea_contents|trim %}
+{# HTML parsers ignore a line break right after the opening tag, so values that start with one need another #}
+{% set first_line_break = (value ~ '')|first in ['\n', '\r'] ? '\n' : '' %}
+
+<textarea {{- attributes.defaults(textarea_attributes) }}>
+    {%- if textarea_contents is not empty %}{{ textarea_contents|raw }}{% else %}{{ first_line_break ~ value }}{% endif -%}
+</textarea>

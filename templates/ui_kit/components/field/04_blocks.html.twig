@@ -1,0 +1,11 @@
+{# Rich contents
+   Use the label, help and error blocks to display HTML contents. #}
+<div class="w-100">
+    <twig:ea:Field for="ui-kit-field-password">
+        <twig:block name="label">Password <span class="text-secondary">(at least 12 characters)</span></twig:block>
+        <twig:block name="content">
+            <twig:ea:Input type="password" id="ui-kit-field-password" name="password" aria-describedby="ui-kit-field-password_help" />
+        </twig:block>
+        <twig:block name="help">Read the <a href="#">password rules</a> of your company.</twig:block>
+    </twig:ea:Field>
+</div>

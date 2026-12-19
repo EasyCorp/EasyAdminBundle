@@ -1,0 +1,7 @@
+{# Options
+   Pass the options as a map of values and labels. The placeholder is an
+   empty option displayed first; when the select is required, the form can't
+   be submitted with that option selected. #}
+<div class="w-100">
+    <twig:ea:NativeSelect name="status" value="published" placeholder="Select a status" required options="{{ {draft: 'Draft', in_review: 'In review', published: 'Published', archived: 'Archived'} }}" aria-label="Status" />
+</div>

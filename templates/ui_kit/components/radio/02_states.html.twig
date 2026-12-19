@@ -1,0 +1,8 @@
+{# States
+   Disabled radio buttons can't be checked. Invalid radio buttons display the
+   error style. #}
+<div>
+    <twig:ea:Radio name="delivery" value="drone" label="Drone delivery (not available)" disabled />
+    <twig:ea:Radio name="payment" value="card" label="Credit card" invalid />
+    <twig:ea:Radio name="payment" value="transfer" label="Bank transfer" invalid />
+</div>

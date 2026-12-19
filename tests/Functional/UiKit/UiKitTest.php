@@ -84,7 +84,7 @@ class UiKitTest extends WebTestCase
         $crawler = $client->request('GET', '/admin/_ea_ui_kit/components/modal');
 
         $this->assertResponseIsSuccessful();
-        $sizeCells = $crawler->filter('#props tbody tr')->reduce(static fn ($row) => 'size' === $row->filter('td')->first()->text())->filter('td');
+        $sizeCells = $crawler->filter('#props tbody tr')->reduce(static fn ($row): bool => 'size' === $row->filter('td')->first()->text())->filter('td');
         $this->assertSame("'sm'|'lg'|'xl'|null", $sizeCells->eq(1)->text());
         $this->assertSame('null', $sizeCells->eq(2)->text());
         $this->assertStringStartsWith('The window width', $sizeCells->eq(3)->text());
@@ -129,13 +129,13 @@ class UiKitTest extends WebTestCase
         $crawler = $client->request('GET', '/admin/_ea_ui_kit/components/badge');
 
         $this->assertResponseIsSuccessful();
-        $sizeCells = $crawler->filter('#props tbody tr')->reduce(static fn ($row) => 'size' === $row->filter('td')->first()->text())->filter('td');
+        $sizeCells = $crawler->filter('#props tbody tr')->reduce(static fn ($row): bool => 'size' === $row->filter('td')->first()->text())->filter('td');
         $this->assertSame('Size|string', $sizeCells->eq(1)->text());
         $this->assertSame("'md'", $sizeCells->eq(2)->text());
         $this->assertStringStartsWith('The size of the badge', $sizeCells->eq(3)->text());
         // default values use the colors of the Symfony Docs syntax highlighting
         $this->assertSame('hl-string', $sizeCells->eq(2)->filter('code')->attr('class'));
-        $iconDefault = $crawler->filter('#props tbody tr')->reduce(static fn ($row) => 'icon' === $row->filter('td')->first()->text())->filter('td')->eq(2);
+        $iconDefault = $crawler->filter('#props tbody tr')->reduce(static fn ($row): bool => 'icon' === $row->filter('td')->first()->text())->filter('td')->eq(2);
         $this->assertSame('hl-literal', $iconDefault->filter('code')->attr('class'));
     }
 
@@ -281,11 +281,11 @@ class UiKitTest extends WebTestCase
         // the pickers are radio inputs and the current theme is selected without JavaScript
         $this->assertSame(['', ''], $crawler->filter('[data-ea-ui-kit-theme-picker] input[type="radio"][checked]')->each(static fn (Crawler $input) => $input->attr('value')));
 
-        $zinc = $grays->reduce(static fn (Crawler $option) => 'Zinc' === trim($option->text()));
+        $zinc = $grays->reduce(static fn (Crawler $option): bool => 'Zinc' === trim($option->text()));
         $this->assertSame('->grays(GrayScale::ZINC)', $zinc->attr('data-php'));
         $this->assertStringContainsString(':root, .ea-dark-scheme { --gray-', $zinc->attr('data-css'));
 
-        $blue = $accentColors->reduce(static fn (Crawler $option) => 'Blue' === trim($option->text()));
+        $blue = $accentColors->reduce(static fn (Crawler $option): bool => 'Blue' === trim($option->text()));
         $this->assertSame('->primaryColor(ThemeColor::Blue)', $blue->attr('data-php'));
         $this->assertStringContainsString(':root, .ea-dark-scheme { --ea-primary: ', $blue->attr('data-css'));
         $this->assertStringContainsString('.ea-dark-scheme { --ea-primary: ', $blue->attr('data-css'));
@@ -293,13 +293,13 @@ class UiKitTest extends WebTestCase
         $this->assertSame(['Grays', 'Accent color', 'Index page', 'Form page'], $crawler->filter('.ea-ui-kit-caption')->each(static fn (Crawler $caption) => $caption->text()));
         $mockups = $crawler->filter('.ea-ui-kit-mockup');
         $this->assertCount(2, $mockups);
-        $mockups->each(function (Crawler $mockup) {
+        $mockups->each(function (Crawler $mockup): void {
             $this->assertCount(1, $mockup->filter('.btn-primary'));
             $this->assertCount(1, $mockup->filter('.is-active [aria-current="page"]'));
         });
         $this->assertSame(
             $mockups->eq(1)->filter('.form-tabs-tablist .nav-link')->each(static fn (Crawler $tab) => $tab->attr('href')),
-            $mockups->eq(1)->filter('.tab-content > .tab-pane')->each(static fn (Crawler $pane) => '#'.$pane->attr('id')),
+            $mockups->eq(1)->filter('.tab-content > .tab-pane')->each(static fn (Crawler $pane): string => '#'.$pane->attr('id')),
         );
     }
 
@@ -310,7 +310,7 @@ class UiKitTest extends WebTestCase
 
         $this->assertResponseIsSuccessful();
         $options = $crawler->filter('[data-ea-ui-kit-theme-picker] .ea-toggle-group-item');
-        $this->assertSame(['Your theme', 'System', 'Inter', 'IBM Plex Sans', 'Rubik', 'Atkinson Hyperlegible Next'], $options->each(static fn (Crawler $option) => trim($option->text())));
+        $this->assertSame(['Your theme', 'System', 'Inter', 'IBM Plex Sans', 'Rubik', 'Atkinson Hyperlegible Next'], $options->each(static fn (Crawler $option): string => trim($option->text())));
 
         $rubik = $options->eq(4);
         $this->assertSame('->font(base: Font::Rubik)', $rubik->attr('data-php'));
@@ -331,12 +331,12 @@ class UiKitTest extends WebTestCase
     private function findExamplesShowingInternalIcons(Crawler $crawler): array
     {
         return $crawler->filter('section.ea-ui-kit-example')
-            ->reduce(static fn (Crawler $example) => str_contains($example->filter('.ea-ui-kit-source')->text(), 'internal:'))
+            ->reduce(static fn (Crawler $example): bool => str_contains($example->filter('.ea-ui-kit-source')->text(), 'internal:'))
             ->each(static fn (Crawler $example) => $example->attr('id'));
     }
 
     private function findEmptyIcons(Crawler $crawler): Crawler
     {
-        return $crawler->filter('.ea-ui-kit-preview .icon')->reduce(static fn (Crawler $icon) => 0 === $icon->children()->count());
+        return $crawler->filter('.ea-ui-kit-preview .icon')->reduce(static fn (Crawler $icon): bool => 0 === $icon->children()->count());
     }
 }

@@ -179,7 +179,7 @@ class ControllerFactoryTest extends TestCase
         $this->controllerResolver
             ->expects($this->once())
             ->method('getController')
-            ->willReturnCallback(function (Request $req) use ($crudController) {
+            ->willReturnCallback(function (Request $req) use ($crudController): array {
                 $controller = $req->attributes->get('_controller');
                 // verify the backslashes were decoded
                 $this->assertSame([CategoryCrudController::class, 'index'], $controller);

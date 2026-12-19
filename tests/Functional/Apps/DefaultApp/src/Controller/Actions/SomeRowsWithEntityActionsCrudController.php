@@ -37,7 +37,7 @@ class SomeRowsWithEntityActionsCrudController extends AbstractCrudController
     {
         return $actions
             ->disable(Action::DELETE)
-            ->update(Crud::PAGE_INDEX, Action::EDIT, static fn (Action $action) => $action->displayIf(static fn (Category $category) => 0 === $category->getId() % 2))
+            ->update(Crud::PAGE_INDEX, Action::EDIT, static fn (Action $action): Action => $action->displayIf(static fn (Category $category): bool => 0 === $category->getId() % 2))
         ;
     }
 }

@@ -252,9 +252,9 @@ class BooleanFieldTest extends AbstractFieldTestCase
     public function testColoredSwitchHelpersSetVariantAndForceSwitch(): void
     {
         $variants = [
-            'success' => static fn (BooleanField $field) => $field->renderAsSuccessSwitch(),
-            'warning' => static fn (BooleanField $field) => $field->renderAsWarningSwitch(),
-            'danger' => static fn (BooleanField $field) => $field->renderAsDangerSwitch(),
+            'success' => static fn (BooleanField $field): BooleanField => $field->renderAsSuccessSwitch(),
+            'warning' => static fn (BooleanField $field): BooleanField => $field->renderAsWarningSwitch(),
+            'danger' => static fn (BooleanField $field): BooleanField => $field->renderAsDangerSwitch(),
         ];
 
         foreach ($variants as $expectedVariant => $applyHelper) {

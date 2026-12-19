@@ -265,7 +265,7 @@ class ActionGroupTest extends TestCase
 
         $group = ActionGroup::new('group_name', 'Action Group 6');
         $group->addAction(Action::new('action1')->linkToCrudAction(''));
-        $group->displayIf(static function ($entity) {
+        $group->displayIf(static function ($entity): bool {
             return null !== $entity && $entity->isActive;
         });
 

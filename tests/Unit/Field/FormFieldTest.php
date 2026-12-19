@@ -69,7 +69,7 @@ class FormFieldTest extends TestCase
 
     public function testSetBadgeKeepsCallableUnresolved(): void
     {
-        $callable = static fn ($entity) => 42;
+        $callable = static fn ($entity): int => 42;
         $badge = FormField::addTab('Bars')->setBadge($callable)->getAsDto()->getCustomOption(FormField::OPTION_TAB_BADGE);
 
         $this->assertSame($callable, $badge->getContent());

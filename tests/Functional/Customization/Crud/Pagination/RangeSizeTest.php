@@ -46,7 +46,7 @@ class RangeSizeTest extends AbstractCrudTestCase
         static::assertSelectorTextSame('.page-item.active .page-link', '3');
 
         // with rangeSize=3 on page 3 of 5 pages, all pages are visible and no ellipsis is shown
-        $pageNumbers = $crawler->filter('.pagination .page-item:not(.page-item-previous):not(.page-item-next) .page-link')->each(static fn ($link) => trim($link->text()));
+        $pageNumbers = $crawler->filter('.pagination .page-item:not(.page-item-previous):not(.page-item-next) .page-link')->each(static fn ($link): string => trim($link->text()));
         static::assertSame(['1', '2', '3', '4', '5'], $pageNumbers);
 
         static::assertSelectorExists('.list-pagination');

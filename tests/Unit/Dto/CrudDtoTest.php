@@ -80,11 +80,11 @@ class CrudDtoTest extends TestCase
         // see https://github.com/EasyCorp/EasyAdminBundle/issues/4176
         yield ['link', 'link'];
         yield [static function () { return null; }, null];
-        yield [static function () { return ''; }, ''];
-        yield [static function () { return 'foo'; }, 'foo'];
-        yield [static function () { return 'Foo Bar'; }, 'Foo Bar'];
-        yield [static function () { return 'link'; }, 'link'];
-        yield [static function ($entityInstance) { return 'Entity #'.$entityInstance->getPrimaryKeyValue(); }, 'Entity #42'];
+        yield [static function (): string { return ''; }, ''];
+        yield [static function (): string { return 'foo'; }, 'foo'];
+        yield [static function (): string { return 'Foo Bar'; }, 'Foo Bar'];
+        yield [static function (): string { return 'link'; }, 'link'];
+        yield [static function ($entityInstance): string { return 'Entity #'.$entityInstance->getPrimaryKeyValue(); }, 'Entity #42'];
     }
 
     #[DataProvider('providePageTitles')]

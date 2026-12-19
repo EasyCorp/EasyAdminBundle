@@ -76,7 +76,7 @@ class RemovedActionsCategoryCrudController extends AbstractCrudController
             ->remove(Crud::PAGE_INDEX, 'publishFromIndex')
             ->remove(Crud::PAGE_INDEX, 'sendReport')
             ->remove(Crud::PAGE_INDEX, 'import')
-            ->update(Crud::PAGE_INDEX, 'feature', static fn (Action $action) => $action->linkToCrudAction('highlightCategory'));
+            ->update(Crud::PAGE_INDEX, 'feature', static fn (Action $action): Action => $action->linkToCrudAction('highlightCategory'));
     }
 
     #[AdminRoute]

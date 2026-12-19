@@ -19,7 +19,7 @@ class CallableLabelTestCrudController extends AbstractCrudController
     public function configureCrud(Crud $crud): Crud
     {
         return $crud
-            ->setEntityLabelInSingular(static fn () => 'Callable Singular')
-            ->setEntityLabelInPlural(static fn () => 'Callable Plural');
+            ->setEntityLabelInSingular(static fn (): string => 'Callable Singular')
+            ->setEntityLabelInPlural(static fn (): string => 'Callable Plural');
     }
 }

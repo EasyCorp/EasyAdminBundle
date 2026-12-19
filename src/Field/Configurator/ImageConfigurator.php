@@ -87,7 +87,7 @@ final readonly class ImageConfigurator implements FieldConfiguratorInterface
             $field->setFormTypeOption('flysystem_url_prefix', $flysystemUrlPrefix);
 
             // Override upload callables to use Flysystem
-            $field->setFormTypeOption('upload_new', static function (UploadedFile $file, string $uploadDir, string $fileName) use ($filesystem) {
+            $field->setFormTypeOption('upload_new', static function (UploadedFile $file, string $uploadDir, string $fileName) use ($filesystem): void {
                 $path = rtrim($uploadDir, '/').'/'.$fileName;
                 $stream = fopen($file->getPathname(), 'r');
                 try {
@@ -99,7 +99,7 @@ final readonly class ImageConfigurator implements FieldConfiguratorInterface
                 }
             });
 
-            $field->setFormTypeOption('upload_delete', static function (FlysystemFile|File $file) use ($filesystem) {
+            $field->setFormTypeOption('upload_delete', static function (FlysystemFile|File $file) use ($filesystem): void {
                 $path = $file instanceof FlysystemFile ? $file->getPathname() : $file->getFilename();
                 try {
                     $filesystem->delete($path);
@@ -108,7 +108,7 @@ final readonly class ImageConfigurator implements FieldConfiguratorInterface
                 }
             });
 
-            $field->setFormTypeOption('upload_validate', static function (string $filename) use ($filesystem) {
+            $field->setFormTypeOption('upload_validate', static function (string $filename) use ($filesystem): string {
                 if (!$filesystem->fileExists($filename)) {
                     return $filename;
                 }

@@ -93,17 +93,17 @@ readonly class AdminRouterSubscriber implements EventSubscriberInterface
         }
 
         $this->locator = new ServiceLocator(array_filter([
-            AdminContextFactory::class => static fn () => $locator,
-            ControllerFactory::class => static fn () => $controllerFactory,
-            ControllerResolverInterface::class => static fn () => $controllerResolver,
-            UrlGeneratorInterface::class => static fn () => $urlGenerator,
-            RequestMatcherInterface::class => static fn () => $requestMatcher,
-            CacheItemPoolInterface::class => static fn () => $cache,
-            AdminRouteGeneratorInterface::class => static fn () => $adminRouteGenerator,
-            AccessMapInterface::class => null === $accessMap ? null : static fn () => $accessMap,
-            AuthorizationCheckerInterface::class => null === $authorizationChecker ? null : static fn () => $authorizationChecker,
-            AccessDecisionManagerInterface::class => null === $accessDecisionManager ? null : static fn () => $accessDecisionManager,
-            TokenStorageInterface::class => null === $tokenStorage ? null : static fn () => $tokenStorage,
+            AdminContextFactory::class => static fn (): AdminContextFactory => $locator,
+            ControllerFactory::class => static fn (): ControllerFactory => $controllerFactory,
+            ControllerResolverInterface::class => static fn (): ControllerResolverInterface => $controllerResolver,
+            UrlGeneratorInterface::class => static fn (): UrlGeneratorInterface => $urlGenerator,
+            RequestMatcherInterface::class => static fn (): RequestMatcherInterface => $requestMatcher,
+            CacheItemPoolInterface::class => static fn (): CacheItemPoolInterface => $cache,
+            AdminRouteGeneratorInterface::class => static fn (): AdminRouteGeneratorInterface => $adminRouteGenerator,
+            AccessMapInterface::class => null === $accessMap ? null : static fn (): AccessMapInterface => $accessMap,
+            AuthorizationCheckerInterface::class => null === $authorizationChecker ? null : static fn (): AuthorizationCheckerInterface => $authorizationChecker,
+            AccessDecisionManagerInterface::class => null === $accessDecisionManager ? null : static fn (): AccessDecisionManagerInterface => $accessDecisionManager,
+            TokenStorageInterface::class => null === $tokenStorage ? null : static fn (): TokenStorageInterface => $tokenStorage,
         ]));
     }
 

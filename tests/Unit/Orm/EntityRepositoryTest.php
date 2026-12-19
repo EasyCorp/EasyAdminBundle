@@ -458,7 +458,7 @@ class EntityRepositoryTest extends TestCase
         $joins = [];
         $queryBuilder = $this->createSortingQueryBuilder();
         $queryBuilder->method('getRootAliases')->willReturn(['entity']);
-        $queryBuilder->method('leftJoin')->willReturnCallback(static function (string $join, string $alias) use (&$joins, $queryBuilder) {
+        $queryBuilder->method('leftJoin')->willReturnCallback(static function (string $join, string $alias) use (&$joins, $queryBuilder): QueryBuilder {
             $joins[] = [$join, $alias];
 
             return $queryBuilder;
@@ -493,7 +493,7 @@ class EntityRepositoryTest extends TestCase
             ->method('leftJoin')
             ->with('entity.customer', 'customer')
             ->willReturnSelf();
-        $queryBuilder->method('addOrderBy')->willReturnCallback(static function (string $sort, $order) use (&$orderClauses, $queryBuilder) {
+        $queryBuilder->method('addOrderBy')->willReturnCallback(static function (string $sort, $order) use (&$orderClauses, $queryBuilder): QueryBuilder {
             $orderClauses[] = [$sort, $order];
 
             return $queryBuilder;
@@ -552,7 +552,7 @@ class EntityRepositoryTest extends TestCase
         $joins = [];
         $queryBuilder = $this->createSortingQueryBuilder();
         $queryBuilder->method('getRootAliases')->willReturn(['entity']);
-        $queryBuilder->method('leftJoin')->willReturnCallback(static function (string $join, string $alias) use (&$joins, $queryBuilder) {
+        $queryBuilder->method('leftJoin')->willReturnCallback(static function (string $join, string $alias) use (&$joins, $queryBuilder): QueryBuilder {
             $joins[] = [$join, $alias];
 
             return $queryBuilder;

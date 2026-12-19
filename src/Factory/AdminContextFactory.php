@@ -25,7 +25,9 @@ use EasyCorp\Bundle\EasyAdminBundle\Dto\DashboardDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\FilterConfigDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\I18nDto;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\MainMenuDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\SearchDto;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\UserMenuDto;
 use EasyCorp\Bundle\EasyAdminBundle\Registry\TemplateRegistry;
 use EasyCorp\Bundle\EasyAdminBundle\Router\EntityIdReader;
 use Symfony\Component\HttpFoundation\Request;
@@ -82,14 +84,14 @@ final readonly class AdminContextFactory
 
         // set lazy menu builders to avoid circular dependencies
         // (MenuFactory needs AdminContext, but we're still creating it)
-        $dashboardContext->setMainMenuBuilder(function () use ($dashboardController) {
+        $dashboardContext->setMainMenuBuilder(function () use ($dashboardController): MainMenuDto {
             $configuredMenuItems = $dashboardController->configureMenuItems();
             $mainMenuItems = \is_array($configuredMenuItems) ? $configuredMenuItems : iterator_to_array($configuredMenuItems, false);
 
             return $this->menuFactory->createMainMenu($mainMenuItems);
         });
 
-        $dashboardContext->setUserMenuBuilder(function () use ($dashboardController, $user) {
+        $dashboardContext->setUserMenuBuilder(function () use ($dashboardController, $user): UserMenuDto {
             if (null === $user) {
                 return UserMenu::new()->getAsDto();
             }

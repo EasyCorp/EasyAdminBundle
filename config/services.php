@@ -135,7 +135,7 @@ use Symfony\Component\Security\Http\AccessMapInterface;
 use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\UX\TwigComponent\Event\PreMountEvent;
 
-return static function (ContainerConfigurator $container) {
+return static function (ContainerConfigurator $container): void {
     $services = $container->services()
         ->defaults()->private()
         ->instanceof(FieldConfiguratorInterface::class)->tag(EasyAdminExtension::TAG_FIELD_CONFIGURATOR)

@@ -257,8 +257,8 @@ class StringToFileTransformerTest extends TestCase
     {
         return new StringToFileTransformer(
             $this->uploadDir,
-            static fn ($file) => 'noop',
-            static fn (string $filename) => $filename,
+            static fn ($file): string => 'noop',
+            static fn (string $filename): string => $filename,
             false,
         );
     }

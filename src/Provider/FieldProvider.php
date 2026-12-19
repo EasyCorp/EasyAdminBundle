@@ -69,6 +69,6 @@ final readonly class FieldProvider
             $defaultPropertyNames = \array_slice($defaultPropertyNames, 0, $maxNumProperties, true);
         }
 
-        return array_map(static fn (string $fieldName) => Field::new($fieldName), $defaultPropertyNames);
+        return array_map(static fn (string $fieldName): Field => Field::new($fieldName), $defaultPropertyNames);
     }
 }

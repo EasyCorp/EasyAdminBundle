@@ -39,7 +39,7 @@ final readonly class TranslatableChoiceMessageCollection implements \Stringable,
         return implode(
             ', ',
             array_map(
-                static fn (TranslatableChoiceMessage $message) => $message->trans($translator, $locale),
+                static fn (TranslatableChoiceMessage $message): string => $message->trans($translator, $locale),
                 $this->choices
             )
         );

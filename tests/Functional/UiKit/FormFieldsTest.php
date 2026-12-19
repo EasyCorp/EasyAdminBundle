@@ -36,7 +36,7 @@ class FormFieldsTest extends WebTestCase
         $this->assertSelectorExists('body.ea.ea-ui-kit #main-menu');
         $this->assertSelectorTextContains('h1', 'Form fields');
 
-        $labels = $crawler->filter('form.ea-new-form label, form.ea-new-form legend')->each(static fn ($label) => trim($label->text()));
+        $labels = $crawler->filter('form.ea-new-form label, form.ea-new-form legend')->each(static fn ($label): string => trim($label->text()));
         // these fields can't be rendered without a Doctrine entity (AssociationField), don't
         // render a label (HiddenField) or aren't a form field (Field, FormField)
         $excludedFields = [AssociationField::class, Field::class, FormField::class, HiddenField::class];

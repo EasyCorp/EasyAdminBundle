@@ -25,7 +25,7 @@ class FileConfiguratorFlysystemTest extends AbstractFieldTestCase
         $this->filesystem = $this->createMock(Filesystem::class);
 
         $locator = $this->createMock(ContainerInterface::class);
-        $locator->method('has')->willReturnCallback(static fn (string $id) => 'default.storage' === $id);
+        $locator->method('has')->willReturnCallback(static fn (string $id): bool => 'default.storage' === $id);
         $locator->method('get')->willReturnCallback(fn (string $id) => match ($id) {
             'default.storage' => $this->filesystem,
             default => throw new \RuntimeException("Unknown storage: $id"),
@@ -320,7 +320,7 @@ class FileConfiguratorFlysystemTest extends AbstractFieldTestCase
     public function testUploadValidateFileExistsAppendsIndex(): void
     {
         $this->filesystem->method('fileExists')
-            ->willReturnCallback(static fn (string $path) => match ($path) {
+            ->willReturnCallback(static fn (string $path): bool => match ($path) {
                 'doc.pdf' => true,
                 'doc_1.pdf' => false,
                 default => false,
@@ -340,7 +340,7 @@ class FileConfiguratorFlysystemTest extends AbstractFieldTestCase
     public function testUploadValidatePreservesDirectoryPrefix(): void
     {
         $this->filesystem->method('fileExists')
-            ->willReturnCallback(static fn (string $path) => match ($path) {
+            ->willReturnCallback(static fn (string $path): bool => match ($path) {
                 'uploads/doc.pdf' => true,
                 'uploads/doc_1.pdf' => false,
                 default => false,

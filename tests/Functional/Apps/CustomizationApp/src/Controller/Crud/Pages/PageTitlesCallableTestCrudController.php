@@ -19,7 +19,7 @@ class PageTitlesCallableTestCrudController extends AbstractCrudController
     public function configureCrud(Crud $crud): Crud
     {
         return $crud
-            ->setPageTitle('index', static fn () => 'Dynamic Index Title')
-            ->setPageTitle('new', static fn () => 'Dynamic New Title');
+            ->setPageTitle('index', static fn (): string => 'Dynamic Index Title')
+            ->setPageTitle('new', static fn (): string => 'Dynamic New Title');
     }
 }

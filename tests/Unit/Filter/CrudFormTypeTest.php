@@ -48,7 +48,7 @@ class CrudFormTypeTest extends TypeTestCase
         ]);
 
         $expectedFormChildrenKeys = array_map(
-            static fn (string $expectedFormChildKey) => $expectedFormChildKey.$ulidSuffix,
+            static fn (string $expectedFormChildKey): string => $expectedFormChildKey.$ulidSuffix,
             $expectedFormChildrenKeys,
         );
 

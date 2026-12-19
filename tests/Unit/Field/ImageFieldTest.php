@@ -103,7 +103,7 @@ class ImageFieldTest extends AbstractFieldTestCase
 
     public function testSetUploadedFileNamePatternWithClosure(): void
     {
-        $pattern = static fn ($file) => 'custom_'.$file->getFilename();
+        $pattern = static fn ($file): string => 'custom_'.$file->getFilename();
         $field = ImageField::new('image');
         $field->setUploadedFileNamePattern($pattern);
         $fieldDto = $this->configure($field);

@@ -302,7 +302,7 @@ class EasyAdminTwigExtensionTest extends KernelTestCase
         }, '*some value'];
         yield [new class {}, '/class@anonymous.*/', true];
         yield [new class implements \Stringable {
-            public function __toString()
+            public function __toString(): string
             {
                 return 'foo bar';
             }
@@ -372,7 +372,7 @@ class EasyAdminTwigExtensionTest extends KernelTestCase
             }
         }, '/class@anonymous.* #[0-9a-f]{8}$/', true];
 
-        yield ['foo', 'foo bar', false, static fn ($value) => $value.' bar'];
+        yield ['foo', 'foo bar', false, static fn ($value): string => $value.' bar'];
         yield [new class {
             public function someMethod(): string
             {

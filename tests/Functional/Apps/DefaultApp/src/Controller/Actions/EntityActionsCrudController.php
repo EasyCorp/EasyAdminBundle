@@ -122,12 +122,12 @@ class EntityActionsCrudController extends AbstractCrudController
             ->add(Crud::PAGE_INDEX, $entityFormAction)
 
             // categories that have blog posts can't be deleted
-            ->update(Crud::PAGE_INDEX, Action::DELETE, static function (Action $action) {
+            ->update(Crud::PAGE_INDEX, Action::DELETE, static function (Action $action): Action {
                 return $action->displayIf(static function (Category $entity): bool {
                     return $entity->getBlogPosts()->isEmpty();
                 });
             })
-            ->update(Crud::PAGE_DETAIL, Action::DELETE, static function (Action $action) {
+            ->update(Crud::PAGE_DETAIL, Action::DELETE, static function (Action $action): Action {
                 return $action->displayIf(static function (Category $entity): bool {
                     return $entity->getBlogPosts()->isEmpty();
                 });

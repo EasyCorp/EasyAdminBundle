@@ -1,0 +1,11 @@
+{# Required and error
+   Required fields display a mark next to the label. The error message is
+   displayed below the control and shows the whole field with the error style. #}
+<div class="w-100">
+    <twig:ea:Field label="Product name" for="ui-kit-field-name" required>
+        <twig:ea:Input id="ui-kit-field-name" name="name" value="Wireless headphones" required />
+    </twig:ea:Field>
+    <twig:ea:Field label="Price" for="ui-kit-field-price" required error="The price must be greater than zero.">
+        <twig:ea:Input type="number" id="ui-kit-field-price" name="price" value="0" required invalid aria-describedby="ui-kit-field-price_error" />
+    </twig:ea:Field>
+</div>

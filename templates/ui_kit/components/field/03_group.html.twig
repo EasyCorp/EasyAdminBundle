@@ -1,0 +1,11 @@
+{# Group of options
+   Without the for option, the field is a fieldset and its label is the
+   legend, which describes a group of checkboxes or radio buttons. The
+   fieldset is described by the help text and the error message. #}
+<div class="w-100">
+    <twig:ea:Field label="Shipping method" help="Delivery times are estimates." required>
+        <twig:ea:Radio name="shipping" value="standard" label="Standard (3-5 days)" checked />
+        <twig:ea:Radio name="shipping" value="express" label="Express (1-2 days)" />
+        <twig:ea:Radio name="shipping" value="pickup" label="Pick up in store" />
+    </twig:ea:Field>
+</div>

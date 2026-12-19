@@ -1,0 +1,17 @@
+/* Form controls
+/* ------------------------------------------------------------------------- */
+
+/* the form control components reuse the styles of the form theme (see forms.css);
+   these rules only define what the form theme doesn't have. Sizes match the
+   heights of the buttons, so inputs and buttons align in the same toolbar */
+input.form-control.ea-input-sm {
+    block-size: var(--ea-control-height-sm);
+    border-radius: var(--button-border-radius-sm);
+    font-size: var(--font-size-sm);
+    padding-block: 0;
+}
+
+input.form-control.ea-input-lg {
+    block-size: var(--ea-control-height-lg);
+    padding-inline: var(--ea-control-padding-x-lg);
+}

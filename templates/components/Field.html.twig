@@ -1,0 +1,59 @@
+{# A form row with a label, a control, a help text and an error message. It renders
+   the same markup as the rows of the EasyAdmin form theme, so it looks like the
+   forms created with FormTypes. #}
+{% props
+    ## string|TranslatableInterface|null The text of the label.
+    label = null,
+    ## string|null The `id` of the control described by the label. Without it, the field renders a `fieldset` element whose `legend` is the label (use it for a group of checkboxes or radio buttons).
+    for = null,
+    ## string|TranslatableInterface|null The help text displayed below the control. Its element has the `{for}_help` id, so you can reference it in the `aria-describedby` attribute of the control (without `for`, the fieldset references it by itself).
+    help = null,
+    ## string|TranslatableInterface|null The error message displayed below the control; it also displays the field with the error style. Its element has the `{for}_error` id (without `for`, the fieldset references it by itself).
+    error = null,
+    ## bool If true, the label displays the mark of the required fields.
+    required = false,
+%}
+
+{% set label_contents %}
+    {##- The contents of the label (by default, the `label` prop). -#}
+    {%- block label %}{{ label.trans is defined ? label|trans : label }}{% endblock -%}
+{% endset %}
+{% set label_contents = label_contents|trim %}
+{% set help_contents %}
+    {##- The contents of the help text (by default, the `help` prop). -#}
+    {%- block help %}{{ help.trans is defined ? help|trans : help }}{% endblock -%}
+{% endset %}
+{% set help_contents = help_contents|trim %}
+{% set error_contents %}
+    {##- The contents of the error message (by default, the `error` prop). -#}
+    {%- block error %}{{ error.trans is defined ? error|trans : error }}{% endblock -%}
+{% endset %}
+{% set error_contents = error_contents|trim %}
+{% set has_help = help_contents is not empty %}
+{% set has_error = error_contents is not empty %}
+{% set is_group = for is null or for is same as('') %}
+{# a fieldset describes itself with its help and error messages, so they need ids even without 'for' #}
+{% set group_id = is_group and (has_help or has_error) ? attributes.all.id|default('ea-field-' ~ random()) : null %}
+{% set ids_prefix = is_group ? group_id : for %}
+{% set root_attributes = {class: html_classes('ea-field', 'form-group', {'has-error': has_error})}
+    |merge(group_id is not null ? {
+        id: group_id,
+        'aria-describedby': [has_help ? group_id ~ '_help', has_error ? group_id ~ '_error']|filter(id => id)|join(' '),
+    } : {})
+%}
+
+<{{ is_group ? 'fieldset' : 'div' }} {{- (group_id is not null ? attributes.without('id') : attributes).defaults(root_attributes) }}>
+    {%- if label_contents is not empty -%}
+        <{{ is_group ? 'legend' : 'label' }} class="{{ html_classes(is_group ? 'col-form-label' : 'form-control-label', {required: required}) }}" {%- if not is_group %} for="{{ for }}"{% endif %}>{{ label_contents|raw }}</{{ is_group ? 'legend' : 'label' }}>
+    {%- endif -%}
+    <div class="form-widget">
+        {##- The form control (e.g. an Input, a NativeSelect or several Checkbox components). -#}
+        {%- block content %}{% endblock -%}
+        {%- if has_help -%}
+            <small class="form-text form-help" {%- if ids_prefix is not null %} id="{{ ids_prefix }}_help"{% endif %}>{{ help_contents|raw }}</small>
+        {%- endif -%}
+        {%- if has_error -%}
+            <div class="invalid-feedback d-block" {%- if ids_prefix is not null %} id="{{ ids_prefix }}_error"{% endif %}>{{ error_contents|raw }}</div>
+        {%- endif -%}
+    </div>
+</{{ is_group ? 'fieldset' : 'div' }}>

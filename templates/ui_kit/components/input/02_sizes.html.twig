@@ -1,0 +1,17 @@
+{# Sizes
+   Inputs have the same height as the buttons of the same size, so you can
+   put them together. #}
+<div class="d-flex flex-column gap-3">
+    <div class="d-flex gap-2">
+        <twig:ea:Input size="sm" placeholder="Small" aria-label="Small input" />
+        <twig:ea:Button size="sm">Apply</twig:ea:Button>
+    </div>
+    <div class="d-flex gap-2">
+        <twig:ea:Input placeholder="Medium" aria-label="Medium input" />
+        <twig:ea:Button>Apply</twig:ea:Button>
+    </div>
+    <div class="d-flex gap-2">
+        <twig:ea:Input size="lg" placeholder="Large" aria-label="Large input" />
+        <twig:ea:Button size="lg">Apply</twig:ea:Button>
+    </div>
+</div>

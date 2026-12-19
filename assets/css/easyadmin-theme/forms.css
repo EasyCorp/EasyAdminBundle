@@ -33,7 +33,8 @@ input[disabled] {
 }
 
 .form-group label,
-.form-group legend.col-form-label {
+.form-group legend.col-form-label,
+:where(.ea-checkbox, .ea-radio) > label.form-check-label {
     color: var(--form-label-color);
     font-size: var(--font-size-base);
     font-weight: var(--font-weight-medium);
@@ -49,7 +50,8 @@ label.form-check-label {
 .form-group label.form-check-label.required:after {
     display: none;
 }
-.form-widget .form-check + .form-check {
+.form-widget .form-check + .form-check,
+:is(.ea-checkbox, .ea-radio) + :is(.ea-checkbox, .ea-radio) {
     margin-block-start: var(--ea-sp-4);
 }
 
@@ -76,10 +78,15 @@ label.form-check-label {
 }
 
 /* TomSelect copies the classes of the <select> (e.g. 'form-select') to its wrapper,
-   which is styled in autocomplete.css, so these rules exclude it */
+   which is styled in autocomplete.css, so these rules exclude it; the 'ea-input',
+   'ea-textarea' and 'ea-native-select' selectors style the form control components
+   when they are not inside a form row */
 .form-widget input.form-control,
 .form-widget textarea.form-control,
-.form-widget .form-select:not(.ts-wrapper) {
+.form-widget .form-select:not(.ts-wrapper),
+input.form-control.ea-input,
+textarea.form-control.ea-textarea,
+select.form-select.ea-native-select {
     background-color: var(--form-control-bg);
     background-repeat: no-repeat; /* see https://github.com/EasyCorp/EasyAdminBundle/issues/5197 */
     border: var(--border-width) solid var(--form-input-border-color);
@@ -96,12 +103,17 @@ label.form-check-label {
         var(--ea-ease-out), color var(--ea-duration-fast) var(--ea-ease-out);
 }
 .form-widget input.form-control::placeholder,
-.form-widget textarea.form-control::placeholder {
+.form-widget textarea.form-control::placeholder,
+input.form-control.ea-input::placeholder,
+textarea.form-control.ea-textarea::placeholder {
     color: var(--form-input-placeholder-color);
 }
 .form-widget input.form-control:focus,
 .form-widget textarea.form-control:focus,
-.form-widget .form-select:not(.ts-wrapper):focus {
+.form-widget .form-select:not(.ts-wrapper):focus,
+input.form-control.ea-input:focus,
+textarea.form-control.ea-textarea:focus,
+select.form-select.ea-native-select:focus {
     border-color: var(--form-input-focus-border-color);
     box-shadow: 0 0 0 var(--ea-focus-ring-width) var(--form-focus-ring-color);
     outline: 0;
@@ -112,13 +124,17 @@ label.form-check-label {
 .form-widget .form-select.is-invalid:not(.ts-wrapper),
 .has-error .form-widget input.form-control,
 .has-error .form-widget textarea.form-control,
-.has-error .form-widget .form-select:not(.ts-wrapper) {
+.has-error .form-widget .form-select:not(.ts-wrapper),
+input.form-control.ea-input.is-invalid,
+textarea.form-control.ea-textarea.is-invalid,
+select.form-select.ea-native-select.is-invalid {
     background-image: none;
     border-color: var(--form-input-error-border-color);
     box-shadow: none;
 }
 .form-widget .form-select.is-invalid:not(.ts-wrapper),
-.has-error .form-widget .form-select:not(.ts-wrapper) {
+.has-error .form-widget .form-select:not(.ts-wrapper),
+select.form-select.ea-native-select.is-invalid {
     background-image: var(--form-select-indicator);
 }
 .form-widget input.form-control.is-invalid:focus,
@@ -126,13 +142,19 @@ label.form-check-label {
 .form-widget .form-select.is-invalid:not(.ts-wrapper):focus,
 .has-error .form-widget input.form-control:focus,
 .has-error .form-widget textarea.form-control:focus,
-.has-error .form-widget .form-select:not(.ts-wrapper):focus {
+.has-error .form-widget .form-select:not(.ts-wrapper):focus,
+input.form-control.ea-input.is-invalid:focus,
+textarea.form-control.ea-textarea.is-invalid:focus,
+select.form-select.ea-native-select.is-invalid:focus {
     border-color: var(--form-input-error-border-color);
     box-shadow: 0 0 0 var(--ea-focus-ring-width) var(--form-input-error-ring-color);
 }
 
 .form-widget .form-control:disabled,
-.form-widget .form-select:disabled {
+.form-widget .form-select:disabled,
+input.form-control.ea-input:disabled,
+textarea.form-control.ea-textarea:disabled,
+select.form-select.ea-native-select:disabled {
     background-color: var(--form-control-disabled-bg);
     border-color: var(--form-input-border-color) !important;
     box-shadow: none !important;
@@ -148,7 +170,9 @@ label.form-check-label {
    avoids a jump when unlocking it */
 .form-widget input.form-control[readonly]:not([data-ea-slug-field]),
 .form-widget textarea.form-control[readonly],
-.form-widget .form-select[readonly]:not(.ts-wrapper) {
+.form-widget .form-select[readonly]:not(.ts-wrapper),
+input.form-control.ea-input[readonly],
+textarea.form-control.ea-textarea[readonly] {
     background-color: transparent;
     background-image: none;
     border-color: transparent !important;
@@ -158,15 +182,19 @@ label.form-check-label {
     padding-inline: 0;
     text-align: start;
 }
-.form-widget :is(input, textarea).form-control[readonly]::placeholder {
+.form-widget :is(input, textarea).form-control[readonly]::placeholder,
+input.form-control.ea-input[readonly]::placeholder,
+textarea.form-control.ea-textarea[readonly]::placeholder {
     color: transparent;
 }
-.form-widget input.form-control[readonly] {
+.form-widget input.form-control[readonly],
+input.form-control.ea-input[readonly] {
     /* hides the spin buttons of number inputs in Firefox; on a <select>, 'textfield'
        would behave like 'auto' and restore the native look */
     -moz-appearance: textfield;
 }
-.form-widget input.form-control[readonly]::-webkit-inner-spin-button {
+.form-widget input.form-control[readonly]::-webkit-inner-spin-button,
+input.form-control.ea-input[readonly]::-webkit-inner-spin-button {
     display: none;
 }
 .form-widget .ea-input-group:has(> input[readonly]:not([data-ea-slug-field])) {
@@ -181,7 +209,8 @@ label.form-check-label {
 /* without field-sizing (Chrome 123+, Safari 26.2+), read-only textareas keep their 'rows' height
    (long text would scroll inside an invisible box) and input groups can't fit their value */
 @supports not (field-sizing: content) {
-    .form-widget textarea.form-control[readonly] {
+    .form-widget textarea.form-control[readonly],
+    textarea.form-control.ea-textarea[readonly] {
         border-color: var(--form-input-border-color) !important;
         padding-inline: var(--form-control-padding-x);
     }
@@ -190,17 +219,20 @@ label.form-check-label {
     }
 }
 
-.form-widget .form-select:not(.ts-wrapper) {
+.form-widget .form-select:not(.ts-wrapper),
+select.form-select.ea-native-select {
     background-image: var(--form-select-indicator);
     background-position: right var(--ea-sp-4) center;
     background-size: 16px 16px;
     padding-inline-end: calc(var(--ea-sp-4) + 16px + var(--ea-sp-3));
 }
 /* background-position has no logical keywords */
-.form-widget .form-select:not(.ts-wrapper):dir(rtl) {
+.form-widget .form-select:not(.ts-wrapper):dir(rtl),
+select.form-select.ea-native-select:dir(rtl) {
     background-position: left var(--ea-sp-4) center;
 }
-.form-widget .form-select[multiple]:not(.ts-wrapper) {
+.form-widget .form-select[multiple]:not(.ts-wrapper),
+select.form-select.ea-native-select[multiple] {
     background-image: none;
     block-size: auto;
     padding: var(--ea-sp-2);
@@ -212,12 +244,14 @@ label.form-check-label {
 /* the native arrows of number inputs: Chrome only displays them on hover, so
    they are always displayed like in Firefox, and separated from the value
    (Firefox doesn't allow to style them, so it ignores this) */
-.form-widget input.form-control[type="number"]::-webkit-inner-spin-button {
+.form-widget input.form-control[type="number"]::-webkit-inner-spin-button,
+input.form-control.ea-input[type="number"]::-webkit-inner-spin-button {
     margin-inline-start: var(--ea-sp-4);
     opacity: 1;
 }
 
-.form-widget textarea.form-control {
+.form-widget textarea.form-control,
+textarea.form-control.ea-textarea {
     block-size: auto;
     min-block-size: calc(var(--form-control-height) * 2);
     line-height: var(--line-height-normal);
@@ -271,12 +305,21 @@ label.form-check-label {
     box-shadow: 0 0 0 var(--ea-focus-ring-width) var(--form-focus-ring-color);
 }
 .form-widget input.form-check-input.is-invalid,
-.has-error .form-widget input.form-check-input {
+.has-error .form-widget input.form-check-input,
+:is(.ea-checkbox, .ea-radio) > input.form-check-input.is-invalid {
     border-color: var(--form-input-error-border-color);
     box-shadow: none;
 }
+.form-widget input.form-check-input.is-invalid:focus-visible,
+.has-error .form-widget input.form-check-input:focus-visible,
+:is(.ea-checkbox, .ea-radio) > input.form-check-input.is-invalid:focus-visible {
+    box-shadow: 0 0 0 var(--ea-focus-ring-width) var(--form-input-error-ring-color);
+}
 
-.form-widget .form-check {
+/* the selector of the components has a lower specificity than the rule that
+   separates consecutive checkboxes and radio buttons, so it doesn't reset it */
+.form-widget .form-check,
+.form-check:where(.ea-checkbox, .ea-radio) {
     margin: 0;
     padding: 0;
 }
@@ -696,7 +739,8 @@ label.form-check-label {
     margin: var(--ea-sp-2) 0;
     padding: var(--ea-sp-3) var(--ea-sp-6);
 }
-form .invalid-feedback {
+form .invalid-feedback,
+.ea-field .invalid-feedback {
     color: var(--color-danger);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-normal);

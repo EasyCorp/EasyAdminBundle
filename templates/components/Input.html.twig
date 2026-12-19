@@ -1,0 +1,38 @@
+{# A text input rendered with the same markup as the inputs of the EasyAdmin form
+   theme. Extra attributes are added to the input element. #}
+{% props
+    ## string The `type` attribute of the input (e.g. `text`, `email`, `password`, `number`, `search`, `url`, `date`).
+    type = 'text',
+    ## string|null The `name` attribute of the input.
+    name = null,
+    ## string|null The value of the input.
+    value = null,
+    ## string|TranslatableInterface|null The text displayed when the input is empty.
+    placeholder = null,
+    ## 'sm'|'md'|'lg'|Size The size of the input (a string or a `Size` enum case).
+    size = 'md',
+    ## bool Whether the input is disabled.
+    disabled = false,
+    ## bool If true, the value can't be changed and it's displayed as plain text, like the read-only fields of the EasyAdmin forms.
+    readonly = false,
+    ## bool Whether the input must have a value to submit the form.
+    required = false,
+    ## bool If true, the input is displayed with the error style and gets the `aria-invalid` attribute.
+    invalid = false,
+%}
+
+{% set size_value = size.value is defined ? size.value : size %}
+{% set input_attributes = {
+    type: type,
+    class: html_classes('form-control', 'ea-input', size_value in ['sm', 'lg'] ? 'ea-input-' ~ size_value, {'is-invalid': invalid}),
+}
+    |merge(name is not null ? {name: name} : {})
+    |merge(value is not null ? {value: value ~ ''} : {})
+    |merge(placeholder is not null ? {placeholder: placeholder.trans is defined ? placeholder|trans : placeholder} : {})
+    |merge(disabled ? {disabled: true} : {})
+    |merge(readonly ? {readonly: true} : {})
+    |merge(required ? {required: true} : {})
+    |merge(invalid ? {'aria-invalid': 'true'} : {})
+%}
+
+<input {{- attributes.defaults(input_attributes) }}>

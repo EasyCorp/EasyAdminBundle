@@ -1,0 +1,11 @@
+{# States
+   Disabled inputs can't be changed or submitted. Read-only inputs are
+   submitted and display their value as plain text, like the read-only fields
+   of the forms. Required inputs must have a value to submit the form. Invalid
+   inputs display the error style. #}
+<div class="d-flex flex-column gap-3 w-100">
+    <twig:ea:Input name="sku" value="HDP-2041" disabled aria-label="Disabled" />
+    <twig:ea:Input name="created_at" value="December 11, 2026" readonly aria-label="Read-only" />
+    <twig:ea:Input name="customer" placeholder="Customer name" required aria-label="Required" />
+    <twig:ea:Input type="email" name="email" value="sales@example" invalid aria-label="Invalid" />
+</div>

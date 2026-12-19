@@ -1,0 +1,22 @@
+{# Complete form
+   A settings form built only with components. It looks like the forms that
+   EasyAdmin renders for your entities. #}
+<form class="w-100" method="post" action="#">
+    <twig:ea:Field label="Store name" for="ui-kit-form-name" required>
+        <twig:ea:Input id="ui-kit-form-name" name="store[name]" value="Acme Outdoor" required />
+    </twig:ea:Field>
+    <twig:ea:Field label="Contact email" for="ui-kit-form-email" required error="This email address is not valid.">
+        <twig:ea:Input type="email" id="ui-kit-form-email" name="store[email]" value="sales@example" required invalid aria-describedby="ui-kit-form-email_error" />
+    </twig:ea:Field>
+    <twig:ea:Field label="Currency" for="ui-kit-form-currency" help="Prices are displayed in this currency.">
+        <twig:ea:NativeSelect id="ui-kit-form-currency" name="store[currency]" value="EUR" options="{{ {EUR: 'Euro', USD: 'US dollar', GBP: 'Pound sterling'} }}" aria-describedby="ui-kit-form-currency_help" />
+    </twig:ea:Field>
+    <twig:ea:Field label="Description" for="ui-kit-form-description">
+        <twig:ea:Textarea id="ui-kit-form-description" name="store[description]" value="Gear for hiking, climbing and camping." rows="{{ 3 }}" />
+    </twig:ea:Field>
+    <twig:ea:Field label="Notifications">
+        <twig:ea:Checkbox name="store[notify_orders]" label="Email me when there's a new order" checked />
+        <twig:ea:Checkbox name="store[notify_stock]" label="Email me when a product is out of stock" />
+    </twig:ea:Field>
+    <twig:ea:Button type="submit" color="primary">Save changes</twig:ea:Button>
+</form>

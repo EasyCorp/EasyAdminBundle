@@ -1,0 +1,9 @@
+{# Label and help
+   The field renders the label, the control and the help text with the same
+   look as the forms of your CRUD controllers. Use for with the id of the
+   control to link the label to it. #}
+<div class="w-100">
+    <twig:ea:Field label="Email" for="ui-kit-field-email" help="We'll send the order confirmation to this address.">
+        <twig:ea:Input type="email" id="ui-kit-field-email" name="email" placeholder="you@example.com" aria-describedby="ui-kit-field-email_help" />
+    </twig:ea:Field>
+</div>

@@ -1,0 +1,10 @@
+{# Custom options
+   The contents of the component are added after the options prop. Use them to
+   write option elements with your own attributes. #}
+<div class="w-100">
+    <twig:ea:NativeSelect name="carrier" aria-label="Carrier">
+        <option value="ups">UPS</option>
+        <option value="fedex">FedEx</option>
+        <option value="dhl" disabled>DHL (not available in your country)</option>
+    </twig:ea:NativeSelect>
+</div>

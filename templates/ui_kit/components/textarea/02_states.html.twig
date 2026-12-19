@@ -1,0 +1,8 @@
+{# States
+   Textareas support the same states as inputs. #}
+<div class="d-flex flex-column gap-3 w-100">
+    <twig:ea:Textarea name="notes" placeholder="Write a note for the customer" aria-label="Placeholder" />
+    <twig:ea:Textarea name="notes" value="The order was shipped on December 11." disabled aria-label="Disabled" />
+    <twig:ea:Textarea name="notes" value="The order was shipped on December 11." readonly aria-label="Read-only" />
+    <twig:ea:Textarea name="notes" value="Too short" invalid aria-label="Invalid" />
+</div>

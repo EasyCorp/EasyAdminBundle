@@ -1,4 +1,9 @@
-<div {{ attributes.defaults({class: 'dropdown-overlay'}) }}>
+{% props
+    ## 'start'|'end' The edge of the button that the menu is aligned to: 'start' opens the menu towards the end side (e.g. to the right in left-to-right languages) and 'end' towards the start side. If there's no room, the menu opens to the other side.
+    align = 'start',
+%}
+
+<div {{ attributes.defaults({class: html_classes('dropdown-overlay', {'dropdown-overlay-end': 'end' == align})}) }}>
     {## The contents of the floating panel (usually an `ActionList` sub-component). -#}
     <twig:block name="content"></twig:block>
 </div>

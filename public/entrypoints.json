@@ -2,7 +2,7 @@
   "entrypoints": {
     "app": {
       "css": [
-        "/app.494ec7fc.css"
+        "/app.cc434c21.css"
       ],
       "js": [
         "/app.e88ee982.js"
@@ -15,7 +15,7 @@
     },
     "page-layout": {
       "js": [
-        "/page-layout.a64191f5.js"
+        "/page-layout.64392998.js"
       ]
     },
     "page-color-scheme": {

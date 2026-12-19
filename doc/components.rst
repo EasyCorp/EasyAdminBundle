@@ -59,6 +59,63 @@ Items render a link that performs a ``GET`` request by default. For actions
 that modify data (like the "Delete" item above), add the ``renderAsForm`` prop
 to submit the item URL with a ``POST`` request instead.
 
+Add the ``csrfTokenId`` prop to protect those forms against `CSRF attacks`_.
+The form then includes a hidden field called ``token`` with the value of
+``csrf_token(csrfTokenId)``:
+
+.. code-block:: twig
+
+    <twig:ea:ActionMenu:ActionList:Item label="Archive" url="{{ archive_url }}"
+        renderAsForm csrfTokenId="archive-order"/>
+
+In the controller that handles the request, check the token with the same
+ID. The token is sent in the ``token`` field (not in ``_token``), so if you
+use the ``#[IsCsrfTokenValid]`` attribute, set its ``tokenKey`` option::
+
+    // src/Controller/OrderController.php
+    use App\Entity\Order;
+    use Symfony\Component\HttpFoundation\Response;
+    use Symfony\Component\Routing\Attribute\Route;
+    use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
+
+    #[Route('/orders/{id}/archive', methods: ['POST'])]
+    #[IsCsrfTokenValid('archive-order', tokenKey: 'token')]
+    public function archive(Order $order): Response
+    {
+        // ...
+    }
+
+    // without the attribute, check the token manually:
+    // $token = $request->getPayload()->getString('token');
+    // $this->isCsrfTokenValid('archive-order', $token)
+
+Use the ``color`` prop with the ``danger`` value to highlight destructive
+actions, and the ``disabled`` prop to show an item that can't be used right
+now. Disabled items have no URL and no form; users can't click on them and
+keyboard navigation skips them:
+
+.. code-block:: twig
+
+    <twig:ea:ActionMenu:ActionList:Item label="Send reminder"
+        url="{{ reminder_url }}" disabled="{{ invoice.isPaid }}"/>
+    <twig:ea:ActionMenu:ActionList:Item label="Delete" icon="internal:delete"
+        url="{{ delete_url }}" color="danger"
+        renderAsForm csrfTokenId="delete-invoice"/>
+
+By default, the menu is aligned to the start edge of its button (the left
+edge in left-to-right languages). Add ``align="end"`` to the ``Overlay`` to
+align it to the end edge, which is useful for buttons displayed at the end of
+a table row or a toolbar. In both cases, if there isn't enough room, the menu
+opens to the other side. The ``align`` prop of ``ActionList`` does the
+same, but prefer the one of ``Overlay``; when any of them is ``end``, the menu
+is aligned to the end edge:
+
+.. code-block:: twig
+
+    <twig:ea:ActionMenu:Overlay align="end">
+        {# ... #}
+    </twig:ea:ActionMenu:Overlay>
+
 Use the ``Header`` subcomponent to add titles to groups of items, and the
 ``Content`` subcomponent to insert any custom markup in the menu:
 
@@ -794,4 +851,5 @@ form validation errors of the fields in that tab:
 .. _`shadcn/ui Sidebar`: https://ui.shadcn.com/docs/components/base/sidebar
 .. _`FontAwesome icons`: https://fontawesome.com/v6/search?m=free
 .. _`ISO 3166-1 alpha-2`: https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2
+.. _`CSRF attacks`: https://symfony.com/doc/current/security/csrf.html
 .. _`Content Security Policy`: https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP

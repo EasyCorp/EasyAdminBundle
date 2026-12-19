@@ -8,6 +8,13 @@
     --ea-action-menu-zoom-from: 0.95;
 }
 
+/* Bootstrap aligns the menu reading the '--bs-position' property of '.dropdown-menu'; it's
+   inherited, so the Overlay can set it for the menu it contains (submenus are '.dropend' and
+   ignore it). Bootstrap swaps the placement in right-to-left documents */
+.dropdown-overlay-end {
+    --bs-position: end;
+}
+
 /* the individual 'scale'/'translate' properties compose with the inline 'transform' set
    by Popper instead of replacing it */
 .dropdown-menu .dropdown-menu.show {

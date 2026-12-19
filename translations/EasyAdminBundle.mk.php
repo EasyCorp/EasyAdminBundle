@@ -33,6 +33,7 @@ return [
         'false' => 'Не',
         'empty' => 'Празно',
         'null' => 'Нема вредност (null)',
+        'loading' => 'Се вчитува',
         'object' => 'PHP Објект',
         'inaccessible' => 'Недостапно',
         'inaccessible.explanation' => 'Getter методот не постои за ова поле или полето нема јавен пристап - is not public',

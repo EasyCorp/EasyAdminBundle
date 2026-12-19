@@ -33,6 +33,7 @@ return [
         'false' => 'Nu',
         'empty' => 'Gol',
         'null' => 'Nul',
+        'loading' => 'Se încarcă',
         'object' => 'Obiect PHP',
         'inaccessible' => 'Inaccesibil',
         'inaccessible.explanation' => 'Metoda de tip Get nu există pentru acest câmp sau proprietatea nu e publică',

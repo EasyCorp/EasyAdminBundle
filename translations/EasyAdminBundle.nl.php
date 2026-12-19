@@ -33,6 +33,7 @@ return [
         'false' => 'Nee',
         'empty' => 'Leeg',
         'null' => 'Niets',
+        'loading' => 'Laden',
         'object' => 'PHP Object',
         'inaccessible' => 'Niet toegankelijk',
         'inaccessible.explanation' => 'Getter bestaat niet voor dit veld of de eigenschap is niet public',

@@ -33,6 +33,7 @@ return [
         'false' => 'No',
         'empty' => 'Empty',
         'null' => 'Null',
+        'loading' => 'Loading',
         'object' => 'PHP Object',
         'inaccessible' => 'Inaccessible',
         'inaccessible.explanation' => 'Getter method does not exist for this field or the field is not public',

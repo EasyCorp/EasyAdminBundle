@@ -33,6 +33,7 @@ return [
         'false' => 'Nei',
         'empty' => 'Tom',
         'null' => 'Null',
+        'loading' => 'Laster',
         'object' => 'PHP Objekt',
         'inaccessible' => 'Utilgjengelig',
         'inaccessible.explanation' => 'Getter metode finnes ikke for dette feltet eller attributten er ikke public',

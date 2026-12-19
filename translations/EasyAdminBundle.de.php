@@ -33,6 +33,7 @@ return [
         'false' => 'Nein',
         'empty' => 'Leer',
         'null' => 'Null',
+        'loading' => 'Wird geladen',
         'object' => 'PHP-Objekt',
         'inaccessible' => 'Nicht zugreifbar',
         'inaccessible.explanation' => 'Es gibt keine Getter-Methode für diese Eigenschaft oder die Eigenschaft ist nicht public',

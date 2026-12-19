@@ -33,6 +33,7 @@ return [
         'false' => 'Nej',
         'empty' => 'Tom',
         'null' => 'Null',
+        'loading' => 'Laddar',
         'object' => 'PHP objekt',
         'inaccessible' => 'Otillgänglig',
         'inaccessible.explanation' => 'Det finns ingen Getter-funktion för detta fält eller så är inte egenskapen publik',

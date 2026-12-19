@@ -33,6 +33,7 @@ return [
         'false' => 'Non',
         'empty' => 'Baleiro',
         'null' => 'Nulo',
+        'loading' => 'Cargando',
         'object' => 'Obxecto PHP',
         'inaccessible' => 'Inaccesible',
         'inaccessible.explanation' => 'Este campo non ten ningún método getter ou a propiedade asociada non é publica',

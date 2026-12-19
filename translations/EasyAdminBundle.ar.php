@@ -33,6 +33,7 @@ return [
         'false' => 'لا',
         'empty' => 'فارغ',
         'null' => 'لا شيء',
+        'loading' => 'جارٍ التحميل',
         'object' => 'كائن PHP',
         'inaccessible' => 'لا يمكن الوصول إليها',
         'inaccessible.explanation' => 'لا يوجد وصف الوصول لهذه الخاصية أو أنها ليست عامة.',

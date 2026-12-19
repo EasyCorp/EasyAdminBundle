@@ -1,0 +1,25 @@
+{# An animation that shows that something is loading. It uses the text color
+   of its container, so change the color with any CSS class that sets 'color'.
+   Based on shadcn's Spinner: https://ui.shadcn.com/docs/components/base/spinner -#}
+{% props
+    ## 'ring'|'braille'|'spokes'|'dots'|'bars'|SpinnerVariant The style of the animation (a string or a `SpinnerVariant` enum case).
+    variant = 'ring',
+    ## 'sm'|'md'|'lg'|Size The size of the spinner (a string or a `Size` enum case).
+    size = 'md',
+    ## string|TranslatableInterface|null The text announced to assistive technologies; when null, it's a translated "Loading". An empty string makes the spinner decorative (hidden from assistive technologies), for when a visible text already says what is loading.
+    label = null,
+-%}
+
+{% set size_value = size.value is defined ? size.value : size -%}
+{% set variant_value = variant.value is defined ? variant.value : variant -%}
+{% set variant_value = variant_value in ['ring', 'braille', 'spokes', 'dots', 'bars'] ? variant_value : 'ring' -%}
+{% set css_class = html_classes('ea-spinner', 'ea-spinner-' ~ variant_value, size_value in ['sm', 'lg'] ? 'ea-spinner-' ~ size_value) -%}
+
+{# the label is a visually hidden text and not an 'aria-label' because some screen
+   readers ignore the name of a live region and only announce its contents #}
+{% set label = label.trans is defined ? label|trans : label -%}
+{% if label is not null and label|trim is empty -%}
+    <span {{- attributes.defaults({class: css_class, 'aria-hidden': 'true'}) }}></span>
+{%- else -%}
+    <span {{- attributes.defaults({class: css_class, role: 'status'}) }}><span class="visually-hidden">{{ label ?? 'label.loading'|trans(domain: 'EasyAdminBundle') }}</span></span>
+{%- endif %}{#--#}

@@ -1,0 +1,21 @@
+{# Variants
+   The outline variant displays each item in a bordered box and the muted
+   variant uses a soft background. #}
+<div class="d-flex flex-column gap-4 w-100">
+    <twig:ea:List variant="outline">
+        <twig:ea:List:Item icon="internal:lock" title="Two-factor authentication" description="Ask for a code from your phone when you sign in.">
+            <twig:block name="actions"><twig:ea:Button size="sm">Enable</twig:ea:Button></twig:block>
+        </twig:ea:List:Item>
+        <twig:ea:List:Item icon="internal:user" title="Passkeys" description="Sign in with your fingerprint, face or screen lock.">
+            <twig:block name="actions"><twig:ea:Button size="sm">Add passkey</twig:ea:Button></twig:block>
+        </twig:ea:List:Item>
+    </twig:ea:List>
+    <twig:ea:List variant="muted">
+        <twig:ea:List:Item icon="internal:file-lines" title="Invoice 2026-0042" description="Paid on December 2, 2026">
+            <twig:block name="actions"><twig:ea:Badge color="success">Paid</twig:ea:Badge></twig:block>
+        </twig:ea:List:Item>
+        <twig:ea:List:Item icon="internal:file-lines" title="Invoice 2026-0043" description="Due on January 2, 2027">
+            <twig:block name="actions"><twig:ea:Badge color="warning">Pending</twig:ea:Badge></twig:block>
+        </twig:ea:List:Item>
+    </twig:ea:List>
+</div>

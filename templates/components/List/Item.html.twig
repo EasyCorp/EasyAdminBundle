@@ -1,0 +1,60 @@
+{# A row of the ea:List component: optional media, a title, a description, extra
+   contents and actions displayed at the end of the row. #}
+{% props
+    ## string|TranslatableInterface|null The main text of the item (it's escaped; use the `title` block for HTML contents).
+    title = null,
+    ## string|TranslatableInterface|null The secondary text displayed below the title (it's escaped; use the `description` block for HTML contents).
+    description = null,
+    ## string|null The name of the icon displayed at the start of the item (use the `media` block for images and other contents).
+    icon = null,
+    ## string|null The URL the item links to. The whole row becomes clickable, but the contents of the `actions` block stay clickable on their own. It needs a title.
+    href = null,
+%}
+
+{#- each block is rendered once and stored in a variable: rendering it again to check if it's
+   empty fails with contents that can only be rendered once (e.g. the widgets of Symfony forms) #}
+{%- set media_contents -%}
+    {##- The media displayed at the start of the item (an image, an avatar, an icon...); it replaces the `icon` prop. -#}
+    {%- block media %}{% if icon %}<twig:ea:Icon name="{{ icon }}" />{% endif %}{% endblock -%}
+{%- endset -%}
+{%- set title_contents -%}
+    {##- The main text of the item; it replaces the `title` prop. -#}
+    {%- block title %}{{ title.trans is defined ? title|trans : title }}{% endblock -%}
+{%- endset -%}
+{%- set description_contents -%}
+    {##- The secondary text of the item (inline contents only); it replaces the `description` prop. -#}
+    {%- block description %}{{ description.trans is defined ? description|trans : description }}{% endblock -%}
+{%- endset -%}
+{%- set has_title = title_contents|trim is not empty -%}
+{%- set css_class = html_classes('ea-list-item', {
+    'ea-list-item-linked': href is not empty and has_title,
+}) -%}
+
+<li {{- attributes.defaults({class: css_class}) }}>
+    {%- if media_contents|trim is not empty -%}
+        <div class="ea-list-item-media">{{ media_contents }}</div>
+    {%- endif -%}
+    <div class="ea-list-item-content">
+        {%- if has_title -%}
+            <div class="ea-list-item-title">
+                {%- if href is not empty -%}
+                    <a href="{{ href }}" class="ea-list-item-link">{{ title_contents }}</a>
+                {%- else -%}
+                    {{ title_contents }}
+                {%- endif -%}
+            </div>
+        {%- endif -%}
+        {%- if description_contents|trim is not empty -%}
+            <p class="ea-list-item-description">{{ description_contents }}</p>
+        {%- endif -%}
+        {##- Extra contents displayed below the description (e.g. a list of tags or a date). -#}
+        {%- block content %}{% endblock -%}
+    </div>
+    {%- set actions_contents -%}
+        {##- The buttons, switches, badges... displayed at the end of the item. -#}
+        {%- block actions %}{% endblock -%}
+    {%- endset -%}
+    {%- if actions_contents|trim is not empty -%}
+        <div class="ea-list-item-actions">{{ actions_contents }}</div>
+    {%- endif -%}
+</li>{#--#}

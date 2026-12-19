@@ -1,0 +1,11 @@
+{# Sizes
+   Use the size option to make the items more compact (sm) or larger (lg). #}
+<div class="d-flex flex-column gap-4 w-100">
+    {% for size in ['sm', 'md', 'lg'] %}
+        <twig:ea:List variant="outline" size="{{ size }}">
+            <twig:ea:List:Item icon="internal:folder-open" title="Annual reports" description="12 files, updated 2 days ago">
+                <twig:block name="actions"><twig:ea:Button size="sm">Open</twig:ea:Button></twig:block>
+            </twig:ea:List:Item>
+        </twig:ea:List>
+    {% endfor %}
+</div>

@@ -65,6 +65,7 @@ return [
         'save' => '保存',
         'save_and_continue' => '保存并继续',
         'toggle_dropdown' => '切换下拉菜单',
+        'toggle_navigation' => '切换导航',
         'show_help' => '显示全部帮助',
     ],
 
@@ -114,6 +115,7 @@ return [
         'are_you_sure' => '该表单的更改还未保存',
         'tab.error_badge_title' => '有 1 条输入错误|有 %count% 条输入错误',
         'slug.confirm_text' => '如果你修改了url别名，其他页面的引用链接会出现错误。',
+        'slug.lock' => '锁定url别名',
     ],
 
     'user' => [
@@ -132,6 +134,7 @@ return [
             'auto' => '自动',
         ],
         'locale' => '语',
+        'label' => '设置',
     ],
 
     'layout' => [

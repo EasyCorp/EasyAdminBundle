@@ -65,6 +65,7 @@ return [
         'save' => '儲存更改',
         'save_and_continue' => '儲存並繼續編輯',
         'toggle_dropdown' => '切換下拉選單',
+        'toggle_navigation' => '切換導覽',
         'show_help' => '顯示全部說明',
     ],
 
@@ -114,6 +115,7 @@ return [
         'are_you_sure' => '您尚未儲存此表單上的更動。',
         'tab.error_badge_title' => '1 個無效輸入|%count% 個無效輸入',
         'slug.confirm_text' => '如果您更改了 slug，其他頁面的連結可能會失效。',
+        'slug.lock' => '鎖定 slug',
     ],
 
     'user' => [
@@ -132,6 +134,7 @@ return [
             'auto' => '自動',
         ],
         'locale' => '語言',
+        'label' => '設定',
     ],
 
     'layout' => [

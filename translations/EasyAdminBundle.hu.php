@@ -65,6 +65,7 @@ return [
         'save' => 'Mentés',
         'save_and_continue' => 'Mentés és szerkesztés',
         'toggle_dropdown' => 'Legördülő menü váltása',
+        'toggle_navigation' => 'Navigáció váltása',
         'show_help' => 'A teljes súgó megjelenítése',
     ],
 
@@ -114,6 +115,7 @@ return [
         'are_you_sure' => 'A formon végzett módosítások nem lettek elmentve.',
         'tab.error_badge_title' => 'Érvénytelen mező|%count% érvénytelen mező',
         'slug.confirm_text' => 'Ha megváltoztatja, akkor elérhetetlenné válhatnak más oldalakon szereplő hivatkozások.',
+        'slug.lock' => 'Lock the slug',
     ],
 
     'user' => [
@@ -132,6 +134,7 @@ return [
             'auto' => 'Automatikus',
         ],
         'locale' => 'Nyelv',
+        'label' => 'Beállítások',
     ],
 
     'layout' => [

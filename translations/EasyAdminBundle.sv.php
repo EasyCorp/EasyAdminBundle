@@ -65,6 +65,7 @@ return [
         'save' => 'Spara ändringar',
         'save_and_continue' => 'Spara och fortsätt redigera',
         'toggle_dropdown' => 'Växla rullgardinsmeny',
+        'toggle_navigation' => 'Växla navigering',
         'show_help' => 'Visa hela hjälpen',
     ],
 
@@ -114,6 +115,7 @@ return [
         'are_you_sure' => 'Du har inte sparat ändringarna i formuläret.',
         'tab.error_badge_title' => 'Ett fält är fel|%count% fält är fel',
         'slug.confirm_text' => 'Om du ändrar sluggen kan du bryta länkar på andra sidor.',
+        'slug.lock' => 'Lås sluggen',
     ],
 
     'user' => [
@@ -132,6 +134,7 @@ return [
             'auto' => 'Automatiskt',
         ],
         'locale' => 'Språk',
+        'label' => 'Inställningar',
     ],
 
     'layout' => [

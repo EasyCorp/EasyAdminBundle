@@ -65,6 +65,7 @@ return [
         'save' => 'Gem ændringer',
         'save_and_continue' => 'Gem og fortsæt redigering',
         'toggle_dropdown' => 'Skift rullemenu',
+        'toggle_navigation' => 'Skift navigation',
         'show_help' => 'Vis hele hjælpen',
     ],
 
@@ -114,6 +115,7 @@ return [
         'are_you_sure' => 'Du har ikke gemt ændringerne til denne form.',
         'tab.error_badge_title' => 'En ugyldig indtastning|%count% ugyldige indtastninger',
         'slug.confirm_text' => 'Hvis du ændrer sluggen, kan du ødelægge links på andre sider.',
+        'slug.lock' => 'Lås sluggen',
     ],
 
     'user' => [
@@ -132,6 +134,7 @@ return [
             'auto' => 'Automatisk',
         ],
         'locale' => 'Sprog',
+        'label' => 'Indstillinger',
     ],
 
     'layout' => [

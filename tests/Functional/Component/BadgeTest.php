@@ -176,7 +176,7 @@ class BadgeTest extends AbstractFieldFunctionalTestCase
 
         self::assertStringStartsWith('<span class="badge badge-secondary"><a class="badge-link" href="/tags/symfony">', $html);
         self::assertStringEndsWith('</span>', $html);
-        self::assertMatchesRegularExpression('#<a class="badge-link" href="/tags/symfony"><span\s+class="icon">.*Symfony<span\s+class="icon">.*</a><button type="button" class="badge-dismiss"#s', $html);
+        self::assertMatchesRegularExpression('#<a class="badge-link" href="/tags/symfony"><span\s+class="icon" aria-hidden="true">.*Symfony<span\s+class="icon" aria-hidden="true">.*</a><button type="button" class="badge-dismiss"#s', $html);
     }
 
     public function testDismissibleLinkBadgeIncludesTheDotInTheLink(): void

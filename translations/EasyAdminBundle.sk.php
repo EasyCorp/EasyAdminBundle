@@ -65,6 +65,7 @@ return [
         'save' => 'Uložit',
         'save_and_continue' => 'Uložit a pokračovat',
         'toggle_dropdown' => 'Prepnúť rozbaľovaciu ponuku',
+        'toggle_navigation' => 'Prepnúť navigáciu',
         'show_help' => 'Zobraziť celú nápovedu',
     ],
 
@@ -114,6 +115,7 @@ return [
         'are_you_sure' => 'Neuložili ste zmeny vykonané v tomto formulári.',
         'tab.error_badge_title' => '{1} Jeden neplatný vstup|{2,3,4} %count% neplatné vstupy|[5,Inf] %count% neplatných vstupov',
         'slug.confirm_text' => 'Ak zmeníte slug, môžete poškodiť odkazy na iných stránkach.',
+        'slug.lock' => 'Zamknúť slug',
     ],
 
     'user' => [
@@ -132,6 +134,7 @@ return [
             'auto' => 'Automatický',
         ],
         'locale' => 'Jazyk',
+        'label' => 'Nastavenia',
     ],
 
     'layout' => [

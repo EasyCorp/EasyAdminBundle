@@ -137,6 +137,7 @@ class LayoutTest extends AbstractCrudTestCase
         // the responsive header should exist for mobile devices
         static::assertGreaterThan(0, $crawler->filter('.responsive-header')->count());
         static::assertGreaterThan(0, $crawler->filter('#navigation-toggler')->count());
+        static::assertSame('Toggle navigation', $crawler->filter('#navigation-toggler')->attr('aria-label'));
     }
 
     public function testMetaRobotsTagExists(): void

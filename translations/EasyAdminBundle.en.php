@@ -65,6 +65,7 @@ return [
         'save' => 'Save changes',
         'save_and_continue' => 'Save and continue editing',
         'toggle_dropdown' => 'Toggle dropdown',
+        'toggle_navigation' => 'Toggle navigation',
         'show_help' => 'Show the full help',
     ],
 
@@ -114,6 +115,7 @@ return [
         'are_you_sure' => 'You haven\'t saved the changes made on this form.',
         'tab.error_badge_title' => 'One invalid input|%count% invalid inputs',
         'slug.confirm_text' => 'If you change the slug, you can break links on other pages.',
+        'slug.lock' => 'Lock the slug',
     ],
 
     'user' => [
@@ -132,6 +134,7 @@ return [
             'auto' => 'Auto',
         ],
         'locale' => 'Language',
+        'label' => 'Settings',
     ],
 
     'layout' => [

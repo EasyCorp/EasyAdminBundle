@@ -2,12 +2,15 @@
 
 namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Actions;
 
+use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
+use EasyCorp\Bundle\EasyAdminBundle\Config\ActionGroup;
 use EasyCorp\Bundle\EasyAdminBundle\Test\AbstractCrudTestCase;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\Actions\ActionGroupsEntityCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\Actions\ActionGroupsFormMainActionCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\Actions\ActionGroupsInlineEntityCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\DashboardController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\CategoryFactory;
+use Symfony\Component\DomCrawler\Crawler;
 
 /**
  * Tests for ActionGroup functionality across different CRUD pages.
@@ -183,6 +186,30 @@ class ActionGroupsTest extends AbstractCrudTestCase
         });
 
         static::assertGreaterThan(0, $dropdownsWithIconOnly->count(), 'Should have dropdowns with icon only');
+    }
+
+    public function testActionGroupButtonsWithoutLabelHaveAnAccessibleName(): void
+    {
+        $crawler = $this->client->request('GET', $this->generateIndexUrl());
+
+        static::assertSame('Group7global', $crawler->filter('[data-action-group-name="group7global"] button.dropdown-toggle')->attr('aria-label'));
+        static::assertNull($crawler->filter('[data-action-group-name="group1global"] button.dropdown-toggle')->attr('aria-label'), 'Visible labels are already the accessible name');
+    }
+
+    public function testSubmenusWithoutLabelHaveAnAccessibleName(): void
+    {
+        $template = static::getContainer()->get('twig')->createTemplate('<twig:ea:ActionMenu:ActionList:ItemGroup group="{{ group }}"/>');
+        $renderToggle = static function (string|false $label) use ($template): Crawler {
+            $group = ActionGroup::new('moreOptions', $label, 'fa fa-ellipsis-v')
+                ->addAction(Action::new('help', 'Help')->linkToUrl('#help'))
+                ->getAsDto();
+            $group->getActions()[0]->setLinkUrl('#help');
+
+            return (new Crawler($template->render(['group' => $group])))->filter('a.dropdown-toggle');
+        };
+
+        static::assertSame('More options', $renderToggle(false)->attr('aria-label'));
+        static::assertNull($renderToggle('Options')->attr('aria-label'));
     }
 
     public function testEntityActionGroupsInIndexPage(): void

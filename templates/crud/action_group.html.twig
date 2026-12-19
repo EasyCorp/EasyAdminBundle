@@ -45,6 +45,7 @@
             </twig:ea:Button>
         {% endif %}
     {% else %} {# render as a single button that toggles the dropdown (no main action) #}
+        {% set group_name_attributes = group.label is ea_is_not_empty ? {} : {'aria-label': group.name|humanize|trans} %}
         <twig:ea:Button
             color="{{ group.color }}"
             variant="{{ group.buttonVariant }}"
@@ -56,6 +57,7 @@
             data-bs-popper-config='{"strategy":"fixed"}'
             aria-haspopup="true"
             aria-expanded="false"
+            {{ ...group_name_attributes }}
         >
             {% set group_label = group.label|trans %}
             {%- if group_label is not same as(false) -%}{{ group_label|raw }}{%- endif -%}

@@ -65,6 +65,7 @@ return [
         'save' => 'پاشەکەوتکردنی گۆڕانکارییەکان',
         'save_and_continue' => 'پاشەکەوتکردن و بەردەوامبوون لە دەستکاری',
         'toggle_dropdown' => 'کردنەوە/داخستنی لیست',
+        'toggle_navigation' => 'Toggle navigation',
         'show_help' => 'پیشاندانی هەموو یارمەتییەکە',
     ],
 
@@ -114,6 +115,7 @@ return [
         'are_you_sure' => 'گۆڕانکارییەکانی ئەم فۆرمەت پاشەکەوت نەکردووە.',
         'tab.error_badge_title' => '{1} یەک خانەی نادروست|[0,Inf[ %count% خانەی نادروست',
         'slug.confirm_text' => 'ئەگەر ناونیشانی کورت (slug) بگۆڕیت، لەوانەیە بەستەرەکانی لاپەڕەکانی تر تێک بشکێنیت.',
+        'slug.lock' => 'Lock the slug',
     ],
 
     'user' => [
@@ -132,6 +134,7 @@ return [
             'auto' => 'خۆکار',
         ],
         'locale' => 'زمان',
+        'label' => 'ڕێکخستنەکان',
     ],
 
     'layout' => [

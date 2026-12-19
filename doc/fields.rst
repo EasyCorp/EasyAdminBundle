@@ -318,7 +318,10 @@ The arguments of the ``addTab()`` method are:
   ``null`` or an empty string, no text will be displayed (make sure to show an
   icon for the tab or users won't be able to click on it); you can also pass
   ``string`` and ``TranslatableInterface`` variables. In both cases, if they
-  contain HTML tags they will be rendered instead of escaped;
+  contain HTML tags they will be rendered instead of escaped. Screen readers
+  announce tabs without a label with a name created from the tab ID, so set a
+  meaningful ID with the ``setTabId()`` method (e.g. ``contact-details`` is
+  announced as "Contact details");
 * ``$icon``: (type: ``?string``) the full CSS class of a `FontAwesome`_ icon
   (e.g. ``far fa-folder-open``), or any icon name accepted by menu items and
   actions.

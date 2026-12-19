@@ -65,6 +65,7 @@ return [
         'save' => 'Spremi promjene',
         'save_and_continue' => 'Spremi i nastavi uređivanje',
         'toggle_dropdown' => 'Prebaci padajući izbornik',
+        'toggle_navigation' => 'Prebaci navigaciju',
         'show_help' => 'Prikaži cijelu pomoć',
     ],
 
@@ -114,6 +115,7 @@ return [
         'are_you_sure' => 'Niste spremili izmjene na ovom obrascu.',
         'tab.error_badge_title' => 'Jedan neispravan unos|%count% neispravnih unosa',
         'slug.confirm_text' => 'Ako promijenite slug, možete pokvariti poveznice na drugim stranicama.',
+        'slug.lock' => 'Zaključaj slug',
     ],
 
     'user' => [
@@ -132,6 +134,7 @@ return [
             'auto' => 'Automatski',
         ],
         'locale' => 'Jezik',
+        'label' => 'Postavke',
     ],
 
     'layout' => [

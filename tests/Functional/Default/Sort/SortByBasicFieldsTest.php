@@ -9,6 +9,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\Blog
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\BlogPostFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\DatabasePlatformTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 
 /**
  * Tests sorting by basic fields (text, integer, datetime).
@@ -152,6 +153,17 @@ class SortByBasicFieldsTest extends AbstractCrudTestCase
             ['sort' => ['publishedAt' => 'DESC']],
             ['Post Apple', 'Post Banana', 'Post Zebra', 'Post Mango'],
         ];
+    }
+
+    #[TestWith(['ASC', 'ascending'])]
+    #[TestWith(['DESC', 'descending'])]
+    public function testSortedColumnHeaderTellsTheSortDirection(string $sortDirection, string $expectedAriaSort): void
+    {
+        $this->requestIndex(['sort' => ['title' => $sortDirection]]);
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists(sprintf('th[data-column="title"][aria-sort="%s"]', $expectedAriaSort));
+        $this->assertSelectorNotExists('th[data-column="views"][aria-sort]');
     }
 
     /**

@@ -1,4 +1,16 @@
-<span {{ attributes.defaults({class: this.defaultCssClass()}) }}>
+{% set default_attributes = {class: this.defaultCssClass()} -%}
+{% set accessible_label = this.label.trans is defined ? this.label|trans : this.label -%}
+{# these attributes can be lists (e.g. several IDs in 'aria-labelledby') -#}
+{% set naming_attributes = ['aria-label', 'aria-labelledby', 'title']|map(name => (attributes.all[name] ?? ''))|map(value => value is iterable ? value|join(' ') : value) -%}
+{% if accessible_label|trim is not empty -%}
+    {% set default_attributes = default_attributes|merge({role: 'img', 'aria-label': accessible_label}) -%}
+{% elseif naming_attributes|join|trim is not empty -%}
+    {# icons named with plain attributes (the only way before the 'label' prop) must stay visible to assistive technologies -#}
+    {% set default_attributes = default_attributes|merge({role: 'img'}) -%}
+{% else -%}
+    {% set default_attributes = default_attributes|merge({'aria-hidden': 'true'}) -%}
+{% endif -%}
+<span {{ attributes.defaults(default_attributes) }}>
     {% set icon = this.getIcon() %}
     {% if icon.isFontAwesomeIconSet %}
         <i class="{{ icon.name }}"></i>

@@ -1,0 +1,73 @@
+/* Keyboard keys
+/* ------------------------------------------------------------------------- */
+
+/* the colors derive from the text color around the key, so keys stay readable
+   in muted text, dropdown items and colored buttons without per-context rules.
+   Bootstrap Reboot styles <kbd> as an inverted monospace chip, so this resets
+   all its properties */
+.ea-kbd {
+    align-items: center;
+    background-color: var(--kbd-bg);
+    block-size: 20px;
+    border-radius: var(--border-radius-sm);
+    /* an inset shadow instead of a border keeps the size of the key unchanged */
+    box-shadow: inset 0 0 0 1px var(--kbd-border-color);
+    color: var(--kbd-color);
+    display: inline-flex;
+    font-family: inherit;
+    font-feature-settings: inherit;
+    font-size: var(--font-size-xs);
+    font-variant-ligatures: inherit;
+    font-weight: var(--font-weight-medium);
+    gap: var(--ea-sp-2);
+    inline-size: fit-content;
+    justify-content: center;
+    line-height: 1;
+    min-inline-size: 20px;
+    padding-block: 0;
+    padding-inline: var(--ea-sp-2);
+    /* keys that start with an SVG icon have no text baseline and would sit
+       higher than the others; centering aligns all keys the same, like badges */
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+/* raw SVG icons have no size of their own (ea:Icon already scales with the text) */
+.ea-kbd > svg {
+    block-size: var(--icon-size-xs);
+    flex-shrink: 0;
+    inline-size: auto;
+}
+
+.ea-kbd-sm {
+    block-size: 16px;
+    font-size: calc(var(--font-size-xs) - 1px);
+    min-inline-size: 16px;
+    padding-inline: var(--ea-sp-1);
+}
+
+.ea-kbd-group {
+    align-items: center;
+    background-color: transparent;
+    border-radius: 0;
+    color: inherit;
+    /* shortcuts aren't mirrored in right-to-left pages (Ctrl + K never becomes
+       K + Ctrl), the same as plain text with the names of the keys */
+    direction: ltr;
+    display: inline-flex;
+    font-family: inherit;
+    font-feature-settings: inherit;
+    font-size: inherit;
+    font-variant-ligatures: inherit;
+    gap: var(--ea-sp-2);
+    padding: 0;
+    white-space: nowrap;
+}
+
+/* forced colors modes remove shadows, so keys need an outline */
+@media (forced-colors: active) {
+    .ea-kbd {
+        outline: 1px solid CanvasText;
+        outline-offset: -1px;
+    }
+}

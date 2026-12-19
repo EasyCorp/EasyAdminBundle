@@ -1,0 +1,11 @@
+{# Copy from another element
+   Use the target prop to copy the contents of another element (a CSS selector).
+   Form fields copy their value and other elements copy their text, so the
+   copied text is always the current one. #}
+<div class="w-100">
+    <label class="form-label" for="ui-kit-api-key">API key</label>
+    <div class="d-flex gap-2">
+        <input type="text" id="ui-kit-api-key" class="form-control" value="sk_live_51HxQm2CkWq8vT3nZ" readonly>
+        <twig:ea:CopyButton target="#ui-kit-api-key" aria-label="Copy API key" />
+    </div>
+</div>

@@ -102,6 +102,7 @@ final class UiKitController
         'chevron-right' => ['fa-solid fa-chevron-right', 'chevron-right'],
         'circle-exclamation' => ['fa-solid fa-circle-exclamation', 'circle-alert'],
         'circle-info' => ['fa-solid fa-circle-info', 'info'],
+        'code' => ['fa-solid fa-code', 'code'],
         'delete' => ['fa-regular fa-trash-can', 'trash'],
         'detail' => ['fa-regular fa-eye', 'eye'],
         'dots-horizontal' => ['fa-solid fa-ellipsis', 'ellipsis'],

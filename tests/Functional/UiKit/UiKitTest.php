@@ -134,7 +134,7 @@ class UiKitTest extends WebTestCase
         $crawler = $client->request('GET', '/admin/_ea_ui_kit/components/badge');
 
         $sectionIds = $crawler->filter('section.ea-ui-kit-example')->each(static fn ($section) => $section->attr('id'));
-        $this->assertSame(['colors', 'light', 'solid', 'outline', 'dot', 'default', 'sizes', 'icons', 'dismissible', 'images_and_flags', 'radius', 'custom_colors'], $sectionIds);
+        $this->assertSame(['colors', 'light', 'solid', 'outline', 'dot', 'default', 'sizes', 'icons', 'links', 'dismissible', 'images_and_flags', 'radius', 'custom_colors'], $sectionIds);
     }
 
     public function testExamplesInASubdirectoryAreRenderedAsAGroup(): void

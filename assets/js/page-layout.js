@@ -254,3 +254,37 @@ document.body.classList.add(
             .forEach((toggle) => hideWithoutAnimation(toggle));
     });
 })();
+
+// the dismiss button of badges dispatches a cancelable 'ea.badge.dismiss' event on the badge
+// and removes it unless a listener calls preventDefault() (e.g. to remove it after an AJAX request)
+document.addEventListener('click', (event) => {
+    // match the element too: 'badge-dismiss' is also the class of badges with a custom color called 'dismiss'
+    const badge = event.target.closest?.('button.badge-dismiss')?.closest('.badge');
+    // a canceled click means that this listener already ran (the script is loaded more than once,
+    // e.g. by Turbo) or that some other code doesn't want the badge to be dismissed
+    if (!badge || event.defaultPrevented) {
+        return;
+    }
+    // don't follow the link that contains the badge, if any
+    event.preventDefault();
+
+    const dismissEvent = new CustomEvent('ea.badge.dismiss', { bubbles: true, cancelable: true, detail: { badge } });
+    if (!badge.dispatchEvent(dismissEvent)) {
+        return;
+    }
+
+    const nearbyDismissButton = badge.contains(document.activeElement) ? findNearbyBadgeDismissButton(badge) : null;
+    badge.remove();
+    nearbyDismissButton?.focus();
+});
+
+// keyboard users would lose their position in the page when the focused button disappears,
+// so the focus moves to the dismiss button of a nearby badge in the same group (like a list of tags)
+const findNearbyBadgeDismissButton = (badge) => {
+    const parent = badge.parentElement;
+    const group = parent?.matches('li, [role="listitem"]') ? parent.parentElement : parent;
+    const dismissButtons = [...(group?.querySelectorAll('.badge > button.badge-dismiss') ?? [])];
+    const index = dismissButtons.findIndex((button) => badge.contains(button));
+
+    return dismissButtons[index + 1] ?? dismissButtons[index - 1] ?? null;
+};

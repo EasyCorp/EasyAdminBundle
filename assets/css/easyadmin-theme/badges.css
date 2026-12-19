@@ -139,6 +139,42 @@
     box-shadow: inset 0 0 0 var(--border-width) var(--badge-outline-border-color);
 }
 
+/* linked badges get a tint of their text color on hover, which works with
+   every color and variant; when the badge is also dismissible, only its label
+   is a link, so only the label reacts to the pointer */
+a.badge {
+    font-weight: var(--bs-badge-font-weight);
+    text-decoration: none;
+}
+a.badge:hover {
+    --badge-link-hover-overlay: color-mix(in srgb, currentColor var(--badge-link-hover-amount), transparent);
+    background-image: linear-gradient(var(--badge-link-hover-overlay), var(--badge-link-hover-overlay));
+}
+
+.badge > .badge-link {
+    align-items: center;
+    border-radius: var(--border-radius-sm);
+    color: inherit;
+    display: inline-flex;
+    font-weight: inherit;
+    gap: inherit;
+    text-decoration: none;
+}
+.badge > .badge-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+a.badge:focus-visible {
+    outline: 2px solid var(--ea-primary-ring);
+    outline-offset: 1px;
+}
+/* the label link is drawn on the badge background, so its ring uses the text
+   color of the badge (like the dismiss button) to be visible in every variant */
+.badge > .badge-link:focus-visible {
+    outline: var(--border-width) solid currentColor;
+}
+
 .badge-dot {
     background-color: currentColor;
     block-size: var(--ea-sp-3);
@@ -149,33 +185,33 @@
 
 /* icons, images (e.g. avatars) and flags are scaled down below the line-height
    of the badge, so they never make the badge taller and don't touch its edges */
-.badge > .icon,
-.badge > img,
-.badge > svg,
-.badge > .country-flag-wrapper {
+:is(.badge, .badge-link) > .icon,
+:is(.badge, .badge-link) > img,
+:is(.badge, .badge-link) > svg,
+:is(.badge, .badge-link) > .country-flag-wrapper {
     flex-shrink: 0;
 }
-.badge > .icon {
+:is(.badge, .badge-link) > .icon {
     font-size: var(--icon-size-xs);
     inline-size: auto;
 }
-.badge > img,
-.badge > svg {
+:is(.badge, .badge-link) > img,
+:is(.badge, .badge-link) > svg {
     block-size: calc(1lh - var(--ea-sp-1));
     inline-size: auto;
 }
 /* flags are wider than avatars and icons, so they look bigger at the same height */
-.badge > .country-flag-wrapper > svg {
+:is(.badge, .badge-link) > .country-flag-wrapper > svg {
     block-size: calc(1lh - var(--ea-sp-2));
     inline-size: auto;
 }
-.badge > .country-flag-wrapper {
+:is(.badge, .badge-link) > .country-flag-wrapper {
     --flag-name-gap: 0;
     align-items: center;
     display: inline-flex;
     gap: var(--ea-sp-2);
 }
-.badge > .country-flag-with-name .country-flag {
+:is(.badge, .badge-link) > .country-flag-with-name .country-flag {
     margin: 0;
 }
 
@@ -203,7 +239,10 @@
     opacity: 1;
     outline: var(--border-width) solid currentColor;
 }
+/* the middle of lowercase letters is below the middle of the badge, so a cross
+   that is exactly centered looks too high next to the text */
 .badge-dismiss > .icon {
     font-size: var(--icon-size-xxs);
     inline-size: auto;
+    transform: translateY(1px);
 }

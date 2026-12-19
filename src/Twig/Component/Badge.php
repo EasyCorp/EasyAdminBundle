@@ -31,7 +31,11 @@ class Badge
      */
     public ?string $endIcon = null;
     /**
-     * Whether to display a button to dismiss the badge (it has no behavior; add your own JavaScript code to handle it).
+     * The URL to link the badge to; when the badge is also dismissible, only its label is rendered as a link.
+     */
+    public ?string $href = null;
+    /**
+     * Whether to display a button that removes the badge when clicked (it dispatches the cancelable 'ea.badge.dismiss' event first).
      */
     public bool $dismissible = false;
     /**

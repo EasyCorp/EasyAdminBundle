@@ -13,6 +13,10 @@ export type EAAutocompletePreConnectEvent = CustomEvent<{
     config: RecursivePartial<TomSettings>;
     prefix: 'autocomplete';
 }>;
+//ea.badge.dismiss
+export type EABadgeDismissEvent = CustomEvent<{
+    badge: HTMLElement;
+}>;
 //ea.collection.item-added
 export type EACollectionItemAddedEvent = CustomEvent<{
     newElement: HTMLElement;
@@ -40,10 +44,12 @@ declare global {
     interface HTMLElementEventMap {
         'ea.autocomplete.connect': EAAutocompleteConnectEvent;
         'ea.autocomplete.pre-connect': EAAutocompletePreConnectEvent;
+        'ea.badge.dismiss': EABadgeDismissEvent;
     }
     interface DocumentEventMap {
         'ea.autocomplete.connect': EAAutocompleteConnectEvent;
         'ea.autocomplete.pre-connect': EAAutocompletePreConnectEvent;
+        'ea.badge.dismiss': EABadgeDismissEvent;
         'ea.collection.item-added': EACollectionItemAddedEvent;
         'ea.collection.item-removed': EACollectionItemRemovedEvent;
         'ea.index.rows-added': EAIndexRowsAddedEvent;

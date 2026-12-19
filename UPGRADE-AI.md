@@ -23,6 +23,11 @@ EasyAdmin 5.12.0 makes these changes:
 - the `withTrailingIcon` prop of the `<twig:ea:Button>` component is deprecated in
   favor of the new `endIcon` prop, which takes the name of the icon displayed
   after the label.
+- clicking the dismiss button (`button.badge-dismiss`) of a `<twig:ea:Badge>`
+  component with the `dismissible` prop dispatches the `ea.badge.dismiss` event on
+  the badge and then removes the badge from the page. Before, the button had no
+  behavior. The event bubbles, its `target` and `detail.badge` are the badge, and
+  calling `preventDefault()` on it keeps the badge.
 
 Search the project (Twig and PHP) and apply what's relevant. Skip what doesn't apply.
 
@@ -41,6 +46,44 @@ Search the project (Twig and PHP) and apply what's relevant. Skip what doesn't a
    Also rename `withDismissButton: true` to `dismissible: true` in
    `component('ea:Alert', {...})` calls, and `this.withDismissButton` to
    `this.isDismissible()` in overridden `components/Alert.html.twig` templates.
+
+2. Find the `click` handlers of the dismiss button of badges (search for
+   `badge-dismiss` in JavaScript files and in Twig templates, and for the
+   JavaScript code that uses the attributes of `<twig:ea:Badge` tags with the
+   `dismissible` prop). If a handler always removes the badge immediately, don't
+   change it. If it removes the badge only in some cases (e.g. after a
+   confirmation) or later (e.g. after a `fetch()` call), listen to
+   `ea.badge.dismiss` instead of `click`. Call `preventDefault()` on that event
+   synchronously (before any `await` or promise callback) to keep the badge, and
+   remove the badge in the handler when needed:
+
+   ```javascript
+   // before
+   document.addEventListener('click', async (event) => {
+       const badge = event.target.closest('.badge-dismiss')?.closest('.badge');
+       if (!badge?.dataset.tagId) {
+           return;
+       }
+
+       const response = await fetch(`/admin/tags/${badge.dataset.tagId}`, { method: 'DELETE' });
+       if (response.ok) {
+           badge.remove();
+       }
+   });
+   // after
+   document.addEventListener('ea.badge.dismiss', async (event) => {
+       const badge = event.target;
+       if (!badge.dataset.tagId) {
+           return;
+       }
+
+       event.preventDefault();
+       const response = await fetch(`/admin/tags/${badge.dataset.tagId}`, { method: 'DELETE' });
+       if (response.ok) {
+           badge.remove();
+       }
+   });
+   ```
 
 ## Optional changes
 

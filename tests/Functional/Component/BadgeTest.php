@@ -138,6 +138,95 @@ class BadgeTest extends AbstractFieldFunctionalTestCase
         self::assertStringNotContainsString('badge-dismiss', $this->renderBadge('<twig:ea:Badge>x</twig:ea:Badge>'));
     }
 
+    public function testHrefRendersTheBadgeAsALink(): void
+    {
+        self::assertSame(
+            '<a class="badge badge-info" href="/admin/products?status=draft">Draft</a>',
+            $this->renderBadge('<twig:ea:Badge color="info" href="/admin/products?status=draft">Draft</twig:ea:Badge>')
+        );
+    }
+
+    public function testEmptyHrefRendersASpan(): void
+    {
+        self::assertSame(
+            '<span class="badge badge-secondary">Draft</span>',
+            $this->renderBadge('<twig:ea:Badge href="">Draft</twig:ea:Badge>')
+        );
+    }
+
+    public function testHrefIsEscaped(): void
+    {
+        $html = $this->renderBadge('<twig:ea:Badge href="{{ url }}">Tag</twig:ea:Badge>', ['url' => '/tags?q="><script>alert(1)</script>']);
+
+        self::assertStringNotContainsString('<script>', $html);
+        self::assertStringContainsString('href="/tags?q=&quot;&gt;&lt;script&gt;', $html);
+    }
+
+    public function testLinkBadgeMergesExtraAttributes(): void
+    {
+        self::assertSame(
+            '<a class="badge badge-secondary product-tag" href="/tags/symfony" title="See all the products tagged Symfony">Symfony</a>',
+            $this->renderBadge('<twig:ea:Badge href="/tags/symfony" class="product-tag" title="See all the products tagged Symfony">Symfony</twig:ea:Badge>')
+        );
+    }
+
+    public function testDismissibleLinkBadgeOnlyWrapsTheLabelInTheLink(): void
+    {
+        $html = $this->renderBadge('<twig:ea:Badge href="/tags/symfony" dismissible icon="fa-tag" endIcon="fa-star">Symfony</twig:ea:Badge>');
+
+        self::assertStringStartsWith('<span class="badge badge-secondary"><a class="badge-link" href="/tags/symfony">', $html);
+        self::assertStringEndsWith('</span>', $html);
+        self::assertMatchesRegularExpression('#<a class="badge-link" href="/tags/symfony"><span\s+class="icon">.*Symfony<span\s+class="icon">.*</a><button type="button" class="badge-dismiss"#s', $html);
+    }
+
+    public function testDismissibleLinkBadgeIncludesTheDotInTheLink(): void
+    {
+        self::assertStringStartsWith(
+            '<span class="badge badge-success badge-variant-dot"><a class="badge-link" href="/users?online=1"><span class="badge-dot" aria-hidden="true"></span>Online</a><button',
+            $this->renderBadge('<twig:ea:Badge color="success" variant="dot" href="/users?online=1" dismissible>Online</twig:ea:Badge>')
+        );
+    }
+
+    public function testDismissibleLinkBadgeMovesLinkAttributesToTheLabelLink(): void
+    {
+        self::assertStringStartsWith(
+            '<span class="badge badge-secondary product-tag" data-tag-id="7"><a class="badge-link" href="/tags/symfony" target="_blank" rel="noopener">Symfony</a><button',
+            $this->renderBadge('<twig:ea:Badge href="/tags/symfony" target="_blank" rel="noopener" class="product-tag" data-tag-id="7" dismissible>Symfony</twig:ea:Badge>')
+        );
+    }
+
+    public function testDismissibleLinkBadgeMovesAccessibilityAttributesToTheLabelLink(): void
+    {
+        self::assertStringStartsWith(
+            '<span class="badge badge-secondary"><a class="badge-link" href="/orders" aria-label="Open orders" aria-current="page" tabindex="-1"><span',
+            $this->renderBadge('<twig:ea:Badge href="/orders" aria-label="Open orders" aria-current="page" tabindex="-1" icon="internal:folder-open" dismissible></twig:ea:Badge>')
+        );
+    }
+
+    public function testLinkBadgeKeepsAccessibilityAttributesInTheRootLink(): void
+    {
+        self::assertSame(
+            '<a class="badge badge-secondary" href="/orders" aria-label="Open orders" aria-current="page" tabindex="-1">Orders</a>',
+            $this->renderBadge('<twig:ea:Badge href="/orders" aria-label="Open orders" aria-current="page" tabindex="-1">Orders</twig:ea:Badge>')
+        );
+    }
+
+    public function testLinkAttributesStayInTheRootWhenItIsNotALink(): void
+    {
+        self::assertSame(
+            '<span class="badge badge-secondary" target="_blank">Symfony</span>',
+            $this->renderBadge('<twig:ea:Badge target="_blank">Symfony</twig:ea:Badge>')
+        );
+    }
+
+    public function testNoLinkByDefault(): void
+    {
+        $html = $this->renderBadge('<twig:ea:Badge dismissible>x</twig:ea:Badge>');
+
+        self::assertStringNotContainsString('<a', $html);
+        self::assertStringNotContainsString('href', $html);
+    }
+
     public function testLargeSize(): void
     {
         self::assertSame(

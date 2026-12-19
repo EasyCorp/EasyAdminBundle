@@ -55,6 +55,12 @@ return [
         'text_editor.view_content' => 'پیشاندانی ناوەڕۆک',
     ],
 
+    'steps' => [
+        'status.complete' => 'Completed',
+        'status.current' => 'Current step',
+        'status.upcoming' => 'Upcoming',
+    ],
+
     'action' => [
         'entity_actions' => 'کردارەکان',
         'new' => 'زیادکردنی %entity_label_singular%',

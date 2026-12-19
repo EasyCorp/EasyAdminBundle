@@ -55,6 +55,12 @@ return [
         'text_editor.view_content' => 'Bekijk inhoud',
     ],
 
+    'steps' => [
+        'status.complete' => 'Voltooid',
+        'status.current' => 'Huidige stap',
+        'status.upcoming' => 'Nog te doen',
+    ],
+
     'action' => [
         'entity_actions' => 'Acties',
         'new' => 'Nieuw(e) %entity_label_singular%',

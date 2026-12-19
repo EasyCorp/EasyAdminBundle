@@ -55,6 +55,12 @@ return [
         'text_editor.view_content' => 'Visualizza contenuto',
     ],
 
+    'steps' => [
+        'status.complete' => 'Completato',
+        'status.current' => 'Passo corrente',
+        'status.upcoming' => 'Da completare',
+    ],
+
     'action' => [
         'entity_actions' => 'Azioni',
         'new' => 'Crea %entity_label_singular%',

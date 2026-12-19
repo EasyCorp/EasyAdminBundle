@@ -55,6 +55,12 @@ return [
         'text_editor.view_content' => 'رؤية المحتوى',
     ],
 
+    'steps' => [
+        'status.complete' => 'مكتملة',
+        'status.current' => 'الخطوة الحالية',
+        'status.upcoming' => 'قادمة',
+    ],
+
     'action' => [
         'entity_actions' => 'إجراءات',
         'new' => '%entity_label_singular% جديد',

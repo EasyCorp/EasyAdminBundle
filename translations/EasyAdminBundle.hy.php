@@ -55,6 +55,12 @@ return [
         'text_editor.view_content' => 'Տեսնել պարունակությունը',
     ],
 
+    'steps' => [
+        'status.complete' => 'Completed',
+        'status.current' => 'Current step',
+        'status.upcoming' => 'Upcoming',
+    ],
+
     'action' => [
         'entity_actions' => 'Գործողություն',
         'new' => 'Ստեղծել %entity_label_singular%',

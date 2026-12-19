@@ -1,0 +1,14 @@
+{# Vertical
+   Vertical steps fit long descriptions better. Horizontal steps are also
+   displayed vertically on narrow screens. Use the content block when the
+   description needs HTML contents. #}
+<twig:ea:Steps orientation="vertical">
+    <twig:ea:Steps:Item label="Order placed" status="complete">
+        <time datetime="2026-12-07">December 7, 2026</time>
+    </twig:ea:Steps:Item>
+    <twig:ea:Steps:Item label="Shipped" status="complete">
+        Tracking number: <a href="#">1Z 999 AA1 01 2345 6784</a>
+    </twig:ea:Steps:Item>
+    <twig:ea:Steps:Item label="Out for delivery" description="The package will arrive today" status="current" />
+    <twig:ea:Steps:Item label="Delivered" />
+</twig:ea:Steps>

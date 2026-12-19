@@ -55,6 +55,12 @@ return [
         'text_editor.view_content' => 'Lihat konten',
     ],
 
+    'steps' => [
+        'status.complete' => 'Selesai',
+        'status.current' => 'Langkah saat ini',
+        'status.upcoming' => 'Akan datang',
+    ],
+
     'action' => [
         'entity_actions' => 'Aksi',
         'new' => 'Tambah %entity_label_singular%',

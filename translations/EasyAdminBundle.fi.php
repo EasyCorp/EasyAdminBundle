@@ -55,6 +55,12 @@ return [
         'text_editor.view_content' => 'Näytä sisältö',
     ],
 
+    'steps' => [
+        'status.complete' => 'Valmis',
+        'status.current' => 'Nykyinen vaihe',
+        'status.upcoming' => 'Tuleva',
+    ],
+
     'action' => [
         'entity_actions' => 'Toiminnot',
         'new' => 'Lisää uusi %entity_label_singular%',

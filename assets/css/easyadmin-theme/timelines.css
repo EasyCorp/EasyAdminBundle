@@ -1,0 +1,181 @@
+/* Timelines
+/* ------------------------------------------------------------------------- */
+
+/* the size classes only redefine these properties, which the items inherit */
+.ea-timeline {
+    --timeline-marker-size: 28px;
+    --timeline-dot-size: 10px;
+    --timeline-icon-size: var(--icon-size-sm);
+    --timeline-item-spacing: var(--ea-sp-10);
+    --timeline-column-gap: var(--ea-sp-6);
+    --timeline-line-gap: var(--ea-sp-1);
+    --timeline-title-font-size: var(--font-size-base);
+    --timeline-time-font-size: var(--font-size-xs);
+    --timeline-content-font-size: var(--font-size-sm);
+    display: flex;
+    flex-direction: column;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.ea-timeline-sm {
+    --timeline-marker-size: 20px;
+    --timeline-dot-size: 8px;
+    --timeline-icon-size: var(--icon-size-xs);
+    --timeline-item-spacing: var(--ea-sp-8);
+    --timeline-column-gap: var(--ea-sp-4);
+    --timeline-title-font-size: var(--font-size-sm);
+    --timeline-content-font-size: var(--font-size-xs);
+}
+
+.ea-timeline-lg {
+    --timeline-marker-size: 36px;
+    --timeline-dot-size: 12px;
+    --timeline-icon-size: var(--icon-size-md);
+    --timeline-item-spacing: var(--ea-sp-12);
+    --timeline-column-gap: var(--ea-sp-8);
+    --timeline-line-gap: var(--ea-sp-2);
+    --timeline-title-font-size: var(--font-size-lg);
+    --timeline-time-font-size: var(--font-size-sm);
+    --timeline-content-font-size: var(--font-size-base);
+}
+
+/* the color classes only redefine the tone (the color of the dot and the base of the
+   background and border of the icon markers) and the color of the icon, reusing the
+   button colors; the tint amounts and the default gray come from the badges */
+.ea-timeline-item {
+    --timeline-marker-tone: var(--badge-secondary-tone);
+    --timeline-marker-color: var(--badge-secondary-color);
+    --timeline-marker-tint-bg-amount: var(--badge-tint-bg-amount);
+    --timeline-marker-tint-border-amount: var(--badge-tint-border-amount);
+    display: flex;
+    gap: var(--timeline-column-gap);
+    /* the space between items is a padding (not a margin or a gap) so the line
+       that connects the markers can span it */
+    padding-block-end: var(--timeline-item-spacing);
+    position: relative;
+}
+.ea-timeline-item:last-child {
+    padding-block-end: 0;
+}
+/* the line and the dots are borders, not backgrounds, so they are kept when printing
+   and in forced colors mode, which remove background colors */
+.ea-timeline-item:not(:last-child)::before {
+    border-inline-start: var(--border-width) solid var(--timeline-line-color);
+    content: "";
+    inset-block: calc(var(--timeline-marker-size) - var(--timeline-marker-inset, 0px) + var(--timeline-line-gap))
+        calc(var(--timeline-line-gap) - var(--timeline-next-marker-inset, 0px));
+    inset-inline-start: calc((var(--timeline-marker-size) - var(--border-width)) / 2);
+    position: absolute;
+}
+/* the line starts and ends next to the visible part of the markers, so it doesn't
+   leave a large gap around the dots, which are smaller than the marker box */
+.ea-timeline-item:has(> .ea-timeline-marker > .ea-timeline-dot) {
+    --timeline-marker-inset: calc((var(--timeline-marker-size) - var(--timeline-dot-size)) / 2);
+}
+.ea-timeline-item:has(+ .ea-timeline-item > .ea-timeline-marker > .ea-timeline-dot) {
+    --timeline-next-marker-inset: calc((var(--timeline-marker-size) - var(--timeline-dot-size)) / 2);
+}
+
+.ea-timeline-item-primary {
+    --timeline-marker-tone: var(--button-primary-tone);
+    --timeline-marker-color: var(--button-primary-color);
+    --timeline-marker-tint-bg-amount: var(--badge-primary-tint-bg-amount);
+    --timeline-marker-tint-border-amount: var(--badge-primary-tint-border-amount);
+}
+.ea-timeline-item-success {
+    --timeline-marker-tone: var(--button-success-tone);
+    --timeline-marker-color: var(--button-success-color);
+}
+.ea-timeline-item-warning {
+    --timeline-marker-tone: var(--button-warning-tone);
+    --timeline-marker-color: var(--button-warning-color);
+    --timeline-marker-tint-border-amount: var(--badge-warning-tint-border-amount);
+}
+.ea-timeline-item-danger {
+    --timeline-marker-tone: var(--button-danger-tone);
+    --timeline-marker-color: var(--button-danger-color);
+}
+.ea-timeline-item-info {
+    --timeline-marker-tone: var(--button-info-tone);
+    --timeline-marker-color: var(--button-info-color);
+}
+
+/* all markers are the same size, with or without icon, so the line and the
+   contents of all items are aligned */
+.ea-timeline-marker {
+    align-items: center;
+    block-size: var(--timeline-marker-size);
+    border-radius: var(--border-radius-full);
+    display: flex;
+    flex-shrink: 0;
+    inline-size: var(--timeline-marker-size);
+    justify-content: center;
+}
+.ea-timeline-marker-icon {
+    background-color: color-mix(in srgb, var(--timeline-marker-tone) var(--timeline-marker-tint-bg-amount), transparent);
+    box-shadow: inset 0 0 0 var(--border-width)
+        color-mix(in srgb, var(--timeline-marker-tone) var(--timeline-marker-tint-border-amount), transparent);
+    color: var(--timeline-marker-color);
+}
+.ea-timeline-marker-icon > .icon {
+    font-size: var(--timeline-icon-size);
+    inline-size: auto;
+}
+.ea-timeline-marker > img,
+.ea-timeline-marker > svg {
+    block-size: 100%;
+    border-radius: var(--border-radius-full);
+    inline-size: 100%;
+    object-fit: cover;
+}
+.ea-timeline-dot {
+    border: calc(var(--timeline-dot-size) / 2) solid var(--timeline-marker-tone);
+    border-radius: var(--border-radius-full);
+}
+
+.ea-timeline-body {
+    flex: 1;
+    min-inline-size: 0;
+}
+/* centers the first line of text with the marker; this is alignment (it depends on
+   the line height of the text), not spacing, so it doesn't use a spacing step */
+.ea-timeline-body > :first-child {
+    padding-block-start: max(0px, calc((var(--timeline-marker-size) - 1lh) / 2));
+}
+
+.ea-timeline-header {
+    align-items: baseline;
+    column-gap: var(--ea-sp-4);
+    display: flex;
+    flex-wrap: wrap;
+    font-size: var(--timeline-title-font-size);
+    line-height: var(--line-height-snug);
+}
+.ea-timeline-title {
+    color: var(--text-color);
+    font-weight: var(--font-weight-medium);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+}
+.ea-timeline-time {
+    color: var(--text-secondary-color);
+    font-size: var(--timeline-time-font-size);
+    font-variant-numeric: tabular-nums;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+}
+
+.ea-timeline-content {
+    color: var(--text-secondary-color);
+    font-size: var(--timeline-content-font-size);
+    line-height: var(--line-height-normal);
+    overflow-wrap: anywhere;
+}
+.ea-timeline-header + .ea-timeline-content {
+    margin-block-start: var(--ea-sp-1);
+}
+.ea-timeline-content > :last-child {
+    margin-block-end: 0;
+}

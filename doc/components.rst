@@ -654,6 +654,83 @@ form validation errors of the fields in that tab:
 
         <twig:ea:Tabs tabs="{{ field.getCustomOption('tabs') }}" translationDomain="{{ ea().i18n.translationDomain }}"/>
 
+Timeline
+--------
+
+Renders a vertical list of events in chronological order, such as the
+history of an order, an audit trail or an activity feed. Each event is a
+``Timeline:Item`` component, and a line connects the markers of all the
+events:
+
+.. code-block:: twig
+
+    <twig:ea:Timeline>
+        <twig:ea:Timeline:Item title="Order placed" time="Dec 9, 10:24">
+            The customer paid with a credit card.
+        </twig:ea:Timeline:Item>
+        <twig:ea:Timeline:Item title="Order shipped" time="Dec 10, 16:05"/>
+    </twig:ea:Timeline>
+
+The ``time`` prop is the text displayed to users, so format the date before
+passing it (e.g. with the ``date`` filter). The
+``datetime`` prop is optional and stores the same date in a format that
+machines understand (e.g. ``2026-12-09T10:24``). You can also pass a
+``DateTimeInterface`` object to it. When you pass it, the time is rendered as
+a ``<time>`` HTML element. The contents of the item are its description.
+
+By default, the marker of each item is a small gray dot. Use the ``icon`` prop
+to display an icon instead and the ``color`` prop (``primary``, ``success``,
+``warning``, ``danger`` or ``info``) to change the color of the marker:
+
+.. code-block:: twig
+
+    <twig:ea:Timeline>
+        {% for change in order.statusChanges %}
+            <twig:ea:Timeline:Item
+                title="{{ change.label }}"
+                time="{{ change.createdAt|date('M j, H:i') }}"
+                datetime="{{ change.createdAt|date('c') }}"
+                icon="{{ change.isError ? 'fa-solid fa-xmark' : 'fa-solid fa-check' }}"
+                color="{{ change.isError ? 'danger' : 'success' }}"
+            />
+        {% endfor %}
+    </twig:ea:Timeline>
+
+The ``title`` prop is escaped. Use the ``title`` block when the title
+includes HTML contents, like links. Use the ``marker`` block to replace the
+default marker with your own contents, like the avatar of the person who did
+the action:
+
+.. code-block:: twig
+
+    <twig:ea:Timeline:Item time="2 hours ago">
+        <twig:block name="title">
+            <a href="{{ user_url }}">{{ user.name }}</a> approved the refund
+        </twig:block>
+        <twig:block name="marker">
+            <img src="{{ user.avatarUrl }}" alt="">
+        </twig:block>
+    </twig:ea:Timeline:Item>
+
+Images in the marker are resized to fit it. Screen readers read the custom
+marker, so use an empty ``alt`` when the title already includes the same
+information (as in this example) to not repeat it.
+
+Use the ``size`` prop of the ``Timeline`` component (``sm``, ``md`` or
+``lg``) to change the size of the markers, the text and the space between
+items:
+
+.. code-block:: twig
+
+    <twig:ea:Timeline size="sm">...</twig:ea:Timeline>
+
+.. tip::
+
+    Screen readers ignore the default markers (dots and icons), so don't use
+    the color or the icon as the only way to show the meaning of an event:
+    include it in the title too (e.g. "Payment failed" instead of "Payment"
+    with a red marker).
+
 .. _`Twig Components`: https://symfony.com/bundles/ux-twig-component/current/index.html
 .. _`shadcn/ui Sidebar`: https://ui.shadcn.com/docs/components/base/sidebar
 .. _`FontAwesome icons`: https://fontawesome.com/v6/search?m=free

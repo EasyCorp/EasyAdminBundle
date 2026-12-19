@@ -1,0 +1,17 @@
+{# Sizes
+   The size prop (sm, md or lg) changes the size of the markers, the text and
+   the space between items. #}
+<div class="d-flex flex-wrap gap-5">
+    <twig:ea:Timeline size="sm">
+        <twig:ea:Timeline:Item title="Invoice sent" time="Dec 1" icon="internal:file-lines" />
+        <twig:ea:Timeline:Item title="Invoice paid" time="Dec 8" icon="internal:check" color="success" />
+    </twig:ea:Timeline>
+    <twig:ea:Timeline>
+        <twig:ea:Timeline:Item title="Invoice sent" time="Dec 1" icon="internal:file-lines" />
+        <twig:ea:Timeline:Item title="Invoice paid" time="Dec 8" icon="internal:check" color="success" />
+    </twig:ea:Timeline>
+    <twig:ea:Timeline size="lg">
+        <twig:ea:Timeline:Item title="Invoice sent" time="Dec 1" icon="internal:file-lines" />
+        <twig:ea:Timeline:Item title="Invoice paid" time="Dec 8" icon="internal:check" color="success" />
+    </twig:ea:Timeline>
+</div>

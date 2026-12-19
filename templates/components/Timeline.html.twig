@@ -1,0 +1,15 @@
+{# A vertical list of events in chronological order (e.g. the history of an order,
+   an audit trail or an activity feed). Each event is a Timeline:Item component. #}
+{% props
+    ## 'sm'|'md'|'lg'|Size The size of the markers and the space between items (a string or a `Size` enum case).
+    size = 'md',
+%}
+
+{% set size_value = size.value is defined ? size.value : size %}
+{% set css_class = html_classes('ea-timeline', size_value in ['sm', 'lg'] ? 'ea-timeline-' ~ size_value) %}
+
+{# role="list" restores the list semantics that Safari removes from lists without list markers #}
+<ol {{- attributes.defaults({class: css_class, role: 'list'}) }}>
+    {##- The items of the timeline (Timeline:Item components). -#}
+    {%- block content %}{% endblock -%}
+</ol>

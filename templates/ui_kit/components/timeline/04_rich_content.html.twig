@@ -1,0 +1,17 @@
+{# Rich content
+   Use the title block for titles with HTML contents, like links. The contents
+   of the item are its description and can include any HTML or component. #}
+<twig:ea:Timeline>
+    <twig:ea:Timeline:Item time="10:30" datetime="2026-12-11T10:30" icon="internal:edit" color="primary">
+        <twig:block name="title"><a href="#">Jane Doe</a> edited the product</twig:block>
+        <p>Changed the price from 49.00 EUR to 39.00 EUR.</p>
+        <twig:ea:Badge color="info" size="sm">Price</twig:ea:Badge>
+    </twig:ea:Timeline:Item>
+    <twig:ea:Timeline:Item time="09:15" datetime="2026-12-11T09:15" icon="internal:file-lines">
+        <twig:block name="title"><a href="#">John Smith</a> attached a file</twig:block>
+        <p>Added the technical specification of the product (PDF, 2.4 MB).</p>
+    </twig:ea:Timeline:Item>
+    <twig:ea:Timeline:Item time="08:02" datetime="2026-12-11T08:02" icon="internal:plus" color="success">
+        <twig:block name="title"><a href="#">Jane Doe</a> created the product</twig:block>
+    </twig:ea:Timeline:Item>
+</twig:ea:Timeline>

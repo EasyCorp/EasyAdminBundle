@@ -1,0 +1,16 @@
+{# Toolbar
+   Nest several groups inside another group to build a toolbar. The nested groups
+   are separated by a small space instead of being joined. #}
+<twig:ea:ButtonGroup aria-label="Message actions">
+    <twig:ea:ButtonGroup aria-label="Navigation">
+        <twig:ea:Button icon="internal:chevron-left" aria-label="Previous message" type="button" />
+        <twig:ea:Button icon="internal:chevron-right" aria-label="Next message" type="button" />
+    </twig:ea:ButtonGroup>
+    <twig:ea:ButtonGroup aria-label="Organize">
+        <twig:ea:Button icon="internal:folder-open" type="button">Move</twig:ea:Button>
+        <twig:ea:Button icon="internal:file-lines" type="button">Archive</twig:ea:Button>
+    </twig:ea:ButtonGroup>
+    <twig:ea:ButtonGroup aria-label="Delete">
+        <twig:ea:Button color="danger" icon="internal:delete" type="button">Delete</twig:ea:Button>
+    </twig:ea:ButtonGroup>
+</twig:ea:ButtonGroup>

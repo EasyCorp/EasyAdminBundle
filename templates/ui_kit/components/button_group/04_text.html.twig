@@ -1,0 +1,14 @@
+{# Text
+   Use the ButtonGroup:Text sub-component to join a text that can't be clicked
+   (e.g. the current page or a unit) to the buttons of the group. #}
+<twig:ea:ButtonGroup aria-label="Pagination">
+    <twig:ea:Button icon="internal:chevron-left" aria-label="Previous page" type="button" />
+    <twig:ea:ButtonGroup:Text>Page 3 of 12</twig:ea:ButtonGroup:Text>
+    <twig:ea:Button icon="internal:chevron-right" aria-label="Next page" type="button" />
+</twig:ea:ButtonGroup>
+
+<twig:ea:ButtonGroup aria-label="Stock">
+    <twig:ea:ButtonGroup:Text>Units</twig:ea:ButtonGroup:Text>
+    <twig:ea:Button type="button">-10</twig:ea:Button>
+    <twig:ea:Button type="button">+10</twig:ea:Button>
+</twig:ea:ButtonGroup>

@@ -247,8 +247,8 @@ badge:
 Button
 ------
 
-Renders a button as a ``<button>``, ``<a>`` or ``<form>`` element, with an
-optional icon and a label:
+Renders a button as a ``<button>``, ``<a>`` or ``<form>`` element, with
+optional icons and a label:
 
 .. code-block:: twig
 
@@ -299,9 +299,36 @@ The component chooses the HTML element for you: ``<a>`` when there's a
 Set the ``htmlElement`` prop (``a``, ``form`` or ``button``) only when you
 need a different element.
 
-Other props are ``size`` (``sm``, ``md`` or ``lg``), ``withTrailingIcon`` (to
-display the icon after the label), ``inactive`` (to disable the button) and
-``isBlock`` (to take all the available width).
+The ``icon`` prop displays an icon before the label and the ``endIcon`` prop
+displays an icon after it. You can use both in the same button:
+
+.. code-block:: twig
+
+    <twig:ea:Button endIcon="fa-arrow-right">Next step</twig:ea:Button>
+
+    <twig:ea:Button icon="fa-download" endIcon="fa-chevron-down">Export</twig:ea:Button>
+
+Add the ``disabled`` prop to render a button that can't be clicked. When the
+button is a link, it's rendered without its ``href`` attribute:
+
+.. code-block:: twig
+
+    <twig:ea:Button color="primary" disabled="{{ not order.isEditable }}">
+        Save changes
+    </twig:ea:Button>
+
+Add the ``loading`` prop to tell that an action is running. The button shows
+a spinner in place of its ``icon`` (or before the label when it has no icon),
+it can't be clicked and it gets the ``aria-busy="true"`` attribute:
+
+.. code-block:: twig
+
+    <twig:ea:Button color="primary" icon="fa-check" loading="{{ isSaving }}">
+        Save changes
+    </twig:ea:Button>
+
+Other props are ``size`` (``sm``, ``md`` or ``lg``) and ``isBlock`` (to take
+all the available width).
 
 Flag
 ----

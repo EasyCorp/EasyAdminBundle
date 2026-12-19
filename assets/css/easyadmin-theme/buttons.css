@@ -290,6 +290,39 @@
     inline-size: 1em;
 }
 
+/* the spinner of the loading state replaces the leading icon and has its same size, so
+   the button doesn't change its width when it starts loading */
+.btn > .btn-spinner {
+    animation: button-spinner-spin 750ms linear infinite;
+    block-size: 1em;
+    border: 0.125em solid currentColor;
+    border-inline-end-color: transparent;
+    border-radius: var(--border-radius-full);
+}
+
+@keyframes button-spinner-spin {
+    to {
+        rotate: 360deg;
+    }
+}
+
+/* a spinner that stops looks broken, so it only turns slower */
+@media (prefers-reduced-motion: reduce) {
+    .btn > .btn-spinner {
+        animation-duration: 1.5s;
+    }
+}
+
+.btn.btn-loading {
+    pointer-events: none;
+}
+
+/* loading buttons can't be clicked, but they keep their colors because they aren't
+   unavailable (unless they are also disabled) */
+.btn.btn-loading:not(.disabled) {
+    opacity: 1;
+}
+
 .btn .btn-icon svg {
     color: var(--button-icon-color, currentColor);
     fill: var(--button-icon-color, currentColor);

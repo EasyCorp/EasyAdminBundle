@@ -245,9 +245,11 @@
     --switch-focus-ring: var(--form-focus-ring-color);
     /* switch color variants reuse the button variant colors (these forward to
        scheme-aware tokens, so they resolve correctly in dark mode too) */
+    --switch-primary-bg: var(--button-primary-tone);
     --switch-success-bg: var(--button-success-tone);
     --switch-warning-bg: var(--button-warning-tone);
     --switch-danger-bg: var(--button-danger-tone);
+    --switch-info-bg: var(--button-info-tone);
     --form-type-check-input-border-color: var(--gray-400);
     --form-type-check-input-box-shadow: none; /* deprecated: kept for backward compatibility */
     --form-type-check-input-checked-bg: var(--ea-primary);

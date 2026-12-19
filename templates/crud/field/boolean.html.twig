@@ -26,7 +26,7 @@
         id="{{ field.uniqueId }}"
         checked="{{ true == field.value }}"
         disabled="{{ true == field.formTypeOption('disabled') }}"
-        variant="{{ field.customOptions.get('switchVariant') }}"
+        color="{{ field.customOptions.get('switchVariant') }}"
         ariaLabel="{{ switch_aria_label }}"
         data-toggle-url="{{ field.customOptions.get('toggleUrl')|default('') }}"
     />

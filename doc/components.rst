@@ -284,6 +284,56 @@ Other props are ``size`` (``sm``, ``md`` or ``lg``), ``withTrailingIcon`` (to
 display the icon after the label), ``inactive`` (to disable the button) and
 ``isBlock`` (to take all the available width).
 
+DescriptionList
+---------------
+
+Renders a list of labels and values, like the details of an order or a
+user. It looks like the contents of the ``detail`` page of your backend. Add
+each label and value with the ``Item`` subcomponent:
+
+.. code-block:: twig
+
+    <twig:ea:DescriptionList>
+        <twig:ea:DescriptionList:Item label="Order number">
+            {{ order.number }}
+        </twig:ea:DescriptionList:Item>
+        <twig:ea:DescriptionList:Item label="Customer">
+            {{ order.customer.fullName }}
+        </twig:ea:DescriptionList:Item>
+    </twig:ea:DescriptionList>
+
+The value of an item can contain any HTML contents or other components. When
+the value is empty, the item displays the same placeholder that the
+``detail`` page displays for ``null`` values. The ``label`` prop accepts a
+string or a translatable object (e.g. created with the ``t()`` function) and
+it's escaped; use the ``label`` block when the label needs HTML contents:
+
+.. code-block:: twig
+
+    <twig:ea:DescriptionList:Item>
+        <twig:block name="label">
+            <twig:ea:Icon name="fa-solid fa-truck"/> Shipping
+        </twig:block>
+        <twig:ea:Badge color="success">Delivered</twig:ea:Badge>
+    </twig:ea:DescriptionList:Item>
+
+By default, labels are displayed next to their values. When the list is
+narrow (on small screens, but also inside a small card) labels are displayed
+above their values. Set the ``orientation`` prop to ``vertical`` to always
+display them above. Use the ``size`` prop (``sm``, ``md`` or ``lg``) to change
+the space between rows and add the ``divided`` prop to display a line between
+rows:
+
+.. code-block:: twig
+
+    <twig:ea:DescriptionList orientation="vertical" size="sm" divided>
+        {# ... #}
+    </twig:ea:DescriptionList>
+
+The ``orientation`` and ``size`` props also accept a case of the
+``Orientation`` and ``Size`` enums (defined in the
+``EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Option`` namespace).
+
 Flag
 ----
 

@@ -1,0 +1,26 @@
+{# A list of label/value pairs (the details of an order, a user, a server...),
+   styled like the contents of the detail page. Add the pairs with the
+   DescriptionList:Item sub-component. #}
+{% props
+    ## 'horizontal'|'vertical'|Orientation Where labels are displayed: beside their values or above them (a string or an `Orientation` enum case). In narrow lists, labels are always displayed above their values.
+    orientation = 'horizontal',
+    ## 'sm'|'md'|'lg'|Size The spacing between rows (a string or a `Size` enum case).
+    size = 'md',
+    ## bool If true, displays a line between rows.
+    divided = false,
+%}
+
+{% set orientation_value = orientation.value is defined ? orientation.value : orientation %}
+{% set size_value = size.value is defined ? size.value : size %}
+{% set css_class = html_classes('ea-description-list',
+    size_value in ['sm', 'lg'] ? 'ea-description-list-' ~ size_value,
+    {
+        'ea-description-list-vertical': 'vertical' == orientation_value,
+        'ea-description-list-divided': divided,
+    },
+) %}
+
+<dl {{- attributes.defaults({class: css_class}) }}>
+    {##- The items of the list (DescriptionList:Item sub-components). -#}
+    {%- block content %}{% endblock -%}
+</dl>

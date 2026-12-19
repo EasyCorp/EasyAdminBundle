@@ -203,6 +203,8 @@
     --modal-icon-bg: var(--gray-100);
     --modal-icon-color: var(--gray-700);
     --detail-label-tooltip-underline-color: var(--gray-400);
+    --description-list-label-color: var(--form-label-color);
+    --description-list-border-color: var(--gray-200);
     --form-label-color: var(--text-color);
     --form-control-height: var(--ea-control-height);
     --form-control-border-radius: var(--button-border-radius);
@@ -729,6 +731,7 @@
     --modal-icon-color: var(--gray-300);
     --pagination-disabled-color: var(--gray-600);
     --detail-label-tooltip-underline-color: var(--gray-500);
+    --description-list-border-color: var(--gray-800);
     --form-control-bg: color-mix(in oklab, var(--white) 4%, transparent);
     --form-control-disabled-bg: var(--form-control-bg);
     --form-control-disabled-color: var(--form-input-text-color);

@@ -15,6 +15,7 @@
 @import "./modals.css" layer(components);
 @import "./sidebar.css" layer(components);
 @import "./datagrids.css" layer(components);
+@import "./description-lists.css" layer(components);
 @import "./detail-page.css" layer(components);
 @import "./fields.css" layer(components);
 @import "./icons.css" layer(components);

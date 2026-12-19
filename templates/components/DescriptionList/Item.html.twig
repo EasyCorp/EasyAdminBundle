@@ -1,0 +1,24 @@
+{# One label/value pair of the DescriptionList component. #}
+{% props
+    ## string|TranslatableInterface The label of the value (a translated string or a translatable object; it's escaped, so use the `label` block for HTML contents).
+    label = '',
+%}
+
+{% set value_html %}
+    {##- The value; when it's empty, the item displays the same placeholder as the null values of the detail page. -#}
+    {%- block content %}{% endblock -%}
+{% endset %}
+
+<div {{- attributes.defaults({class: 'ea-description-list-item'}) }}>
+    <dt class="ea-description-list-label">
+        {##- Rich contents of the label (e.g. some text with an icon); it replaces the `label` prop. -#}
+        {%- block label %}{{ label.trans is defined ? label|trans : label }}{% endblock -%}
+    </dt>
+    <dd class="ea-description-list-value">
+        {%- if value_html|trim is empty -%}
+            <twig:ea:Badge variant="outline">{{ 'label.null'|trans(domain: 'EasyAdminBundle') }}</twig:ea:Badge>
+        {%- else -%}
+            {{ value_html }}
+        {%- endif -%}
+    </dd>
+</div>

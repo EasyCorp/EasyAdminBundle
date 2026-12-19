@@ -1,0 +1,68 @@
+/* Stacks
+/* ------------------------------------------------------------------------- */
+
+/* all rules use :where() to have zero specificity, so any other EasyAdmin
+   class on the same element wins (the CSS of the application always wins,
+   because it's not in a cascade layer); modifiers win by source order */
+:where(.ea-stack) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ea-sp-6);
+}
+
+:where(.ea-stack-horizontal) {
+    align-items: center;
+    flex-direction: row;
+}
+
+:where(.ea-stack-gap-none) {
+    gap: 0;
+}
+:where(.ea-stack-gap-xs) {
+    gap: var(--ea-sp-2);
+}
+:where(.ea-stack-gap-sm) {
+    gap: var(--ea-sp-4);
+}
+:where(.ea-stack-gap-lg) {
+    gap: var(--ea-sp-8);
+}
+:where(.ea-stack-gap-xl) {
+    gap: var(--ea-sp-12);
+}
+
+:where(.ea-stack-align-start) {
+    align-items: flex-start;
+}
+:where(.ea-stack-align-center) {
+    align-items: center;
+}
+:where(.ea-stack-align-end) {
+    align-items: flex-end;
+}
+:where(.ea-stack-align-stretch) {
+    align-items: stretch;
+}
+:where(.ea-stack-align-baseline) {
+    align-items: baseline;
+}
+
+:where(.ea-stack-justify-start) {
+    justify-content: flex-start;
+}
+:where(.ea-stack-justify-center) {
+    justify-content: center;
+}
+:where(.ea-stack-justify-end) {
+    justify-content: flex-end;
+}
+:where(.ea-stack-justify-between) {
+    justify-content: space-between;
+}
+
+:where(.ea-stack-wrap) {
+    flex-wrap: wrap;
+}
+
+/* the rule that removes the margins of the children is in utilities.css,
+   because it must beat the margins that other components add to them */

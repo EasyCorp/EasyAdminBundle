@@ -12,9 +12,9 @@ use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
  *
  * @internal
  */
-final class AutocompleteContextSigner
+final readonly class AutocompleteContextSigner
 {
-    public function __construct(private readonly ParameterBagInterface $parameterBag)
+    public function __construct(private ParameterBagInterface $parameterBag)
     {
     }
 

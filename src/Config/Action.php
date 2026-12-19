@@ -13,7 +13,7 @@ use Symfony\Contracts\Translation\TranslatableInterface;
 /**
  * @author Javier Eguiluz <javier.eguiluz@gmail.com>
  */
-final class Action implements \Stringable
+final readonly class Action implements \Stringable
 {
     public const BATCH_DELETE = 'batchDelete';
     public const DELETE = 'delete';
@@ -33,7 +33,7 @@ final class Action implements \Stringable
     // these are actions that can be applied to one or more entities at the same time
     public const TYPE_BATCH = 'batch';
 
-    private function __construct(private readonly ActionDto $dto)
+    private function __construct(private ActionDto $dto)
     {
     }
 

@@ -17,16 +17,16 @@ use Symfony\Component\Cache\Adapter\ArrayAdapter;
  *
  * @template TEntity of object
  */
-final class CrudContext
+final readonly class CrudContext
 {
     /**
      * @param EntityDto<TEntity>|null $entityDto
      */
     public function __construct(
-        private readonly ?CrudDto $crudDto,
-        private readonly ?EntityDto $entityDto,
-        private readonly ?SearchDto $searchDto,
-        private readonly AdminControllerRegistryInterface $adminControllers,
+        private ?CrudDto $crudDto,
+        private ?EntityDto $entityDto,
+        private ?SearchDto $searchDto,
+        private AdminControllerRegistryInterface $adminControllers,
     ) {
     }
 

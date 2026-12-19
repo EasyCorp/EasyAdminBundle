@@ -17,11 +17,11 @@ use Symfony\Component\HttpFoundation\RequestStack;
  * used by Webpack Encore. We do this because we want to keep EasyAdmin dependencies as
  * lean as possible, so we don't want to require Webpack Encore to use EasyAdmin.
  */
-final class AssetPackage implements PackageInterface
+final readonly class AssetPackage implements PackageInterface
 {
     public const PACKAGE_NAME = 'easyadmin.assets.package';
 
-    private readonly PackageInterface $package;
+    private PackageInterface $package;
 
     public function __construct(RequestStack $requestStack)
     {

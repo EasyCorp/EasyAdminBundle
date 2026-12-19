@@ -13,8 +13,8 @@ final class FilterDto
 {
     private ?string $fqcn = null;
     private ?string $formType = null;
-    private KeyValueStore $formTypeOptions;
-    private KeyValueStore $customOptions;
+    private readonly KeyValueStore $formTypeOptions;
+    private readonly KeyValueStore $customOptions;
     private ?string $propertyName = null;
     private TranslatableInterface|string|false|null $label = null;
     /** @var callable */

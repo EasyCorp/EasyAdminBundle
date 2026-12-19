@@ -17,11 +17,11 @@ use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 /**
  * @author Javier Eguiluz <javier.eguiluz@gmail.com>
  */
-final class MoneyConfigurator implements FieldConfiguratorInterface
+final readonly class MoneyConfigurator implements FieldConfiguratorInterface
 {
     public const DEFAULT_DIVISOR = 100;
 
-    public function __construct(private readonly IntlFormatterInterface $intlFormatter, private readonly PropertyAccessorInterface $propertyAccessor)
+    public function __construct(private IntlFormatterInterface $intlFormatter, private PropertyAccessorInterface $propertyAccessor)
     {
     }
 

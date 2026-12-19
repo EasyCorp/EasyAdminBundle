@@ -10,7 +10,7 @@ use Symfony\Contracts\Translation\TranslatableInterface;
 /**
  * @author Javier Eguiluz <javier.eguiluz@gmail.com>
  */
-final class ActionGroup implements \Stringable
+final readonly class ActionGroup implements \Stringable
 {
     // these are the action groups applied to a specific entity instance
     public const TYPE_ENTITY = 'entity';
@@ -18,7 +18,7 @@ final class ActionGroup implements \Stringable
     // (they are available only in the INDEX page)
     public const TYPE_GLOBAL = 'global';
 
-    private function __construct(private readonly ActionGroupDto $dto)
+    private function __construct(private ActionGroupDto $dto)
     {
     }
 

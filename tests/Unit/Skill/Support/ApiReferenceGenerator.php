@@ -16,7 +16,7 @@ final class ApiReferenceGenerator
     private const MEMBERS_CONSTRUCTOR = 'constructor';
     private const MEMBERS_PUBLIC = 'public';
 
-    private string $packageDir;
+    private readonly string $packageDir;
 
     public function __construct(string $packageDir)
     {

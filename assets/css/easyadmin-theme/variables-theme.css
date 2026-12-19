@@ -278,6 +278,7 @@
     --toggle-group-item-selected-bg: var(--gray-200);
     --toggle-group-item-selected-color: var(--gray-950);
     --toggle-group-item-selected-border-color: var(--gray-500);
+    --timeline-line-color: var(--gray-200);
     --form-type-check-input-border-color: var(--gray-400);
     --form-type-check-input-box-shadow: none; /* deprecated: kept for backward compatibility */
     --form-type-check-input-checked-bg: var(--ea-primary);
@@ -822,6 +823,7 @@
     --toggle-group-item-selected-bg: color-mix(in oklab, var(--white) 14%, transparent);
     --toggle-group-item-selected-color: var(--white);
     --toggle-group-item-selected-border-color: color-mix(in oklab, var(--white) 35%, transparent);
+    --timeline-line-color: var(--gray-700);
     --form-type-check-input-border-color: color-mix(in oklab, var(--white) 25%, transparent);
     --form-type-check-input-box-shadow: none;
     --form-type-check-input-checked-bg: var(--ea-primary);

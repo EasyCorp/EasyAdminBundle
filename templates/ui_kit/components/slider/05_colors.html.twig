@@ -1,0 +1,10 @@
+{# Colors
+   The filled part of the track uses the primary color by default. Use the color
+   option to change it. #}
+<div class="w-100 d-flex flex-column gap-2">
+    <twig:ea:Slider aria-label="Storage quota (%)" color="primary" value="{{ 20 }}" />
+    <twig:ea:Slider aria-label="Disk space for backups (%)" color="success" value="{{ 35 }}" />
+    <twig:ea:Slider aria-label="Disk space warning threshold (%)" color="warning" value="{{ 75 }}" />
+    <twig:ea:Slider aria-label="Disk space critical threshold (%)" color="danger" value="{{ 90 }}" />
+    <twig:ea:Slider aria-label="Disk space for logs (%)" color="info" value="{{ 50 }}" />
+</div>

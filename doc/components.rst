@@ -1131,6 +1131,77 @@ hovering an item shows a tooltip with its label, hovering an item with a
 submenu shows the submenu as a flyout panel, and the footer is hidden
 (arbitrary contents can't fit in the icon rail).
 
+Slider
+------
+
+Renders a slider to select a number inside a range (internally it's an
+``<input type="range">`` field, so you can use it in your own forms). The
+range is ``0`` to ``100`` by default; use the ``min``, ``max`` and ``step``
+props to change it:
+
+.. code-block:: twig
+
+    <twig:ea:Slider name="volume" value="{{ 40 }}"/>
+
+    {# values: 0, 5, 10, ..., 50 #}
+    <twig:ea:Slider name="discount" value="{{ 15 }}"
+        min="{{ 0 }}" max="{{ 50 }}" step="{{ 5 }}"/>
+
+Set the ``valueDisplay`` prop to ``inline`` (default: ``none``) to display the
+current value next to the slider. The value is updated while users move the
+slider:
+
+.. code-block:: twig
+
+    <label for="stock-alert">Low stock alert</label>
+    <twig:ea:Slider id="stock-alert" name="stock_alert" value="{{ 25 }}"
+        valueDisplay="inline"/>
+
+The other attributes that you pass to the component (``id``, ``class``,
+``data-*``, etc.) are added to the ``<input>`` element. Add the ``root:``
+prefix to add them to the element that wraps the whole slider instead (e.g.
+``root:class="mb-3"``).
+
+By default, the filled part of the track uses the primary color of the
+backend. Use the ``color`` prop (``primary``, ``success``, ``warning``,
+``danger`` or ``info``, or a case of the ``Color`` enum) to change it, the
+``size`` prop (``sm``, ``md`` or ``lg``) to change its size, and the
+``disabled`` prop to disable it:
+
+.. code-block:: twig
+
+    <twig:ea:Slider color="danger" size="lg" value="{{ 90 }}"/>
+
+    <twig:ea:Slider size="sm" disabled/>
+
+Set the ``orientation`` prop to ``vertical`` to display the slider
+vertically, with the lowest value at the bottom. Vertical sliders are
+``10rem`` tall by default; change it with the ``--ea-slider-length`` CSS
+property of the ``<input>`` element:
+
+.. code-block:: twig
+
+    <twig:ea:Slider orientation="vertical" aria-label="Volume" value="{{ 40 }}"/>
+
+.. tip::
+
+    When the slider doesn't have a visible ``<label>`` element associated with
+    it, add the ``aria-label`` attribute to keep it accessible to screen
+    readers (e.g. ``aria-label="{{ 'Volume'|trans }}"``).
+
+.. note::
+
+    The filled part of the track and the displayed value are updated with
+    JavaScript when users move the slider. If you change the value of the
+    slider with your own JavaScript code, dispatch a bubbling ``input`` or
+    ``change`` event on the ``<input>`` element afterwards to update them
+    (the listeners are added to the ``document``, so the event must bubble):
+
+    .. code-block:: javascript
+
+        slider.value = 75;
+        slider.dispatchEvent(new Event('input', { bubbles: true }));
+
 Spinner
 -------
 

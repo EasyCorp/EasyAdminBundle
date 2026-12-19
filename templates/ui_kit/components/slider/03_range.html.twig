@@ -1,0 +1,12 @@
+{# Range and step
+   The min, max and step options define the values that can be selected. #}
+<div class="w-100 d-flex flex-column gap-3">
+    <div>
+        <label for="ui-kit-discount" class="form-label">Discount (%)</label>
+        <twig:ea:Slider id="ui-kit-discount" name="discount" value="{{ 15 }}" min="{{ 0 }}" max="{{ 50 }}" step="{{ 5 }}" valueDisplay="inline" />
+    </div>
+    <div>
+        <label for="ui-kit-max-price" class="form-label">Maximum price (EUR)</label>
+        <twig:ea:Slider id="ui-kit-max-price" name="max_price" value="{{ 450 }}" min="{{ 50 }}" max="{{ 1000 }}" step="{{ 50 }}" valueDisplay="inline" />
+    </div>
+</div>

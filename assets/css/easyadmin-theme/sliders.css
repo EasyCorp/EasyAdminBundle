@@ -1,0 +1,218 @@
+/* Sliders
+/* ------------------------------------------------------------------------- */
+
+.ea-slider {
+    --ea-slider-height: var(--ea-control-height);
+    --ea-slider-track-size: var(--ea-sp-2);
+    --ea-slider-thumb-size: var(--ea-sp-6);
+    --ea-slider-fill-color: var(--slider-fill-bg);
+
+    display: flex;
+    align-items: center;
+    gap: var(--ea-sp-6);
+    inline-size: 100%;
+}
+
+.ea-slider-sm {
+    --ea-slider-height: var(--ea-control-height-sm);
+    --ea-slider-thumb-size: var(--ea-sp-5);
+}
+
+.ea-slider-lg {
+    --ea-slider-height: var(--ea-control-height-lg);
+    --ea-slider-track-size: var(--ea-sp-3);
+    --ea-slider-thumb-size: var(--ea-sp-8);
+}
+
+.ea-slider-primary {
+    --ea-slider-fill-color: var(--slider-primary-fill-bg);
+}
+.ea-slider-success {
+    --ea-slider-fill-color: var(--slider-success-fill-bg);
+}
+.ea-slider-warning {
+    --ea-slider-fill-color: var(--slider-warning-fill-bg);
+}
+.ea-slider-danger {
+    --ea-slider-fill-color: var(--slider-danger-fill-bg);
+}
+.ea-slider-info {
+    --ea-slider-fill-color: var(--slider-info-fill-bg);
+}
+
+.ea-slider-input {
+    /* the thumb center travels from half a thumb to 100% minus half a thumb, so
+       the fill ends there too; --ea-slider-fill (0 to 1) is set by slider.js */
+    --ea-slider-thumb-start: calc(var(--ea-slider-thumb-size) / 2);
+    --ea-slider-thumb-travel: calc(100% - var(--ea-slider-thumb-size));
+    --ea-slider-fill-end: calc(var(--ea-slider-thumb-start) + var(--ea-slider-fill, 0) * var(--ea-slider-thumb-travel));
+    --ea-slider-fill-direction: to right;
+
+    flex: 1;
+    min-inline-size: 0;
+    block-size: var(--ea-slider-height);
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    appearance: none;
+    cursor: pointer;
+}
+/* browsers that read typed attributes paint the initial fill (rendered by the
+   template) without JS; slider.js overrides it with an inline property */
+@supports (inline-size: attr(data-x number)) {
+    .ea-slider-input {
+        --ea-slider-fill: attr(data-ea-slider-fill number, 0);
+    }
+}
+/* range inputs grow from right to left in RTL */
+.ea-slider-input:dir(rtl) {
+    --ea-slider-fill-direction: to left;
+}
+.ea-slider-input:focus-visible {
+    outline: none;
+}
+
+/* vertical sliders rotate the native input with writing-mode, so the logical
+   sizes of the input and its pseudo-elements follow the rotation; direction:
+   rtl puts the min value at the bottom (also in RTL pages) */
+.ea-slider-vertical {
+    --ea-slider-length: 10rem;
+
+    display: inline-flex;
+    flex-direction: column-reverse;
+    inline-size: auto;
+}
+.ea-slider-vertical .ea-slider-input {
+    --ea-slider-fill-direction: to top;
+
+    flex: none;
+    inline-size: var(--ea-slider-length);
+    writing-mode: vertical-lr;
+    direction: rtl;
+}
+.ea-slider-vertical .ea-slider-value {
+    align-items: center;
+}
+
+/* the WebKit and Firefox pseudo-elements can't share a rule: browsers drop a
+   whole selector list when they don't support one of its selectors */
+.ea-slider-input::-webkit-slider-runnable-track {
+    block-size: var(--ea-slider-track-size);
+    border-radius: var(--border-radius-pill);
+    background: linear-gradient(
+        var(--ea-slider-fill-direction),
+        var(--ea-slider-fill-color) var(--ea-slider-fill-end),
+        var(--slider-track-bg) var(--ea-slider-fill-end)
+    );
+}
+.ea-slider-input::-moz-range-track {
+    block-size: var(--ea-slider-track-size);
+    border-radius: var(--border-radius-pill);
+    background-color: var(--slider-track-bg);
+}
+.ea-slider-input::-moz-range-progress {
+    block-size: var(--ea-slider-track-size);
+    border-radius: var(--border-radius-pill);
+    background-color: var(--ea-slider-fill-color);
+}
+
+.ea-slider-input::-webkit-slider-thumb {
+    box-sizing: border-box;
+    inline-size: var(--ea-slider-thumb-size);
+    block-size: var(--ea-slider-thumb-size);
+    /* WebKit doesn't center the thumb on the track */
+    margin-block-start: calc((var(--ea-slider-track-size) - var(--ea-slider-thumb-size)) / 2);
+    border: 1px solid var(--ea-slider-fill-color);
+    border-radius: var(--border-radius-pill);
+    background-color: var(--slider-thumb-bg);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--black) 15%, transparent);
+    appearance: none;
+    transition: box-shadow var(--ea-duration-fast) var(--ea-ease-out);
+}
+.ea-slider-input::-moz-range-thumb {
+    box-sizing: border-box;
+    inline-size: var(--ea-slider-thumb-size);
+    block-size: var(--ea-slider-thumb-size);
+    border: 1px solid var(--ea-slider-fill-color);
+    border-radius: var(--border-radius-pill);
+    background-color: var(--slider-thumb-bg);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--black) 15%, transparent);
+    transition: box-shadow var(--ea-duration-fast) var(--ea-ease-out);
+}
+
+.ea-slider-input:enabled:hover::-webkit-slider-thumb,
+.ea-slider-input:enabled:active::-webkit-slider-thumb,
+.ea-slider-input:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 var(--ea-focus-ring-width) var(--slider-focus-ring);
+}
+.ea-slider-input:enabled:hover::-moz-range-thumb,
+.ea-slider-input:enabled:active::-moz-range-thumb,
+.ea-slider-input:focus-visible::-moz-range-thumb {
+    box-shadow: 0 0 0 var(--ea-focus-ring-width) var(--slider-focus-ring);
+}
+
+/* forced colors mode removes the gradient that paints the track and the box shadow
+   of the focus ring, so the slider uses system colors and an outline */
+@media (forced-colors: active) {
+    .ea-slider-input {
+        --ea-slider-fill-color: Highlight;
+        --slider-focus-ring: transparent;
+        --slider-thumb-bg: Highlight;
+        --slider-track-bg: CanvasText;
+
+        forced-color-adjust: none;
+    }
+    .ea-slider-input:disabled {
+        --ea-slider-fill-color: GrayText;
+        --slider-thumb-bg: GrayText;
+        --slider-track-bg: GrayText;
+    }
+    .ea-slider-input:focus-visible {
+        outline: 2px solid Highlight;
+        outline-offset: 2px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ea-slider-input::-webkit-slider-thumb {
+        transition: none;
+    }
+    .ea-slider-input::-moz-range-thumb {
+        transition: none;
+    }
+}
+
+.ea-slider-disabled,
+.ea-slider:has(.ea-slider-input:disabled) {
+    opacity: var(--form-control-disabled-opacity);
+}
+.ea-slider-disabled .ea-slider-input,
+.ea-slider-input:disabled {
+    cursor: not-allowed;
+}
+/* GrayText already shows that the slider is disabled */
+@media (forced-colors: active) {
+    .ea-slider-disabled,
+    .ea-slider:has(.ea-slider-input:disabled) {
+        opacity: 1;
+    }
+}
+
+/* the hidden copy of the longest value (min or max) reserves the space of the
+   output, so the slider doesn't change its width while dragging the thumb */
+.ea-slider-value {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-end;
+    flex-shrink: 0;
+    color: var(--text-secondary-color);
+    font-size: var(--font-size-sm);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+.ea-slider-value::after {
+    content: attr(data-ea-slider-width-hint);
+    block-size: 0;
+    overflow: hidden;
+    visibility: hidden;
+}

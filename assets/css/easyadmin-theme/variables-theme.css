@@ -250,6 +250,16 @@
     --switch-warning-bg: var(--button-warning-tone);
     --switch-danger-bg: var(--button-danger-tone);
     --switch-info-bg: var(--button-info-tone);
+    --slider-track-bg: var(--gray-200);
+    --slider-fill-bg: var(--ea-primary);
+    --slider-thumb-bg: var(--white);
+    --slider-focus-ring: var(--form-focus-ring-color);
+    /* like switches, slider colors reuse the button variant colors */
+    --slider-primary-fill-bg: var(--button-primary-tone);
+    --slider-success-fill-bg: var(--button-success-tone);
+    --slider-warning-fill-bg: var(--button-warning-tone);
+    --slider-danger-fill-bg: var(--button-danger-tone);
+    --slider-info-fill-bg: var(--button-info-tone);
     --form-type-check-input-border-color: var(--gray-400);
     --form-type-check-input-box-shadow: none; /* deprecated: kept for backward compatibility */
     --form-type-check-input-checked-bg: var(--ea-primary);
@@ -770,6 +780,8 @@
     --switch-thumb-bg: var(--gray-300);
     --switch-checked-thumb-bg: var(--ea-primary-foreground);
     --switch-focus-ring: var(--form-focus-ring-color);
+    --slider-track-bg: var(--gray-700);
+    --slider-thumb-bg: var(--gray-200);
     --form-type-check-input-border-color: color-mix(in oklab, var(--white) 25%, transparent);
     --form-type-check-input-box-shadow: none;
     --form-type-check-input-checked-bg: var(--ea-primary);

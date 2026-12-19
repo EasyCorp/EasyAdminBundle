@@ -17,11 +17,12 @@
 {% set is_current = 'current' == status_value %}
 {% set is_link = href is not empty %}
 {# the block is rendered only once, because its contents can have side effects (e.g. form fields or flash messages) #}
-{% set rich_description %}
+{% set rich_description -%}
     {##- The description of the step, when it needs HTML contents (e.g. a link or a date); it replaces the `description` prop. -#}
     {%- block content %}{% endblock -%}
 {% endset %}
 {% set has_rich_description = rich_description|trim is not empty %}
+{% set description_text = description.trans is defined ? description|trans : description %}
 {# a link announces aria-current when it gets the focus, so it's added to the link when there is one #}
 {% set root_attributes = {class: html_classes('ea-steps-item', 'ea-steps-item-' ~ status_value)} %}
 {%- set current_attributes = is_current ? {'aria-current': 'step'} : {} -%}
@@ -41,12 +42,12 @@
     </span><div class="ea-steps-item-content"><span class="ea-steps-item-label">{{ label.trans is defined ? label|trans : label }}</span>
         {{- ' ' -}}
         <span class="visually-hidden">{{ ('steps.status.' ~ status_value)|trans(domain: 'EasyAdminBundle') }}</span>
-        {%- if has_rich_description or description is not empty -%}
+        {%- if has_rich_description or description_text is not empty -%}
             <div class="ea-steps-item-description">
                 {%- if has_rich_description -%}
                     {{- rich_description -}}
                 {%- else -%}
-                    {{- description.trans is defined ? description|trans : description -}}
+                    {{- description_text -}}
                 {%- endif -%}
             </div>
         {%- endif -%}

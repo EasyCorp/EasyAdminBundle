@@ -28,7 +28,7 @@
 {#- scrollable blocks are focusable so keyboard users can scroll them -#}
 {%- set pre_attributes = {class: 'ea-code-block-pre', dir: 'ltr'}|merge(wrap ? {} : {tabindex: '0'}) -%}
 
-<div {{- attributes.defaults(root_attributes) }}><pre {{- attributes.nested('pre').defaults(pre_attributes) }}><code {%- if has_language %} class="{{ language_class }}" data-language="{{ language }}"{% endif %}>
+<div {{- attributes.defaults(root_attributes) }}><pre {{- attributes.nested('pre').defaults(pre_attributes) }}><code {%- if has_language %} class="{{ language_class }}" data-language="{{ language }}"{% endif %}>{#--#}
 {##- The code to display. Its new lines and indentation are kept, except the whitespace before the first character (the component tag drops it; wrap the code in a content block to keep it). -#}
 {%- block content %}{% endblock -%}
 </code></pre></div>{#--#}

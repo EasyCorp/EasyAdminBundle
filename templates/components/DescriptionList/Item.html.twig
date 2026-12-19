@@ -4,13 +4,13 @@
     label = '',
 %}
 
-{% set value_html %}
+{% set value_html -%}
     {##- The value; when it's empty, the item displays the same placeholder as the null values of the detail page. -#}
     {%- block content %}{% endblock -%}
 {% endset %}
 
 <div {{- attributes.defaults({class: 'ea-description-list-item'}) }}>
-    <dt class="ea-description-list-label">
+    <dt class="ea-description-list-label">{#--#}
         {##- Rich contents of the label (e.g. some text with an icon); it replaces the `label` prop. -#}
         {%- block label %}{{ label.trans is defined ? label|trans : label }}{% endblock -%}
     </dt>

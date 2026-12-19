@@ -10,7 +10,7 @@
     size_value in ['sm', 'md', 'lg'] ? 'ea-avatar-group-' ~ size_value,
 ) %}
 
-<div {{- attributes.defaults({class: css_class, role: 'group'}) }}>
+<div {{- attributes.defaults({class: css_class, role: 'group'}) }}>{#--#}
     {##- The avatars of the group, including an optional last avatar that counts the hidden items (e.g. initials="+3"). -#}
     {%- block content %}{% endblock -%}
 </div>

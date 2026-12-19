@@ -1,6 +1,6 @@
 {# Groups the keys of a keyboard shortcut. Nesting kbd elements is the HTML way
    of marking up keys that are pressed together #}
-<kbd {{- attributes.defaults({class: 'ea-kbd-group'}) }}>
+<kbd {{- attributes.defaults({class: 'ea-kbd-group'}) }}>{#--#}
     {##- The keys of the shortcut (Kbd components) and the text between them (e.g. "+"). -#}
     {%- block content %}{% endblock -%}
 </kbd>{# Twig removes the newline after a comment, so shortcuts don't add a space before the text that follows them #}

@@ -12,7 +12,7 @@
 {# vertical separators can sit in the middle of a text, where a div would close the
    paragraph that contains it #}
 {% set element = is_vertical ? 'span' : 'div' %}
-{% set label %}
+{% set label -%}
     {##- The optional label displayed in the middle of the line (e.g. "or"). -#}
     {%- block content %}{% endblock -%}
 {% endset %}

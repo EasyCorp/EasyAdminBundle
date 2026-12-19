@@ -26,7 +26,7 @@
     'data-ea-toggle-group': multiple ? 'multiple' : 'single',
 } %}
 
-<div {{- attributes.defaults(default_attributes) }}>
+<div {{- attributes.defaults(default_attributes) }}>{#--#}
     {##- The options of the group (ToggleGroup:Item components). -#}
     {%- block content %}{% endblock -%}
 </div>

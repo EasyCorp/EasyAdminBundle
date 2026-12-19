@@ -17,27 +17,24 @@
     color_value in ['primary', 'success', 'warning', 'danger', 'info'] ? 'ea-timeline-item-' ~ color_value,
 ) %}
 {# blocks are captured to check if they are empty without running their contents twice #}
-{% set marker_html %}
+{% set marker_html -%}
     {##- Replaces the default marker (e.g. with the avatar of the person who did the action). -#}
     {%- block marker %}{% endblock -%}
 {% endset %}
-{% set title_html %}
+{% set title_html -%}
     {##- The title of the event, for rich contents (it replaces the `title` prop). -#}
     {%- block title %}{{ title.trans is defined ? title|trans : title }}{% endblock -%}
 {% endset %}
-{% set content_html %}
+{% set content_html -%}
     {##- The description of the event. -#}
     {%- block content %}{% endblock -%}
 {% endset %}
 {% set has_title = title_html|trim is not empty %}
 {% set is_date_object = datetime.timestamp is defined %}
 {% set datetime_value = is_date_object ? datetime|date('c', false) : datetime %}
-{% if time is not empty %}
-    {% set time_text = time.trans is defined ? time|trans : time %}
-{% elseif datetime is not empty %}
-    {% set time_text = is_date_object ? datetime|date : datetime %}
-{% else %}
-    {% set time_text = null %}
+{% set time_text = time.trans is defined ? time|trans : time %}
+{% if time_text is empty %}
+    {% set time_text = datetime is empty ? null : (is_date_object ? datetime|date : datetime) %}
 {% endif %}
 
 <li {{- attributes.defaults({class: css_class}) }}>

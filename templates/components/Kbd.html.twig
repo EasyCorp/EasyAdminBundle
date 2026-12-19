@@ -7,7 +7,7 @@
 
 {%- set size_value = size.value is defined ? size.value : size -%}
 
-<kbd {{- attributes.defaults({class: html_classes('ea-kbd', {'ea-kbd-sm': 'sm' == size_value})}) }}>
+<kbd {{- attributes.defaults({class: html_classes('ea-kbd', {'ea-kbd-sm': 'sm' == size_value})}) }}>{#--#}
     {##- The text of the key (e.g. "Ctrl", "⌘", "Enter"). -#}
     {%- block content %}{% endblock -%}
 </kbd>{# Twig removes the newline after a comment, so keys don't add a space before the text that follows them #}

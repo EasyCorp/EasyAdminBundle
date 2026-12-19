@@ -14,7 +14,7 @@
 {#- a language name with whitespace (e.g. 'Shell Session') must stay a single CSS class: tabs and new lines also separate classes -#}
 {%- set language_class = has_language ? 'language-' ~ language|lower|replace({'\t': ' ', '\n': ' ', '\r': ' ', '\f': ' '})|split(' ')|filter(word => word != '')|join('-') -%}
 
-<code {{- attributes.defaults({class: html_classes('ea-code', size_class, language_class)}|merge(has_language ? {'data-language': language} : {})) }}>
+<code {{- attributes.defaults({class: html_classes('ea-code', size_class, language_class)}|merge(has_language ? {'data-language': language} : {})) }}>{#--#}
 {##- The code to display. -#}
 {%- block content %}{% endblock -%}
 </code>{#--#}

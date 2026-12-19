@@ -14,17 +14,17 @@
     required = false,
 %}
 
-{% set label_contents %}
+{% set label_contents -%}
     {##- The contents of the label (by default, the `label` prop). -#}
     {%- block label %}{{ label.trans is defined ? label|trans : label }}{% endblock -%}
 {% endset %}
 {% set label_contents = label_contents|trim %}
-{% set help_contents %}
+{% set help_contents -%}
     {##- The contents of the help text (by default, the `help` prop). -#}
     {%- block help %}{{ help.trans is defined ? help|trans : help }}{% endblock -%}
 {% endset %}
 {% set help_contents = help_contents|trim %}
-{% set error_contents %}
+{% set error_contents -%}
     {##- The contents of the error message (by default, the `error` prop). -#}
     {%- block error %}{{ error.trans is defined ? error|trans : error }}{% endblock -%}
 {% endset %}
@@ -46,7 +46,7 @@
     {%- if label_contents is not empty -%}
         <{{ is_group ? 'legend' : 'label' }} class="{{ html_classes(is_group ? 'col-form-label' : 'form-control-label', {required: required}) }}" {%- if not is_group %} for="{{ for }}"{% endif %}>{{ label_contents|raw }}</{{ is_group ? 'legend' : 'label' }}>
     {%- endif -%}
-    <div class="form-widget">
+    <div class="form-widget">{#--#}
         {##- The form control (e.g. an Input, a NativeSelect or several Checkbox components). -#}
         {%- block content %}{% endblock -%}
         {%- if has_help -%}

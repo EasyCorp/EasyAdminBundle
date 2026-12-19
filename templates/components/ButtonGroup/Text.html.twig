@@ -6,7 +6,7 @@
 
 {% set size_value = size.value is defined ? size.value : size %}
 
-<div {{- attributes.defaults({class: html_classes('ea-button-group-text', size_value in ['sm', 'lg'] ? 'ea-button-group-text-' ~ size_value)}) }}>
+<div {{- attributes.defaults({class: html_classes('ea-button-group-text', size_value in ['sm', 'lg'] ? 'ea-button-group-text-' ~ size_value)}) }}>{#--#}
     {##- The contents of the text (e.g. a label, an icon or a number). -#}
     {%- block content %}{% endblock -%}
 </div>

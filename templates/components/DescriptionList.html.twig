@@ -20,7 +20,7 @@
     },
 ) %}
 
-<dl {{- attributes.defaults({class: css_class}) }}>
+<dl {{- attributes.defaults({class: css_class}) }}>{#--#}
     {##- The items of the list (DescriptionList:Item sub-components). -#}
     {%- block content %}{% endblock -%}
 </dl>

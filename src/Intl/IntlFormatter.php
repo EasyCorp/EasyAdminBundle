@@ -175,9 +175,7 @@ final class IntlFormatter implements IntlFormatterInterface
             throw new RuntimeError(sprintf('The time format "%s" does not exist, known formats are: "%s".', $timeFormat, implode('", "', array_keys(self::DATE_FORMATS))));
         }
 
-        if (null === $locale) {
-            $locale = \Locale::getDefault();
-        }
+        $locale ??= \Locale::getDefault();
 
         $calendar = 'gregorian' === $calendarName ? \IntlDateFormatter::GREGORIAN : \IntlDateFormatter::TRADITIONAL;
 
@@ -186,9 +184,7 @@ final class IntlFormatter implements IntlFormatterInterface
 
         $hash = $locale.'|'.$dateFormatValue.'|'.$timeFormatValue.'|'.$timezone->getName().'|'.$calendar.'|'.$pattern;
 
-        if (!isset($this->dateFormatters[$hash])) {
-            $this->dateFormatters[$hash] = new \IntlDateFormatter($locale, $dateFormatValue, $timeFormatValue, $timezone, $calendar, $pattern);
-        }
+        $this->dateFormatters[$hash] ??= new \IntlDateFormatter($locale, $dateFormatValue, $timeFormatValue, $timezone, $calendar, $pattern);
 
         return $this->dateFormatters[$hash];
     }
@@ -202,9 +198,7 @@ final class IntlFormatter implements IntlFormatterInterface
             throw new RuntimeError(sprintf('The style "%s" does not exist, known styles are: "%s".', $style, implode('", "', array_keys(self::NUMBER_STYLES))));
         }
 
-        if (null === $locale) {
-            $locale = \Locale::getDefault();
-        }
+        $locale ??= \Locale::getDefault();
 
         $textAttrs = [];
         foreach ($attrs as $name => $value) {
@@ -225,9 +219,7 @@ final class IntlFormatter implements IntlFormatterInterface
         ksort($attrs);
         $hash = $locale.'|'.$style.'|'.json_encode($attrs).'|'.json_encode($textAttrs).'|'.json_encode($symbols);
 
-        if (!isset($this->numberFormatters[$hash])) {
-            $this->numberFormatters[$hash] = new \NumberFormatter($locale, self::NUMBER_STYLES[$style]);
-        }
+        $this->numberFormatters[$hash] ??= new \NumberFormatter($locale, self::NUMBER_STYLES[$style]);
 
         foreach ($attrs as $name => $value) {
             if (!isset(self::NUMBER_ATTRIBUTES[$name])) {

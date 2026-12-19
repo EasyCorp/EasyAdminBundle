@@ -41,9 +41,7 @@ class FileUploadState
      */
     public function setCurrentFiles(File|FlysystemFile|array|null $currentFiles): void
     {
-        if (null === $currentFiles) {
-            $currentFiles = [];
-        }
+        $currentFiles ??= [];
 
         if (!\is_array($currentFiles)) {
             $currentFiles = [$currentFiles];
@@ -78,9 +76,7 @@ class FileUploadState
      */
     public function setUploadedFiles(UploadedFile|array|null $uploadedFiles): void
     {
-        if (null === $uploadedFiles) {
-            $uploadedFiles = [];
-        }
+        $uploadedFiles ??= [];
 
         if (!\is_array($uploadedFiles)) {
             $uploadedFiles = [$uploadedFiles];

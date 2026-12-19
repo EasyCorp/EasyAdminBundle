@@ -6,10 +6,16 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Option\EA;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controller\AdvancedOptionsDashboardController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controller\AllowedDashboardsCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controller\BuiltInActionCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controller\DashboardController;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controller\FooController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controller\IdAliasDashboardController;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controller\InvokableController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controller\MultipleRouteCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controller\PrefixedController;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controller\RepeatedRouteController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controller\RouteOptionsCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controller\SecondDashboardController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controller\TenantDashboardController;
@@ -129,7 +135,7 @@ class AdminRouteTest extends WebTestCase
 
         $defaults = $route->getDefaults();
         $this->assertSame(
-            'EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controller\InvokableController::__invoke',
+            InvokableController::class.'::__invoke',
             $defaults['_controller']
         );
 
@@ -158,7 +164,7 @@ class AdminRouteTest extends WebTestCase
         $this->assertNotNull($listRoute, 'Foo routes found: '.json_encode($adminRoutes));
         $this->assertSame('/admin/foo/list', $listRoute->getPath());
         $this->assertSame(
-            'EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controller\FooController::list',
+            FooController::class.'::list',
             $listRoute->getDefault('_controller')
         );
 
@@ -329,7 +335,7 @@ class AdminRouteTest extends WebTestCase
         $this->assertNotNull($route1, 'admin_route1 route should exist');
         $this->assertSame('/admin/route1/{id}', $route1->getPath());
         $this->assertSame(
-            'EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controller\RepeatedRouteController::twoRoutes',
+            RepeatedRouteController::class.'::twoRoutes',
             $route1->getDefault('_controller')
         );
 
@@ -337,7 +343,7 @@ class AdminRouteTest extends WebTestCase
         $this->assertNotNull($route2, 'admin_route2 route should exist');
         $this->assertSame('/admin/route2/{id}', $route2->getPath());
         $this->assertSame(
-            'EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controller\RepeatedRouteController::twoRoutes',
+            RepeatedRouteController::class.'::twoRoutes',
             $route2->getDefault('_controller')
         );
 
@@ -356,15 +362,15 @@ class AdminRouteTest extends WebTestCase
 
         // all three routes should point to the same controller action
         $this->assertSame(
-            'EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controller\RepeatedRouteController::multipleRoutes',
+            RepeatedRouteController::class.'::multipleRoutes',
             $route1->getDefault('_controller')
         );
         $this->assertSame(
-            'EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controller\RepeatedRouteController::multipleRoutes',
+            RepeatedRouteController::class.'::multipleRoutes',
             $route2->getDefault('_controller')
         );
         $this->assertSame(
-            'EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controller\RepeatedRouteController::multipleRoutes',
+            RepeatedRouteController::class.'::multipleRoutes',
             $route3->getDefault('_controller')
         );
 
@@ -423,7 +429,7 @@ class AdminRouteTest extends WebTestCase
         $this->assertNotNull($usersRoute, 'API users route should exist');
         $this->assertSame('/admin/api/users', $usersRoute->getPath());
         $this->assertSame(
-            'EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controller\PrefixedController::listUsers',
+            PrefixedController::class.'::listUsers',
             $usersRoute->getDefault('_controller')
         );
 
@@ -431,7 +437,7 @@ class AdminRouteTest extends WebTestCase
         $this->assertNotNull($userDetailRoute, 'API user detail route should exist');
         $this->assertSame('/admin/api/users/{id}', $userDetailRoute->getPath());
         $this->assertSame(
-            'EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controller\PrefixedController::getUserDetail',
+            PrefixedController::class.'::getUserDetail',
             $userDetailRoute->getDefault('_controller')
         );
 
@@ -466,7 +472,7 @@ class AdminRouteTest extends WebTestCase
         $this->assertNotNull($action1Route, 'Action1 route should exist');
         $this->assertSame('/admin/multiple-route/action1', $action1Route->getPath());
         $this->assertSame(
-            'EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controller\MultipleRouteCrudController::customAction1',
+            MultipleRouteCrudController::class.'::customAction1',
             $action1Route->getDefault('_controller')
         );
 
@@ -474,7 +480,7 @@ class AdminRouteTest extends WebTestCase
         $this->assertNotNull($action1AltRoute, 'Action1 alt route should exist');
         $this->assertSame('/admin/multiple-route/action1-alt', $action1AltRoute->getPath());
         $this->assertSame(
-            'EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controller\MultipleRouteCrudController::customAction1',
+            MultipleRouteCrudController::class.'::customAction1',
             $action1AltRoute->getDefault('_controller')
         );
 
@@ -484,7 +490,7 @@ class AdminRouteTest extends WebTestCase
         $this->assertSame('/admin/multiple-route/action2/path1', $action2Path1Route->getPath());
         $this->assertEquals(['GET'], $action2Path1Route->getMethods());
         $this->assertSame(
-            'EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controller\MultipleRouteCrudController::customAction2',
+            MultipleRouteCrudController::class.'::customAction2',
             $action2Path1Route->getDefault('_controller')
         );
 
@@ -556,7 +562,7 @@ class AdminRouteTest extends WebTestCase
         $this->assertNotNull($indexCustomRoute, 'Custom route for index action should exist');
         $this->assertSame('/admin/built-in-action/index', $indexCustomRoute->getPath());
         $this->assertSame(
-            'EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controller\BuiltInActionCrudController::index',
+            BuiltInActionCrudController::class.'::index',
             $indexCustomRoute->getDefault('_controller')
         );
 
@@ -569,7 +575,7 @@ class AdminRouteTest extends WebTestCase
         $this->assertNotNull($newCustomRoute, 'Custom route for new action should exist');
         $this->assertSame('/admin/built-in-action/create', $newCustomRoute->getPath());
         $this->assertSame(
-            'EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controller\BuiltInActionCrudController::new',
+            BuiltInActionCrudController::class.'::new',
             $newCustomRoute->getDefault('_controller')
         );
 
@@ -582,7 +588,7 @@ class AdminRouteTest extends WebTestCase
         $this->assertNotNull($editCustomRoute, 'Custom route for edit action should exist');
         $this->assertSame('/admin/built-in-action/edit', $editCustomRoute->getPath());
         $this->assertSame(
-            'EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controller\BuiltInActionCrudController::edit',
+            BuiltInActionCrudController::class.'::edit',
             $editCustomRoute->getDefault('_controller')
         );
 
@@ -595,7 +601,7 @@ class AdminRouteTest extends WebTestCase
         $this->assertNotNull($detailCustomRoute, 'Custom route for detail action should exist');
         $this->assertSame('/admin/built-in-action/detail', $detailCustomRoute->getPath());
         $this->assertSame(
-            'EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controller\BuiltInActionCrudController::detail',
+            BuiltInActionCrudController::class.'::detail',
             $detailCustomRoute->getDefault('_controller')
         );
 
@@ -608,7 +614,7 @@ class AdminRouteTest extends WebTestCase
         $this->assertNotNull($deleteDefaultRoute, 'Default route for delete action should exist when NOT overridden');
         $this->assertSame('/admin/built-in-action/{entityId}/delete', $deleteDefaultRoute->getPath());
         $this->assertSame(
-            'EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controller\BuiltInActionCrudController::delete',
+            BuiltInActionCrudController::class.'::delete',
             $deleteDefaultRoute->getDefault('_controller')
         );
 
@@ -685,7 +691,7 @@ class AdminRouteTest extends WebTestCase
         $this->assertTrue($defaults['_stateless']);
         $this->assertTrue($defaults['routeCreatedByEasyAdmin']);
         $this->assertSame(
-            'EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controller\AdvancedOptionsDashboardController',
+            AdvancedOptionsDashboardController::class,
             $defaults['dashboardControllerFqcn']
         );
     }

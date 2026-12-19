@@ -217,7 +217,7 @@ final class Crud
      */
     public function setDefaultSort(array $sortFieldsAndOrder): self
     {
-        $sortFieldsAndOrder = array_map('strtoupper', $sortFieldsAndOrder);
+        $sortFieldsAndOrder = array_map(strtoupper(...), $sortFieldsAndOrder);
         foreach ($sortFieldsAndOrder as $sortField => $sortOrder) {
             if (!\in_array($sortOrder, [SortOrder::ASC, SortOrder::DESC], true)) {
                 throw new \InvalidArgumentException(sprintf('The sort order can be only "%s" or "%s", "%s" given.', SortOrder::ASC, SortOrder::DESC, $sortOrder));

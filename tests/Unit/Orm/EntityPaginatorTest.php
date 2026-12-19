@@ -772,9 +772,7 @@ class EntityPaginatorTest extends TestCase
         $requestStack = new RequestStack();
         $requestStack->push($request);
 
-        if (null === $twig) {
-            $twig = $this->createMock(Environment::class);
-        }
+        $twig ??= $this->createMock(Environment::class);
 
         $reflection = new \ReflectionClass(EntityPaginator::class);
         $paginator = $reflection->newInstanceArgs([

@@ -71,7 +71,7 @@ final readonly class ControllerFactory
         $newRequest = $request->duplicate(null, null, ['_controller' => [$controllerFqcn, $controllerAction]]);
         try {
             $controllerCallable = $this->controllerResolver->getController($newRequest);
-        } catch (\InvalidArgumentException $e) {
+        } catch (\InvalidArgumentException) {
             $controllerCallable = false;
         }
 

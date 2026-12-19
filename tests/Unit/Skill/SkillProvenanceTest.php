@@ -74,7 +74,7 @@ class SkillProvenanceTest extends TestCase
         self::assertMatchesRegularExpression(self::PROVENANCE_COMMENT_PATTERN, $lastLine, sprintf('The rule at %s does not end with a provenance comment. Finish its last line with the source it comes from, such as "<!-- src/Config/Actions.php::setPermission -->" for code or "<!-- doc/security.rst:99 -->" for prose. A rule without provenance is not published.', $location));
 
         preg_match(self::PROVENANCE_COMMENT_PATTERN, $lastLine, $matches);
-        $references = array_values(array_filter(array_map('trim', explode(';', $matches[1])), static fn (string $reference): bool => '' !== $reference));
+        $references = array_values(array_filter(array_map(trim(...), explode(';', $matches[1])), static fn (string $reference): bool => '' !== $reference));
 
         self::assertNotSame([], $references, sprintf('The provenance comment of the rule at %s is empty. Cite at least one file that proves the rule.', $location));
 

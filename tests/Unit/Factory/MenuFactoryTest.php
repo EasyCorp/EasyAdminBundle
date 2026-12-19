@@ -15,6 +15,8 @@ use EasyCorp\Bundle\EasyAdminBundle\Contracts\Translation\EntityTranslationIdGen
 use EasyCorp\Bundle\EasyAdminBundle\Dto\MenuItemDto;
 use EasyCorp\Bundle\EasyAdminBundle\Factory\MenuFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGeneratorInterface;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\CategoryCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\DashboardController;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
@@ -259,7 +261,7 @@ class MenuFactoryTest extends TestCase
         $this->menuItemMatcher->method('markSelectedMenuItem')->willReturnArgument(0);
 
         $menuItem = $this->createControllerMenuItem(
-            'EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\CategoryCrudController',
+            CategoryCrudController::class,
             'Categories',
         );
 
@@ -288,7 +290,7 @@ class MenuFactoryTest extends TestCase
             ->willReturnSelf();
 
         $menuItem = $this->createControllerMenuItem(
-            'EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\CategoryCrudController',
+            CategoryCrudController::class,
             'Categories',
             null,
             ['custom' => 'value', 'foo' => 'other'],
@@ -307,7 +309,7 @@ class MenuFactoryTest extends TestCase
         $this->menuItemMatcher->method('markSelectedMenuItem')->willReturnArgument(0);
 
         $menuItem = $this->createControllerMenuItem(
-            'EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\DashboardController',
+            DashboardController::class,
             'Dashboard',
         );
 
@@ -328,7 +330,7 @@ class MenuFactoryTest extends TestCase
         $this->menuItemMatcher->method('markSelectedMenuItem')->willReturnArgument(0);
 
         $menuItem = $this->createControllerMenuItem(
-            'EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\CategoryCrudController',
+            CategoryCrudController::class,
             'New Category',
             Action::NEW,
         );
@@ -351,7 +353,7 @@ class MenuFactoryTest extends TestCase
         $this->menuItemMatcher->method('markSelectedMenuItem')->willReturnArgument(0);
 
         $menuItem = $this->createControllerMenuItemWithEntityId(
-            'EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\CategoryCrudController',
+            CategoryCrudController::class,
             'Edit Category',
             Action::EDIT,
             42,

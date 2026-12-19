@@ -233,7 +233,7 @@ final class EntityPaginator implements EntityPaginatorInterface
             // the group label is not escaped here because TomSelect escapes the optgroup headers when rendering them
             $groupLabels = null === $groupBy ? null : $groupBy($entityInstance, $entityAsString, $entityId);
             if (null !== $groupLabels) {
-                $result['entityGroup'] = \is_array($groupLabels) ? array_map('strval', array_values($groupLabels)) : (string) $groupLabels;
+                $result['entityGroup'] = \is_array($groupLabels) ? array_map(strval(...), array_values($groupLabels)) : (string) $groupLabels;
             }
 
             $jsonResult['results'][] = $result;

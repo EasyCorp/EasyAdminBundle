@@ -1,0 +1,116 @@
+{# The header at the top of a custom page. Its regions, in visual and DOM order:
+
+   context (above everything, e.g. a breadcrumb or a back link)
+   media (e.g. an avatar) | [icon] title + title_end (e.g. badges) | actions
+                          | description
+                          | metadata
+   content (below everything, e.g. tabs or filters)
+
+   Each block is rendered once into a variable and then reused: rendering it again
+   to check if it's empty would run its code twice (e.g. a form_widget() call). #}
+{% props
+    ## string|TranslatableInterface|null The title of the page; use the `title` block for rich content.
+    title = null,
+    ## string|TranslatableInterface|null A short text displayed below the title; use the `description` block for rich content.
+    description = null,
+    ## string|null The name of a decorative icon displayed before the title.
+    icon = null,
+    ## int The level of the title heading, from 1 (h1) to 6 (h6); other values render an h1.
+    headingLevel = 1,
+%}
+
+{% set heading_tag = (headingLevel ~ '') matches '/^[1-6]$/' ? 'h' ~ headingLevel : 'h1' %}
+{% set title_text = title.trans is defined ? title|trans : title %}
+{% set description_text = description.trans is defined ? description|trans : description %}
+
+{%- set context_html -%}
+    {##- The contents displayed above everything else (e.g. a breadcrumb, a link to the parent page or a short text above the title). -#}
+    {%- block context %}{% endblock -%}
+{%- endset -%}
+{%- set media_html -%}
+    {##- A visual displayed at the start of the title, the description and the metadata (e.g. an avatar, a logo or an image). -#}
+    {%- block media %}{% endblock -%}
+{%- endset -%}
+{%- set title_html -%}
+    {##- The title of the page; it overrides the `title` prop, which is displayed when this block renders nothing. -#}
+    {%- block title %}{{ title_text }}{% endblock -%}
+{%- endset -%}
+{%- set title_end_html -%}
+    {##- The contents displayed next to the title, outside the heading element (e.g. badges with the status of the item). -#}
+    {%- block title_end %}{% endblock -%}
+{%- endset -%}
+{%- set description_html -%}
+    {##- The text displayed below the title; it overrides the `description` prop, which is displayed when this block renders nothing. -#}
+    {%- block description %}{{ description_text }}{% endblock -%}
+{%- endset -%}
+{%- set metadata_html -%}
+    {##- A row of secondary details displayed below the description (e.g. dates, the author or an ID). -#}
+    {%- block metadata %}{% endblock -%}
+{%- endset -%}
+{%- set actions_html -%}
+    {##- The actions of the page (e.g. buttons, a search form or filters), displayed at the end of the header or below the title on small screens. -#}
+    {%- block actions %}{% endblock -%}
+{%- endset -%}
+{%- set content_html -%}
+    {##- Optional contents displayed below everything else (e.g. tabs or filters). -#}
+    {%- block content %}{% endblock -%}
+{%- endset -%}
+
+{% set title_html = title_html|trim is empty ? title_text : title_html %}
+{% set description_html = description_html|trim is empty ? description_text : description_html %}
+
+{% set has_context = context_html|trim is not empty %}
+{% set has_media = media_html|trim is not empty %}
+{% set has_title = title_html|trim is not empty %}
+{% set has_title_end = title_end_html|trim is not empty %}
+{% set has_description = description_html|trim is not empty %}
+{% set has_metadata = metadata_html|trim is not empty %}
+{% set has_actions = actions_html|trim is not empty %}
+{% set has_content = content_html|trim is not empty %}
+{% set has_heading = has_title or has_title_end or has_description or has_metadata %}
+
+<header {{- attributes.defaults({class: 'ea-page-header'}) }}>
+    {%- if has_context -%}
+        <div {{- attributes.nested('context').defaults({class: 'ea-page-header-context'}) }}>{{ context_html }}</div>
+    {%- endif -%}
+    {%- if has_media or has_heading or has_actions -%}
+        <div class="ea-page-header-main">
+            {%- if has_media or has_heading -%}
+                <div class="ea-page-header-start">
+                    {%- if has_media -%}
+                        <div {{- attributes.nested('media').defaults({class: 'ea-page-header-media'}) }}>{{ media_html }}</div>
+                    {%- endif -%}
+                    {%- if has_heading -%}
+                        <div class="ea-page-header-heading">
+                            {%- if has_title or has_title_end -%}
+                                <div class="ea-page-header-title-row">
+                                    {%- if has_title -%}
+                                        <{{ heading_tag }} {{- attributes.nested('title').defaults({class: 'ea-page-header-title'}) }}>
+                                            {%- if icon -%}<twig:ea:Icon {{ ...attributes.nested('icon').defaults({name: icon, class: 'ea-page-header-icon', 'aria-hidden': 'true'}) }} />{%- endif -%}
+                                            {{ title_html -}}
+                                        </{{ heading_tag }}>
+                                    {%- endif -%}
+                                    {%- if has_title_end -%}
+                                        <div {{- attributes.nested('title_end').defaults({class: 'ea-page-header-title-end'}) }}>{{ title_end_html }}</div>
+                                    {%- endif -%}
+                                </div>
+                            {%- endif -%}
+                            {%- if has_description -%}
+                                <div {{- attributes.nested('description').defaults({class: 'ea-page-header-description'}) }}>{{ description_html }}</div>
+                            {%- endif -%}
+                            {%- if has_metadata -%}
+                                <div {{- attributes.nested('metadata').defaults({class: 'ea-page-header-metadata'}) }}>{{ metadata_html }}</div>
+                            {%- endif -%}
+                        </div>
+                    {%- endif -%}
+                </div>
+            {%- endif -%}
+            {%- if has_actions -%}
+                <div {{- attributes.nested('actions').defaults({class: 'ea-page-header-actions'}) }}>{{ actions_html }}</div>
+            {%- endif -%}
+        </div>
+    {%- endif -%}
+    {%- if has_content -%}
+        <div {{- attributes.nested('content').defaults({class: 'ea-page-header-content'}) }}>{{ content_html }}</div>
+    {%- endif -%}
+</header>

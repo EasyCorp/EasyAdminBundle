@@ -1,0 +1,146 @@
+/* Page headers
+/* ------------------------------------------------------------------------- */
+
+.ea-page-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ea-sp-6);
+    min-inline-size: 0;
+}
+/* the content header of the layout is a flex row on medium screens; this makes
+   the page header take the whole row, as it does in any block container */
+.content-header > .ea-page-header {
+    flex: 1 1 100%;
+}
+
+.ea-page-header-context {
+    color: var(--text-secondary-color);
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-normal);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+}
+
+.ea-page-header-main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ea-sp-5);
+}
+@media (min-width: 768px) {
+    .ea-page-header-main {
+        align-items: flex-start;
+        column-gap: var(--ea-sp-8);
+        flex-direction: row;
+        flex-wrap: wrap;
+        row-gap: var(--ea-sp-4);
+    }
+}
+
+.ea-page-header-start {
+    align-items: flex-start;
+    display: flex;
+    gap: var(--ea-sp-6);
+    min-inline-size: 0;
+}
+/* the title can break anywhere, so its minimum width is almost zero; this base
+   width makes the actions move to their own line before the title gets too narrow
+   (it's only set in the row layout, because in the column layout it'd be a height) */
+@media (min-width: 768px) {
+    .ea-page-header-start {
+        flex: 1 1 20rem;
+    }
+}
+
+.ea-page-header-media {
+    display: flex;
+    flex: none;
+}
+/* images of any size (e.g. avatars uploaded by users) take the height of the title
+   and a short description, also when they are wrapped in a link or a <picture>
+   (images inside other components, such as an avatar or an icon, keep their size);
+   use the media:class attribute or your own CSS for other sizes */
+.ea-page-header-media > :is(img, svg),
+.ea-page-header-media > :is(a, picture) > img,
+.ea-page-header-media > a > picture > img {
+    block-size: auto;
+    display: block;
+    max-block-size: 3.5rem;
+    max-inline-size: 3.5rem;
+}
+
+.ea-page-header-heading {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--ea-sp-2);
+    min-inline-size: 0;
+}
+
+.ea-page-header-title-row {
+    align-items: center;
+    column-gap: var(--ea-sp-6);
+    display: flex;
+    flex-wrap: wrap;
+    min-inline-size: 0;
+    row-gap: var(--ea-sp-2);
+}
+
+.ea-page-header-title {
+    color: var(--text-color);
+    font-size: var(--font-size-xxl);
+    font-weight: var(--heading-font-weight);
+    letter-spacing: var(--heading-letter-spacing);
+    line-height: var(--line-height-tight);
+    margin: 0;
+    min-inline-size: 0;
+    /* 'anywhere' instead of 'break-word' because only 'anywhere' lets a very long
+       word reduce the width of a flex item, so it doesn't push the actions out */
+    overflow-wrap: anywhere;
+}
+
+.ea-page-header-icon {
+    color: var(--text-secondary-color);
+    margin-inline-end: var(--ea-sp-3);
+}
+
+.ea-page-header-title-end {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ea-sp-3);
+}
+
+.ea-page-header-description {
+    color: var(--text-secondary-color);
+    font-size: var(--font-size-base);
+    line-height: var(--line-height-normal);
+    overflow-wrap: anywhere;
+}
+
+.ea-page-header-metadata {
+    align-items: center;
+    color: var(--text-secondary-color);
+    column-gap: var(--ea-sp-8);
+    display: flex;
+    flex-wrap: wrap;
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-normal);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    row-gap: var(--ea-sp-2);
+}
+
+.ea-page-header-actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ea-sp-5);
+}
+@media (min-width: 768px) {
+    .ea-page-header-actions {
+        justify-content: flex-end;
+        /* aligns the buttons with the title, like in the header of the built-in pages */
+        margin-block-start: var(--ea-sp-1);
+        margin-inline-start: auto;
+    }
+}

@@ -1,0 +1,15 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}Monthly sales report{% endblock %}
+
+{% block content_header %}
+    <twig:ea:PageHeader title="{{ block('content_title') }}" description="Revenue, orders and refunds of the last 30 days.">
+        <twig:block name="actions">
+            <twig:ea:Button href="#">Export to CSV</twig:ea:Button>
+        </twig:block>
+    </twig:ea:PageHeader>
+{% endblock %}
+
+{% block main %}
+    <p>Total revenue: 12,345 EUR</p>
+{% endblock %}

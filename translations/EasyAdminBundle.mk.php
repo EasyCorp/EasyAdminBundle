@@ -44,6 +44,12 @@ return [
         'text_editor.view_content' => 'Види ја содржината',
     ],
 
+    'steps' => [
+        'status.complete' => 'Завршено',
+        'status.current' => 'Тековен чекор',
+        'status.upcoming' => 'Претстои',
+    ],
+
     'action' => [
         'entity_actions' => 'Акции',
         'new' => 'Додади %entity_label_singular%',

@@ -44,6 +44,12 @@ return [
         'text_editor.view_content' => 'Vezi conținutul',
     ],
 
+    'steps' => [
+        'status.complete' => 'Finalizat',
+        'status.current' => 'Pasul curent',
+        'status.upcoming' => 'În așteptare',
+    ],
+
     'action' => [
         'entity_actions' => 'Acțiuni',
         'new' => 'Adaugă %entity_label_singular%',

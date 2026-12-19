@@ -44,6 +44,12 @@ return [
         'text_editor.view_content' => 'Переглянути вміст',
     ],
 
+    'steps' => [
+        'status.complete' => 'Завершено',
+        'status.current' => 'Поточний крок',
+        'status.upcoming' => 'Майбутній',
+    ],
+
     'action' => [
         'entity_actions' => 'Дії',
         'new' => 'Створити %entity_label_singular%',

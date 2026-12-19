@@ -1,0 +1,191 @@
+/* Steps
+/* ------------------------------------------------------------------------- */
+
+/* the base styles are the vertical layout; horizontal steps switch to a row
+   on medium and larger screens (see the media query at the end of this file).
+   Child combinators keep the styles of a step out of a Steps component nested
+   in its contents */
+.ea-steps {
+    --ea-steps-indicator-size: var(--ea-sp-16);
+    --ea-steps-indicator-font-size: var(--font-size-sm);
+    --ea-steps-icon-size: var(--icon-size-sm);
+    --ea-steps-label-font-size: var(--font-size-base);
+    --ea-steps-description-font-size: var(--font-size-sm);
+    --ea-steps-connector-size: 1px;
+    /* moves the label down to center its first line with the indicator */
+    --ea-steps-content-offset: var(--ea-sp-4);
+
+    counter-reset: ea-steps;
+    display: flex;
+    flex-direction: column;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    /* horizontal steps center their contents, which can include other steps */
+    text-align: start;
+}
+
+.ea-steps-sm {
+    --ea-steps-indicator-size: var(--ea-sp-12);
+    --ea-steps-indicator-font-size: var(--font-size-xs);
+    --ea-steps-icon-size: var(--font-size-xs);
+    --ea-steps-label-font-size: var(--font-size-sm);
+    --ea-steps-description-font-size: var(--font-size-xs);
+    --ea-steps-content-offset: var(--ea-sp-2);
+}
+
+.ea-steps-lg {
+    --ea-steps-indicator-size: var(--ea-sp-20);
+    --ea-steps-indicator-font-size: var(--font-size-base);
+    --ea-steps-icon-size: var(--icon-size-md);
+    --ea-steps-label-font-size: var(--font-size-lg);
+    --ea-steps-description-font-size: var(--font-size-base);
+    --ea-steps-content-offset: var(--ea-sp-5);
+}
+
+.ea-steps-item {
+    counter-increment: ea-steps;
+    position: relative;
+    margin: 0;
+    padding: 0;
+    padding-block-end: var(--ea-sp-12);
+}
+.ea-steps-item:last-child {
+    padding-block-end: 0;
+}
+
+/* the line that joins a step with the next one */
+.ea-steps-item:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    inset-block-start: calc(var(--ea-steps-indicator-size) + var(--ea-sp-2));
+    inset-block-end: var(--ea-sp-2);
+    inset-inline-start: calc((var(--ea-steps-indicator-size) - var(--ea-steps-connector-size)) / 2);
+    inline-size: var(--ea-steps-connector-size);
+    background-color: var(--border-secondary-color);
+}
+.ea-steps-item-complete:not(:last-child)::before {
+    background-color: var(--ea-primary);
+}
+
+.ea-steps-item-body {
+    display: flex;
+    gap: var(--ea-sp-6);
+    /* as wide as its contents, so linked steps don't capture clicks (and draw
+       the focus ring) on the empty space at the end of the row */
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    border-radius: var(--border-radius-md);
+    color: inherit;
+    text-decoration: none;
+}
+a.ea-steps-item-body:hover {
+    color: inherit;
+    text-decoration: none;
+}
+a.ea-steps-item-body:hover > .ea-steps-item-content > .ea-steps-item-label {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+}
+a.ea-steps-item-body:focus-visible {
+    outline: var(--ea-focus-ring-width) solid var(--button-focus-outline-color);
+    outline-offset: var(--ea-sp-1);
+}
+
+.ea-steps-item-indicator {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    inline-size: var(--ea-steps-indicator-size);
+    block-size: var(--ea-steps-indicator-size);
+    border: 1px solid var(--border-secondary-color);
+    border-radius: var(--border-radius-pill);
+    color: var(--text-secondary-color);
+    font-size: var(--ea-steps-indicator-font-size);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-none);
+}
+/* the step number is only displayed when the step has no icon or check */
+.ea-steps-item-indicator:empty::before {
+    content: counter(ea-steps);
+}
+.ea-steps-item-indicator .icon {
+    font-size: var(--ea-steps-icon-size);
+}
+
+.ea-steps-item-complete > .ea-steps-item-body > .ea-steps-item-indicator {
+    background-color: var(--ea-primary);
+    border-color: var(--ea-primary);
+    color: var(--ea-primary-foreground);
+}
+
+.ea-steps-item-current > .ea-steps-item-body > .ea-steps-item-indicator {
+    border-color: var(--ea-primary);
+    border-width: 2px;
+    color: var(--ea-primary-text);
+    font-weight: var(--font-weight-semibold);
+}
+
+.ea-steps-item-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ea-sp-1);
+    min-inline-size: 0;
+    padding-block-start: var(--ea-steps-content-offset);
+}
+
+.ea-steps-item-label {
+    color: var(--text-color);
+    font-size: var(--ea-steps-label-font-size);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-tight);
+    overflow-wrap: anywhere;
+}
+.ea-steps-item-upcoming > .ea-steps-item-body > .ea-steps-item-content > .ea-steps-item-label {
+    color: var(--text-secondary-color);
+}
+
+.ea-steps-item-description {
+    color: var(--text-secondary-color);
+    font-size: var(--ea-steps-description-font-size);
+    overflow-wrap: anywhere;
+}
+
+@media (min-width: 768px) {
+    .ea-steps:not(.ea-steps-vertical) {
+        flex-direction: row;
+    }
+
+    .ea-steps:not(.ea-steps-vertical) > .ea-steps-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        flex: 1 1 0;
+        min-inline-size: 0;
+        padding-block: 0;
+        padding-inline: var(--ea-sp-2);
+    }
+
+    .ea-steps:not(.ea-steps-vertical) > .ea-steps-item:not(:last-child)::before {
+        inset-block-start: calc((var(--ea-steps-indicator-size) - var(--ea-steps-connector-size)) / 2);
+        inset-block-end: auto;
+        inset-inline-start: calc(50% + var(--ea-steps-indicator-size) / 2 + var(--ea-sp-4));
+        inset-inline-end: calc(-50% + var(--ea-steps-indicator-size) / 2 + var(--ea-sp-4));
+        inline-size: auto;
+        block-size: var(--ea-steps-connector-size);
+    }
+
+    .ea-steps:not(.ea-steps-vertical) > .ea-steps-item > .ea-steps-item-body {
+        flex-direction: column;
+        align-items: center;
+        gap: var(--ea-sp-4);
+        text-align: center;
+    }
+
+    .ea-steps:not(.ea-steps-vertical) > .ea-steps-item > .ea-steps-item-body > .ea-steps-item-content {
+        align-items: center;
+        padding-block-start: 0;
+    }
+}

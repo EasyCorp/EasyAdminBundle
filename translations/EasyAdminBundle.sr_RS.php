@@ -44,6 +44,12 @@ return [
         'text_editor.view_content' => 'Pregledaj sadržaj',
     ],
 
+    'steps' => [
+        'status.complete' => 'Završeno',
+        'status.current' => 'Trenutni korak',
+        'status.upcoming' => 'Predstoji',
+    ],
+
     'action' => [
         'entity_actions' => 'Akcije',
         'new' => 'Dodaj %entity_label_singular%',

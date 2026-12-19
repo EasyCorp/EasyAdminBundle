@@ -44,6 +44,12 @@ return [
         'text_editor.view_content' => 'Peržiūrėti turinį',
     ],
 
+    'steps' => [
+        'status.complete' => 'Užbaigta',
+        'status.current' => 'Dabartinis žingsnis',
+        'status.upcoming' => 'Laukiama',
+    ],
+
     'action' => [
         'entity_actions' => 'Veiksmai',
         'new' => 'Sukurti %entity_label_singular%',

@@ -44,6 +44,12 @@ return [
         'text_editor.view_content' => 'Преглед на съдържание',
     ],
 
+    'steps' => [
+        'status.complete' => 'Завършена',
+        'status.current' => 'Текуща стъпка',
+        'status.upcoming' => 'Предстояща',
+    ],
+
     'action' => [
         'entity_actions' => 'Действия',
         'new' => 'Добавяне на %entity_label_singular%',

@@ -44,6 +44,12 @@ return [
         'text_editor.view_content' => 'Προβολή περιεχομένου',
     ],
 
+    'steps' => [
+        'status.complete' => 'Ολοκληρώθηκε',
+        'status.current' => 'Τρέχον βήμα',
+        'status.upcoming' => 'Εκκρεμεί',
+    ],
+
     'action' => [
         'entity_actions' => 'Ενέργειες',
         'new' => 'Δημιουργία %entity_label_singular%',

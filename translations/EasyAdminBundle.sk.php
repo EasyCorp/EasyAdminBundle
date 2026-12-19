@@ -44,6 +44,12 @@ return [
         'text_editor.view_content' => 'Zobraziť obsah',
     ],
 
+    'steps' => [
+        'status.complete' => 'Dokončené',
+        'status.current' => 'Aktuálny krok',
+        'status.upcoming' => 'Nadchádzajúci',
+    ],
+
     'action' => [
         'entity_actions' => 'Akce',
         'new' => 'Vytvoriť %entity_label_singular%',

@@ -44,6 +44,12 @@ return [
         'text_editor.view_content' => 'Vis indhold',
     ],
 
+    'steps' => [
+        'status.complete' => 'Fuldført',
+        'status.current' => 'Nuværende trin',
+        'status.upcoming' => 'Kommende',
+    ],
+
     'action' => [
         'entity_actions' => 'Handlinger',
         'new' => 'Tilføj %entity_label_singular%',

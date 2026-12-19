@@ -44,6 +44,12 @@ return [
         'text_editor.view_content' => 'Visa innehåll',
     ],
 
+    'steps' => [
+        'status.complete' => 'Klar',
+        'status.current' => 'Aktuellt steg',
+        'status.upcoming' => 'Kommande',
+    ],
+
     'action' => [
         'entity_actions' => 'Åtgärder',
         'new' => 'Skapa %entity_label_singular%',

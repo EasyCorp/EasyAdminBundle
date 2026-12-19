@@ -44,6 +44,12 @@ return [
         'text_editor.view_content' => 'Edukia ikusi',
     ],
 
+    'steps' => [
+        'status.complete' => 'Osatuta',
+        'status.current' => 'Uneko urratsa',
+        'status.upcoming' => 'Egiteke',
+    ],
+
     'action' => [
         'entity_actions' => 'Akzioak',
         'new' => '%entity_label_singular%-a sortu',

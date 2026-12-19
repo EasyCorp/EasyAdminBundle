@@ -1,0 +1,12 @@
+{# Rich contents
+   Use the title and description blocks to add HTML contents. Any other
+   contents of the item are displayed below the description. #}
+<twig:ea:List variant="outline" class="w-100">
+    <twig:ea:List:Item>
+        <twig:block name="media"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%2310b981'/%3E%3Ccircle cx='8' cy='6' r='3' fill='white'/%3E%3Cpath d='M2.5 15a6 6 0 0 1 11 0' fill='white'/%3E%3C/svg%3E" alt="" class="rounded-circle"></twig:block>
+        <twig:block name="title">John Smith <twig:ea:Badge color="success" size="sm">Online</twig:ea:Badge></twig:block>
+        <twig:block name="description">Commented on <a href="#">Spring catalog</a></twig:block>
+        <div class="d-flex gap-2"><twig:ea:Badge variant="outline">design</twig:ea:Badge><twig:ea:Badge variant="outline">marketing</twig:ea:Badge></div>
+        <twig:block name="actions"><twig:ea:Button size="sm">Reply</twig:ea:Button></twig:block>
+    </twig:ea:List:Item>
+</twig:ea:List>

@@ -1,0 +1,25 @@
+{# Basic
+   Each item displays a title, an optional description and optional media and
+   actions. Use the media block for images and the actions block for buttons. #}
+<twig:ea:List class="w-100">
+    <twig:ea:List:Item title="Jane Doe" description="jane.doe@example.com">
+        <twig:block name="media"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%236366f1'/%3E%3Ccircle cx='8' cy='6' r='3' fill='white'/%3E%3Cpath d='M2.5 15a6 6 0 0 1 11 0' fill='white'/%3E%3C/svg%3E" alt="" class="rounded-circle"></twig:block>
+        <twig:block name="actions">
+            <twig:ea:Badge color="primary">Owner</twig:ea:Badge>
+        </twig:block>
+    </twig:ea:List:Item>
+    <twig:ea:List:Item title="John Smith" description="john.smith@example.com">
+        <twig:block name="media"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%2310b981'/%3E%3Ccircle cx='8' cy='6' r='3' fill='white'/%3E%3Cpath d='M2.5 15a6 6 0 0 1 11 0' fill='white'/%3E%3C/svg%3E" alt="" class="rounded-circle"></twig:block>
+        <twig:block name="actions">
+            <twig:ea:Badge>Editor</twig:ea:Badge>
+            <twig:ea:Button variant="ghost" size="sm" icon="internal:delete" aria-label="Remove John Smith" />
+        </twig:block>
+    </twig:ea:List:Item>
+    <twig:ea:List:Item title="Maria Garcia" description="maria.garcia@example.com">
+        <twig:block name="media"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23f59e0b'/%3E%3Ccircle cx='8' cy='6' r='3' fill='white'/%3E%3Cpath d='M2.5 15a6 6 0 0 1 11 0' fill='white'/%3E%3C/svg%3E" alt="" class="rounded-circle"></twig:block>
+        <twig:block name="actions">
+            <twig:ea:Badge>Viewer</twig:ea:Badge>
+            <twig:ea:Button variant="ghost" size="sm" icon="internal:delete" aria-label="Remove Maria Garcia" />
+        </twig:block>
+    </twig:ea:List:Item>
+</twig:ea:List>

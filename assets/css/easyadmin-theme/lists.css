@@ -1,0 +1,180 @@
+/* Lists
+/* ------------------------------------------------------------------------- */
+
+.ea-list {
+    --ea-list-media-size: 40px;
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--ea-sp-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ea-list-sm {
+    --ea-list-media-size: 32px;
+
+    gap: var(--ea-sp-3);
+}
+
+.ea-list-lg {
+    --ea-list-media-size: 48px;
+
+    gap: var(--ea-sp-5);
+}
+
+.ea-list-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--ea-sp-5);
+    padding: var(--ea-sp-5) var(--ea-sp-6);
+    border: 1px solid transparent;
+    border-radius: var(--border-radius-lg);
+    color: var(--text-color);
+    font-size: var(--font-size-base);
+    transition: background-color var(--ea-duration-fast) var(--ea-ease-out);
+}
+
+.ea-list-sm > .ea-list-item {
+    gap: var(--ea-sp-4);
+    padding: var(--ea-sp-4) var(--ea-sp-5);
+}
+
+.ea-list-lg > .ea-list-item {
+    gap: var(--ea-sp-6);
+    padding: var(--ea-sp-7) var(--ea-sp-8);
+}
+
+.ea-list-outline > .ea-list-item {
+    border-color: var(--list-border-color);
+}
+
+.ea-list-muted > .ea-list-item {
+    background-color: var(--list-muted-bg);
+}
+
+/* dividers only make sense between plain items; boxed items are already separated */
+.ea-list-divided:not(.ea-list-outline, .ea-list-muted) {
+    gap: 0;
+}
+.ea-list-divided:not(.ea-list-outline, .ea-list-muted) > .ea-list-item {
+    border-radius: 0;
+}
+.ea-list-divided:not(.ea-list-outline, .ea-list-muted) > .ea-list-item + .ea-list-item {
+    border-block-start-color: var(--list-border-color);
+}
+
+.ea-list-item-media {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ea-sp-4);
+    font-size: var(--icon-size-sm);
+}
+
+/* with a description, the media aligns with the title instead of the center of the row */
+.ea-list-item:has(> .ea-list-item-content > .ea-list-item-description) > .ea-list-item-media {
+    align-self: flex-start;
+    margin-block-start: var(--ea-sp-1);
+}
+
+.ea-list-item-media > img,
+.ea-list-item-media > a > img {
+    inline-size: var(--ea-list-media-size);
+    block-size: var(--ea-list-media-size);
+    border-radius: var(--border-radius-sm);
+    object-fit: cover;
+}
+
+.ea-list-item-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--ea-sp-2);
+    min-inline-size: 0;
+    overflow-wrap: break-word;
+}
+
+.ea-list-sm > .ea-list-item > .ea-list-item-content {
+    gap: 0;
+}
+
+.ea-list-item-title {
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-snug);
+}
+
+.ea-list-item-description {
+    margin: 0;
+    color: var(--text-secondary-color);
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-normal);
+}
+
+.ea-list-sm > .ea-list-item > .ea-list-item-content > .ea-list-item-description {
+    font-size: var(--font-size-xs);
+}
+
+.ea-list-item-description a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+}
+.ea-list-item-description a:hover {
+    color: var(--text-color);
+}
+
+.ea-list-item-actions {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--ea-sp-4);
+}
+
+/* clickable items: the title link covers the whole row with a pseudo-element */
+.ea-list-item-link {
+    color: inherit;
+    text-decoration: none;
+}
+.ea-list-item-link:hover {
+    color: inherit;
+}
+.ea-list-item-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+.ea-list-item-link:focus-visible {
+    outline: none;
+}
+
+/* positioned elements that come after the title link in the HTML are painted on top of its
+   pseudo-element, so they stay clickable; no z-index, to not trap dropdowns in a stacking context */
+.ea-list-item-linked .ea-list-item-content :is(a, button, input, select, textarea, label):not(.ea-list-item-link) {
+    position: relative;
+}
+/* the media comes before the title link in the HTML, so its links need a z-index to stay on top */
+.ea-list-item-linked .ea-list-item-media :is(a, button) {
+    position: relative;
+    z-index: 1;
+}
+
+.ea-list-item-linked:hover {
+    background-color: var(--list-item-hover-bg);
+}
+
+.ea-list-item-linked:has(> .ea-list-item-content > .ea-list-item-title > .ea-list-item-link:focus-visible) {
+    outline: var(--ea-focus-ring-width) solid var(--list-item-focus-ring-color);
+    /* drawn inside the row, so containers with hidden overflow don't clip it */
+    outline-offset: calc(-1 * var(--ea-focus-ring-width));
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ea-list-item {
+        transition: none;
+    }
+}

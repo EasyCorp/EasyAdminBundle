@@ -152,9 +152,7 @@ final readonly class ActionFactory
 
     public function processGlobalActions(?ActionConfigDto $actionsDto = null): ActionCollection
     {
-        if (null === $actionsDto) {
-            $actionsDto = $this->adminContextProvider->getContext()->getCrud()->getActionsConfig();
-        }
+        $actionsDto ??= $this->adminContextProvider->getContext()->getCrud()->getActionsConfig();
 
         $currentPage = $this->adminContextProvider->getContext()->getCrud()->getCurrentPage();
         $processedItems = [];

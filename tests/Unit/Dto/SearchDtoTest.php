@@ -277,12 +277,12 @@ class SearchDtoTest extends TestCase
 
         yield 'query with more terms than the limit' => [
             implode(' ', range(1, 100)),
-            array_map('strval', range(1, 32)),
+            array_map(strval(...), range(1, 32)),
         ];
 
         yield 'query with more terms than the limit and repeated terms' => [
             str_repeat('foo ', 100).implode(' ', range(1, 100)),
-            ['foo', ...array_map('strval', range(1, 31))],
+            ['foo', ...array_map(strval(...), range(1, 31))],
         ];
     }
 }

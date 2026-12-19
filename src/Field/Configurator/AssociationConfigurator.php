@@ -287,7 +287,7 @@ final class AssociationConfigurator implements FieldConfiguratorInterface
                     ->setAction('autocomplete')
                     ->set(AssociationField::PARAM_AUTOCOMPLETE_CONTEXT, $this->getAutocompleteContext($field, $context, $rootPropertyName))
                     ->generateUrl();
-            } catch (RouteNotFoundException $e) {
+            } catch (RouteNotFoundException) {
                 // this may throw a "route not found" exception if the associated entity is not
                 // accessible from this dashboard; do nothing in that case.
             }
@@ -397,7 +397,7 @@ final class AssociationConfigurator implements FieldConfiguratorInterface
 
         try {
             $field->setCustomOption(AssociationField::OPTION_RELATED_URL, $this->generateLinkToAssociatedEntity($targetCrudControllerFqcn, $targetEntityDto, $context));
-        } catch (RouteNotFoundException $e) {
+        } catch (RouteNotFoundException) {
             // this may throw a "route not found" exception if the associated entity is not
             // accessible from this dashboard; do nothing in that case.
         }

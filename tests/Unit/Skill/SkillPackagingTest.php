@@ -67,7 +67,7 @@ class SkillPackagingTest extends TestCase
         $contents = file_get_contents($path);
         self::assertNotFalse($contents, sprintf('The file "%s" cannot be read.', $path));
 
-        $lines = array_map('trim', explode("\n", $contents));
+        $lines = array_map(trim(...), explode("\n", $contents));
 
         return array_values(array_filter($lines, static fn (string $line): bool => '' !== $line));
     }

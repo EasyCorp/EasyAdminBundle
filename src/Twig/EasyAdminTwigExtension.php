@@ -32,8 +32,8 @@ class EasyAdminTwigExtension extends AbstractExtension
     public function getFunctions(): array
     {
         return [
-            new TwigFunction('ea', [$this, 'ea']),
-            new TwigFunction('ea_url', [$this, 'getAdminUrlGenerator']),
+            new TwigFunction('ea', $this->ea(...)),
+            new TwigFunction('ea_url', $this->getAdminUrlGenerator(...)),
             new TwigFunction('ea_form_ealabel', null, ['node_class' => 'Symfony\Bridge\Twig\Node\SearchAndRenderBlockNode', 'is_safe' => ['html']]),
             new TwigFunction('ea_uid', static fn (string $prefix = 'ea-'): string => $prefix.Ulid::generate()),
         ];
@@ -56,12 +56,12 @@ class EasyAdminTwigExtension extends AbstractExtension
     public function getFilters(): array
     {
         return [
-            new TwigFilter('ea_flatten_array', [$this, 'flattenArray']),
-            new TwigFilter('ea_filesize', [$this, 'fileSize']),
-            new TwigFilter('ea_as_string', [$this, 'representAsString']),
-            new TwigFilter('ea_html_attrs', [$this, 'processHtmlAttributes']),
-            new TwigFilter('ea_filetype_icon', [$this, 'getFiletypeIcon']),
-            new TwigFilter('ea_force_download', [$this, 'forceFileDownload']),
+            new TwigFilter('ea_flatten_array', $this->flattenArray(...)),
+            new TwigFilter('ea_filesize', $this->fileSize(...)),
+            new TwigFilter('ea_as_string', $this->representAsString(...)),
+            new TwigFilter('ea_html_attrs', $this->processHtmlAttributes(...)),
+            new TwigFilter('ea_filetype_icon', $this->getFiletypeIcon(...)),
+            new TwigFilter('ea_force_download', $this->forceFileDownload(...)),
         ];
     }
 

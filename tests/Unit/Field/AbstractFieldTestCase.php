@@ -126,9 +126,7 @@ abstract class AbstractFieldTestCase extends KernelTestCase
 
             $template = $templatePath ?? $fieldDto->getTemplatePath();
 
-            if (null === $template) {
-                $template = $this->getDefaultTemplatePath($fieldDto);
-            }
+            $template ??= $this->getDefaultTemplatePath($fieldDto);
 
             return $twig->render($template, [
                 'field' => $fieldDto,

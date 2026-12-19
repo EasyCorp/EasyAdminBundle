@@ -313,24 +313,20 @@ class AdminControllerRegistryTest extends TestCase
     ): AdminControllerRegistry {
         $cache = new ArrayAdapter();
 
-        if (null === $dashboardRoutes) {
-            $dashboardRoutes = [
-                'App\Controller\Admin\DashboardController' => 'admin_dashboard',
-                'App\Controller\Reports\DashboardController' => 'reports_dashboard',
-            ];
-        }
+        $dashboardRoutes ??= [
+            'App\Controller\Admin\DashboardController' => 'admin_dashboard',
+            'App\Controller\Reports\DashboardController' => 'reports_dashboard',
+        ];
 
         $item = $cache->getItem(CacheKey::DASHBOARD_FQCN_TO_ROUTE);
         $item->set($dashboardRoutes);
         $cache->save($item);
 
-        if (null === $crudToEntityMap) {
-            $crudToEntityMap = [
-                'App\Controller\ProductCrudController' => 'App\Entity\Product',
-                'App\Controller\CategoryCrudController' => 'App\Entity\Category',
-                'App\Controller\UserCrudController' => 'App\Entity\User',
-            ];
-        }
+        $crudToEntityMap ??= [
+            'App\Controller\ProductCrudController' => 'App\Entity\Product',
+            'App\Controller\CategoryCrudController' => 'App\Entity\Category',
+            'App\Controller\UserCrudController' => 'App\Entity\User',
+        ];
 
         $item = $cache->getItem(CacheKey::CRUD_FQCN_TO_ENTITY_FQCN);
         $item->set($crudToEntityMap);

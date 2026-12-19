@@ -25,7 +25,7 @@ final class LanguageFilter implements FilterInterface
     public static function new(string $propertyName, $label = null): self
     {
         return (new self())
-            ->setFilterFqcn(__CLASS__)
+            ->setFilterFqcn(self::class)
             ->setProperty($propertyName)
             ->setLabel($label)
             ->setFormType(ChoiceFilterType::class);

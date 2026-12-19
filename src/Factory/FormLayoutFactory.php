@@ -112,9 +112,7 @@ final class FormLayoutFactory
                     continue;
                 }
 
-                if (null === $fieldThatMightBeOrphan) {
-                    $fieldThatMightBeOrphan = $fieldDto;
-                }
+                $fieldThatMightBeOrphan ??= $fieldDto;
             }
 
             if ($fieldDto->isFormFieldset() && null !== $fieldThatMightBeOrphan) {

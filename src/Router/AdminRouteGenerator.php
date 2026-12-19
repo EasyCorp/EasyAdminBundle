@@ -841,7 +841,7 @@ final class AdminRouteGenerator implements AdminRouteGeneratorInterface
                     }
                 }
 
-                $customActionsConfig[$routeId]['methods'] = array_map('strtoupper', $methods);
+                $customActionsConfig[$routeId]['methods'] = array_map(strtoupper(...), $methods);
                 $customActionsConfig[$routeId]['routeOptions'] = $adminRouteInstance->options;
                 $customActionsConfig[$routeId]['allowedDashboards'] = $adminRouteInstance->allowedDashboards;
                 $customActionsConfig[$routeId]['deniedDashboards'] = $adminRouteInstance->deniedDashboards;

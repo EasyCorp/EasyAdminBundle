@@ -45,7 +45,7 @@ final class FormField implements FieldInterface
         $field = new self();
 
         return $field
-            ->setFieldFqcn(__CLASS__)
+            ->setFieldFqcn(self::class)
             ->hideOnIndex()
             ->setProperty('ea_form_fieldset')
             ->setPropertySuffix($propertySuffix ?? Ulid::generate())
@@ -74,7 +74,7 @@ final class FormField implements FieldInterface
         }
 
         return $field
-            ->setFieldFqcn(__CLASS__)
+            ->setFieldFqcn(self::class)
             ->hideOnIndex()
             ->setProperty('ea_form_row')
             ->setPropertySuffix($propertySuffix ?? Ulid::generate())
@@ -93,7 +93,7 @@ final class FormField implements FieldInterface
         $field = new self();
 
         return $field
-            ->setFieldFqcn(__CLASS__)
+            ->setFieldFqcn(self::class)
             ->hideOnIndex()
             ->setProperty('ea_form_tab')
             ->setPropertySuffix($propertySuffix ?? Ulid::generate())
@@ -118,7 +118,7 @@ final class FormField implements FieldInterface
         $field = new self();
 
         return $field
-            ->setFieldFqcn(__CLASS__)
+            ->setFieldFqcn(self::class)
             ->hideOnIndex()
             ->setProperty('ea_form_column')
             ->setPropertySuffix($propertySuffix ?? Ulid::generate())

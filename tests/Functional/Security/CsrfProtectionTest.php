@@ -160,9 +160,7 @@ class CsrfProtectionTest extends AbstractCrudTestCase
             $deleteUrl = $deleteAction->attr('formaction') ?? $deleteAction->attr('href');
             static::assertNotNull($deleteUrl, 'Delete action should have a URL');
 
-            $token = null !== $invalidCsrfToken
-                ? $invalidCsrfToken
-                : $confirmationForm->filter('input[name="token"]')->attr('value');
+            $token = $invalidCsrfToken ?? $confirmationForm->filter('input[name="token"]')->attr('value');
 
             $this->client->request('POST', $deleteUrl, ['token' => $token]);
         }

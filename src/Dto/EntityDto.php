@@ -86,7 +86,7 @@ final class EntityDto implements \Stringable
 
         try {
             $primaryKeyValue = $propertyAccessor->getValue($this->entityInstance, $this->metadata->getSingleIdentifierFieldName());
-        } catch (UninitializedPropertyException $exception) {
+        } catch (UninitializedPropertyException) {
             $primaryKeyValue = null;
         }
 

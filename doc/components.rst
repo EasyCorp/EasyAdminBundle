@@ -637,6 +637,35 @@ To build a toolbar, nest several groups inside another group. A group that
 contains other groups displays its contents with a small space between them
 instead of joining them.
 
+Checkbox
+--------
+
+Renders a checkbox and its label with the same look as the checkboxes of the
+EasyAdmin forms. Extra attributes (``id``, ``class``, ``data-*``, etc.) are
+added to the ``<input>`` element, not to the root element:
+
+.. code-block:: twig
+
+    <twig:ea:Checkbox name="newsletter" label="Send me the monthly newsletter" checked/>
+
+    {# when submitting the form, this sends terms=accepted #}
+    <twig:ea:Checkbox name="terms" value="accepted" label="I accept the terms" required/>
+
+The label is linked to the checkbox with the ``id`` of the input. If you don't
+pass an ``id``, the component generates one. Use the contents of the component
+instead of the ``label`` prop when the label needs HTML:
+
+.. code-block:: twig
+
+    <twig:ea:Checkbox name="terms" value="accepted">
+        I accept the <a href="{{ path('terms') }}">terms of service</a>
+    </twig:ea:Checkbox>
+
+Add the ``disabled`` prop so the checkbox can't be changed (its value is not
+submitted either) and the ``invalid`` prop to display it with the error style
+(it also adds the ``aria-invalid`` attribute). To display a single on/off
+option as a toggle, use the ``Switch`` component instead.
+
 Code
 ----
 
@@ -819,6 +848,86 @@ The ``orientation`` and ``size`` props also accept a case of the
 ``Orientation`` and ``Size`` enums (defined in the
 ``EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Option`` namespace).
 
+Field
+-----
+
+Renders a form row: a label, a form control, an optional help text and an
+optional error message. It uses the same HTML and CSS classes as the forms
+that EasyAdmin creates for your entities, so you can build your own forms
+(e.g. in :ref:`custom admin pages <content-page-template>`) that look exactly
+the same:
+
+.. code-block:: twig
+
+    <twig:ea:Field label="Email" for="contact-email" help="We never share it." required>
+        <twig:ea:Input type="email" id="contact-email" name="email" required
+            aria-describedby="contact-email_help"/>
+    </twig:ea:Field>
+
+The ``for`` prop is the ``id`` of the form control described by the label.
+The ``required`` prop of the field only displays the required mark in the
+label; add the ``required`` prop to the control too, as in the example above.
+
+.. caution::
+
+    The field can't change the attributes of the control inside it. The help
+    text element gets the ``{for}_help`` id and the error message element gets
+    the ``{for}_error`` id, but you must add them yourself to the
+    ``aria-describedby`` attribute of the control. Otherwise, screen readers
+    don't read the help text and the error message with the control:
+
+    .. code-block:: twig
+
+        <twig:ea:Field label="Price" for="product-price" error="{{ price_error }}">
+            <twig:ea:Input type="number" id="product-price" name="price"
+                invalid="{{ price_error is not empty }}"
+                aria-describedby="{{ price_error ? 'product-price_error' }}"/>
+        </twig:ea:Field>
+
+    The error message element only exists when there's an error, so don't
+    reference it in the other cases.
+
+When there's an error message, the field and its control are displayed with
+the error style. Add the ``invalid`` prop to the control too, as in the
+example above, so screen readers know that its value is not valid.
+
+When the field describes a group of controls (e.g. several checkboxes or radio
+buttons), don't pass the ``for`` prop. The field is rendered as a
+``<fieldset>`` element and its label as the ``<legend>`` of the group. In this
+case, the ``aria-describedby`` attribute of the ``<fieldset>`` references the
+help text and the error message, so you don't have to add it:
+
+.. code-block:: twig
+
+    <twig:ea:Field label="Shipping method">
+        <twig:ea:Radio name="shipping" value="standard" label="Standard" checked/>
+        <twig:ea:Radio name="shipping" value="express" label="Express"/>
+    </twig:ea:Field>
+
+Use the ``label``, ``help`` and ``error`` blocks instead of the props of the
+same name when their contents need HTML:
+
+.. code-block:: twig
+
+    <twig:ea:Field for="password">
+        <twig:block name="label">
+            Password <small>(at least 12 characters)</small>
+        </twig:block>
+        <twig:block name="content">
+            <twig:ea:Input type="password" id="password" name="password"
+                aria-describedby="password_help"/>
+        </twig:block>
+        <twig:block name="help">Read the <a href="...">password rules</a>.</twig:block>
+    </twig:ea:Field>
+
+.. note::
+
+    These components only render the form controls. Your own template must
+    add the ``<form>`` element, the CSRF token field and the submit button,
+    and your own controller must process the submitted data. If your form is
+    a Symfony form, don't use these components:
+    :ref:`apply the EasyAdmin form theme to it <custom-pages-symfony-forms>`.
+
 Flag
 ----
 
@@ -946,6 +1055,44 @@ decorative:
     <a href="{{ invoice_url }}" aria-label="{{ 'Download invoice'|trans }}">
         <twig:ea:Icon name="internal:download"/>
     </a>
+
+Input
+-----
+
+Renders an ``<input>`` element with the same look as the inputs of the
+EasyAdmin forms. Extra attributes (``id``, ``class``, ``autocomplete``, etc.)
+are added to the input element:
+
+.. code-block:: twig
+
+    <twig:ea:Input name="name" placeholder="Full name"/>
+
+    <twig:ea:Input type="email" name="email" value="{{ customer.email }}" required/>
+
+The ``type`` prop accepts any type of text input (``text``, ``email``,
+``password``, ``number``, ``search``, ``url``, ``date``, etc.; default:
+``text``). Use the ``size`` prop (``sm``, ``md`` or ``lg``) to change its
+height. Inputs have the same height as the buttons of the same size, which is
+useful to build toolbars and search forms:
+
+.. code-block:: twig
+
+    <form method="get" action="{{ path('admin_order_search') }}" class="d-flex gap-2">
+        <twig:ea:Input type="search" name="query" size="sm" aria-label="Search orders"/>
+        <twig:ea:Button type="submit" size="sm">Search</twig:ea:Button>
+    </form>
+
+These props change the state of the input:
+
+* ``disabled``: the value can't be changed and it's not submitted;
+* ``readonly``: the value can't be changed, but it's submitted. It's displayed
+  as plain text, like the read-only fields of the EasyAdmin forms;
+* ``required``: the form can't be submitted if the input is empty;
+* ``invalid``: the input is displayed with the error style and gets the
+  ``aria-invalid`` attribute.
+
+Use the ``Field`` component to display a label, a help text and an error
+message with the input.
 
 Kbd
 ---
@@ -1143,6 +1290,53 @@ with the ``icon`` prop, or stacked on top of the contents with ``topIcon``:
         </twig:block>
     </twig:ea:Modal>
 
+NativeSelect
+------------
+
+Renders a native ``<select>`` element with the same look as the select fields
+of the EasyAdmin forms (without the autocomplete feature). Pass the options in
+the ``options`` prop as a map of values and labels, and the value of the
+selected option in the ``value`` prop:
+
+.. code-block:: twig
+
+    <twig:ea:NativeSelect name="status" value="{{ product.status }}"
+        placeholder="Select a status"
+        options="{{ {draft: 'Draft', published: 'Published', archived: 'Archived'} }}"/>
+
+The ``placeholder`` prop adds an empty option before the other options. When
+the label of an option is a map, its key is rendered as an ``<optgroup>`` with
+those options inside:
+
+.. code-block:: twig
+
+    <twig:ea:NativeSelect name="warehouse" options="{{ {
+        Spain: {madrid: 'Madrid', valencia: 'Valencia'},
+        France: {lyon: 'Lyon', lille: 'Lille'},
+    } }}"/>
+
+Values are compared as strings, so ``value="{{ 1 }}"`` selects the option
+whose key is ``1``. Add the ``multiple`` attribute to select several options
+and pass the selected values as a list:
+
+.. code-block:: twig
+
+    <twig:ea:NativeSelect name="tags[]" multiple value="{{ ['shoes', 'sale'] }}"
+        options="{{ {shoes: 'Shoes', jackets: 'Jackets', sale: 'On sale'} }}"/>
+
+The contents of the component are added after those options. Use them to write
+``<option>`` elements with your own attributes:
+
+.. code-block:: twig
+
+    <twig:ea:NativeSelect name="carrier">
+        <option value="ups">UPS</option>
+        <option value="dhl" disabled>DHL (not available in your country)</option>
+    </twig:ea:NativeSelect>
+
+Like the ``Input`` component, it supports the ``disabled``, ``required`` and
+``invalid`` props, and extra attributes are added to the ``<select>`` element.
+
 PageHeader
 ----------
 
@@ -1320,6 +1514,25 @@ Several props toggle the elements displayed by the component:
     ``paginator`` object instead of all the above props:
     ``<twig:ea:Pagination paginator="{{ paginator }}"/>``. Both ways of configuring
     the component are mutually exclusive.
+
+Radio
+-----
+
+Renders a radio button and its label with the same look as the radio buttons
+of the EasyAdmin forms. Radio buttons with the same ``name`` belong to the
+same group, so only one of them can be checked:
+
+.. code-block:: twig
+
+    <twig:ea:Radio name="plan" value="monthly" label="Monthly" checked/>
+    <twig:ea:Radio name="plan" value="yearly">
+        Yearly <strong>(save 20%)</strong>
+    </twig:ea:Radio>
+
+It works like the ``Checkbox`` component: it supports the same props, its
+contents replace the ``label`` prop and extra attributes are added to the
+``<input>`` element. Wrap the group with a ``Field`` component without the
+``for`` prop to give a label to the whole group.
 
 Rating
 ------
@@ -1879,6 +2092,36 @@ form validation errors of the fields in that tab:
     .. code-block:: twig
 
         <twig:ea:Tabs tabs="{{ field.getCustomOption('tabs') }}" translationDomain="{{ ea().i18n.translationDomain }}"/>
+
+Textarea
+--------
+
+Renders a ``<textarea>`` element with the same look as the textareas of the
+EasyAdmin forms. Pass its value in the ``value`` prop and use the ``rows``
+prop to set its height:
+
+.. code-block:: twig
+
+    <twig:ea:Textarea name="description" rows="{{ 5 }}"
+        value="{{ product.description }}"/>
+
+You can also write the value as the contents of the component, which replace
+the ``value`` prop. The whitespace around the contents is removed, so use the
+``value`` prop to edit existing data without changing it:
+
+.. code-block:: twig
+
+    <twig:ea:Textarea name="message">
+        Hi {{ customer.name }},
+        your order is ready.
+    </twig:ea:Textarea>
+
+Inside the contents, the ``value`` variable is the prop of the component, not a
+variable of your own template with the same name.
+
+Like the ``Input`` component, it supports the ``placeholder``, ``disabled``,
+``readonly``, ``required`` and ``invalid`` props, and extra attributes are
+added to the ``<textarea>`` element.
 
 Timeline
 --------

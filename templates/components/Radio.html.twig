@@ -1,0 +1,43 @@
+{# A radio button with its label, rendered with the same markup as the radio buttons
+   of the EasyAdmin form theme. Extra attributes are added to the input element. #}
+{% props
+    ## string|null The `name` attribute of the input; the radio buttons of the same group must share it.
+    name = null,
+    ## string|null The value submitted when the radio button is checked.
+    value = null,
+    ## bool Whether the radio button is checked.
+    checked = false,
+    ## bool Whether the radio button is disabled.
+    disabled = false,
+    ## bool Whether one of the radio buttons of the group must be checked to submit the form.
+    required = false,
+    ## bool If true, the radio button is displayed with the error style and gets the `aria-invalid` attribute.
+    invalid = false,
+    ## string|TranslatableInterface|null The text of the label.
+    label = null,
+%}
+
+{# the label needs the id of the input, so one is generated when it's not passed (or it's empty) #}
+{% set input_id = attributes.all.id|default('ea-radio-' ~ random()) %}
+{% set label_contents %}
+    {##- The contents of the label (by default, the `label` prop). -#}
+    {%- block content %}{{ label.trans is defined ? label|trans : label }}{% endblock -%}
+{% endset %}
+{% set label_contents = label_contents|trim %}
+{% set input_attributes = {
+    type: 'radio',
+    id: input_id,
+    class: html_classes('form-check-input', {'is-invalid': invalid}),
+}
+    |merge(name is not null ? {name: name} : {})
+    |merge(value is not null ? {value: value ~ ''} : {})
+    |merge(checked ? {checked: true} : {})
+    |merge(disabled ? {disabled: true} : {})
+    |merge(required ? {required: true} : {})
+    |merge(invalid ? {'aria-invalid': 'true'} : {})
+%}
+
+<div class="form-check ea-radio"><input {{- attributes.without('id').defaults(input_attributes) }}>
+    {#- like in the form theme, a space separates the input and the label (it's part of the gap between them) -#}
+    {%- if label_contents is not empty %} <label class="form-check-label" for="{{ input_id }}">{{ label_contents|raw }}</label>{% endif -%}
+</div>

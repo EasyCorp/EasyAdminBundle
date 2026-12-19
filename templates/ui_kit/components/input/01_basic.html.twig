@@ -1,0 +1,9 @@
+{# Types
+   The type option sets the type of the input element. #}
+<div class="d-flex flex-column gap-3 w-100">
+    <twig:ea:Input name="name" placeholder="Full name" aria-label="Full name" />
+    <twig:ea:Input type="email" name="email" placeholder="you@example.com" aria-label="Email" />
+    <twig:ea:Input type="password" name="password" value="secret-password" aria-label="Password" />
+    <twig:ea:Input type="number" name="quantity" value="{{ 3 }}" aria-label="Quantity" />
+    <twig:ea:Input type="date" name="published_at" value="2026-12-11" aria-label="Publication date" />
+</div>

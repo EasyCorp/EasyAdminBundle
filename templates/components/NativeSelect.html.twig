@@ -1,0 +1,44 @@
+{# A native select element rendered with the same markup as the selects of the
+   EasyAdmin form theme. Extra attributes are added to the select element. #}
+{% props
+    ## string|null The `name` attribute of the select.
+    name = null,
+    ## string|array|null The value of the selected option (or the values of the selected options when using the `multiple` attribute).
+    value = null,
+    ## array The options, as a map of values and labels; when a label is an array, its key is the label of an option group and its contents are the options of the group.
+    options = {},
+    ## string|TranslatableInterface|null The text of an empty option displayed before the other options.
+    placeholder = null,
+    ## bool Whether the select is disabled.
+    disabled = false,
+    ## bool Whether an option must be selected to submit the form.
+    required = false,
+    ## bool If true, the select is displayed with the error style and gets the `aria-invalid` attribute.
+    invalid = false,
+%}
+
+{# values are compared as strings because the keys of 'options' that look like numbers
+   are integers, while the values coming from a request are strings; the prefix is needed
+   because the 'in' operator of Twig considers that '1' and '01' are the same value #}
+{% set selected_values = (value is null ? [] : (value is iterable ? value : [value]))|map(selected => '=' ~ selected) %}
+{% set select_attributes = {
+    class: html_classes('form-select', 'ea-native-select', {'is-invalid': invalid}),
+}
+    |merge(name is not null ? {name: name} : {})
+    |merge(disabled ? {disabled: true} : {})
+    |merge(required ? {required: true} : {})
+    |merge(invalid ? {'aria-invalid': 'true'} : {})
+%}
+
+<select {{- attributes.defaults(select_attributes) }}>
+    {%- if placeholder is not null %}<option value="">{{ placeholder.trans is defined ? placeholder|trans : placeholder }}</option>{% endif -%}
+    {%- for key, label in options -%}
+        {%- set is_group = label is iterable -%}
+        {%- if is_group %}<optgroup label="{{ key }}">{% endif -%}
+        {%- for option_value, option_label in is_group ? label : {(key): label} %}<option value="{{ option_value }}" {{- ('=' ~ option_value) in selected_values ? ' selected' }}>{{ option_label.trans is defined ? option_label|trans : option_label }}</option>
+        {%- endfor -%}
+        {%- if is_group %}</optgroup>{% endif -%}
+    {%- endfor -%}
+    {##- Hand-written option and optgroup elements, displayed after the options of the `options` prop. -#}
+    {%- block content %}{% endblock -%}
+</select>

@@ -1,0 +1,7 @@
+{# Search form
+   A search box with its button, outside of any form row. Extra attributes,
+   like autocomplete or class, are added to the input element. #}
+<form class="d-flex gap-2" method="get" action="#" role="search">
+    <twig:ea:Input type="search" name="query" placeholder="Search orders" aria-label="Search orders" autocomplete="off" />
+    <twig:ea:Button type="submit" icon="internal:search">Search</twig:ea:Button>
+</form>

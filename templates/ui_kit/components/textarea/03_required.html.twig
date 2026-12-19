@@ -1,0 +1,8 @@
+{# Required
+   Required textareas must have a value to submit the form. Inside a field,
+   the label displays the required mark. #}
+<div class="w-100">
+    <twig:ea:Field label="Reason for the return" for="ui-kit-textarea-reason" required help="Tell us what was wrong with the product.">
+        <twig:ea:Textarea id="ui-kit-textarea-reason" name="reason" rows="{{ 3 }}" required aria-describedby="ui-kit-textarea-reason_help" />
+    </twig:ea:Field>
+</div>

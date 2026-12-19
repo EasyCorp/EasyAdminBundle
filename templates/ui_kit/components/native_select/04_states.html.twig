@@ -1,0 +1,8 @@
+{# States
+   Disabled and invalid selects. Add the multiple attribute to select several
+   options, and pass the selected values as a list. #}
+<div class="d-flex flex-column gap-3 w-100">
+    <twig:ea:NativeSelect name="country" value="es" options="{{ {es: 'Spain', fr: 'France'} }}" disabled aria-label="Disabled" />
+    <twig:ea:NativeSelect name="country" placeholder="Select a country" options="{{ {es: 'Spain', fr: 'France'} }}" invalid aria-label="Invalid" />
+    <twig:ea:NativeSelect name="tags[]" multiple value="{{ ['shoes', 'sale'] }}" options="{{ {shoes: 'Shoes', jackets: 'Jackets', sale: 'On sale', new: 'New'} }}" aria-label="Tags" />
+</div>

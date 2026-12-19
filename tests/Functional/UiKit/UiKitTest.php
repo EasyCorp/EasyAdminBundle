@@ -63,6 +63,17 @@ class UiKitTest extends WebTestCase
         $this->assertSame('twig:ea:Badge', $source->filter('.hl-tag .hl-name')->first()->text());
     }
 
+    public function testResizableExamplesHaveAWidthSlider(): void
+    {
+        $client = static::createClient();
+        $crawler = $client->request('GET', '/admin/_ea_ui_kit/components/breadcrumb');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertCount(1, $crawler->filter('input[type="range"]'));
+        $this->assertCount(1, $crawler->filter('section#long_trails .ea-ui-kit-preview label input[type="range"]'));
+        $this->assertStringNotContainsString('range', $crawler->filter('section#long_trails .ea-ui-kit-source')->text());
+    }
+
     public function testAnonymousComponentPageShowsItsPropsAndBlocks(): void
     {
         if (!ComponentDocumentationReader::isSupported()) {

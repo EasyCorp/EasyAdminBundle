@@ -1,0 +1,24 @@
+{# A navigation trail that shows where the current page sits in the backend.
+   Add its levels with the Breadcrumb:Item and Breadcrumb:Ellipsis sub-components.
+   Based on shadcn's Breadcrumb: https://ui.shadcn.com/docs/components/base/breadcrumb #}
+{% props
+    ## 'chevron'|'slash' The symbol drawn between the items.
+    separator = 'chevron',
+%}
+
+{% set css_class = html_classes('ea-breadcrumb', {
+    'ea-breadcrumb-slash': 'slash' == separator,
+}) %}
+{% set aria_label = attributes.has('aria-label') ? attributes.all['aria-label'] : 'breadcrumb.label'|trans(domain: 'EasyAdminBundle') %}
+{% set default_attributes = {class: css_class} %}
+{# TwigComponent < 3.5 doesn't support null attribute values, so the attribute is omitted instead #}
+{% if aria_label is not null %}
+    {% set default_attributes = default_attributes|merge({'aria-label': aria_label.trans is defined ? aria_label|trans : aria_label}) %}
+{% endif %}
+
+<nav {{- attributes.without('aria-label').defaults(default_attributes) }}><ol class="ea-breadcrumb-list">
+    {##- The items of the trail (Breadcrumb:Item and Breadcrumb:Ellipsis components). -#}
+    {%- block content %}{% endblock -%}
+</ol>
+{#- JavaScript displays this button in place of the levels that don't fit in one line -#}
+<template class="ea-breadcrumb-expander-template"><li class="ea-breadcrumb-item"><button type="button" class="ea-breadcrumb-expander"><twig:ea:Icon name="internal:dots-horizontal" size="sm" aria-hidden="true" /><span class="visually-hidden">{{ 'breadcrumb.more_levels'|trans(domain: 'EasyAdminBundle') }}</span></button></li></template></nav>

@@ -33,6 +33,11 @@ return [
         'value' => '%value% av %max%',
     ],
 
+    'breadcrumb' => [
+        'label' => 'Brødsmulesti',
+        'more_levels' => 'Flere nivåer',
+    ],
+
     'label' => [
         'true' => 'Ja',
         'false' => 'Nei',

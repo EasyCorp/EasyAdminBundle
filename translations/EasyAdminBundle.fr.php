@@ -33,6 +33,11 @@ return [
         'value' => '%value% sur %max%',
     ],
 
+    'breadcrumb' => [
+        'label' => 'Fil d\'Ariane',
+        'more_levels' => 'Plus de niveaux',
+    ],
+
     'label' => [
         'true' => 'Oui',
         'false' => 'Non',

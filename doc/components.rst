@@ -418,6 +418,98 @@ badge:
 
     <twig:ea:Badge variant="outline"><twig:ea:Flag countryCode="JP"/> Japan</twig:ea:Badge>
 
+Breadcrumb
+----------
+
+Renders a navigation trail that shows where the current page sits in the
+backend (e.g. in the header of a custom page). Add one ``Breadcrumb:Item``
+per level and mark the last one with the ``active`` prop:
+
+.. code-block:: twig
+
+    <twig:ea:Breadcrumb>
+        <twig:ea:Breadcrumb:Item href="{{ path('admin') }}" icon="internal:home">
+            Dashboard
+        </twig:ea:Breadcrumb:Item>
+        <twig:ea:Breadcrumb:Item href="{{ path('admin_product_index') }}">
+            Products
+        </twig:ea:Breadcrumb:Item>
+        <twig:ea:Breadcrumb:Item active>{{ product.name }}</twig:ea:Breadcrumb:Item>
+    </twig:ea:Breadcrumb>
+
+Items with an ``href`` are rendered as links. Items without it are rendered
+as plain text, which is useful for levels that group other pages but don't
+have a page of their own. The ``active`` item is always rendered as plain
+text (even if it has an ``href``) and screen readers announce it as the
+current page.
+
+The other attributes that you pass to an item are added to its ``<li>``
+element. Add the ``link:`` prefix to add them to the link instead:
+
+.. code-block:: twig
+
+    <twig:ea:Breadcrumb:Item href="{{ path('admin_product_index') }}"
+        link:data-turbo-frame="_top">
+        Products
+    </twig:ea:Breadcrumb:Item>
+
+You can also render the items in a loop:
+
+.. code-block:: twig
+
+    <twig:ea:Breadcrumb>
+        {% for item in items %}
+            <twig:ea:Breadcrumb:Item href="{{ item.url }}" active="{{ loop.last }}">
+                {{ item.label }}
+            </twig:ea:Breadcrumb:Item>
+        {% endfor %}
+    </twig:ea:Breadcrumb>
+
+The symbol between the items is a chevron, which points to the other side
+in right-to-left languages. Use ``separator="slash"`` to display a slash
+instead.
+
+When the trail doesn't fit in one line, the levels after the first one are
+replaced by an ellipsis button. Only the levels needed to make room are
+hidden, and the first level and the last one are always visible. Clicking the
+button displays the full trail, which can then wrap to several lines. The
+trail also wraps when JavaScript is disabled, or when the first and last
+levels don't fit together in one line.
+
+If you don't want to render all the levels of a deep trail, replace some of
+them with a ``Breadcrumb:Ellipsis`` item. It displays an ellipsis that is not
+clickable and that screen readers announce as more levels. Trails that
+include it are never collapsed automatically:
+
+.. code-block:: twig
+
+    <twig:ea:Breadcrumb separator="slash">
+        <twig:ea:Breadcrumb:Item href="/admin">Dashboard</twig:ea:Breadcrumb:Item>
+        <twig:ea:Breadcrumb:Ellipsis/>
+        <twig:ea:Breadcrumb:Item active>Edit product</twig:ea:Breadcrumb:Item>
+    </twig:ea:Breadcrumb>
+
+The ``<nav>`` element of the breadcrumb has a translated ``aria-label``
+(``Breadcrumb`` in English). Add your own ``aria-label`` attribute to change
+it (e.g. when a page displays more than one breadcrumb).
+
+When an item displays only an icon, put its label inside a visually hidden
+element, so screen readers can still announce the level:
+
+.. code-block:: twig
+
+    <twig:ea:Breadcrumb:Item href="{{ path('admin') }}" icon="internal:home">
+        <span class="visually-hidden">Dashboard</span>
+    </twig:ea:Breadcrumb:Item>
+
+The extra HTML attributes that you pass to ``Breadcrumb:Item`` and
+``Breadcrumb:Ellipsis`` are added to their ``<li>`` element, not to the
+link. This lets you hide a level and its separator together (e.g.
+``class="d-none d-md-flex"`` to hide a level on small screens).
+
+Don't hide the first level this way. Each separator belongs to the level
+that follows it, so the trail would start with a separator.
+
 Button
 ------
 

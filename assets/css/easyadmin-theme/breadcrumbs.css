@@ -1,0 +1,120 @@
+/* Breadcrumbs
+/* ------------------------------------------------------------------------- */
+
+.ea-breadcrumb {
+    /* allows the breadcrumb to be narrower than its contents inside flex and grid containers */
+    min-inline-size: 0;
+}
+
+.ea-breadcrumb-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ea-sp-2) var(--ea-sp-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--text-secondary-color);
+    font-size: var(--font-size-base);
+    overflow-wrap: anywhere;
+}
+
+.ea-breadcrumb-item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ea-sp-3);
+    min-inline-size: 0;
+}
+
+/* the separator belongs to the item that follows it, so it wraps together with that item */
+.ea-breadcrumb-item + .ea-breadcrumb-item::before {
+    content: "";
+    flex-shrink: 0;
+    inline-size: 1em;
+    block-size: 1em;
+    background-color: currentColor;
+    mask: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>')
+        center / contain no-repeat;
+}
+.ea-breadcrumb-item + .ea-breadcrumb-item:dir(rtl)::before {
+    scale: -1 1;
+}
+
+/* forced colors mode replaces the background color that paints the chevron */
+@media (forced-colors: active) {
+    .ea-breadcrumb-item + .ea-breadcrumb-item::before {
+        background-color: CanvasText;
+    }
+}
+
+.ea-breadcrumb-slash .ea-breadcrumb-item + .ea-breadcrumb-item::before {
+    content: "/";
+    /* the empty alternative text hides the slash from screen readers */
+    content: "/" / "";
+    inline-size: auto;
+    block-size: auto;
+    background-color: transparent;
+    mask: none;
+}
+.ea-breadcrumb-slash .ea-breadcrumb-item + .ea-breadcrumb-item:dir(rtl)::before {
+    scale: none;
+}
+
+.ea-breadcrumb-link,
+.ea-breadcrumb-text {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ea-sp-2);
+    min-inline-size: 0;
+}
+
+.ea-breadcrumb-link {
+    border-radius: var(--border-radius-sm);
+    color: inherit;
+    font-weight: inherit;
+    text-decoration: none;
+    transition: color var(--ea-duration-default) var(--ea-ease-in-out);
+}
+.ea-breadcrumb-link:hover {
+    color: var(--text-color);
+    text-decoration: none;
+}
+.ea-breadcrumb-link:focus-visible {
+    outline: var(--ea-focus-ring-width) solid var(--ea-primary-ring);
+    outline-offset: 1px;
+}
+
+.ea-breadcrumb-expander {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 24px;
+    /* the negative margin keeps the height of the line when the button replaces some levels */
+    block-size: 24px;
+    margin-block: calc(-1 * var(--ea-sp-2));
+    padding: 0;
+    border: 0;
+    border-radius: var(--border-radius-sm);
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    transition: color var(--ea-duration-default) var(--ea-ease-in-out);
+}
+.ea-breadcrumb-expander:hover {
+    color: var(--text-color);
+}
+.ea-breadcrumb-expander:focus-visible {
+    outline: var(--ea-focus-ring-width) solid var(--ea-primary-ring);
+    outline-offset: 1px;
+}
+
+.ea-breadcrumb-active {
+    color: var(--text-color);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ea-breadcrumb-link,
+    .ea-breadcrumb-expander {
+        transition: none;
+    }
+}

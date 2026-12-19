@@ -1,0 +1,4 @@
+{# A level of the Breadcrumb component that stands for several collapsed levels. #}
+<li {{- attributes.defaults({class: 'ea-breadcrumb-item ea-breadcrumb-ellipsis'}) }}>
+    {%- set label = 'breadcrumb.more_levels'|trans(domain: 'EasyAdminBundle') -%}
+    <twig:ea:Icon name="internal:dots-horizontal" size="sm" class="ea-breadcrumb-ellipsis-icon" aria-hidden="true" /><span class="visually-hidden">{{ label }}</span></li>

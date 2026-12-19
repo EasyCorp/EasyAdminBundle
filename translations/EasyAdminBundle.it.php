@@ -33,6 +33,11 @@ return [
         'value' => '%value% su %max%',
     ],
 
+    'breadcrumb' => [
+        'label' => 'Percorso di navigazione',
+        'more_levels' => 'Altri livelli',
+    ],
+
     'label' => [
         'true' => 'Sì',
         'false' => 'No',

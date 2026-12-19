@@ -33,6 +33,11 @@ return [
         'value' => '%value% מתוך %max%',
     ],
 
+    'breadcrumb' => [
+        'label' => 'פירורי לחם',
+        'more_levels' => 'רמות נוספות',
+    ],
+
     'label' => [
         'true' => 'כן',
         'false' => 'לא',

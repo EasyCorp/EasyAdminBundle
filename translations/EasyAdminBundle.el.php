@@ -33,6 +33,11 @@ return [
         'value' => '%value% από %max%',
     ],
 
+    'breadcrumb' => [
+        'label' => 'Διαδρομή πλοήγησης',
+        'more_levels' => 'Περισσότερα επίπεδα',
+    ],
+
     'label' => [
         'true' => 'Ναι',
         'false' => 'Όχι',

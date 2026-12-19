@@ -33,6 +33,11 @@ return [
         'value' => '%value% od %max%',
     ],
 
+    'breadcrumb' => [
+        'label' => 'Navigacijski put',
+        'more_levels' => 'Više razina',
+    ],
+
     'label' => [
         'true' => 'Da',
         'false' => 'Ne',

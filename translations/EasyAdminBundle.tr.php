@@ -33,6 +33,11 @@ return [
         'value' => '%max% üzerinden %value%',
     ],
 
+    'breadcrumb' => [
+        'label' => 'İçerik haritası',
+        'more_levels' => 'Diğer düzeyler',
+    ],
+
     'label' => [
         'true' => 'Evet',
         'false' => 'Hayır',

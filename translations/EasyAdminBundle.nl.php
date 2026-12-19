@@ -33,6 +33,11 @@ return [
         'value' => '%value% van %max%',
     ],
 
+    'breadcrumb' => [
+        'label' => 'Kruimelpad',
+        'more_levels' => 'Meer niveaus',
+    ],
+
     'label' => [
         'true' => 'Ja',
         'false' => 'Nee',

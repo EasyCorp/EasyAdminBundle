@@ -33,6 +33,11 @@ return [
         'value' => '%value% out of %max%',
     ],
 
+    'breadcrumb' => [
+        'label' => 'Breadcrumb',
+        'more_levels' => 'More levels',
+    ],
+
     'label' => [
         'true' => 'Yes',
         'false' => 'No',

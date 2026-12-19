@@ -33,6 +33,11 @@ return [
         'value' => '%value% / %max%',
     ],
 
+    'breadcrumb' => [
+        'label' => 'Breadcrumb', // TODO: translate
+        'more_levels' => 'More levels', // TODO: translate
+    ],
+
     'label' => [
         'true' => 'Այո',
         'false' => 'Ոչ',

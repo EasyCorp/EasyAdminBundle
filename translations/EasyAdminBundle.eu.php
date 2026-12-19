@@ -33,6 +33,11 @@ return [
         'value' => '%value% / %max%',
     ],
 
+    'breadcrumb' => [
+        'label' => 'Nabigazio-bidea',
+        'more_levels' => 'Maila gehiago',
+    ],
+
     'label' => [
         'true' => 'Bai',
         'false' => 'Ez',

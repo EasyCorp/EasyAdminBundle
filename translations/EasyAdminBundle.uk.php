@@ -33,6 +33,11 @@ return [
         'value' => '%value% з %max%',
     ],
 
+    'breadcrumb' => [
+        'label' => 'Навігаційний ланцюжок',
+        'more_levels' => 'Інші рівні',
+    ],
+
     'label' => [
         'true' => 'Так',
         'false' => 'Ні',

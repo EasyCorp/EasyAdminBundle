@@ -33,6 +33,11 @@ return [
         'value' => '%value% من %max%',
     ],
 
+    'breadcrumb' => [
+        'label' => 'مسار التنقل',
+        'more_levels' => 'مستويات أخرى',
+    ],
+
     'label' => [
         'true' => 'نعم',
         'false' => 'لا',

@@ -1,0 +1,68 @@
+{# A single event of the Timeline component. #}
+{% props
+    ## string|TranslatableInterface|null The title of the event (use the `title` block for rich contents, like links).
+    title = null,
+    ## string|TranslatableInterface|null The date or time of the event, already formatted for people (e.g. "2 hours ago").
+    time = null,
+    ## string|\DateTimeInterface|null The machine-readable date or time of the event (e.g. "2026-12-11T10:30:00+01:00" or a date object, formatted as ISO 8601), used in the `datetime` attribute of the `<time>` element. If `time` is not set, this value is displayed instead (date objects use the default format of the `date` filter).
+    datetime = null,
+    ## string|null The name of the icon displayed inside the marker. Without an icon, the marker is a small dot.
+    icon = null,
+    ## 'primary'|'success'|'warning'|'danger'|'info'|Color|null The color of the marker (a string or a `Color` enum case); null keeps the default look (a neutral gray).
+    color = null,
+%}
+
+{% set color_value = color.value is defined ? color.value : color %}
+{% set css_class = html_classes('ea-timeline-item',
+    color_value in ['primary', 'success', 'warning', 'danger', 'info'] ? 'ea-timeline-item-' ~ color_value,
+) %}
+{# blocks are captured to check if they are empty without running their contents twice #}
+{% set marker_html %}
+    {##- Replaces the default marker (e.g. with the avatar of the person who did the action). -#}
+    {%- block marker %}{% endblock -%}
+{% endset %}
+{% set title_html %}
+    {##- The title of the event, for rich contents (it replaces the `title` prop). -#}
+    {%- block title %}{{ title.trans is defined ? title|trans : title }}{% endblock -%}
+{% endset %}
+{% set content_html %}
+    {##- The description of the event. -#}
+    {%- block content %}{% endblock -%}
+{% endset %}
+{% set has_title = title_html|trim is not empty %}
+{% set is_date_object = datetime.timestamp is defined %}
+{% set datetime_value = is_date_object ? datetime|date('c', false) : datetime %}
+{% if time is not empty %}
+    {% set time_text = time.trans is defined ? time|trans : time %}
+{% elseif datetime is not empty %}
+    {% set time_text = is_date_object ? datetime|date : datetime %}
+{% else %}
+    {% set time_text = null %}
+{% endif %}
+
+<li {{- attributes.defaults({class: css_class}) }}>
+    {%- if marker_html|trim is not empty -%}
+        <span class="ea-timeline-marker">{{ marker_html }}</span>
+    {%- elseif icon -%}
+        <span class="ea-timeline-marker ea-timeline-marker-icon" aria-hidden="true"><twig:ea:Icon name="{{ icon }}" /></span>
+    {%- else -%}
+        <span class="ea-timeline-marker" aria-hidden="true"><span class="ea-timeline-dot"></span></span>
+    {%- endif -%}
+    <div class="ea-timeline-body">
+        {%- if has_title or time_text is not null -%}
+            <div class="ea-timeline-header">
+                {%- if has_title -%}
+                    <div class="ea-timeline-title">{{ title_html }}</div>
+                {%- endif -%}
+                {%- if datetime_value is not empty -%}
+                    <time class="ea-timeline-time" datetime="{{ datetime_value }}">{{ time_text }}</time>
+                {%- elseif time_text is not null -%}
+                    <span class="ea-timeline-time">{{ time_text }}</span>
+                {%- endif -%}
+            </div>
+        {%- endif -%}
+        {%- if content_html|trim is not empty -%}
+            <div class="ea-timeline-content">{{ content_html }}</div>
+        {%- endif -%}
+    </div>{#--#}
+</li>

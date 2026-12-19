@@ -1,0 +1,12 @@
+{# Custom marker
+   Use the marker block to replace the default marker, for example with the
+   avatar of the person who did each action. #}
+<twig:ea:Timeline>
+    <twig:ea:Timeline:Item title="Jane Doe approved the refund" time="2 hours ago">
+        <twig:block name="marker"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='8' fill='%236366f1'/%3E%3Ccircle cx='8' cy='6' r='3' fill='white'/%3E%3Cpath d='M2.5 13.5a6 6 0 0 1 11 0' fill='white'/%3E%3C/svg%3E" alt=""></twig:block>
+    </twig:ea:Timeline:Item>
+    <twig:ea:Timeline:Item title="John Smith requested a refund" time="Yesterday">
+        <twig:block name="marker"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='8' fill='%2310b981'/%3E%3Ccircle cx='8' cy='6' r='3' fill='white'/%3E%3Cpath d='M2.5 13.5a6 6 0 0 1 11 0' fill='white'/%3E%3C/svg%3E" alt=""></twig:block>
+        The product arrived damaged.
+    </twig:ea:Timeline:Item>
+</twig:ea:Timeline>

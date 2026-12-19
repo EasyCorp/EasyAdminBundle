@@ -28,6 +28,11 @@ return [
         'more_pages' => 'Orrialde gehiago',
     ],
 
+    'rating' => [
+        'label' => 'Balorazioa',
+        'value' => '%value% / %max%',
+    ],
+
     'label' => [
         'true' => 'Bai',
         'false' => 'Ez',

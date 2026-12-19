@@ -28,6 +28,11 @@ return [
         'more_pages' => 'Lisää sivuja',
     ],
 
+    'rating' => [
+        'label' => 'Arvio',
+        'value' => '%value% / %max%',
+    ],
+
     'label' => [
         'true' => 'Kyllä',
         'false' => 'Ei',

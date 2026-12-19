@@ -1,0 +1,14 @@
+{# Rich contents
+   Values can contain any HTML or component. Use the label block for labels
+   with HTML contents. Items with an empty value display the same placeholder
+   as null values on the detail page. #}
+<twig:ea:DescriptionList class="w-100">
+    <twig:ea:DescriptionList:Item label="Status">
+        <twig:ea:Badge color="success">Paid</twig:ea:Badge>
+    </twig:ea:DescriptionList:Item>
+    <twig:ea:DescriptionList:Item>
+        <twig:block name="label"><twig:ea:Icon name="internal:file-lines" /> Invoice</twig:block>
+        <a href="#">INV-2026-0318.pdf</a>
+    </twig:ea:DescriptionList:Item>
+    <twig:ea:DescriptionList:Item label="Notes"></twig:ea:DescriptionList:Item>
+</twig:ea:DescriptionList>

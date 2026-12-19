@@ -1,0 +1,85 @@
+/* Description lists
+/* ------------------------------------------------------------------------- */
+
+/* narrow lists and the vertical orientation display each label above its value */
+.ea-description-list {
+    --description-list-row-spacing: var(--ea-sp-6);
+    display: flex;
+    flex-direction: column;
+    row-gap: var(--description-list-row-spacing);
+    column-gap: var(--ea-sp-8);
+    margin: 0;
+}
+.ea-description-list-sm {
+    --description-list-row-spacing: var(--ea-sp-3);
+}
+.ea-description-list-lg {
+    --description-list-row-spacing: var(--ea-sp-10);
+}
+
+.ea-description-list-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ea-sp-1);
+    min-inline-size: 0;
+}
+
+.ea-description-list-label {
+    color: var(--description-list-label-color);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-medium);
+    margin: 0;
+}
+
+.ea-description-list-value {
+    margin: 0;
+    min-inline-size: 0;
+    /* 'anywhere' instead of 'break-word' because only 'anywhere' stops a very
+       long word from making the list wider than its container */
+    overflow-wrap: anywhere;
+}
+
+.ea-description-list-divided {
+    row-gap: 0;
+}
+.ea-description-list-divided > .ea-description-list-item {
+    border-block-end: 1px solid var(--description-list-border-color);
+    padding-block: var(--description-list-row-spacing);
+}
+.ea-description-list-divided > .ea-description-list-item:first-child {
+    padding-block-start: 0;
+}
+.ea-description-list-divided > .ea-description-list-item:last-child {
+    border-block-end: 0;
+    padding-block-end: 0;
+}
+
+/* the horizontal orientation depends on the width of the list instead of the
+   width of the window, because lists are also used in narrow cards and columns */
+.ea-description-list:not(.ea-description-list-vertical) {
+    container-type: inline-size;
+    /* size containment ignores the contents, so without this the list would have
+       no width inside parents that shrink to fit their contents (e.g. flex rows) */
+    contain-intrinsic-inline-size: 480px;
+    display: grid;
+    grid-template-columns: fit-content(33%) minmax(0, 1fr);
+    min-inline-size: 0;
+}
+.ea-description-list:not(.ea-description-list-vertical) > .ea-description-list-item {
+    grid-column: 1 / -1;
+}
+
+/* the subgrid makes all the values start at the same position, after the
+   widest label (up to a third of the list) */
+@container (min-inline-size: 480px) {
+    .ea-description-list:not(.ea-description-list-vertical) > .ea-description-list-item {
+        display: grid;
+        grid-template-columns: subgrid;
+        /* 'normal' makes the subgrid use the column gap of the list */
+        column-gap: normal;
+    }
+    /* same minimum width as the labels of the detail page */
+    .ea-description-list:not(.ea-description-list-vertical) > .ea-description-list-item > .ea-description-list-label {
+        min-inline-size: 130px;
+    }
+}

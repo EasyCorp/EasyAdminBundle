@@ -10,7 +10,7 @@
 <div {{- attributes.defaults({
     class: html_classes('ea-button-group', {'ea-button-group-vertical': 'vertical' == orientation_value}),
     role: 'group',
-}) }}>
+}) }}>{#--#}
     {##- The buttons of the group (Button components, ButtonGroup:Text sub-components or nested button groups). -#}
     {%- block content %}{% endblock -%}
 </div>

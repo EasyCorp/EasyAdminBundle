@@ -35,17 +35,17 @@ class CodeBlockTest extends AbstractFieldFunctionalTestCase
             </div>
             TWIG;
 
-        self::assertSame(
-            <<<HTML
-                <div>
-                    <div class="ea-code-block"><pre class="ea-code-block-pre" dir="ltr" tabindex="0"><code>easy_admin:
-                    design:
+        $expectedHtml = <<<HTML
+            <div>
+                <div class="ea-code-block"><pre class="ea-code-block-pre" dir="ltr" tabindex="0"><code>easy_admin:
+                design:
 
-                        brand_color: '#4f46e5'
-                </code></pre></div></div>
-                HTML,
-            $this->renderCodeBlock($template)
-        );
+                    brand_color: '#4f46e5'
+            </code></pre></div></div>
+            HTML;
+
+        // on Windows, Git can check out this file with CRLF line endings, but Twig always renders LF
+        self::assertSame(str_replace("\r\n", "\n", $expectedHtml), $this->renderCodeBlock($template));
     }
 
     public function testBlockKeepsTheWhitespaceOfVariables(): void

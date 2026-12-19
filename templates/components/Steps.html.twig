@@ -16,7 +16,7 @@
     },
 ) %}
 
-<ol {{- attributes.defaults({class: css_class}) }}>
+<ol {{- attributes.defaults({class: css_class}) }}>{#--#}
     {##- The `Steps:Item` components of each step, in order. -#}
     {%- block content %}{% endblock -%}
 </ol>

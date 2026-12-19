@@ -43,7 +43,7 @@
     },
 ) %}
 {# the block is rendered only once because its contents may not be repeatable (e.g. a loop over a generator) #}
-{% set label_content %}
+{% set label_content -%}
     {##- The visible text of the switch (by default, the `label` prop); use it for rich contents like links. -#}
     {%- block label %}{{ label }}{% endblock -%}
 {% endset %}

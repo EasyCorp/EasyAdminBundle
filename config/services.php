@@ -29,6 +29,7 @@ use EasyCorp\Bundle\EasyAdminBundle\EasyAdminBundle;
 use EasyCorp\Bundle\EasyAdminBundle\EventListener\AdminRouterSubscriber;
 use EasyCorp\Bundle\EasyAdminBundle\EventListener\CrudResponseListener;
 use EasyCorp\Bundle\EasyAdminBundle\EventListener\ExceptionListener;
+use EasyCorp\Bundle\EasyAdminBundle\EventListener\TranslatableComponentAttributesListener;
 use EasyCorp\Bundle\EasyAdminBundle\Factory\ActionFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Factory\AdminContextFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Factory\ControllerFactory;
@@ -131,6 +132,8 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Http\AccessMapInterface;
+use Symfony\Component\Translation\TranslatableMessage;
+use Symfony\UX\TwigComponent\Event\PreMountEvent;
 
 return static function (ContainerConfigurator $container) {
     $services = $container->services()
@@ -584,4 +587,10 @@ return static function (ContainerConfigurator $container) {
             ->arg(0, service('translator'))
             ->tag('twig.component')
     ;
+
+    if (is_subclass_of(TranslatableMessage::class, \Stringable::class)) {
+        $services->set(TranslatableComponentAttributesListener::class)
+            ->arg(0, service('translator'))
+            ->tag('kernel.event_listener', ['event' => PreMountEvent::class]);
+    }
 };

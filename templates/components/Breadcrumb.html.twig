@@ -16,7 +16,7 @@
     {% set default_attributes = default_attributes|merge({'aria-label': aria_label.trans is defined ? aria_label|trans : aria_label}) %}
 {% endif %}
 
-<nav {{- attributes.without('aria-label').defaults(default_attributes) }}><ol class="ea-breadcrumb-list">
+<nav {{- attributes.without('aria-label').defaults(default_attributes) }}><ol class="ea-breadcrumb-list">{#--#}
     {##- The items of the trail (Breadcrumb:Item and Breadcrumb:Ellipsis components). -#}
     {%- block content %}{% endblock -%}
 </ol>

@@ -2,6 +2,7 @@
 
 namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Component;
 
+use Composer\InstalledVersions;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\AbstractFieldFunctionalTestCase;
 use EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Option\Size;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -161,6 +162,8 @@ class IconTest extends AbstractFieldFunctionalTestCase
 
     public function testIconLabelledByMultipleElementsIsNotHidden(): void
     {
+        $this->skipIfNonScalarAttributesAreNotSupported();
+
         $icon = $this->renderIconElement('<twig:ea:Icon name="fa-solid fa-user" aria-labelledby="{{ [\'status\', \'invoice\'] }}"/>');
 
         self::assertSame('img', $icon->attr('role'));
@@ -195,6 +198,10 @@ class IconTest extends AbstractFieldFunctionalTestCase
     #[TestWith(['title=" "'])]
     public function testIconWithEmptyAriaLabellingAttributeStaysDecorative(string $attribute): void
     {
+        if (str_contains($attribute, '{{')) {
+            $this->skipIfNonScalarAttributesAreNotSupported();
+        }
+
         $icon = $this->renderIconElement(sprintf('<twig:ea:Icon name="fa-solid fa-user" %s/>', $attribute));
 
         self::assertSame('true', $icon->attr('aria-hidden'));
@@ -217,6 +224,13 @@ class IconTest extends AbstractFieldFunctionalTestCase
         self::assertSame('icon ea-icon-sm text-success', $icon->attr('class'));
         self::assertSame('Account', $icon->attr('aria-label'));
         self::assertSame('icon', $icon->attr('data-test'));
+    }
+
+    private function skipIfNonScalarAttributesAreNotSupported(): void
+    {
+        if (version_compare(InstalledVersions::getVersion('symfony/ux-twig-component'), '3.0', '<')) {
+            self::markTestSkipped('TwigComponent 2.x only supports scalar attributes.');
+        }
     }
 
     private function renderIcon(string $template, array $context = []): string

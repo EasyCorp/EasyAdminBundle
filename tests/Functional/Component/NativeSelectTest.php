@@ -37,7 +37,7 @@ class NativeSelectTest extends AbstractFieldFunctionalTestCase
     {
         self::assertSame(
             '<select class="form-select ea-native-select"><optgroup label="Europe"><option value="es">Spain</option><option value="fr" selected>France</option></optgroup><optgroup label="America"><option value="mx">Mexico</option></optgroup></select>',
-            $this->renderSelect('<twig:ea:NativeSelect value="fr" options="{{ {Europe: {es: \'Spain\', fr: \'France\'}, America: {mx: \'Mexico\'}} }}" />')
+            $this->renderSelect('<twig:ea:NativeSelect value="fr" options="{{ {Europe: {es: \'Spain\', fr: \'France\'}, America: {mx: \'Mexico\'} } }}" />')
         );
     }
 
@@ -77,7 +77,7 @@ class NativeSelectTest extends AbstractFieldFunctionalTestCase
     {
         self::assertSame(
             '<select class="form-select ea-native-select" name="a&quot;b"><option value="">&lt;b&gt;</option><option value="&quot;&gt;">&lt;script&gt;</option><optgroup label="&lt;i&gt;"><option value="x">&lt;u&gt;</option></optgroup></select>',
-            $this->renderSelect('<twig:ea:NativeSelect name="{{ \'a"b\' }}" placeholder="{{ \'<b>\' }}" options="{{ {\'">\': \'<script>\', \'<i>\': {x: \'<u>\'}} }}" />')
+            $this->renderSelect('<twig:ea:NativeSelect name="{{ \'a"b\' }}" placeholder="{{ \'<b>\' }}" options="{{ {\'">\': \'<script>\', \'<i>\': {x: \'<u>\'} } }}" />')
         );
     }
 

@@ -19,7 +19,7 @@
 
 {# the label needs the id of the input, so one is generated when it's not passed (or it's empty) #}
 {% set input_id = attributes.all.id|default('ea-checkbox-' ~ random()) %}
-{% set label_contents %}
+{% set label_contents -%}
     {##- The contents of the label (by default, the `label` prop). -#}
     {%- block content %}{{ label.trans is defined ? label|trans : label }}{% endblock -%}
 {% endset %}

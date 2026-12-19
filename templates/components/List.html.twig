@@ -20,7 +20,7 @@
 ) -%}
 
 {# role="list" keeps the list semantics that some browsers drop when list-style is none -#}
-<ul {{- attributes.defaults({class: css_class, role: 'list'}) }}>
+<ul {{- attributes.defaults({class: css_class, role: 'list'}) }}>{#--#}
     {##- The items of the list (ea:List:Item components). -#}
     {%- block content %}{% endblock -%}
 </ul>{#--#}

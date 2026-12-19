@@ -25,7 +25,7 @@
     },
 ) -%}
 
-<div {{- attributes.defaults({class: css_class}) }}>
+<div {{- attributes.defaults({class: css_class}) }}>{#--#}
     {##- The contents laid out by the stack. -#}
     {%- block content %}{% endblock -%}
 </div>{#--#}

@@ -33,7 +33,7 @@
 
 {# the contents are trimmed because any whitespace inside a textarea is part of its value,
    including the indentation of the template that uses the component #}
-{% set textarea_contents %}
+{% set textarea_contents -%}
     {##- The value of the textarea without the whitespace around it (by default, the `value` prop, which keeps that whitespace). -#}
     {%- block content %}{% endblock -%}
 {% endset %}

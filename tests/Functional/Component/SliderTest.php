@@ -51,7 +51,7 @@ class SliderTest extends AbstractFieldFunctionalTestCase
     public function testDisabledSlider(): void
     {
         self::assertSame(
-            '<span class="ea-slider ea-slider-disabled"><input type="range" class="ea-slider-input" min="0" max="100" step="1" disabled="" data-ea-slider-fill="0.5"></span>',
+            '<span class="ea-slider ea-slider-disabled"><input type="range" class="ea-slider-input" min="0" max="100" step="1" disabled data-ea-slider-fill="0.5"></span>',
             $this->renderSlider('<twig:ea:Slider disabled />')
         );
     }
@@ -256,8 +256,12 @@ class SliderTest extends AbstractFieldFunctionalTestCase
     /**
      * @param array<string, mixed> $context
      */
+    /**
+     * TwigComponent 2.x renders boolean attributes as 'disabled' and 3.x as 'disabled=""',
+     * so the output is normalized to the first form.
+     */
     private function renderSlider(string $template, array $context = []): string
     {
-        return trim(static::getContainer()->get('twig')->createTemplate($template)->render($context));
+        return str_replace(' disabled=""', ' disabled', trim(static::getContainer()->get('twig')->createTemplate($template)->render($context)));
     }
 }

@@ -13,9 +13,13 @@ use Twig\Loader\ChainLoader;
  */
 class ButtonTest extends AbstractFieldFunctionalTestCase
 {
+    /**
+     * TwigComponent 2.x renders boolean attributes as 'disabled' and 3.x as 'disabled=""',
+     * so the output is normalized to the first form.
+     */
     private function renderButton(string $template): string
     {
-        return trim(static::getContainer()->get('twig')->createTemplate($template)->render());
+        return str_replace(' disabled=""', ' disabled', trim(static::getContainer()->get('twig')->createTemplate($template)->render()));
     }
 
     public function testDefaultButton(): void
@@ -121,7 +125,7 @@ class ButtonTest extends AbstractFieldFunctionalTestCase
     {
         $html = $this->renderButton('<twig:ea:Button disabled>x</twig:ea:Button>');
 
-        self::assertStringContainsString('<button class="btn btn-secondary btn-outline" type="submit" disabled="">', $html);
+        self::assertStringContainsString('<button class="btn btn-secondary btn-outline" type="submit" disabled>', $html);
     }
 
     public function testDisabledPropAcceptsDynamicValues(): void
@@ -136,7 +140,7 @@ class ButtonTest extends AbstractFieldFunctionalTestCase
         $html = $this->renderButton('<twig:ea:Button action="/delete" disabled>Delete</twig:ea:Button>');
 
         self::assertStringContainsString('<form action="/delete" method="POST">', $html);
-        self::assertStringContainsString('<button class="btn btn-secondary btn-outline" type="submit" disabled="">', $html);
+        self::assertStringContainsString('<button class="btn btn-secondary btn-outline" type="submit" disabled>', $html);
     }
 
     #[IgnoreDeprecations]
@@ -166,8 +170,8 @@ class ButtonTest extends AbstractFieldFunctionalTestCase
 
     public static function provideButtonsRenderedWithTheTemplateOfPreviousVersions(): iterable
     {
-        yield 'inactive button' => ['<twig:ea:Button inactive />', '<button disabled=""></button>'];
-        yield 'disabled button' => ['<twig:ea:Button disabled />', '<button disabled=""></button>'];
+        yield 'inactive button' => ['<twig:ea:Button inactive />', '<button disabled></button>'];
+        yield 'disabled button' => ['<twig:ea:Button disabled />', '<button disabled></button>'];
         yield 'inactive link' => ['<twig:ea:Button href="/export" inactive />', '<a aria-disabled="true"></a>'];
         yield 'disabled link' => ['<twig:ea:Button href="/export" disabled />', '<a aria-disabled="true"></a>'];
         yield 'enabled link' => ['<twig:ea:Button href="/export" inactive disabled="{{ false }}" />', '<a href="/export"></a>'];
@@ -180,7 +184,7 @@ class ButtonTest extends AbstractFieldFunctionalTestCase
 
         $html = $this->renderButton('<twig:ea:Button inactive>x</twig:ea:Button>');
 
-        self::assertStringContainsString('<button class="btn btn-secondary btn-outline disabled" type="submit" disabled="">', $html);
+        self::assertStringContainsString('<button class="btn btn-secondary btn-outline disabled" type="submit" disabled>', $html);
         self::assertStringNotContainsString('inactive', $html);
     }
 
@@ -221,7 +225,7 @@ class ButtonTest extends AbstractFieldFunctionalTestCase
     {
         $html = $this->renderButton('<twig:ea:Button color="primary" loading>Save</twig:ea:Button>');
 
-        self::assertStringContainsString('<button class="btn btn-primary btn-solid btn-loading" type="submit" aria-busy="true" disabled="">', $html);
+        self::assertStringContainsString('<button class="btn btn-primary btn-solid btn-loading" type="submit" aria-busy="true" disabled>', $html);
         self::assertStringContainsString('<span class="btn-icon btn-spinner" aria-hidden="true"></span><span class="btn-label">Save</span>', $html);
         self::assertStringNotContainsString(' disabled"', $html);
     }
@@ -264,7 +268,7 @@ class ButtonTest extends AbstractFieldFunctionalTestCase
     {
         $html = $this->renderButton('<twig:ea:Button action="/export" loading>Export</twig:ea:Button>');
 
-        self::assertStringContainsString('<button class="btn btn-secondary btn-outline btn-loading" type="submit" aria-busy="true" disabled="">', $html);
+        self::assertStringContainsString('<button class="btn btn-secondary btn-outline btn-loading" type="submit" aria-busy="true" disabled>', $html);
     }
 
     #[DataProvider('provideDisabledValuesWrittenAsHtmlAttributes')]
@@ -272,14 +276,14 @@ class ButtonTest extends AbstractFieldFunctionalTestCase
     {
         $html = $this->renderButton($template);
 
-        self::assertSame($isDisabled, str_contains($html, 'disabled=""'));
+        self::assertSame($isDisabled, 1 === preg_match('/ disabled[ >]/', $html));
         self::assertStringNotContainsString('btn-outline disabled', $html);
     }
 
     public static function provideDisabledValuesWrittenAsHtmlAttributes(): iterable
     {
         yield 'attribute name as value' => ['<twig:ea:Button disabled="disabled">x</twig:ea:Button>', true];
-        yield 'empty value' => ['<twig:ea:Button disabled="">x</twig:ea:Button>', true];
+        yield 'empty value' => ['<twig:ea:Button disabled>x</twig:ea:Button>', true];
         yield 'null value' => ['<twig:ea:Button disabled="{{ null }}">x</twig:ea:Button>', false];
         yield 'spread attributes' => ['<twig:ea:Button {{ ...{disabled: "disabled"} }}>x</twig:ea:Button>', true];
         yield 'spread attributes with false' => ['<twig:ea:Button {{ ...{disabled: false} }}>x</twig:ea:Button>', false];
@@ -294,7 +298,7 @@ class ButtonTest extends AbstractFieldFunctionalTestCase
     {
         $html = $this->renderButton($template);
 
-        self::assertSame($isDisabled, str_contains($html, 'disabled=""'));
+        self::assertSame($isDisabled, 1 === preg_match('/ disabled[ >]/', $html));
         self::assertStringNotContainsString('btn-outline disabled', $html);
     }
 

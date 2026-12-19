@@ -1,0 +1,9 @@
+{# Long lines
+   Long lines scroll horizontally by default. Use the wrap option to break them
+   into several lines instead. #}
+<twig:ea:CodeBlock>
+$ php bin/console make:admin:crud --entity="App\Entity\Product" --controller-namespace="App\Controller\Admin" --test-namespace="App\Tests\Controller\Admin"
+</twig:ea:CodeBlock>
+<twig:ea:CodeBlock wrap class="mt-3">
+$ php bin/console make:admin:crud --entity="App\Entity\Product" --controller-namespace="App\Controller\Admin" --test-namespace="App\Tests\Controller\Admin"
+</twig:ea:CodeBlock>

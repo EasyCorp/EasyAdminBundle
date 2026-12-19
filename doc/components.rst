@@ -423,6 +423,83 @@ it can't be clicked and it gets the ``aria-busy="true"`` attribute:
 Other props are ``size`` (``sm``, ``md`` or ``lg``) and ``isBlock`` (to take
 all the available width).
 
+Code
+----
+
+Renders a short piece of code inline with the text, such as an ID, a
+command, a file path or a config value:
+
+.. code-block:: twig
+
+    <p>Run <twig:ea:Code>php bin/console cache:clear</twig:ea:Code> after
+    changing the configuration.</p>
+
+EasyAdmin doesn't highlight the syntax of the code. The ``language`` prop
+adds a ``language-*`` CSS class and a ``data-language`` attribute to the
+``<code>`` element, which is what highlighters like Prism and highlight.js
+look for, so you can use the syntax highlighter of your application.
+
+The ``size`` prop (``sm``, ``md`` or ``lg``) changes the size of the text. To
+display snippets of several lines, use the `CodeBlock`_ component.
+
+CodeBlock
+---------
+
+Renders a block of code for snippets of several lines. Long lines scroll
+horizontally; add the ``wrap`` prop to break them into several lines instead:
+
+.. code-block:: twig
+
+    <twig:ea:CodeBlock>
+    $ composer require easycorp/easyadmin-bundle
+    $ php bin/console make:admin:dashboard
+    </twig:ea:CodeBlock>
+
+    <twig:ea:CodeBlock wrap>{{ product.description }}</twig:ea:CodeBlock>
+
+The block displays the new lines and the indentation of its contents as
+you write them. That's why the code of the previous example starts at the
+beginning of each line, even if the rest of your template is indented. The
+only exception is the whitespace before the first character: the component
+tag removes it, so the first line of the code can't be indented. Write the
+closing tag at the beginning of a line too; otherwise, its indentation adds
+an empty line at the end of the block.
+
+As usual in Twig, the variables printed inside the component are escaped,
+so HTML code is displayed as text and its whitespace is kept exactly:
+
+.. code-block:: twig
+
+    {% set link = '<a href="/admin">Back to the dashboard</a>' %}
+    <twig:ea:CodeBlock language="html">{{ link }}</twig:ea:CodeBlock>
+
+However, the text written directly inside the component is part of the
+template, so Twig doesn't escape it and the browser renders its HTML tags.
+Wrap that code in the ``apply escape`` tag to display it as text, and in the
+``verbatim`` tag if it contains Twig syntax that must not run. Writing the
+code right after these tags also keeps the indentation of its first line:
+
+.. code-block:: twig
+
+    <twig:ea:CodeBlock>{% apply escape %}{% verbatim %}    <a href="{{ path('admin') }}">
+            Back to the dashboard
+        </a>
+    {% endverbatim %}{% endapply %}</twig:ea:CodeBlock>
+
+The ``language`` prop works as in the `Code`_ component: it adds the CSS class
+and the attribute that syntax highlighters look for to the ``<code>`` element.
+The ``size`` prop (``sm``, ``md`` or ``lg``) changes the size of the text and
+the padding of the block.
+
+The other attributes that you pass to the component are added to the ``<div>``
+element that wraps the block. Add the ``pre:`` prefix to add them to the
+``<pre>`` element instead (e.g. ``pre:class="line-numbers"``).
+
+Code blocks that scroll horizontally can receive keyboard focus, so
+keyboard users can scroll them. If the block is long or important, give it
+a name with the ``aria-label`` or ``aria-labelledby`` attribute; the
+component then adds ``role="region"`` so screen readers announce it.
+
 Flag
 ----
 

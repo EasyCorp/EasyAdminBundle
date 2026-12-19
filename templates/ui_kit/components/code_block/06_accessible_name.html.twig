@@ -1,0 +1,8 @@
+{# Accessible name
+   Blocks that scroll can receive keyboard focus. Give long blocks a name with
+   aria-label or aria-labelledby and they become a region for screen readers. #}
+<twig:ea:CodeBlock aria-label="Configuration of the product CRUD controller">
+yield TextField::new('name');
+yield MoneyField::new('price')->setCurrency('EUR');
+yield AssociationField::new('category');
+</twig:ea:CodeBlock>

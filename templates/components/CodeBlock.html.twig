@@ -1,0 +1,34 @@
+{# A block of code that keeps its whitespace (e.g. a snippet of several lines). Use the Code component for inline code.
+   Extra attributes go to the root <div> element; the ones prefixed with 'pre:' go to the <pre> element.
+   The bundle doesn't highlight the code: the language is exposed for the highlighter of the app.
+   This template must not print any whitespace of its own: everything outside the tags is trimmed. #}
+{% props
+    ## string|null The language of the code (e.g. `php`), added as a `language-*` CSS class and a `data-language` attribute for the syntax highlighter of your app.
+    language = null,
+    ## 'sm'|'md'|'lg'|Size The size of the text and the padding (a string or a `Size` enum case).
+    size = 'md',
+    ## bool If true, the long lines wrap instead of scrolling horizontally.
+    wrap = false,
+%}
+{%- set size_value = size.value is defined ? size.value : size -%}
+{%- set size_class = size_value in ['sm', 'lg'] ? 'ea-code-block-' ~ size_value -%}
+{%- set language = (language ?? '')|trim -%}
+{%- set has_language = language is not empty -%}
+{#- a language name with whitespace (e.g. 'Shell Session') must stay a single CSS class: tabs and new lines also separate classes -#}
+{%- set language_class = has_language ? 'language-' ~ language|lower|replace({'\t': ' ', '\n': ' ', '\r': ' ', '\f': ' '})|split(' ')|filter(word => word != '')|join('-') -%}
+{%- set aria_label = attributes.all()['aria-label'] ?? null -%}
+{%- if aria_label.trans is defined -%}
+    {%- set attributes = attributes.without('aria-label') -%}
+    {%- set aria_label_attribute = {'aria-label': aria_label|trans} -%}
+{%- endif -%}
+{#- aria-label is not allowed on a 'div' without a role, so a named block becomes a region -#}
+{%- set root_attributes = {class: html_classes('ea-code-block', size_class, {'ea-code-block-wrap': wrap})}
+    |merge(aria_label is not null or attributes.has('aria-labelledby') ? {role: 'region'} : {})
+    |merge(aria_label_attribute ?? {}) -%}
+{#- scrollable blocks are focusable so keyboard users can scroll them -#}
+{%- set pre_attributes = {class: 'ea-code-block-pre', dir: 'ltr'}|merge(wrap ? {} : {tabindex: '0'}) -%}
+
+<div {{- attributes.defaults(root_attributes) }}><pre {{- attributes.nested('pre').defaults(pre_attributes) }}><code {%- if has_language %} class="{{ language_class }}" data-language="{{ language }}"{% endif %}>
+{##- The code to display. Its new lines and indentation are kept, except the whitespace before the first character (the component tag drops it; wrap the code in a content block to keep it). -#}
+{%- block content %}{% endblock -%}
+</code></pre></div>{#--#}

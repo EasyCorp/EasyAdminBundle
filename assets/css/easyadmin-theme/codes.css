@@ -1,0 +1,101 @@
+/* Code
+/* ------------------------------------------------------------------------- */
+
+/* <code> and <pre> are styled by Bootstrap Reboot, base.css and prose.css; these
+   rules set every property changed there, so the component looks the same inside
+   and outside .ea-prose */
+.ea-code {
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    /* the color of the text around it (links, headings, alerts, buttons) and a
+       background that is a tint of it, so it works on any surface */
+    background-color: var(--prose-code-bg);
+    border-radius: var(--border-radius);
+    color: inherit;
+    font-family: var(--font-family-monospace);
+    font-size: var(--font-size-sm);
+    /* 'anywhere' (unlike 'break-word') also lets long ids and paths wrap
+       inside table cells and flex items */
+    overflow-wrap: anywhere;
+    padding-block: var(--ea-sp-1);
+    padding-inline: var(--ea-sp-2);
+    /* in right-to-left text, the direction comes from the code itself, so
+       '/var/log' doesn't become 'var/log/' */
+    unicode-bidi: plaintext;
+}
+.ea-code-sm {
+    font-size: var(--font-size-xs);
+}
+.ea-code-lg {
+    font-size: var(--font-size-base);
+}
+
+/* no font size here: in prose, the top margin of the block uses em units, so it
+   must depend on the size of the text around it */
+.ea-code-block {
+    background-color: var(--code-block-bg);
+    border: var(--border-width) var(--border-style) var(--border-color);
+    border-radius: var(--border-radius-lg);
+    color: var(--text-color);
+    /* in flex and grid containers, the block must shrink so its code can scroll */
+    min-inline-size: 0;
+}
+.ea-code-block-pre {
+    background-color: transparent;
+    border-radius: inherit;
+    color: inherit;
+    font-family: var(--font-family-monospace);
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-relaxed);
+    margin: 0;
+    overflow: auto;
+    padding: var(--ea-sp-6);
+    scrollbar-width: thin;
+    tab-size: 4;
+    text-align: start;
+    white-space: pre;
+}
+.ea-code-block-pre:focus-visible {
+    box-shadow: 0 0 0 var(--ea-focus-ring-width) var(--form-focus-ring-color);
+    /* a transparent outline instead of none, because forced colors mode drops
+       the box-shadow and paints this outline with the system color */
+    outline: var(--ea-focus-ring-width) solid transparent;
+}
+.ea-code-block-pre > code {
+    background-color: transparent;
+    border-radius: 0;
+    color: inherit;
+    font: inherit;
+    overflow-wrap: inherit;
+    padding: 0;
+    white-space: inherit;
+    word-break: inherit;
+}
+.ea-code-block-wrap > .ea-code-block-pre {
+    overflow-wrap: break-word;
+    white-space: pre-wrap;
+}
+.ea-code-block-sm > .ea-code-block-pre {
+    font-size: var(--font-size-xs);
+    padding: var(--ea-sp-5);
+}
+.ea-code-block-lg > .ea-code-block-pre {
+    font-size: var(--font-size-base);
+    padding: var(--ea-sp-8);
+}
+
+/* paper can't scroll, so long lines wrap instead of being cut */
+@media print {
+    .ea-code-block-pre {
+        overflow: visible;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+    }
+}
+
+/* forced colors modes remove backgrounds, so inline code needs a border */
+@media (forced-colors: active) {
+    .ea-code {
+        border: var(--border-width) solid;
+    }
+}

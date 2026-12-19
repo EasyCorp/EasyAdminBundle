@@ -390,6 +390,96 @@ and they work with every icon set:
     icons. Use the ``size`` prop instead to make your templates work with any
     icon set.
 
+List
+----
+
+Renders a list of rows, each with an optional image or icon, a title, a
+description and some actions at the end. It's useful for team members,
+settings pages, notifications, etc. Use ``List:Item`` for each row:
+
+.. code-block:: twig
+
+    <twig:ea:List>
+        {% for user in team.members %}
+            <twig:ea:List:Item
+                title="{{ user.name }}"
+                description="{{ user.email }}"
+            >
+                <twig:block name="media">
+                    <img src="{{ user.avatarUrl }}" alt="" class="rounded-circle">
+                </twig:block>
+                <twig:block name="actions">
+                    <twig:ea:Badge>{{ user.role }}</twig:ea:Badge>
+                </twig:block>
+            </twig:ea:List:Item>
+        {% endfor %}
+    </twig:ea:List>
+
+The ``title`` and ``description`` props are escaped and they also accept
+translatable objects (e.g. ``t('user.role')``). To add HTML contents, use
+the ``title`` and ``description`` blocks instead. Any other contents of
+the item are displayed below the description.
+
+Images added directly to the ``media`` block (or wrapped only in a link) are
+resized to match the size of the list. Images inside other elements, such as
+``<picture>``, keep their original size, so you must resize them yourself. If
+you only need an icon, use the ``icon`` prop instead of the ``media`` block:
+
+.. code-block:: twig
+
+    <twig:ea:List:Item icon="fa-solid fa-key" title="Passkeys">
+        <twig:block name="description">
+            Sign in with your fingerprint. <a href="...">Learn more</a>
+        </twig:block>
+        <twig:block name="actions">
+            <twig:ea:Button size="sm">Add passkey</twig:ea:Button>
+        </twig:block>
+    </twig:ea:List:Item>
+
+The ``variant`` prop of the list changes the style of all its items:
+``plain`` (the default style, with no background), ``outline`` (each item
+is displayed inside a box with a border) and ``muted`` (each item has a
+soft background). In the ``plain`` variant, add the ``divided`` prop to
+display a line between the items. Use the ``size`` prop to make items more
+compact (``sm``) or larger (``lg``):
+
+.. code-block:: twig
+
+    <twig:ea:List divided size="sm">
+        {# ... #}
+    </twig:ea:List>
+
+Add the ``href`` prop to an item to make the whole row clickable. The title
+is rendered as a link, so the item must have a title. Buttons, switches
+and other elements in the ``actions`` block stay clickable on their own:
+
+.. code-block:: twig
+
+    <twig:ea:List variant="outline">
+        {% for notification in notifications %}
+            <twig:ea:List:Item
+                href="{{ notification.url }}"
+                icon="fa-solid fa-bell"
+                title="{{ notification.title }}"
+                description="{{ notification.summary }}"
+            >
+                <twig:block name="actions">
+                    <twig:ea:Button
+                        variant="ghost"
+                        size="sm"
+                        icon="fa-solid fa-check"
+                        aria-label="{{ 'Mark as read'|trans }}"
+                    />
+                </twig:block>
+            </twig:ea:List:Item>
+        {% endfor %}
+    </twig:ea:List>
+
+Extra HTML attributes (``class``, ``id``, ``data-*``, etc.) are added to
+the ``<li>`` element of the item, not to its link. When the item has an
+``href``, don't add other links to its ``title`` block, because a link
+inside another link is not valid HTML.
+
 .. _components-modal:
 
 Modal

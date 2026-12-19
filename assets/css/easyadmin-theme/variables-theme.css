@@ -186,6 +186,10 @@
     --datalist-border-color: var(--gray-200);
     --datalist-label-color: var(--gray-500);
     --datalist-value-color: var(--gray-600);
+    --list-border-color: var(--gray-200);
+    --list-muted-bg: color-mix(in oklab, var(--gray-100) 60%, transparent);
+    --list-item-hover-bg: var(--gray-100);
+    --list-item-focus-ring-color: var(--button-focus-outline-color);
     --pagination-color: var(--gray-600);
     --pagination-hover-bg: var(--gray-100);
     --pagination-hover-border-color: var(--gray-300); /* deprecated: kept for backward compatibility, unused internally */
@@ -712,6 +716,10 @@
     --datalist-border-color: var(--gray-600);
     --datalist-label-color: var(--gray-400);
     --datalist-value-color: var(--gray-300);
+    --list-border-color: var(--gray-700);
+    --list-muted-bg: color-mix(in oklab, var(--gray-800) 50%, transparent);
+    --list-item-hover-bg: var(--gray-800);
+    --list-item-focus-ring-color: var(--button-focus-outline-color);
     --pagination-color: var(--gray-400);
     --pagination-hover-bg: var(--gray-800);
     --pagination-hover-border-color: var(--gray-600); /* deprecated: kept for backward compatibility, unused internally */

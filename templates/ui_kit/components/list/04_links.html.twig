@@ -1,0 +1,12 @@
+{# Links
+   The href option makes the whole item clickable. The contents of the
+   actions block stay clickable on their own. #}
+<twig:ea:List variant="outline" class="w-100">
+    <twig:ea:List:Item href="#" icon="internal:file-lines" title="New order #1042" description="Sarah Johnson ordered 3 products. 5 minutes ago">
+        <twig:block name="actions"><twig:ea:Button variant="ghost" size="sm" icon="internal:check" aria-label="Mark as read" /></twig:block>
+    </twig:ea:List:Item>
+    <twig:ea:List:Item href="#" icon="internal:edit" title="New comment on 'Release notes'" description="Peter Brown: Looks good to me, let's publish it. 1 hour ago">
+        <twig:block name="actions"><twig:ea:Button variant="ghost" size="sm" icon="internal:check" aria-label="Mark as read" /></twig:block>
+    </twig:ea:List:Item>
+    <twig:ea:List:Item href="#" icon="internal:circle-exclamation" title="Low stock" description="Only 2 units left of 'Wireless keyboard'. Yesterday" />
+</twig:ea:List>

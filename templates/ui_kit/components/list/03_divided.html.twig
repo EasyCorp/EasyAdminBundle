@@ -1,0 +1,14 @@
+{# Divided
+   Add the divided option to display a line between the items. This works
+   well for settings pages. #}
+<twig:ea:List divided class="w-100">
+    <twig:ea:List:Item title="Email notifications" description="Receive an email when someone mentions you.">
+        <twig:block name="actions"><twig:ea:Switch name="email_notifications" ariaLabel="Email notifications" checked /></twig:block>
+    </twig:ea:List:Item>
+    <twig:ea:List:Item title="Weekly summary" description="Get a summary of the activity of your team every Monday.">
+        <twig:block name="actions"><twig:ea:Switch name="weekly_summary" ariaLabel="Weekly summary" /></twig:block>
+    </twig:ea:List:Item>
+    <twig:ea:List:Item title="Product updates" description="Hear about new features and improvements.">
+        <twig:block name="actions"><twig:ea:Switch name="product_updates" ariaLabel="Product updates" checked /></twig:block>
+    </twig:ea:List:Item>
+</twig:ea:List>

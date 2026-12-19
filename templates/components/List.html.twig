@@ -1,0 +1,26 @@
+{# A list of rows with optional media, a title, a description and actions (team
+   members, settings, notifications...). Its rows are ea:List:Item components.
+   Based on shadcn's Item: https://ui.shadcn.com/docs/components/base/item #}
+{% props
+    ## 'plain'|'outline'|'muted' The style of the items: no background (`plain`), a bordered box (`outline`) or a soft background (`muted`).
+    variant = 'plain',
+    ## 'sm'|'md'|'lg'|Size The size of the items (a string or a `Size` enum case).
+    size = 'md',
+    ## bool Whether to display a line between the items (only for the `plain` variant).
+    divided = false,
+%}
+
+{%- set size_value = size.value is defined ? size.value : size %}
+{% set css_class = html_classes('ea-list',
+    variant in ['outline', 'muted'] ? 'ea-list-' ~ variant,
+    size_value in ['sm', 'lg'] ? 'ea-list-' ~ size_value,
+    {
+        'ea-list-divided': divided,
+    },
+) -%}
+
+{# role="list" keeps the list semantics that some browsers drop when list-style is none -#}
+<ul {{- attributes.defaults({class: css_class, role: 'list'}) }}>
+    {##- The items of the list (ea:List:Item components). -#}
+    {%- block content %}{% endblock -%}
+</ul>{#--#}

@@ -1,0 +1,59 @@
+{# One step of the Steps component. The step number is not rendered here: it
+   comes from a CSS counter, so you don't have to count the steps yourself. #}
+{% props
+    ## string|TranslatableInterface The name of the step.
+    label,
+    ## string|TranslatableInterface|null A short text displayed below the label (use the `content` block for contents with HTML).
+    description = null,
+    ## 'complete'|'current'|'upcoming' The status of the step; the current step gets `aria-current="step"`.
+    status = 'upcoming',
+    ## string|null The URL of the step; when set, the step is rendered as a link (usually for completed steps).
+    href = null,
+    ## string|null The name of the icon displayed instead of the step number (or the check of completed steps).
+    icon = null,
+%}
+
+{%- set status_value = status in ['complete', 'current', 'upcoming'] ? status : 'upcoming' %}
+{% set is_current = 'current' == status_value %}
+{% set is_link = href is not empty %}
+{# the block is rendered only once, because its contents can have side effects (e.g. form fields or flash messages) #}
+{% set rich_description %}
+    {##- The description of the step, when it needs HTML contents (e.g. a link or a date); it replaces the `description` prop. -#}
+    {%- block content %}{% endblock -%}
+{% endset %}
+{% set has_rich_description = rich_description|trim is not empty %}
+{# a link announces aria-current when it gets the focus, so it's added to the link when there is one #}
+{% set root_attributes = {class: html_classes('ea-steps-item', 'ea-steps-item-' ~ status_value)} %}
+{%- set current_attributes = is_current ? {'aria-current': 'step'} : {} -%}
+
+<li {{- attributes.defaults(is_link ? root_attributes : root_attributes|merge(current_attributes)) }}>
+    {%- if is_link -%}
+        <a class="ea-steps-item-body" href="{{ href }}" {%- if is_current %} aria-current="step"{% endif %}>
+    {%- else -%}
+        <div class="ea-steps-item-body">
+    {%- endif -%}
+    <span class="ea-steps-item-indicator" aria-hidden="true">
+        {%- if icon -%}
+            <twig:ea:Icon name="{{ icon }}" />
+        {%- elseif 'complete' == status_value -%}
+            <twig:ea:Icon name="internal:check" />
+        {%- endif -%}
+    </span><div class="ea-steps-item-content"><span class="ea-steps-item-label">{{ label.trans is defined ? label|trans : label }}</span>
+        {{- ' ' -}}
+        <span class="visually-hidden">{{ ('steps.status.' ~ status_value)|trans(domain: 'EasyAdminBundle') }}</span>
+        {%- if has_rich_description or description is not empty -%}
+            <div class="ea-steps-item-description">
+                {%- if has_rich_description -%}
+                    {{- rich_description -}}
+                {%- else -%}
+                    {{- description.trans is defined ? description|trans : description -}}
+                {%- endif -%}
+            </div>
+        {%- endif -%}
+    </div>
+    {%- if is_link -%}
+        </a>
+    {%- else -%}
+        </div>
+    {%- endif -%}
+</li>{#--#}

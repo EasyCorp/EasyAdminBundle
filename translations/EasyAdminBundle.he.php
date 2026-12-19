@@ -55,6 +55,12 @@ return [
         'text_editor.view_content' => 'הצג תוכן',
     ],
 
+    'steps' => [
+        'status.complete' => 'הושלם',
+        'status.current' => 'השלב הנוכחי',
+        'status.upcoming' => 'ממתין',
+    ],
+
     'action' => [
         'entity_actions' => 'פעולות',
         'new' => 'הוסף %entity_label_singular%',

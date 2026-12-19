@@ -55,6 +55,12 @@ return [
         'text_editor.view_content' => '檢視內容',
     ],
 
+    'steps' => [
+        'status.complete' => '已完成',
+        'status.current' => '目前步驟',
+        'status.upcoming' => '未開始',
+    ],
+
     'action' => [
         'entity_actions' => '動作',
         'new' => '新增%entity_label_singular%',

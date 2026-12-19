@@ -41,6 +41,7 @@
 @import "./codes.css" layer(components);
 @import "./spinners.css" layer(components);
 @import "./breadcrumbs.css" layer(components);
+@import "./steps.css" layer(components);
 @import "./switches.css" layer(components);
 @import "./autocomplete.css" layer(components);
 @import "./errors.css" layer(components);

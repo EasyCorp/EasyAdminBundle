@@ -1,0 +1,9 @@
+{# Basic
+   Each item is one step of the process. The server decides the status of each
+   step: complete, current or upcoming (the default). #}
+<twig:ea:Steps class="w-100">
+    <twig:ea:Steps:Item label="Cart" status="complete" />
+    <twig:ea:Steps:Item label="Shipping" status="current" />
+    <twig:ea:Steps:Item label="Payment" />
+    <twig:ea:Steps:Item label="Review" />
+</twig:ea:Steps>

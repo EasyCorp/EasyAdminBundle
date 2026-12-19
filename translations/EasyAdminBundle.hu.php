@@ -55,6 +55,12 @@ return [
         'text_editor.view_content' => 'Tartalom megtekintése',
     ],
 
+    'steps' => [
+        'status.complete' => 'Kész',
+        'status.current' => 'Aktuális lépés',
+        'status.upcoming' => 'Függőben',
+    ],
+
     'action' => [
         'entity_actions' => 'Műveletek',
         'new' => 'Új %entity_label_singular% létrehozása',

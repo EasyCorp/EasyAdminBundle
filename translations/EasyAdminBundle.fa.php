@@ -55,6 +55,12 @@ return [
         'text_editor.view_content' => 'مشاهده محتوا',
     ],
 
+    'steps' => [
+        'status.complete' => 'تکمیل شده',
+        'status.current' => 'مرحله فعلی',
+        'status.upcoming' => 'در انتظار',
+    ],
+
     'action' => [
         'entity_actions' => 'اقدامات',
         'new' => 'افزودن %entity_label_singular%',

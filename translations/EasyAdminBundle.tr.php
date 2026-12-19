@@ -55,6 +55,12 @@ return [
         'text_editor.view_content' => 'İçeriği görüntüle',
     ],
 
+    'steps' => [
+        'status.complete' => 'Tamamlandı',
+        'status.current' => 'Geçerli adım',
+        'status.upcoming' => 'Bekliyor',
+    ],
+
     'action' => [
         'entity_actions' => 'İşlemler',
         'new' => '%entity_label_singular% Oluştur',

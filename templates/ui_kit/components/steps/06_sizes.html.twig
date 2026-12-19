@@ -1,0 +1,14 @@
+{# Sizes
+   Use the size prop to render smaller (sm) or larger (lg) steps. #}
+<div class="w-100 d-flex flex-column gap-5">
+    <twig:ea:Steps size="sm">
+        <twig:ea:Steps:Item label="Upload" status="complete" />
+        <twig:ea:Steps:Item label="Map columns" status="current" />
+        <twig:ea:Steps:Item label="Import" />
+    </twig:ea:Steps>
+    <twig:ea:Steps size="lg">
+        <twig:ea:Steps:Item label="Upload" status="complete" />
+        <twig:ea:Steps:Item label="Map columns" status="current" />
+        <twig:ea:Steps:Item label="Import" />
+    </twig:ea:Steps>
+</div>

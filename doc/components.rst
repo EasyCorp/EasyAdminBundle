@@ -1710,6 +1710,71 @@ display several cards in a row):
     including the margins of its children. For example, add a class with
     ``flex-direction: row`` to change the direction only on large screens.
 
+Steps
+-----
+
+Renders the steps of a process with several steps, such as a wizard, the
+onboarding of new users or the status of an order. Each step is a
+``Steps:Item`` component and you decide the status of each step in your
+template (``complete``, ``current`` or ``upcoming``, which is the default):
+
+.. code-block:: twig
+
+    <twig:ea:Steps>
+        <twig:ea:Steps:Item label="Cart" status="complete"/>
+        <twig:ea:Steps:Item label="Shipping" status="current"/>
+        <twig:ea:Steps:Item label="Payment"/>
+        <twig:ea:Steps:Item label="Review"/>
+    </twig:ea:Steps>
+
+The number of each step is added automatically. Completed steps display a
+check instead of the number, and the ``icon`` prop displays any icon instead
+of the number and the check. Use the ``description`` prop to display a short
+text below the label. If the description needs HTML contents (e.g. a link),
+pass it as the contents of the item:
+
+.. code-block:: twig
+
+    <twig:ea:Steps:Item label="Account" icon="fa-user"
+        description="Your name and email"/>
+
+    <twig:ea:Steps:Item label="Shipped" status="complete">
+        Tracking number: <a href="{{ tracking_url }}">{{ tracking_number }}</a>
+    </twig:ea:Steps:Item>
+
+The ``href`` prop renders the step as a link. This is useful to let people go
+back to the steps they already completed:
+
+.. code-block:: twig
+
+    <twig:ea:Steps:Item label="Product details" status="complete"
+        href="{{ product_details_url }}"/>
+
+The whole step is the link, so don't add links to the contents of a step
+that defines ``href`` (browsers don't allow a link inside another link).
+
+By default, steps are displayed in a row. Use ``orientation="vertical"`` to
+display them in a column, which works better with long descriptions. On narrow
+screens, steps are always displayed in a column. Use the ``size`` prop
+(``sm`` or ``lg``) to render smaller or larger steps:
+
+.. code-block:: twig
+
+    <twig:ea:Steps orientation="vertical" size="sm">
+        {# ... #}
+    </twig:ea:Steps>
+
+The ``orientation`` and ``size`` props also accept a case of the
+``Orientation`` and ``Size`` enums (defined in the
+``EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Option`` namespace),
+which is useful when you compute their values in PHP.
+
+.. tip::
+
+    The component renders an ordered list and tells screen readers which step
+    is the current one and whether each step is completed, so you don't need
+    to add that information to the labels.
+
 Switch
 ------
 

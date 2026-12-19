@@ -1,0 +1,22 @@
+{# The steps of a multi-step process (a wizard, an onboarding flow, the status of an order).
+   Each step is a Steps:Item component and the server decides the status of each one. #}
+{% props
+    ## 'horizontal'|'vertical'|Orientation The direction of the steps (a string or an `Orientation` enum case); horizontal steps are displayed vertically on narrow screens.
+    orientation = 'horizontal',
+    ## 'sm'|'md'|'lg'|Size The size of the steps (a string or a `Size` enum case).
+    size = 'md',
+%}
+
+{% set orientation_value = orientation.value is defined ? orientation.value : orientation %}
+{% set size_value = size.value is defined ? size.value : size %}
+{% set css_class = html_classes('ea-steps',
+    size_value in ['sm', 'lg'] ? 'ea-steps-' ~ size_value,
+    {
+        'ea-steps-vertical': 'vertical' == orientation_value,
+    },
+) %}
+
+<ol {{- attributes.defaults({class: css_class}) }}>
+    {##- The `Steps:Item` components of each step, in order. -#}
+    {%- block content %}{% endblock -%}
+</ol>

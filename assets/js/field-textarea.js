@@ -14,8 +14,16 @@ class Autogrow {
         // the <textarea> can be inside a hidden tab or a collapsed panel; its computed width
         // is 'auto' there, so the mirror would compute a wrong height
         if (0 === this.field.getClientRects().length) {
+            if (!this.resizeObserver) {
+                this.resizeObserver = new ResizeObserver(() => this.autogrow());
+                this.resizeObserver.observe(this.field);
+            }
+
             return;
         }
+
+        this.resizeObserver?.disconnect();
+        this.resizeObserver = null;
 
         // measuring a mirror avoids jumps when editing content in large textareas
         // (see https://github.com/EasyCorp/EasyAdminBundle/issues/7258)
@@ -26,7 +34,8 @@ class Autogrow {
 
         this.mirror.style.width = window.getComputedStyle(this.field).width;
         this.mirror.value = this.field.value;
-        this.field.style.height = `${this.mirror.scrollHeight}px`;
+        const borderHeight = this.field.offsetHeight - this.field.clientHeight;
+        this.field.style.height = `${this.mirror.scrollHeight + borderHeight}px`;
     }
 
     createMirror() {

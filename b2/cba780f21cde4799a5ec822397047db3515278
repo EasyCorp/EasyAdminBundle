@@ -1,0 +1,7 @@
+---------------------------------------------------------------------------
+
+by TomasVotruba at 2026-12-20T13:48:44Z
+
+Tests are never exported: https://github.com/EasyCorp/EasyAdminBundle/blob/5.x/.gitattributes#L19 :+1:
+
+This will help with PHPStan and Rector support withing test: https://tomasvotruba.com/blog/why-final-classes-make-rector-and-phpstan-more-powerful

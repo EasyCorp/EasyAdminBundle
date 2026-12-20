@@ -12,6 +12,9 @@ use Symfony\Component\DomCrawler\Crawler;
  */
 final class AlertTest extends AbstractFieldFunctionalTestCase
 {
+    /**
+     * @param array<string, bool|string> $context
+     */
     private function renderAlert(string $template, array $context = []): string
     {
         return static::getContainer()->get('twig')->createTemplate($template)->render($context);

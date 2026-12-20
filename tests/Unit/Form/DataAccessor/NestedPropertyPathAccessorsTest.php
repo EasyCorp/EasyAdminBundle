@@ -20,6 +20,9 @@ final class NestedPropertyPathAccessorsTest extends TestCase
         $publisher = new class {
             private array $values = ['blogPosts' => ['first post']];
 
+            /**
+             * @param array<int, mixed> $arguments
+             */
             public function __call(string $name, array $arguments): mixed
             {
                 $property = lcfirst(substr($name, 3));

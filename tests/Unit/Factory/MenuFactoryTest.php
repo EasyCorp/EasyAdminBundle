@@ -444,6 +444,9 @@ final class MenuFactoryTest extends TestCase
         return $item;
     }
 
+    /**
+     * @param array<string, string> $routeParameters
+     */
     private function createRouteMenuItem(string $label, string $routeName, array $routeParameters = []): MenuItemDto
     {
         $item = new MenuItemDto();
@@ -465,6 +468,9 @@ final class MenuFactoryTest extends TestCase
         return $item;
     }
 
+    /**
+     * @param array<string, string> $extraQueryParameters
+     */
     private function createControllerMenuItem(string $controllerFqcn, string $label, ?string $action = null, array $extraQueryParameters = []): MenuItemDto
     {
         $item = new MenuItemDto();

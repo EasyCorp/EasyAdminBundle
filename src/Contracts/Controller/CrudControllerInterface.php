@@ -41,9 +41,7 @@ interface CrudControllerInterface
     public function configureFilters(Filters $filters): Filters;
 
     /**
-     * @return FieldInterface[]|string[]
-     *
-     * @phpstan-return iterable<FieldInterface|string>
+     * @return iterable<FieldInterface|string>
      */
     public function configureFields(string $pageName): iterable;
 
@@ -87,7 +85,7 @@ interface CrudControllerInterface
     /**
      * @param class-string<TEntity> $entityFqcn
      *
-     * @phpstan-return ?TEntity
+     * @return ?TEntity
      */
     public function createEntity(string $entityFqcn): ?object;
 

@@ -751,7 +751,7 @@ abstract class AbstractCrudController extends AbstractController implements Crud
     /**
      * @param class-string<TEntity> $entityFqcn
      *
-     * @phpstan-return ?TEntity
+     * @return ?TEntity
      */
     public function createEntity(string $entityFqcn): ?object
     {

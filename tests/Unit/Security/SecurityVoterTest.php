@@ -407,6 +407,10 @@ final class SecurityVoterTest extends TestCase
         return $reflection->invoke($this->voter, $permissionName, $subject, $token);
     }
 
+    /**
+     * @param array<string, string> $actionPermissions
+     * @param string[]              $disabledActions
+     */
     private function createCrudDtoWithActionsConfig(array $actionPermissions, array $disabledActions): CrudDto
     {
         $actionConfigDto = new ActionConfigDto();

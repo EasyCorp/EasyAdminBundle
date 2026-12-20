@@ -63,7 +63,7 @@ final class EntityDto implements \Stringable
     }
 
     /**
-     * @phpstan-return TEntity|null
+     * @return TEntity|null
      */
     public function getInstance(): ?object
     {

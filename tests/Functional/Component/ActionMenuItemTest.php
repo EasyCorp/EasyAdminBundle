@@ -14,6 +14,9 @@ use Symfony\Component\Security\Csrf\CsrfToken;
  */
 final class ActionMenuItemTest extends AbstractFieldFunctionalTestCase
 {
+    /**
+     * @param array<string, string> $context
+     */
     private function renderItem(string $template, array $context = []): string
     {
         return static::getContainer()->get('twig')->createTemplate($template)->render($context);

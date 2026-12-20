@@ -513,8 +513,8 @@ to create these grouped actions::
 
 This is how the action group looks in practice:
 
-.. image:: images/easyadmin-action-group.gif
-   :alt: An action group that includes three different actions into a single button
+.. image:: images/easyadmin-action-group.webp
+   :alt: An action group that includes several actions into a single button
 
 Similar to standalone actions, on the index page there are two types of action
 groups: those associated with each entity and those associated with the entire page::
@@ -541,7 +541,7 @@ groups: those associated with each entity and those associated with the entire p
 
 The ``createAsGlobalActionGroup()`` method creates an action group associated
 with the entire page rather than any specific entity. It is rendered above the
-listing, as shown in the image above.
+listing, next to the other global actions.
 
 When not using the ``createAsGlobalActionGroup()`` method on the index page, the
 action group is displayed as a nested dropdown on each entity row (see the image
@@ -563,7 +563,7 @@ with the other actions available in the dropdown::
 
 Now, the action group will look as follows:
 
-.. image:: images/easyadmin-action-group-split-button.gif
+.. image:: images/easyadmin-action-group-split-button.webp
    :alt: An action group that defines a main action and a list of secondary actions
 
 On the index page, if the action group is associated with each entity, it's
@@ -572,7 +572,7 @@ simple dropdown because it doesn't define a main action. The second action
 group is a split dropdown, where the main action is a clickable element and the
 remaining actions appear when hovering over the submenu marker:
 
-.. image:: images/easyadmin-action-group-entity-dropdown.gif
+.. image:: images/easyadmin-action-group-entity-dropdown.webp
    :alt: An action group inside an entity dropdown. The second group defines a main action.
 
 Headers and Dividers
@@ -756,10 +756,10 @@ that will represent the action::
 
 This is how the different button style variants look in light and dark mode:
 
-.. image:: images/easyadmin-buttons-light-mode.gif
+.. image:: images/easyadmin-buttons-light-mode.png
    :alt: EasyAdmin button variants in light mode
 
-.. image:: images/easyadmin-buttons-dark-mode.gif
+.. image:: images/easyadmin-buttons-dark-mode.png
    :alt: EasyAdmin button variants in dark mode
 
 .. note::

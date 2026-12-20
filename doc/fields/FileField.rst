@@ -6,6 +6,11 @@ backend. The entity property only stores the path to the file (relative to the
 upload directory). The actual file contents are stored on the server filesystem
 or on any remote system configured via the `league/flysystem-bundle`_.
 
+In :ref:`form pages (edit and new) <crud-pages>` it looks like this:
+
+.. image:: ../images/fields/field-file.png
+   :alt: Default style of EasyAdmin file field
+
 Basic Information
 -----------------
 

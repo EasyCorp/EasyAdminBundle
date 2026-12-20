@@ -428,11 +428,11 @@ which are ``xs`` (device width < 576px), ``sm`` (>= 576px), ``md`` (>= 768px),
 
 Form columns allow you to break down a complex form into two or more columns of
 fields. In addition to increasing the density of information, columns allow you to
-better separate fields according to their function. This is what a three column
+better separate fields according to their function. This is what a two column
 form looks like:
 
 .. image:: images/easyadmin-form-columns.png
-   :alt: EasyAdmin form that uses three columns to group fields
+   :alt: EasyAdmin form that uses two columns to group fields
 
 The following is a simple example that divides a form in two columns (the first
 one spanning 8 of the available 12 Bootstrap columns and the second column
@@ -626,7 +626,7 @@ design to better group the different fields. That's why it's recommended to
 use fieldsets whenever you use columns. This is what it looks like:
 
 .. image:: images/easyadmin-form-columns-fieldsets.png
-   :alt: EasyAdmin form that uses three columns and several fieldsets to group fields
+   :alt: EasyAdmin form that uses two columns and several fieldsets to group fields
 
 By default, fieldsets are rendered using a special Symfony form type. The name of
 this type is ``ea_form_fieldset`` + a random ULID value. This makes it impossible to

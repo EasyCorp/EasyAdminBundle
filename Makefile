@@ -48,6 +48,11 @@ build-assets: ## Rebuild assets after changes in JS or SCSS
 	yarn encore production
 	php ./src/Resources/bin/fix-assets-manifest-file.php
 
+screenshots: ## Update the screenshots of the docs (optional only=..., e.g. make screenshots only=form-tabs)
+	npm ci --prefix tools/screenshots --no-audit --no-fund --silent
+	npx --prefix tools/screenshots playwright install chromium
+	node tools/screenshots/screenshots.mjs $(only)
+
 checks-before-pr: linter-cs-fixer linter-phpstan linter-rector linter-docs linter-twig tests ## Runs tests and linters which are also run on PRs
 
 ## —— Skill ———————————————————————————————————

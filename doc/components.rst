@@ -32,6 +32,9 @@ In addition, any other attribute added to a component (``class``, ``id``,
 ActionMenu
 ----------
 
+.. image:: images/components/action-menu.png
+   :alt: An open menu with several actions
+
 Renders a dropdown menu of related actions, like the one that displays the
 entity actions and the :ref:`groups of actions <actions-grouping>` on the
 index page. Build the menu by combining its subcomponents: a ``Button`` that
@@ -174,6 +177,9 @@ the ``selected`` prop to each item:
 Alert
 -----
 
+.. image:: images/components/alert.png
+   :alt: Two dismissible alerts, one of them with a title and an icon
+
 Highlights important messages that require the user's attention. EasyAdmin
 uses it, for example, to render the
 :ref:`flash messages <customizing-flash-messages>` of your application:
@@ -229,6 +235,9 @@ links in the ``actions`` block:
 
 Avatar
 ------
+
+.. image:: images/components/avatar.png
+   :alt: Avatars of different sizes that display an image or the initials of a name
 
 Renders the picture of a user, a company or any other entity. Pass the URL
 of the image in the ``src`` prop and the name of the entity in the ``name``
@@ -312,6 +321,9 @@ many items are not displayed, add a last avatar with the number in its
 
 Badge
 -----
+
+.. image:: images/components/badge.png
+   :alt: Badges in all the available colors
 
 Renders a small colored label, commonly used for statuses, counts and tags
 (it's also what :doc:`ChoiceField </fields/ChoiceField>` uses to render its
@@ -421,6 +433,9 @@ badge:
 Breadcrumb
 ----------
 
+.. image:: images/components/breadcrumb.png
+   :alt: A breadcrumb with three levels
+
 Renders a navigation trail that shows where the current page sits in the
 backend (e.g. in the header of a custom page). Add one ``Breadcrumb:Item``
 per level and mark the last one with the ``active`` prop:
@@ -513,6 +528,9 @@ that follows it, so the trail would start with a separator.
 Button
 ------
 
+.. image:: images/easyadmin-buttons-light-mode.png
+   :alt: Buttons in all the available colors
+
 Renders a button as a ``<button>``, ``<a>`` or ``<form>`` element, with
 optional icons and a label:
 
@@ -599,6 +617,9 @@ all the available width).
 ButtonGroup
 -----------
 
+.. image:: images/components/button-group.png
+   :alt: Two groups of buttons
+
 Joins related buttons into a single control, such as the "previous" and
 "next" buttons of a list or a section of a toolbar. Only the outer corners
 of the group are rounded and the borders of the buttons don't double:
@@ -640,6 +661,9 @@ instead of joining them.
 Checkbox
 --------
 
+.. image:: images/components/checkbox.png
+   :alt: A checked checkbox and an unchecked one
+
 Renders a checkbox and its label with the same look as the checkboxes of the
 EasyAdmin forms. Extra attributes (``id``, ``class``, ``data-*``, etc.) are
 added to the ``<input>`` element, not to the root element:
@@ -669,6 +693,9 @@ option as a toggle, use the ``Switch`` component instead.
 Code
 ----
 
+.. image:: images/components/code.png
+   :alt: A command displayed inline with the text
+
 Renders a short piece of code inline with the text, such as an ID, a
 command, a file path or a config value:
 
@@ -687,6 +714,9 @@ display snippets of several lines, use the `CodeBlock`_ component.
 
 CodeBlock
 ---------
+
+.. image:: images/components/code-block.png
+   :alt: A block of PHP code
 
 Renders a block of code for snippets of several lines. Long lines scroll
 horizontally; add the ``wrap`` prop to break them into several lines instead:
@@ -746,6 +776,9 @@ component then adds ``role="region"`` so screen readers announce it.
 CopyButton
 ----------
 
+.. image:: images/components/copy-button.png
+   :alt: Three buttons that copy different values
+
 Renders a button that copies a text to the clipboard. Pass the text in the
 ``value`` prop:
 
@@ -801,6 +834,9 @@ another icon before copying.
 DescriptionList
 ---------------
 
+.. image:: images/components/description-list.png
+   :alt: The details of an order displayed as labels and values
+
 Renders a list of labels and values, like the details of an order or a
 user. It looks like the contents of the ``detail`` page of your backend. Add
 each label and value with the ``Item`` subcomponent:
@@ -850,6 +886,9 @@ The ``orientation`` and ``size`` props also accept a case of the
 
 Field
 -----
+
+.. image:: images/components/field.png
+   :alt: Two form fields, one of them with an error message
 
 Renders a form row: a label, a form control, an optional help text and an
 optional error message. It uses the same HTML and CSS classes as the forms
@@ -931,6 +970,9 @@ same name when their contents need HTML:
 Flag
 ----
 
+.. image:: images/components/flag.png
+   :alt: The flags of five countries
+
 Renders the flag of a country as an inline SVG image (it's the same flag
 displayed by :doc:`CountryField </fields/CountryField>`). Pass the two-letter
 `ISO 3166-1 alpha-2`_ code of the country and, optionally, display the country
@@ -996,6 +1038,9 @@ component:
 Icon
 ----
 
+.. image:: images/components/icon.png
+   :alt: The same icon in three sizes
+
 Renders the icon associated with the given name, using the icon set configured
 in the backend (`FontAwesome icons`_ by default, or
 :ref:`your own icon set <icon-customization>`):
@@ -1059,6 +1104,9 @@ decorative:
 Input
 -----
 
+.. image:: images/components/input.png
+   :alt: Several types of inputs
+
 Renders an ``<input>`` element with the same look as the inputs of the
 EasyAdmin forms. Extra attributes (``id``, ``class``, ``autocomplete``, etc.)
 are added to the input element:
@@ -1096,6 +1144,9 @@ message with the input.
 
 Kbd
 ---
+
+.. image:: images/components/kbd.png
+   :alt: A sentence that includes two keys
 
 Renders a key of the keyboard. Use it in help texts, menus and buttons to
 show which key to press:
@@ -1143,6 +1194,9 @@ variables to change them.
 
 List
 ----
+
+.. image:: images/components/list.png
+   :alt: A list of people with their image, email, role and actions
 
 Renders a list of rows, each with an optional image or icon, a title, a
 description and some actions at the end. It's useful for team members,
@@ -1236,6 +1290,9 @@ inside another link is not valid HTML.
 Modal
 -----
 
+.. image:: images/components/modal.png
+   :alt: A modal window that asks for confirmation to delete a customer
+
 Renders a modal window. Give it an ``id`` and open it from anywhere with a
 ``Modal:Trigger`` button whose ``target`` prop is a CSS selector pointing to
 that modal (e.g. ``target="#delete-modal"``). Inside the modal, use the
@@ -1293,6 +1350,9 @@ with the ``icon`` prop, or stacked on top of the contents with ``topIcon``:
 NativeSelect
 ------------
 
+.. image:: images/components/native-select.png
+   :alt: A select element with a selected option
+
 Renders a native ``<select>`` element with the same look as the select fields
 of the EasyAdmin forms (without the autocomplete feature). Pass the options in
 the ``options`` prop as a map of values and labels, and the value of the
@@ -1339,6 +1399,9 @@ Like the ``Input`` component, it supports the ``disabled``, ``required`` and
 
 PageHeader
 ----------
+
+.. image:: images/components/page-header.png
+   :alt: A page header with a title, a description and two actions
 
 Renders the header displayed at the top of a page: a title, an optional
 description below it and the page actions at the end. On small screens, the
@@ -1413,6 +1476,9 @@ are displayed in this order:
         </twig:ea:Tabs>
     </twig:ea:PageHeader>
 
+.. image:: images/components/page-header-complex.png
+   :alt: A page header that uses all the blocks: context, media, title_end, metadata and actions
+
     <div class="tab-content">
         <div class="tab-pane active" id="customer-orders">...</div>
         <div class="tab-pane" id="customer-addresses">...</div>
@@ -1470,6 +1536,9 @@ still display its own empty ``<h1>`` title above it) or inside the
 Pagination
 ----------
 
+.. image:: images/components/pagination.png
+   :alt: The links to browse the pages of some results
+
 Renders a pagination control with links to browse the pages of some results,
 and an optional counter of the total number of results. Pass the current page
 in the ``currentPage`` prop. Pass the URL pattern used to generate the page
@@ -1518,6 +1587,9 @@ Several props toggle the elements displayed by the component:
 Radio
 -----
 
+.. image:: images/components/radio.png
+   :alt: Two radio buttons, the first one selected
+
 Renders a radio button and its label with the same look as the radio buttons
 of the EasyAdmin forms. Radio buttons with the same ``name`` belong to the
 same group, so only one of them can be checked:
@@ -1536,6 +1608,9 @@ contents replace the ``label`` prop and extra attributes are added to the
 
 Rating
 ------
+
+.. image:: images/components/rating.png
+   :alt: The scores of four products displayed as stars
 
 Displays a score as a row of stars (e.g. the reviews of a product). Pass the
 score in the ``value`` prop. It can have decimals: the last star is filled
@@ -1587,6 +1662,9 @@ set the ``name`` prop.
 Separator
 ---------
 
+.. image:: images/components/separator.png
+   :alt: A separator with a label between two buttons
+
 Renders a line that separates two blocks of contents. Separators don't add
 any spacing around them; use a CSS class for that:
 
@@ -1625,6 +1703,9 @@ line:
 
 Sidebar
 -------
+
+.. image:: images/components/sidebar.png
+   :alt: A group of sidebar items, one of them with an open submenu
 
 Renders the navigation sidebar of the backend. It's a small set of composable
 subcomponents inspired by the `shadcn/ui Sidebar`_ component, but simplified:
@@ -1710,6 +1791,9 @@ submenu shows the submenu as a flyout panel, and the footer is hidden
 Slider
 ------
 
+.. image:: images/components/slider.png
+   :alt: A slider with a label and its current value
+
 Renders a slider to select a number inside a range (internally it's an
 ``<input type="range">`` field, so you can use it in your own forms). The
 range is ``0`` to ``100`` by default; use the ``min``, ``max`` and ``step``
@@ -1780,6 +1864,9 @@ property of the ``<input>`` element:
 
 Spinner
 -------
+
+.. image:: images/components/spinner.webp
+   :alt: The five variants of the spinner
 
 Renders an animated ring to show that something is loading. It includes a
 visually hidden "Loading" text for screen readers (translated to the language
@@ -1864,6 +1951,9 @@ and the visible text to it when the loading starts:
 Stack
 -----
 
+.. image:: images/components/stack.png
+   :alt: Three buttons displayed in a row with the same space between them
+
 Displays its contents in a column, with the same space between them. Use it
 in your custom pages to lay out contents without writing any CSS:
 
@@ -1925,6 +2015,9 @@ display several cards in a row):
 
 Steps
 -----
+
+.. image:: images/components/steps.png
+   :alt: The four steps of a checkout process
 
 Renders the steps of a process with several steps, such as a wizard, the
 onboarding of new users or the status of an order. Each step is a
@@ -1991,6 +2084,9 @@ which is useful when you compute their values in PHP.
 Switch
 ------
 
+.. image:: images/components/switch.png
+   :alt: Two switches with labels, the first one turned on
+
 Renders an accessible toggle switch, used to represent boolean values
 (internally it's an ``<input type="checkbox">`` field, so you can use it in
 your own forms). It's also what :doc:`BooleanField </fields/BooleanField>`
@@ -2054,6 +2150,9 @@ render a smaller switch:
 Tabs
 ----
 
+.. image:: images/components/tabs.png
+   :alt: Three tabs with icons, one of them with a badge
+
 Renders a bar of clickable tabs, like the one displayed on the ``new``,
 ``edit`` and ``detail`` pages of entities that define form tabs. The tab
 contents are not part of the component: each item links to the ``id`` of one
@@ -2096,6 +2195,9 @@ form validation errors of the fields in that tab:
 Textarea
 --------
 
+.. image:: images/components/textarea.png
+   :alt: A textarea with some contents
+
 Renders a ``<textarea>`` element with the same look as the textareas of the
 EasyAdmin forms. Pass its value in the ``value`` prop and use the ``rows``
 prop to set its height:
@@ -2125,6 +2227,9 @@ added to the ``<textarea>`` element.
 
 Timeline
 --------
+
+.. image:: images/components/timeline.png
+   :alt: The history of changes of a product
 
 Renders a vertical list of events in chronological order, such as the
 history of an order, an audit trail or an activity feed. Each event is a
@@ -2202,6 +2307,9 @@ items:
 
 ToggleGroup
 -----------
+
+.. image:: images/components/toggle-group.png
+   :alt: A group of four options, one of them selected
 
 Renders a set of options where one or several of them are selected, like
 the buttons that change the period of a chart or the filters of a list.

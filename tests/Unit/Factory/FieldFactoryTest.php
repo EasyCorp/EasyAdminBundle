@@ -23,7 +23,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Translation\IdentityTranslator;
 
-class FieldFactoryTest extends KernelTestCase
+final class FieldFactoryTest extends KernelTestCase
 {
     private EntityDto $categoryDto;
     private FieldFactory $fieldFactory;

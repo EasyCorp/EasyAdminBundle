@@ -9,7 +9,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kerne
 /**
  * Tests for Crud::setFormOptions() configuration method.
  */
-class FormOptionsTest extends AbstractCrudTestCase
+final class FormOptionsTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

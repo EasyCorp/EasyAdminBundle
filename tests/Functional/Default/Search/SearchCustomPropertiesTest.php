@@ -14,7 +14,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * The controller is configured to search only in title and author.email fields
  * (not in content or slug).
  */
-class SearchCustomPropertiesTest extends AbstractCrudTestCase
+final class SearchCustomPropertiesTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

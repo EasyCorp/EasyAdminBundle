@@ -26,7 +26,7 @@ use Symfony\Component\Uid\Ulid;
 use Symfony\Component\Uid\Uuid;
 use Twig\Environment;
 
-class CrudAutocompleteSubscriberTest extends TestCase
+final class CrudAutocompleteSubscriberTest extends TestCase
 {
     private const UUID_STRING = '1ecc57ff-5604-6800-83f2-5765340cd236';
     private const ULID_STRING = '01KH71DKRTZA5EJNDT8PKHH66M';

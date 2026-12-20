@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Intl\Currencies;
 
-class CurrencyConfiguratorTest extends TestCase
+final class CurrencyConfiguratorTest extends TestCase
 {
     private CurrencyConfigurator $configurator;
     private EntityDto $entityDto;

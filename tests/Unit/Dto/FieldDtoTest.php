@@ -6,7 +6,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Dto\FieldDto;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class FieldDtoTest extends TestCase
+final class FieldDtoTest extends TestCase
 {
     #[DataProvider('propertyNameWithSuffixProvider')]
     public function testGetPropertyNameWithSuffix(string $property, ?string $propertySuffix, string $expected): void

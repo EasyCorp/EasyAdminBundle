@@ -10,7 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kerne
 /**
  * Tests for Dashboard::generateRelativeUrls() configuration method.
  */
-class RelativeUrlsTest extends AbstractCrudTestCase
+final class RelativeUrlsTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

@@ -18,7 +18,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\UrlField;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Field\AbstractFieldTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-class EmptyDataConfiguratorTest extends AbstractFieldTestCase
+final class EmptyDataConfiguratorTest extends AbstractFieldTestCase
 {
     protected function setUp(): void
     {

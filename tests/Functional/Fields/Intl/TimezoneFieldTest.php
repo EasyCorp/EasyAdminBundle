@@ -5,7 +5,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Fields\Intl;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\AbstractFieldFunctionalTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 
-class TimezoneFieldTest extends AbstractFieldFunctionalTestCase
+final class TimezoneFieldTest extends AbstractFieldFunctionalTestCase
 {
     public function testTimezoneFieldDisplaysOnIndex(): void
     {

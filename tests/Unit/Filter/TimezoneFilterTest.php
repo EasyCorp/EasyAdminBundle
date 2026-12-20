@@ -6,7 +6,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Filter\TimezoneFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Filter\Type\ChoiceFilterType;
 use PHPUnit\Framework\TestCase;
 
-class TimezoneFilterTest extends TestCase
+final class TimezoneFilterTest extends TestCase
 {
     public function testNew(): void
     {

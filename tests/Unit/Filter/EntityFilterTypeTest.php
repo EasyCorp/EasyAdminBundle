@@ -23,7 +23,7 @@ use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Form\Extension\Validator\ViolationMapper\ViolationMapperInterface;
 use Symfony\Component\Form\Test\TypeTestCase;
 
-class EntityFilterTypeTest extends TypeTestCase
+final class EntityFilterTypeTest extends TypeTestCase
 {
     private ?EntityManager $entityManager;
     private ?ManagerRegistry $managerRegistry;

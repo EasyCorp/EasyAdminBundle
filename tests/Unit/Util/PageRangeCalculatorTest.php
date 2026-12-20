@@ -6,7 +6,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Util\PageRangeCalculator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class PageRangeCalculatorTest extends TestCase
+final class PageRangeCalculatorTest extends TestCase
 {
     #[DataProvider('providePageRanges')]
     public function testCalculate(array $expectedRange, int $currentPage, int $lastPage, int $pagesOnEachSide = 3, int $pagesOnEdges = 1): void

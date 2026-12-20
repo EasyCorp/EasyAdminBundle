@@ -8,7 +8,7 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\Test\TypeTestCase;
 
-class CollectionTypeExtensionTest extends TypeTestCase
+final class CollectionTypeExtensionTest extends TypeTestCase
 {
     protected function getTypeExtensions(): array
     {

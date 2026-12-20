@@ -6,7 +6,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\Synthetic\UlidTestEntity;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\UlidTestEntityFactory;
 
-class UlidIdentifierTest extends UidIdentifierTestCase
+final class UlidIdentifierTest extends UidIdentifierTestCase
 {
     protected function getControllerFqcn(): string
     {

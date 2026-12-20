@@ -11,7 +11,7 @@ use Symfony\Component\DomCrawler\Crawler;
 /**
  * Rendering tests for the <twig:ea:Rating> component.
  */
-class RatingTest extends AbstractFieldFunctionalTestCase
+final class RatingTest extends AbstractFieldFunctionalTestCase
 {
     public function testDefaultRatingDisplaysFiveEmptyStars(): void
     {

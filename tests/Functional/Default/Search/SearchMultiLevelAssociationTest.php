@@ -14,7 +14,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * Tests for search on multi-level association traversal.
  * The controller is configured to search in publisher.favoriteCategory.name (2-level association chain).
  */
-class SearchMultiLevelAssociationTest extends AbstractCrudTestCase
+final class SearchMultiLevelAssociationTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

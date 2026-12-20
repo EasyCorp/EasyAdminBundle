@@ -13,7 +13,7 @@ use Symfony\Component\Finder\Finder;
  * Every prop and block of the components must be documented, so the
  * UI Kit and the IDEs can show what each of them does.
  */
-class ComponentDocumentationTest extends KernelTestCase
+final class ComponentDocumentationTest extends KernelTestCase
 {
     private const COMPONENTS_DIR = __DIR__.'/../../../templates/components';
     private const COMPONENT_CLASSES_DIR = __DIR__.'/../../../src/Twig/Component';

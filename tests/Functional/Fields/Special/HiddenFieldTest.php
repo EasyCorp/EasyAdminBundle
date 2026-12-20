@@ -4,7 +4,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Fields\Special;
 
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\AbstractFieldFunctionalTestCase;
 
-class HiddenFieldTest extends AbstractFieldFunctionalTestCase
+final class HiddenFieldTest extends AbstractFieldFunctionalTestCase
 {
     public function testHiddenFieldNotDisplayedOnIndex(): void
     {

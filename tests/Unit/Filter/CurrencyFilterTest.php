@@ -6,7 +6,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Filter\CurrencyFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Filter\Type\ChoiceFilterType;
 use PHPUnit\Framework\TestCase;
 
-class CurrencyFilterTest extends TestCase
+final class CurrencyFilterTest extends TestCase
 {
     public function testNew(): void
     {

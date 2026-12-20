@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\TestCase;
 
-class AlertTest extends TestCase
+final class AlertTest extends TestCase
 {
     #[DataProvider('provideKnownStringVariants')]
     public function testMountWithKnownStringVariant(string $variantString, AlertVariant $expectedVariant): void

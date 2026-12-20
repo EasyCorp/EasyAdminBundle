@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 
-class SearchDtoTest extends TestCase
+final class SearchDtoTest extends TestCase
 {
     public function testQueryStringIsTrimmedAutomatically(): void
     {

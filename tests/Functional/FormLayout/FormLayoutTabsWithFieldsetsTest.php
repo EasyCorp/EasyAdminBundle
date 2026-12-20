@@ -11,7 +11,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\For
 /**
  * Tests for tabs containing fieldsets.
  */
-class FormLayoutTabsWithFieldsetsTest extends AbstractCrudTestCase
+final class FormLayoutTabsWithFieldsetsTest extends AbstractCrudTestCase
 {
     protected function setUp(): void
     {

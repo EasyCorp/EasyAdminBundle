@@ -10,7 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\BlogPostFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\CategoryFactory;
 
-class AutocompleteCustomizationTest extends AbstractCrudTestCase
+final class AutocompleteCustomizationTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

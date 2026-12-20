@@ -6,7 +6,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Filter\LocaleFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Filter\Type\ChoiceFilterType;
 use PHPUnit\Framework\TestCase;
 
-class LocaleFilterTest extends TestCase
+final class LocaleFilterTest extends TestCase
 {
     public function testNew(): void
     {

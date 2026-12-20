@@ -11,7 +11,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\
  * setHtmlAttribute() or setFormTypeOptions(['attr' => ...]) on a fieldset
  * must reach the rendered .form-fieldset wrapper div.
  */
-class FormFieldsetHtmlAttributesTest extends AbstractCrudTestCase
+final class FormFieldsetHtmlAttributesTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

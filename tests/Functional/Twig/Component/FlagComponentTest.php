@@ -11,7 +11,7 @@ use Symfony\UX\TwigComponent\Test\InteractsWithTwigComponents;
  * Renders the ea:Flag component through the real Twig + TwigComponent stack
  * (no mocks) to test the behavior defined in its template.
  */
-class FlagComponentTest extends KernelTestCase
+final class FlagComponentTest extends KernelTestCase
 {
     use InteractsWithTwigComponents;
 

@@ -5,7 +5,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Fields\Numeric;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\AbstractFieldFunctionalTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 
-class PercentFieldTest extends AbstractFieldFunctionalTestCase
+final class PercentFieldTest extends AbstractFieldFunctionalTestCase
 {
     public function testPercentFieldDisplaysOnIndex(): void
     {

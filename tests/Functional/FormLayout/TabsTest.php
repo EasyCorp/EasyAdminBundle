@@ -12,7 +12,7 @@ use Symfony\Component\DomCrawler\Crawler;
 /**
  * Tests for form tab layout functionality.
  */
-class TabsTest extends AbstractCrudTestCase
+final class TabsTest extends AbstractCrudTestCase
 {
     protected function setUp(): void
     {

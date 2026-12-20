@@ -14,7 +14,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * ?sort[publisher.favoriteCategory] orders by the foreign key of the leaf association
  * (the category id), mirroring how single-level associations are sorted.
  */
-class SortByNestedAssociationFieldFkTest extends AbstractCrudTestCase
+final class SortByNestedAssociationFieldFkTest extends AbstractCrudTestCase
 {
     use BlogPostsWithPublisherCategoriesTrait;
     use DatabasePlatformTrait;

@@ -10,7 +10,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 /**
  * Rendering tests for the <twig:ea:ButtonGroup> component and its sub-components.
  */
-class ButtonGroupTest extends AbstractFieldFunctionalTestCase
+final class ButtonGroupTest extends AbstractFieldFunctionalTestCase
 {
     public function testDefaultButtonGroupIsHorizontal(): void
     {

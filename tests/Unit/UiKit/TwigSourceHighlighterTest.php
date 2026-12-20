@@ -6,7 +6,7 @@ use EasyCorp\Bundle\EasyAdminBundle\UiKit\TwigSourceHighlighter;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class TwigSourceHighlighterTest extends TestCase
+final class TwigSourceHighlighterTest extends TestCase
 {
     #[DataProvider('provideCode')]
     public function testHighlight(string $code, string $expectedHtml): void

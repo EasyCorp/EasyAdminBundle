@@ -23,7 +23,7 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
  * value is relative to the upload dir, so current files must also be looked up,
  * shown and deleted inside it (with Flysystem too, not at the root of the storage).
  */
-class UploadPathTest extends AbstractFieldFunctionalTestCase
+final class UploadPathTest extends AbstractFieldFunctionalTestCase
 {
     private const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
 

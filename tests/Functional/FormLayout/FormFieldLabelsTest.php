@@ -7,7 +7,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\Synthetic\FormFieldLabelSyntheticCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\FormTestEntityFactory;
 
-class FormFieldLabelsTest extends AbstractCrudTestCase
+final class FormFieldLabelsTest extends AbstractCrudTestCase
 {
     protected function setUp(): void
     {

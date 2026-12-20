@@ -15,7 +15,7 @@ use function Zenstruck\Foundry\Persistence\delete;
 /**
  * Tests for default delete functionality in EasyAdmin CRUD operations.
  */
-class DeleteTest extends AbstractCrudTestCase
+final class DeleteTest extends AbstractCrudTestCase
 {
     /** @var EntityRepository<Category> */
     protected EntityRepository $repository;

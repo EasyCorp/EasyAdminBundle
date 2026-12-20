@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 
-class AdminRouterSubscriberTest extends TestCase
+final class AdminRouterSubscriberTest extends TestCase
 {
     private AdminRouterSubscriber $subscriber;
 

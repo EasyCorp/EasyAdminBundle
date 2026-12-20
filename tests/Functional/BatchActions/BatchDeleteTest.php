@@ -17,7 +17,7 @@ use Symfony\Component\DomCrawler\Crawler;
 /**
  * Tests batch delete functionality in EasyAdmin.
  */
-class BatchDeleteTest extends AbstractCrudTestCase
+final class BatchDeleteTest extends AbstractCrudTestCase
 {
     protected EntityRepository $repository;
 

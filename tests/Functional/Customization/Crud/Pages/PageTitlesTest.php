@@ -10,7 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kerne
 /**
  * Tests for Crud::setPageTitle() configuration method.
  */
-class PageTitlesTest extends AbstractCrudTestCase
+final class PageTitlesTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

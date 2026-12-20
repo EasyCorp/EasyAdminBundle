@@ -5,7 +5,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Fields\Numeric;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\AbstractFieldFunctionalTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 
-class MoneyFieldTest extends AbstractFieldFunctionalTestCase
+final class MoneyFieldTest extends AbstractFieldFunctionalTestCase
 {
     public function testMoneyFieldDisplaysOnIndex(): void
     {

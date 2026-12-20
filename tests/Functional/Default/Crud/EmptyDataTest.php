@@ -15,7 +15,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\Cat
  * setName(string $name) setter, so a NULL value makes the form fail with a TypeError before the
  * validation error can be displayed (see https://github.com/EasyCorp/EasyAdminBundle/issues/7797).
  */
-class EmptyDataTest extends AbstractCrudTestCase
+final class EmptyDataTest extends AbstractCrudTestCase
 {
     /** @var EntityRepository<Category> */
     protected EntityRepository $repository;

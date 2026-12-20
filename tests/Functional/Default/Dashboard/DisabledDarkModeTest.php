@@ -9,7 +9,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\
 /**
  * Tests for disabled dark mode functionality.
  */
-class DisabledDarkModeTest extends AbstractCrudTestCase
+final class DisabledDarkModeTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

@@ -10,7 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\
  * Tests for the ->prepend() and ->append() methods of fields and how
  * those addons are rendered in form inputs.
  */
-class FormFieldAddonsTest extends AbstractCrudTestCase
+final class FormFieldAddonsTest extends AbstractCrudTestCase
 {
     protected function setUp(): void
     {

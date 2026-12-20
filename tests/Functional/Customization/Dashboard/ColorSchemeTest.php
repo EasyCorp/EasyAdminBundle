@@ -10,7 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kerne
 /**
  * Tests for Dashboard::setDefaultColorScheme() configuration method.
  */
-class ColorSchemeTest extends AbstractCrudTestCase
+final class ColorSchemeTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

@@ -7,7 +7,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Controller\DisabledLogoutDashboardController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Kernel;
 
-class DisabledLogoutLinkTest extends AbstractCrudTestCase
+final class DisabledLogoutLinkTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

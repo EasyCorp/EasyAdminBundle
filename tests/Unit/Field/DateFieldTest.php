@@ -9,7 +9,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Intl\IntlFormatter;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Field\Trait\DateTimeWidgetTestTrait;
 
-class DateFieldTest extends AbstractFieldTestCase
+final class DateFieldTest extends AbstractFieldTestCase
 {
     use DateTimeWidgetTestTrait;
 

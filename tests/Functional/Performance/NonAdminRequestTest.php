@@ -23,7 +23,7 @@ use Symfony\Component\DependencyInjection\Container;
  * looks for one that resolves each controller argument. So the listeners and value
  * resolvers of EasyAdmin are built on requests that are not related to the backend.
  */
-class NonAdminRequestTest extends AbstractCrudTestCase
+final class NonAdminRequestTest extends AbstractCrudTestCase
 {
     private const ADMIN_SERVICES = [
         AdminContextFactory::class,

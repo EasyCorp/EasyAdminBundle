@@ -7,7 +7,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\DashboardController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\CategoryFactory;
 
-class ActionsCustomizationTest extends AbstractCrudTestCase
+final class ActionsCustomizationTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

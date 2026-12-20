@@ -10,7 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kerne
 /**
  * Tests for Crud::setPaginatorRangeSize() configuration method.
  */
-class RangeSizeTest extends AbstractCrudTestCase
+final class RangeSizeTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

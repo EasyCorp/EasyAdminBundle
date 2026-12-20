@@ -14,7 +14,7 @@ use function Zenstruck\Foundry\Persistence\delete;
  * Tests for searching by ID only.
  * The controller is configured to only search in the 'id' field.
  */
-class SearchByIdTest extends AbstractCrudTestCase
+final class SearchByIdTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 /**
  * Rendering tests for the <twig:ea:Radio> component.
  */
-class RadioTest extends AbstractFieldFunctionalTestCase
+final class RadioTest extends AbstractFieldFunctionalTestCase
 {
     public function testRadioUsesTheMarkupOfTheFormTheme(): void
     {

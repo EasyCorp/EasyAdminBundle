@@ -9,7 +9,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\
 /**
  * Tests for dashboard without locale configuration.
  */
-class NoLocaleTest extends AbstractCrudTestCase
+final class NoLocaleTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

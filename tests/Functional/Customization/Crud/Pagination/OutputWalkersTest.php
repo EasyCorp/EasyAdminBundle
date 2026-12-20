@@ -10,7 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kerne
 /**
  * Tests for Crud::setPaginatorUseOutputWalkers() configuration method.
  */
-class OutputWalkersTest extends AbstractCrudTestCase
+final class OutputWalkersTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

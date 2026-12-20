@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Translation\TranslatableMessage;
 
-class CommonConfiguratorTest extends TestCase
+final class CommonConfiguratorTest extends TestCase
 {
     private EntityDto $entityDto;
 

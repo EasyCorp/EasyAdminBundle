@@ -9,7 +9,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Contr
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Entity\Category;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kernel;
 
-class AddCustomHtmlAttributeDashboardControllerTest extends AbstractCrudTestCase
+final class AddCustomHtmlAttributeDashboardControllerTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

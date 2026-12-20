@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-class ButtonTest extends TestCase
+final class ButtonTest extends TestCase
 {
     private function createButton(): Button
     {

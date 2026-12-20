@@ -10,7 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kerne
 /**
  * Tests for Crud::setDefaultSort() configuration method.
  */
-class DefaultSortTest extends AbstractCrudTestCase
+final class DefaultSortTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

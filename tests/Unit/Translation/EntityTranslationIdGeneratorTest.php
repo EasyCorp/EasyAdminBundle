@@ -5,7 +5,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Translation;
 use EasyCorp\Bundle\EasyAdminBundle\Translation\EntityTranslationIdGenerator;
 use PHPUnit\Framework\TestCase;
 
-class EntityTranslationIdGeneratorTest extends TestCase
+final class EntityTranslationIdGeneratorTest extends TestCase
 {
     private EntityTranslationIdGenerator $generator;
 

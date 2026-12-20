@@ -20,7 +20,7 @@ use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 
-class FormFactoryTest extends TestCase
+final class FormFactoryTest extends TestCase
 {
     private FormFactoryInterface $symfonyFormFactory;
     private AdminUrlGeneratorInterface $adminUrlGenerator;

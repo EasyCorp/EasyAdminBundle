@@ -28,7 +28,7 @@ use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 
-class FilterFactoryTest extends TestCase
+final class FilterFactoryTest extends TestCase
 {
     private AdminContextProviderInterface $adminContextProvider;
     private FilterFactory $filterFactory;

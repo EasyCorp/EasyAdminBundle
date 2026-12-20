@@ -7,7 +7,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\
 use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\DomCrawler\Crawler;
 
-class ColorFieldTest extends AbstractFieldFunctionalTestCase
+final class ColorFieldTest extends AbstractFieldFunctionalTestCase
 {
     public function testColorFieldDisplaysOnIndex(): void
     {

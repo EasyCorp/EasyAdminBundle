@@ -10,7 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kerne
 /**
  * Tests for Dashboard::setTitle() configuration method.
  */
-class TitleTest extends AbstractCrudTestCase
+final class TitleTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

@@ -13,7 +13,7 @@ use function Zenstruck\Foundry\Persistence\delete;
 /**
  * Tests for default detail page behavior in EasyAdmin CRUD operations.
  */
-class DetailTest extends AbstractCrudTestCase
+final class DetailTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

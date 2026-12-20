@@ -10,7 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kerne
 /**
  * Tests for Crud::hideNullValues() configuration method.
  */
-class HideNullValuesTest extends AbstractCrudTestCase
+final class HideNullValuesTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

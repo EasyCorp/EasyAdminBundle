@@ -9,7 +9,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\CategoryFactory;
 use Symfony\Component\DomCrawler\Crawler;
 
-class AssociationFieldTest extends AbstractFieldFunctionalTestCase
+final class AssociationFieldTest extends AbstractFieldFunctionalTestCase
 {
     public function testManyToOneAssociationDisplaysOnIndex(): void
     {

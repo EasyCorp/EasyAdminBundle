@@ -12,7 +12,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Filter\NumericFilter;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class NumericFilterTest extends TestCase
+final class NumericFilterTest extends TestCase
 {
     #[DataProvider('provideNullComparisons')]
     public function testApplyNullComparisonWithMoneyFieldStoredAsCents(string $comparison): void

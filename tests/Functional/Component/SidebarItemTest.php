@@ -8,7 +8,7 @@ use Symfony\Component\DomCrawler\Crawler;
 /**
  * Rendering tests for the <twig:ea:Sidebar:Item> component.
  */
-class SidebarItemTest extends AbstractFieldFunctionalTestCase
+final class SidebarItemTest extends AbstractFieldFunctionalTestCase
 {
     private function renderItem(string $template): Crawler
     {

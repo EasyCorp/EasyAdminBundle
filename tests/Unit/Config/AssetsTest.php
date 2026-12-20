@@ -6,7 +6,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Assets;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Option\IconSet;
 use PHPUnit\Framework\TestCase;
 
-class AssetsTest extends TestCase
+final class AssetsTest extends TestCase
 {
     public function testDefaultIconSet(): void
     {

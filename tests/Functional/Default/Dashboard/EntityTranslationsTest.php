@@ -10,7 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\Cat
 /**
  * Tests for entity translations functionality in the dashboard.
  */
-class EntityTranslationsTest extends AbstractCrudTestCase
+final class EntityTranslationsTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

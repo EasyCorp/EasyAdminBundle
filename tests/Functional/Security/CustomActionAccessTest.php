@@ -20,7 +20,7 @@ use Symfony\Component\DomCrawler\Crawler;
  *
  * If this behavior changes, update that skill rule too.
  */
-class CustomActionAccessTest extends AbstractCrudTestCase
+final class CustomActionAccessTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

@@ -21,7 +21,7 @@ use PHPUnit\Framework\Attributes\TestWith;
  * The entity filter and the autocomplete form fields convert the Uuid and Ulid ids of the
  * associated entities to the format that each database uses to store them.
  */
-class UidAssociationTest extends AbstractCrudTestCase
+final class UidAssociationTest extends AbstractCrudTestCase
 {
     /** @var array{uuidRelation: list<UuidTestEntity>, ulidRelation: list<UlidTestEntity>} */
     private array $relatedEntities;

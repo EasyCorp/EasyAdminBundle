@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Ulid;
 
-class FormFieldTest extends TestCase
+final class FormFieldTest extends TestCase
 {
     #[DataProvider('defaultPropertySuffixProvider')]
     public function testDefaultSetPropertySuffix(FormField $formField): void

@@ -10,7 +10,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /**
  * Rendering tests for the <twig:ea:Stack> component.
  */
-class StackTest extends AbstractFieldFunctionalTestCase
+final class StackTest extends AbstractFieldFunctionalTestCase
 {
     public function testDefaultStackIsVerticalWithTheMediumGap(): void
     {

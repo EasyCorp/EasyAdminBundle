@@ -8,7 +8,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\TranslatableMessage;
 use function Symfony\Component\Translation\t;
 
-class ActionTest extends TestCase
+final class ActionTest extends TestCase
 {
     #[DataProvider('provideAutomaticActionLabels')]
     public function testActionWithAutomaticLabel(string $actionName, string $automaticLabel): void

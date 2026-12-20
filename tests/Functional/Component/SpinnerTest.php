@@ -11,7 +11,7 @@ use Symfony\Component\Translation\TranslatableMessage;
 /**
  * Rendering tests for the <twig:ea:Spinner> component.
  */
-class SpinnerTest extends AbstractFieldFunctionalTestCase
+final class SpinnerTest extends AbstractFieldFunctionalTestCase
 {
     public function testDefaultSpinnerIsAnnouncedAsLoading(): void
     {

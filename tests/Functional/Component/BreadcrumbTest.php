@@ -8,7 +8,7 @@ use Symfony\Component\Translation\TranslatableMessage;
 /**
  * Rendering tests for the <twig:ea:Breadcrumb> component and its sub-components.
  */
-class BreadcrumbTest extends AbstractFieldFunctionalTestCase
+final class BreadcrumbTest extends AbstractFieldFunctionalTestCase
 {
     public function testDefaultBreadcrumb(): void
     {

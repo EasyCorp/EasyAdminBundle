@@ -8,7 +8,7 @@ use Symfony\Component\DomCrawler\Crawler;
 /**
  * Rendering tests for the <twig:ea:Kbd> and <twig:ea:Kbd:Group> components.
  */
-class KbdTest extends AbstractFieldFunctionalTestCase
+final class KbdTest extends AbstractFieldFunctionalTestCase
 {
     public function testDefaultKbd(): void
     {

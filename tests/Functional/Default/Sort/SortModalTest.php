@@ -10,7 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\Blo
 /**
  * Tests the sort modal displayed on small screens, where the datagrid header is hidden.
  */
-class SortModalTest extends AbstractCrudTestCase
+final class SortModalTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

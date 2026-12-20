@@ -10,7 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kerne
 /**
  * Tests for Crud::setDateFormat() configuration method.
  */
-class DateFormatTest extends AbstractCrudTestCase
+final class DateFormatTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

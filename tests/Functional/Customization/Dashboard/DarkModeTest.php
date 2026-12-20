@@ -10,7 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kerne
 /**
  * Tests for Dashboard::disableDarkMode() configuration method.
  */
-class DarkModeTest extends AbstractCrudTestCase
+final class DarkModeTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

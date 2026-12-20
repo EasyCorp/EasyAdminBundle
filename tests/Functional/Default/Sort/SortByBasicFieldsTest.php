@@ -14,7 +14,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 /**
  * Tests sorting by basic fields (text, integer, datetime).
  */
-class SortByBasicFieldsTest extends AbstractCrudTestCase
+final class SortByBasicFieldsTest extends AbstractCrudTestCase
 {
     use DatabasePlatformTrait;
 

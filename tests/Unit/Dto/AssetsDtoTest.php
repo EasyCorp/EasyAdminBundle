@@ -8,7 +8,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Dto\AssetDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\AssetsDto;
 use PHPUnit\Framework\TestCase;
 
-class AssetsDtoTest extends TestCase
+final class AssetsDtoTest extends TestCase
 {
     public function testRepriseAssetsDefaultsToEmptyArray(): void
     {

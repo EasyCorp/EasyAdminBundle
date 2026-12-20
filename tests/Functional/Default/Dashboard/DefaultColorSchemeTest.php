@@ -9,7 +9,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\
 /**
  * Tests for default color scheme configuration.
  */
-class DefaultColorSchemeTest extends AbstractCrudTestCase
+final class DefaultColorSchemeTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

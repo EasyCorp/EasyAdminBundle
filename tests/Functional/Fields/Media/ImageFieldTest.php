@@ -5,7 +5,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Fields\Media;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\AbstractFieldFunctionalTestCase;
 use PHPUnit\Framework\Attributes\TestWith;
 
-class ImageFieldTest extends AbstractFieldFunctionalTestCase
+final class ImageFieldTest extends AbstractFieldFunctionalTestCase
 {
     public function testImageFieldDisplaysOnIndex(): void
     {

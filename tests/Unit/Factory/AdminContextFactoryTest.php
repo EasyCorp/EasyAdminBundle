@@ -15,7 +15,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 
-class AdminContextFactoryTest extends KernelTestCase
+final class AdminContextFactoryTest extends KernelTestCase
 {
     private AdminContextFactory $adminContextFactory;
     private DashboardController $dashboardController;

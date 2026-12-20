@@ -23,7 +23,7 @@ use Symfony\Component\DomCrawler\Crawler;
  * of the fields that the user can't see, because the rows they return (and their
  * order) would reveal the values of those properties.
  */
-class FieldPermissionQueryTest extends AbstractCrudTestCase
+final class FieldPermissionQueryTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

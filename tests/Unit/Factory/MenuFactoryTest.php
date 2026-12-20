@@ -23,7 +23,7 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Http\Logout\LogoutUrlGenerator;
 use Symfony\Contracts\Translation\TranslatableInterface;
 
-class MenuFactoryTest extends TestCase
+final class MenuFactoryTest extends TestCase
 {
     private AdminContextProviderInterface $adminContextProvider;
     private AuthorizationCheckerInterface $authChecker;

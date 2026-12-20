@@ -14,7 +14,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\For
  * that would support validation error display. Full server-side validation testing
  * would require entity-level validation constraints.
  */
-class FormLayoutValidationErrorsTest extends AbstractCrudTestCase
+final class FormLayoutValidationErrorsTest extends AbstractCrudTestCase
 {
     protected function setUp(): void
     {

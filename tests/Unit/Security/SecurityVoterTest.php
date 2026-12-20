@@ -22,7 +22,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
-class SecurityVoterTest extends TestCase
+final class SecurityVoterTest extends TestCase
 {
     private AuthorizationCheckerInterface $authorizationChecker;
     private RequestStack $requestStack;

@@ -13,7 +13,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /**
  * Tests sorting by ManyToOne relationship property.
  */
-class SortByManyToOneTest extends AbstractCrudTestCase
+final class SortByManyToOneTest extends AbstractCrudTestCase
 {
     use DatabasePlatformTrait;
 

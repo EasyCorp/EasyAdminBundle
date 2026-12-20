@@ -23,7 +23,7 @@ use Symfony\Component\HttpFoundation\Response;
  * SecuredApp restricts '^/admin/secure' to ROLE_ADMIN and '^/admin' to ROLE_USER, and
  * makes public the requests with a 'public_area' attribute (which no route sets).
  */
-class RouteNameAccessControlBypassTest extends AbstractCrudTestCase
+final class RouteNameAccessControlBypassTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

@@ -7,7 +7,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\DashboardController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\BlogPostFactory;
 
-class DefaultActionOrderTest extends AbstractCrudTestCase
+final class DefaultActionOrderTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

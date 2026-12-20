@@ -17,7 +17,7 @@ use Symfony\Component\DomCrawler\Crawler;
  * The fields defined inside a form tab, column or fieldset that the user can't see are
  * hidden too, so the search, the sort and the filters of the index page must ignore them.
  */
-class FieldPermissionInsideLayoutQueryTest extends AbstractCrudTestCase
+final class FieldPermissionInsideLayoutQueryTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

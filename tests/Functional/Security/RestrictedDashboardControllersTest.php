@@ -18,7 +18,7 @@ use Symfony\Component\HttpFoundation\Response;
  * "allowedDashboards" option of #[AdminRoute]) uses its own CRUD controllers when EasyAdmin
  * has to find the CRUD controller of an entity (e.g. to render an embedded form).
  */
-class RestrictedDashboardControllersTest extends AbstractCrudTestCase
+final class RestrictedDashboardControllersTest extends AbstractCrudTestCase
 {
     private const AUTH = ['PHP_AUTH_USER' => 'user', 'PHP_AUTH_PW' => '1234'];
 

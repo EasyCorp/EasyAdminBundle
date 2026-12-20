@@ -15,7 +15,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class DateTimeConfiguratorTest extends TestCase
+final class DateTimeConfiguratorTest extends TestCase
 {
     /**
      * Without the 'input' option, the form gives a \DateTime object

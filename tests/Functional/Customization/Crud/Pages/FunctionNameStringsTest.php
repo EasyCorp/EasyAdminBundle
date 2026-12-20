@@ -12,7 +12,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kerne
  * Tests that the strings used as page titles, tab badges and action URLs are
  * never called as callables, even if they match the name of a PHP function.
  */
-class FunctionNameStringsTest extends AbstractCrudTestCase
+final class FunctionNameStringsTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

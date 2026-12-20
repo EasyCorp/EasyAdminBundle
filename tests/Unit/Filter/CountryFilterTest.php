@@ -6,7 +6,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Filter\CountryFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Filter\Type\ChoiceFilterType;
 use PHPUnit\Framework\TestCase;
 
-class CountryFilterTest extends TestCase
+final class CountryFilterTest extends TestCase
 {
     public function testNew(): void
     {

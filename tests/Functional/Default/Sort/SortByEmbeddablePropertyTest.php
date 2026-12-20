@@ -17,7 +17,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\Use
  * real Doctrine fields with a dotted name (embeddables) through while still
  * rejecting multi-segment association keys.
  */
-class SortByEmbeddablePropertyTest extends AbstractCrudTestCase
+final class SortByEmbeddablePropertyTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

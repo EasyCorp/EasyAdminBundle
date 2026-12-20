@@ -12,7 +12,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Autocomplete\Fixtures\Const
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\Response;
 
-class AssociationFieldAutocompleteTest extends AbstractCrudTestCase
+final class AssociationFieldAutocompleteTest extends AbstractCrudTestCase
 {
     /**
      * @var list<Category>

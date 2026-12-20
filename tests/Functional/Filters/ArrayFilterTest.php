@@ -6,7 +6,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Form\Type\ComparisonType;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\FilterTestEntityFactory;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-class ArrayFilterTest extends FilterFunctionalTestCase
+final class ArrayFilterTest extends FilterFunctionalTestCase
 {
     protected function setUp(): void
     {

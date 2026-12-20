@@ -11,7 +11,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 /**
  * Rendering tests for the <twig:ea:ToggleGroup> and <twig:ea:ToggleGroup:Item> components.
  */
-class ToggleGroupTest extends AbstractFieldFunctionalTestCase
+final class ToggleGroupTest extends AbstractFieldFunctionalTestCase
 {
     public function testDefaultGroup(): void
     {

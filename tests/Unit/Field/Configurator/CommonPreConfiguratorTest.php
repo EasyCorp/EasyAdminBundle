@@ -19,7 +19,7 @@ use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Symfony\Component\Translation\TranslatableMessage;
 use function Symfony\Component\Translation\t;
 
-class CommonPreConfiguratorTest extends AbstractFieldTestCase
+final class CommonPreConfiguratorTest extends AbstractFieldTestCase
 {
     protected function setUp(): void
     {

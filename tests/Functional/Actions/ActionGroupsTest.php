@@ -15,7 +15,7 @@ use Symfony\Component\DomCrawler\Crawler;
 /**
  * Tests for ActionGroup functionality across different CRUD pages.
  */
-class ActionGroupsTest extends AbstractCrudTestCase
+final class ActionGroupsTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

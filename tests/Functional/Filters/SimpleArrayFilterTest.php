@@ -10,7 +10,7 @@ use PHPUnit\Framework\Attributes\TestWith;
  * ArrayFilter on a simple_array column, which Doctrine stores as comma-separated values
  * (e.g. 'state1,state2'); the JSON column case is tested in ArrayFilterTest.
  */
-class SimpleArrayFilterTest extends FilterFunctionalTestCase
+final class SimpleArrayFilterTest extends FilterFunctionalTestCase
 {
     protected function setUp(): void
     {

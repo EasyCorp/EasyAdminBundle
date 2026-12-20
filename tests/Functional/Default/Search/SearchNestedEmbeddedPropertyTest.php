@@ -15,7 +15,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * The search joins the author association and then filters by a column of its
  * embedded Address.
  */
-class SearchNestedEmbeddedPropertyTest extends AbstractCrudTestCase
+final class SearchNestedEmbeddedPropertyTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

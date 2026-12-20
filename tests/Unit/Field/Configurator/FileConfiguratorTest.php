@@ -11,7 +11,7 @@ use Symfony\Component\Form\Exception\TransformationFailedException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Validator\Constraints\File as FileConstraint;
 
-class FileConfiguratorTest extends AbstractFieldTestCase
+final class FileConfiguratorTest extends AbstractFieldTestCase
 {
     protected function setUp(): void
     {

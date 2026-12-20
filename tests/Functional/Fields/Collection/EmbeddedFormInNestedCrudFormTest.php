@@ -24,7 +24,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\Use
  * are only part of the forms used to create them, and the description of categories is only
  * part of the form used to edit them.
  */
-class EmbeddedFormInNestedCrudFormTest extends AbstractCrudTestCase
+final class EmbeddedFormInNestedCrudFormTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

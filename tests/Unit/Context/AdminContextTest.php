@@ -5,7 +5,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Context;
 use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
 use PHPUnit\Framework\TestCase;
 
-class AdminContextTest extends TestCase
+final class AdminContextTest extends TestCase
 {
     public function testGetEntityThrowsExceptionWhenNotInCrudContext(): void
     {

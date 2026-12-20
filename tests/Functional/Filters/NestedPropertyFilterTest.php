@@ -12,7 +12,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\Use
  * filters added by property name guess their class for nested paths too.
  * If this behavior changes, update that skill rule too.
  */
-class NestedPropertyFilterTest extends FilterFunctionalTestCase
+final class NestedPropertyFilterTest extends FilterFunctionalTestCase
 {
     protected function getControllerFqcn(): string
     {

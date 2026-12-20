@@ -10,7 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kerne
 /**
  * Tests for Crud::setPaginatorFetchJoinCollection() configuration method.
  */
-class FetchJoinCollectionTest extends AbstractCrudTestCase
+final class FetchJoinCollectionTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

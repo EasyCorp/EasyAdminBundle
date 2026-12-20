@@ -10,7 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kerne
 /**
  * Tests for callable page titles in Crud configuration.
  */
-class PageTitlesCallableTest extends AbstractCrudTestCase
+final class PageTitlesCallableTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

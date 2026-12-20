@@ -12,7 +12,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\CategoryFactory;
 use Symfony\Component\DomCrawler\Crawler;
 
-class PaginationTest extends AbstractCrudTestCase
+final class PaginationTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

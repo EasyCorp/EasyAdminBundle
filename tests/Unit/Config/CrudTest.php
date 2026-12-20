@@ -11,7 +11,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\TranslatableMessage;
 
-class CrudTest extends TestCase
+final class CrudTest extends TestCase
 {
     public function testAskConfirmationOnBatchActionsDefaultValue(): void
     {

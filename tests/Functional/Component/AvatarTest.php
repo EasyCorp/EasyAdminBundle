@@ -10,7 +10,7 @@ use Symfony\Component\Translation\TranslatableMessage;
 /**
  * Rendering tests for the <twig:ea:Avatar> and <twig:ea:Avatar:Group> components.
  */
-class AvatarTest extends AbstractFieldFunctionalTestCase
+final class AvatarTest extends AbstractFieldFunctionalTestCase
 {
     public function testAvatarWithNameDisplaysItsInitials(): void
     {

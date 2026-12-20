@@ -10,7 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kerne
 /**
  * Tests for Crud::showEntityActionsInlined() configuration method.
  */
-class InlineActionsTest extends AbstractCrudTestCase
+final class InlineActionsTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

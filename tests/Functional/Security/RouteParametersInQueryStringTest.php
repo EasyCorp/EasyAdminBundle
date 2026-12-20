@@ -18,7 +18,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * to the backend that includes them in its query string must not change where the
  * URLs of the linked page point to.
  */
-class RouteParametersInQueryStringTest extends AbstractCrudTestCase
+final class RouteParametersInQueryStringTest extends AbstractCrudTestCase
 {
     protected function setUp(): void
     {

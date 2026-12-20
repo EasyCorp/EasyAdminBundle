@@ -15,7 +15,7 @@ use Symfony\Component\Form\Test\TypeTestCase;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Validator\Validation;
 
-class FileUploadTypeFlysystemTest extends TypeTestCase
+final class FileUploadTypeFlysystemTest extends TypeTestCase
 {
     private string $projectDir;
 

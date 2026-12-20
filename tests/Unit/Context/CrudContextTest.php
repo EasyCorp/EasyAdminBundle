@@ -6,7 +6,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Context\CrudContext;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\CrudDto;
 use PHPUnit\Framework\TestCase;
 
-class CrudContextTest extends TestCase
+final class CrudContextTest extends TestCase
 {
     public function testForTestingCreatesDefaultCrudDto(): void
     {

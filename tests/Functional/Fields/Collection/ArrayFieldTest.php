@@ -5,7 +5,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Fields\Collection;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\AbstractFieldFunctionalTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 
-class ArrayFieldTest extends AbstractFieldFunctionalTestCase
+final class ArrayFieldTest extends AbstractFieldFunctionalTestCase
 {
     public function testArrayFieldDisplaysOnIndex(): void
     {

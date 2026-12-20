@@ -5,7 +5,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Ai;
 use EasyCorp\Bundle\EasyAdminBundle\Ai\AgentTarget;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-class AgentTargetTest extends AiTestCase
+final class AgentTargetTest extends AiTestCase
 {
     #[DataProvider('provideAgentTargets')]
     public function testTargetConfiguration(string $slug, string $skillsDir, string $instructionsFile, string $label): void

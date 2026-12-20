@@ -6,7 +6,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\AbstractFieldFunctionalTest
 use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\DomCrawler\Crawler;
 
-class UrlFieldTest extends AbstractFieldFunctionalTestCase
+final class UrlFieldTest extends AbstractFieldFunctionalTestCase
 {
     public function testUrlFieldDisplaysOnIndex(): void
     {

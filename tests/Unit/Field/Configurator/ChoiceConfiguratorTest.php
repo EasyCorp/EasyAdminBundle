@@ -16,7 +16,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Field\Fixtures\ChoiceField\Transl
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
 
-class ChoiceConfiguratorTest extends AbstractFieldTestCase
+final class ChoiceConfiguratorTest extends AbstractFieldTestCase
 {
     private const ENTITY_CLASS = 'AppTestBundle\Entity\UnitTests\Category';
     private const PROPERTY_NAME = 'foo';

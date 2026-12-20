@@ -10,7 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\
  * Tests that custom query parameters are re-added as hidden fields in the index
  * search form, so they survive GET form submissions in real browsers (issue #7640).
  */
-class SearchPreservesCustomQueryParametersTest extends AbstractCrudTestCase
+final class SearchPreservesCustomQueryParametersTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

@@ -26,7 +26,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\HttpFoundation\RequestStack;
 
-class AssociationConfiguratorTest extends AbstractFieldTestCase
+final class AssociationConfiguratorTest extends AbstractFieldTestCase
 {
     private EntityDto $rootEntityDto;
     private RequestStack $requestStack;

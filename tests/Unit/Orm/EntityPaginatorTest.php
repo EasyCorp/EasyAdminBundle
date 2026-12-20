@@ -17,7 +17,7 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Twig\Environment;
 
-class EntityPaginatorTest extends TestCase
+final class EntityPaginatorTest extends TestCase
 {
     #[TestWith([5, 5])]
     #[TestWith([-1, 1])]

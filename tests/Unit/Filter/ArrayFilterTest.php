@@ -17,7 +17,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Form\Type\ComparisonType;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class ArrayFilterTest extends TestCase
+final class ArrayFilterTest extends TestCase
 {
     public function testApplyWithoutFieldDto(): void
     {

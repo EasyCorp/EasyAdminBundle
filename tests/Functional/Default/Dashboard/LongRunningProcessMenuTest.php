@@ -10,7 +10,7 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
  * Tests that the main menu links to the dashboard of the current request when
  * the same kernel serves many requests (FrankenPHP worker mode, RoadRunner, Swoole).
  */
-class LongRunningProcessMenuTest extends WebTestCase
+final class LongRunningProcessMenuTest extends WebTestCase
 {
     #[DataProvider('provideDashboardsWithDashboardLink')]
     public function testDashboardLinkPointsToTheCurrentDashboard(string $firstDashboardPath, string $secondDashboardPath): void

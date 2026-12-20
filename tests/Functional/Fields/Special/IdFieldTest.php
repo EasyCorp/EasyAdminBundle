@@ -5,7 +5,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Fields\Special;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\AbstractFieldFunctionalTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 
-class IdFieldTest extends AbstractFieldFunctionalTestCase
+final class IdFieldTest extends AbstractFieldFunctionalTestCase
 {
     public function testIdFieldDisplaysOnIndex(): void
     {

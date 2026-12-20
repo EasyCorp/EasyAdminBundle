@@ -9,7 +9,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kerne
 /**
  * Tests for Crud::setEntityPermission() configuration method.
  */
-class EntityPermissionTest extends AbstractCrudTestCase
+final class EntityPermissionTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

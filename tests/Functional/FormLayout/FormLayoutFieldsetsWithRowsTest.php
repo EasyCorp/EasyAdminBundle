@@ -11,7 +11,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\For
 /**
  * Tests for fieldsets with row breaks inside.
  */
-class FormLayoutFieldsetsWithRowsTest extends AbstractCrudTestCase
+final class FormLayoutFieldsetsWithRowsTest extends AbstractCrudTestCase
 {
     protected function setUp(): void
     {

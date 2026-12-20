@@ -5,7 +5,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Skill;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Skill\Support\SkillFile;
 use PHPUnit\Framework\TestCase;
 
-class SkillFrontmatterTest extends TestCase
+final class SkillFrontmatterTest extends TestCase
 {
     private const ALLOWED_KEYS = ['name', 'description', 'license', 'compatibility', 'metadata', 'allowed-tools'];
     private const EXPECTED_NAME = 'easyadmin';

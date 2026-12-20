@@ -8,7 +8,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\Blo
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\CategoryFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\UserFactory;
 
-class OneToManyEntityFilterTest extends FilterFunctionalTestCase
+final class OneToManyEntityFilterTest extends FilterFunctionalTestCase
 {
     protected function getControllerFqcn(): string
     {

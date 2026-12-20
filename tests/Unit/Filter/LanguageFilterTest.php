@@ -6,7 +6,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Filter\LanguageFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Filter\Type\ChoiceFilterType;
 use PHPUnit\Framework\TestCase;
 
-class LanguageFilterTest extends TestCase
+final class LanguageFilterTest extends TestCase
 {
     public function testNew(): void
     {

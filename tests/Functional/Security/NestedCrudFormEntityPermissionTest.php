@@ -35,7 +35,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * other users; RestrictedBlogPostCrudController grants blog posts only to admins. The other
  * controllers define no permissions.
  */
-class NestedCrudFormEntityPermissionTest extends AbstractCrudTestCase
+final class NestedCrudFormEntityPermissionTest extends AbstractCrudTestCase
 {
     private const USER = ['PHP_AUTH_USER' => 'user', 'PHP_AUTH_PW' => '1234'];
     private const ADMIN = ['PHP_AUTH_USER' => 'admin', 'PHP_AUTH_PW' => '1234'];

@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Controller\ControllerResolverInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
-class ControllerFactoryTest extends TestCase
+final class ControllerFactoryTest extends TestCase
 {
     private ControllerResolverInterface $controllerResolver;
     private ControllerFactory $controllerFactory;

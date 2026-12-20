@@ -9,7 +9,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\
 /**
  * Tests for color scheme (light/dark mode) functionality in the dashboard.
  */
-class ColorSchemeTest extends AbstractCrudTestCase
+final class ColorSchemeTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

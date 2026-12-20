@@ -20,7 +20,7 @@ use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Cache\CacheItem;
 use Symfony\Component\DependencyInjection\Argument\RewindableGenerator;
 
-class AdminRouteGeneratorTest extends KernelTestCase
+final class AdminRouteGeneratorTest extends KernelTestCase
 {
     #[DataProvider('provideFindRouteData')]
     public function testFindRoute(?string $dashboardControllerFqcn, ?string $crudControllerFqcn, ?string $action, ?string $expectedRouteName): void

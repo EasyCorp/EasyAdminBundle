@@ -7,7 +7,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\ExpressionLanguage\Expression;
 
-class ActionsTest extends TestCase
+final class ActionsTest extends TestCase
 {
     public function testSetPermissionsKeepsPermissionsOfOtherActions(): void
     {

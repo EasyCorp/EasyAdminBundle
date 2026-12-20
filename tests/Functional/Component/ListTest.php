@@ -12,7 +12,7 @@ use Symfony\Component\Translation\TranslatableMessage;
 /**
  * Rendering tests for the <twig:ea:List> and <twig:ea:List:Item> components.
  */
-class ListTest extends AbstractFieldFunctionalTestCase
+final class ListTest extends AbstractFieldFunctionalTestCase
 {
     public function testDefaultList(): void
     {

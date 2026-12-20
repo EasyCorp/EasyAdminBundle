@@ -15,7 +15,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 
-class MenuItemMatcherTest extends KernelTestCase
+final class MenuItemMatcherTest extends KernelTestCase
 {
     public function testIsSelectedWhenContextIsNull(): void
     {

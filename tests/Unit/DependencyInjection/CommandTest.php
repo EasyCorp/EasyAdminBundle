@@ -6,7 +6,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
-class CommandTest extends KernelTestCase
+final class CommandTest extends KernelTestCase
 {
     #[DataProvider('provideCommands')]
     public function testMakerCommandServices(string $commandName): void

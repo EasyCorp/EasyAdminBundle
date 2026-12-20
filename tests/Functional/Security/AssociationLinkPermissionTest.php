@@ -13,7 +13,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /**
  * Tests that links to another CRUD controller respect that controller's action permissions.
  */
-class AssociationLinkPermissionTest extends AbstractCrudTestCase
+final class AssociationLinkPermissionTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

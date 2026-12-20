@@ -17,7 +17,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * association ('publisher.favoriteCategory') with setSortProperty('name'), so sorting via
  * ?sort[publisher.favoriteCategory] orders by the related category's name.
  */
-class SortByNestedAssociationFieldTest extends AbstractCrudTestCase
+final class SortByNestedAssociationFieldTest extends AbstractCrudTestCase
 {
     use BlogPostsWithPublisherCategoriesTrait;
     use DatabasePlatformTrait;

@@ -12,7 +12,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kerne
  * can be overridden both via Crud::overrideTemplate() and via the standard Symfony
  * mechanism of the 'templates/bundles/EasyAdminBundle/' directory.
  */
-class OverrideDetailPartialsTest extends AbstractCrudTestCase
+final class OverrideDetailPartialsTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

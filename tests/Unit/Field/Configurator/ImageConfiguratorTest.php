@@ -9,7 +9,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Field\AbstractFieldTestCase;
 use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\Validator\Constraints\File as FileConstraint;
 
-class ImageConfiguratorTest extends AbstractFieldTestCase
+final class ImageConfiguratorTest extends AbstractFieldTestCase
 {
     protected function setUp(): void
     {

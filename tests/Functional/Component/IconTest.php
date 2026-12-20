@@ -12,7 +12,7 @@ use Symfony\Component\DomCrawler\Crawler;
 /**
  * Rendering tests for the <twig:ea:Icon> component.
  */
-class IconTest extends AbstractFieldFunctionalTestCase
+final class IconTest extends AbstractFieldFunctionalTestCase
 {
     public function testWithoutSize(): void
     {

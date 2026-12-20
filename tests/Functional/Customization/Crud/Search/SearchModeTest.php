@@ -10,7 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kerne
 /**
  * Tests for Crud::setSearchMode() configuration method.
  */
-class SearchModeTest extends AbstractCrudTestCase
+final class SearchModeTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

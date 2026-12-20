@@ -17,7 +17,7 @@ use Symfony\Component\HttpKernel\Kernel;
  * Tests that CollectionField with useEntryCrudForm() works correctly when the nested
  * CRUD controller accesses $context->getEntity() in configureFields().
  */
-class NestedCrudFormTest extends AbstractCrudTestCase
+final class NestedCrudFormTest extends AbstractCrudTestCase
 {
     protected function setUp(): void
     {

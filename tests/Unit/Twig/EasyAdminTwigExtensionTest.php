@@ -11,7 +11,7 @@ use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Extension\GlobalsInterface;
 
-class EasyAdminTwigExtensionTest extends KernelTestCase
+final class EasyAdminTwigExtensionTest extends KernelTestCase
 {
     #[DataProvider('provideValuesForRepresentAsString')]
     public function testRepresentAsString($value, $expectedValue, bool $assertRegex = false, string|callable|null $toStringMethod = null): void

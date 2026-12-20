@@ -10,7 +10,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Filesystem\Filesystem;
 
-class FileUploadTest extends AbstractFieldFunctionalTestCase
+final class FileUploadTest extends AbstractFieldFunctionalTestCase
 {
     private string $uploadDir;
     private string $caseDirectory;

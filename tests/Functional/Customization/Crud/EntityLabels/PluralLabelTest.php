@@ -10,7 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kerne
 /**
  * Tests for Crud::setEntityLabelInPlural() configuration method.
  */
-class PluralLabelTest extends AbstractCrudTestCase
+final class PluralLabelTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

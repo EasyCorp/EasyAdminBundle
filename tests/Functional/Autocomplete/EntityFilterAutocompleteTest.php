@@ -11,7 +11,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\Cat
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\FilterTestEntityFactory;
 use Symfony\Component\DomCrawler\Crawler;
 
-class EntityFilterAutocompleteTest extends AbstractCrudTestCase
+final class EntityFilterAutocompleteTest extends AbstractCrudTestCase
 {
     /**
      * @var list<Category>

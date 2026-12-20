@@ -9,7 +9,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Dto\MainMenuDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\MenuItemDto;
 use PHPUnit\Framework\TestCase;
 
-class DashboardContextTest extends TestCase
+final class DashboardContextTest extends TestCase
 {
     public function testMainMenuIsLazyLoaded(): void
     {

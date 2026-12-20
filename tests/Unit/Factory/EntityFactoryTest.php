@@ -15,7 +15,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\Blo
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\CategoryFactory;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
-class EntityFactoryTest extends KernelTestCase
+final class EntityFactoryTest extends KernelTestCase
 {
     private EntityFactory $entityFactory;
 

@@ -8,7 +8,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\ActionConfigDto;
 use PHPUnit\Framework\TestCase;
 
-class ActionConfigDtoTest extends TestCase
+final class ActionConfigDtoTest extends TestCase
 {
     public function testRemovedActionsAreEmptyByDefault(): void
     {

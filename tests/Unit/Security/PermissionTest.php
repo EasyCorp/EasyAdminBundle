@@ -6,7 +6,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Security\Permission;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class PermissionTest extends TestCase
+final class PermissionTest extends TestCase
 {
     #[DataProvider('provideValidPermissions')]
     public function testExistsReturnsTrueForValidPermissions(string $permission): void

@@ -9,7 +9,7 @@ use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 /**
  * Rendering tests for the <twig:ea:Badge> component.
  */
-class BadgeTest extends AbstractFieldFunctionalTestCase
+final class BadgeTest extends AbstractFieldFunctionalTestCase
 {
     private function renderBadge(string $template, array $context = []): string
     {

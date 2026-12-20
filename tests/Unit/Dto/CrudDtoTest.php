@@ -7,7 +7,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\TranslatableMessage;
 
-class CrudDtoTest extends TestCase
+final class CrudDtoTest extends TestCase
 {
     public function testAskConfirmationOnBatchActionsDefaultValue(): void
     {

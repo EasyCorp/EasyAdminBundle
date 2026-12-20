@@ -10,7 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kerne
 /**
  * Tests for Dashboard::renderSidebarMinimized() configuration method.
  */
-class SidebarMinimizedTest extends AbstractCrudTestCase
+final class SidebarMinimizedTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

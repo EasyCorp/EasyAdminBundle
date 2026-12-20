@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Covers the setBadgeVariant() method of all the fields that render their value as badges.
  */
-class BadgeVariantOptionTest extends TestCase
+final class BadgeVariantOptionTest extends TestCase
 {
     /**
      * @param class-string $fieldFqcn

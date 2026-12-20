@@ -9,7 +9,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\
 /**
  * Tests for default layout options in the dashboard.
  */
-class DefaultLayoutTest extends AbstractCrudTestCase
+final class DefaultLayoutTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

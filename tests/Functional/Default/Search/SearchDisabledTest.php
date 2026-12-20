@@ -9,7 +9,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\CategoryFactory;
 use PHPUnit\Framework\Attributes\TestWith;
 
-class SearchDisabledTest extends AbstractCrudTestCase
+final class SearchDisabledTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

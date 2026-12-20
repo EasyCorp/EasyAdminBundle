@@ -10,7 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kerne
 /**
  * Tests for Crud::setThousandsSeparator() and Crud::setDecimalSeparator() configuration methods.
  */
-class SeparatorsTest extends AbstractCrudTestCase
+final class SeparatorsTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

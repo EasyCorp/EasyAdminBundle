@@ -24,7 +24,7 @@ use Symfony\Component\HttpFoundation\Response;
  * The boolean switches of the index page save the entity through the 'edit' action,
  * so they can't change what the edit form doesn't let users change.
  */
-class BooleanSwitchTest extends AbstractCrudTestCase
+final class BooleanSwitchTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

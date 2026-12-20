@@ -7,7 +7,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\DashboardController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\CategoryFactory;
 
-class ConfirmationSubmitButtonTest extends AbstractCrudTestCase
+final class ConfirmationSubmitButtonTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

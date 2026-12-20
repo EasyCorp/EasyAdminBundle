@@ -23,7 +23,7 @@ use Symfony\Component\DomCrawler\Crawler;
  * category, which has a collection of blog posts. The form of each blog post has a text
  * editor and embeds the form of its author.
  */
-class NestedCrudFormAssetsTest extends AbstractCrudTestCase
+final class NestedCrudFormAssetsTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

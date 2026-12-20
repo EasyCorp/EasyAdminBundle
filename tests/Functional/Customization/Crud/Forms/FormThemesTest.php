@@ -9,7 +9,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kerne
 /**
  * Tests for Crud::addFormTheme() and Crud::setFormThemes() configuration methods.
  */
-class FormThemesTest extends AbstractCrudTestCase
+final class FormThemesTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

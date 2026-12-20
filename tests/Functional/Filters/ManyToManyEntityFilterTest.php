@@ -10,7 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\Blo
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\CategoryFactory;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-class ManyToManyEntityFilterTest extends FilterFunctionalTestCase
+final class ManyToManyEntityFilterTest extends FilterFunctionalTestCase
 {
     /**
      * @var array<string, Category>

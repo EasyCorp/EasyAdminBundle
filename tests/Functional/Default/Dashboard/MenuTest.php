@@ -14,7 +14,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\
  * - Active menu item highlighting
  * - Menu item badges.
  */
-class MenuTest extends AbstractCrudTestCase
+final class MenuTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

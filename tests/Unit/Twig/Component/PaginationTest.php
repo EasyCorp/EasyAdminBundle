@@ -10,7 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Pagination;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class PaginationTest extends TestCase
+final class PaginationTest extends TestCase
 {
     public function testPaginatorAndRawPropsAreExclusive(): void
     {

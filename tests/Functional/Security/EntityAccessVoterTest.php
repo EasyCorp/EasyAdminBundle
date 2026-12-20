@@ -29,7 +29,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * AdminOnlyCategoryAccessVoter denies one category to the users that are not admins; the
  * controllers define no entity permission.
  */
-class EntityAccessVoterTest extends AbstractCrudTestCase
+final class EntityAccessVoterTest extends AbstractCrudTestCase
 {
     private const USER = ['PHP_AUTH_USER' => 'user', 'PHP_AUTH_PW' => '1234'];
     private const ADMIN = ['PHP_AUTH_USER' => 'admin', 'PHP_AUTH_PW' => '1234'];

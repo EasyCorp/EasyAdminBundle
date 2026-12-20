@@ -10,7 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kerne
 /**
  * Tests for Dashboard::renderContentMaximized() configuration method.
  */
-class ContentMaximizedTest extends AbstractCrudTestCase
+final class ContentMaximizedTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

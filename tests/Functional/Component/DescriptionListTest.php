@@ -11,7 +11,7 @@ use Symfony\Component\Translation\TranslatableMessage;
 /**
  * Rendering tests for the <twig:ea:DescriptionList> component and its items.
  */
-class DescriptionListTest extends AbstractFieldFunctionalTestCase
+final class DescriptionListTest extends AbstractFieldFunctionalTestCase
 {
     public function testDefaultListIsHorizontal(): void
     {

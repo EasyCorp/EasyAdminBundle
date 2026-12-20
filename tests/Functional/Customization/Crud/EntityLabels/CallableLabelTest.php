@@ -10,7 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kerne
 /**
  * Tests for callable entity labels in Crud configuration.
  */
-class CallableLabelTest extends AbstractCrudTestCase
+final class CallableLabelTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

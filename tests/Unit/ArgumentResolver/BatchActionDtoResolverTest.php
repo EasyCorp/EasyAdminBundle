@@ -15,7 +15,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
-class BatchActionDtoResolverTest extends TestCase
+final class BatchActionDtoResolverTest extends TestCase
 {
     private AdminContextProviderInterface $adminContextProvider;
     private BatchActionDtoResolver $resolver;

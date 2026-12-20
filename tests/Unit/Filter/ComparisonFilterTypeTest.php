@@ -12,7 +12,7 @@ use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\NumberType;
 use Symfony\Component\Form\Test\TypeTestCase;
 
-class ComparisonFilterTypeTest extends TypeTestCase
+final class ComparisonFilterTypeTest extends TypeTestCase
 {
     #[DataProvider('submit')]
     public function test(array $options, array $dataToSubmit, array $expectedData): void

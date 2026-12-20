@@ -5,6 +5,6 @@
     "description": "Takes the screenshots of the EasyAdmin documentation",
     "dependencies": {
         "playwright": "^1.65.0",
-        "sharp": "^0.34.5"
+        "sharp": "^0.35.5"
     }
 }

@@ -4,6 +4,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Config;
 
 use EasyCorp\Bundle\EasyAdminBundle\Asset\AssetPackage;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\AssetDto;
+use Symfony\Component\WebLink\Link;
 
 /**
  * @author Javier Eguiluz <javier.eguiluz@gmail.com>
@@ -63,7 +64,7 @@ final readonly class Asset implements \Stringable
 
     public function preload(bool $preload = true): self
     {
-        if (!class_exists('Symfony\\Component\\WebLink\\Link')) {
+        if (!class_exists(Link::class)) {
             throw new \RuntimeException(sprintf('You are trying to preload an asset called "%s" but WebLink component is not installed in your project. Try running "composer require symfony/web-link"', $this->dto->getValue()));
         }
 
@@ -74,7 +75,7 @@ final readonly class Asset implements \Stringable
 
     public function nopush(bool $nopush = true): self
     {
-        if (!class_exists('Symfony\\Component\\WebLink\\Link')) {
+        if (!class_exists(Link::class)) {
             throw new \RuntimeException(sprintf('You are trying to configure the "nopush" preload attribute of an asset called "%s" but WebLink component is not installed in your project. Try running "composer require symfony/web-link"', $this->dto->getValue()));
         }
 

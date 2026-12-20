@@ -4,6 +4,8 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Form;
 
 use Doctrine\DBAL\Configuration;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Platforms\MySQLPlatform;
+use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Types\GuidType;
 use Doctrine\DBAL\Types\Type;
 use Doctrine\DBAL\Types\TypeRegistry;
@@ -82,49 +84,49 @@ class CrudAutocompleteSubscriberTest extends TestCase
                 Ulid::fromBase32(self::ULID_STRING)->toRfc4122(),
                 'ulid',
                 self::ULID_STRING,
-                'Doctrine\DBAL\Platforms\PostgreSQLPlatform',
+                PostgreSQLPlatform::class,
             ],
             'MySQL with ULID as native string' => [
                 self::ULID_STRING,
                 'string',
                 self::ULID_STRING,
-                'Doctrine\DBAL\Platforms\MySQLPlatform',
+                MySQLPlatform::class,
             ],
             'PostgreSQL with ULID as native string' => [
                 self::ULID_STRING,
                 'string',
                 self::ULID_STRING,
-                'Doctrine\DBAL\Platforms\PostgreSQLPlatform',
+                PostgreSQLPlatform::class,
             ],
             'MySQL with ULID' => [
                 Ulid::fromBase32(self::ULID_STRING)->toBinary(),
                 'ulid',
                 self::ULID_STRING,
-                'Doctrine\DBAL\Platforms\MySQLPlatform',
+                MySQLPlatform::class,
             ],
             'PostgreSQL with UUID' => [
                 self::UUID_STRING,
                 'uuid',
                 self::UUID_STRING,
-                'Doctrine\DBAL\Platforms\PostgreSQLPlatform',
+                PostgreSQLPlatform::class,
             ],
             'MySQL with UUID' => [
                 Uuid::fromString(self::UUID_STRING)->toBinary(),
                 'uuid',
                 self::UUID_STRING,
-                'Doctrine\DBAL\Platforms\MySQLPlatform',
+                MySQLPlatform::class,
             ],
             'PostgreSQL with UUID as native string' => [
                 self::UUID_STRING,
                 'string',
                 self::UUID_STRING,
-                'Doctrine\DBAL\Platforms\PostgreSQLPlatform',
+                PostgreSQLPlatform::class,
             ],
             'MySQL with UUID as native string' => [
                 self::UUID_STRING,
                 'string',
                 self::UUID_STRING,
-                'Doctrine\DBAL\Platforms\MySQLPlatform',
+                MySQLPlatform::class,
             ],
         ];
     }
@@ -169,22 +171,22 @@ class CrudAutocompleteSubscriberTest extends TestCase
             'MySQL with UUID' => [
                 'uuid',
                 self::UUID_STRING,
-                'Doctrine\DBAL\Platforms\MySQLPlatform',
+                MySQLPlatform::class,
             ],
             'PostgreSQL with UUID' => [
                 'uuid',
                 self::UUID_STRING,
-                'Doctrine\DBAL\Platforms\PostgreSQLPlatform',
+                PostgreSQLPlatform::class,
             ],
             'MySQL with ULID' => [
                 'ulid',
                 self::ULID_STRING,
-                'Doctrine\DBAL\Platforms\MySQLPlatform',
+                MySQLPlatform::class,
             ],
             'PostgreSQL with ULID' => [
                 'ulid',
                 self::ULID_STRING,
-                'Doctrine\DBAL\Platforms\PostgreSQLPlatform',
+                PostgreSQLPlatform::class,
             ],
         ];
     }

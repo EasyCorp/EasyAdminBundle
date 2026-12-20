@@ -1,0 +1,27 @@
+<?php
+
+use Rector\CodingStyle\Rector\FuncCall\FunctionFirstClassCallableRector;
+use Rector\Config\RectorConfig;
+use Rector\Php55\Rector\Class_\ClassConstantToSelfClassRector;
+use Rector\Php55\Rector\String_\StringClassNameToClassConstantRector;
+use Rector\Php74\Rector\Assign\NullCoalescingOperatorRector;
+use Rector\Php74\Rector\If_\IfToNullCoalescingAssignRector;
+use Rector\Php80\Rector\Catch_\RemoveUnusedVariableInCatchRector;
+use Rector\Php81\Rector\Array_\ArrayToFirstClassCallableRector;
+
+return RectorConfig::configure()
+    ->withPaths([
+        __DIR__.'/config',
+        __DIR__.'/src',
+        __DIR__.'/tests',
+    ])
+    ->withRules([
+        ArrayToFirstClassCallableRector::class,
+        ClassConstantToSelfClassRector::class,
+        FunctionFirstClassCallableRector::class,
+        IfToNullCoalescingAssignRector::class,
+        NullCoalescingOperatorRector::class,
+        RemoveUnusedVariableInCatchRector::class,
+        StringClassNameToClassConstantRector::class,
+    ])
+;

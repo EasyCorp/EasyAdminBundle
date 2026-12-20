@@ -22,6 +22,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controll
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Entity\Synthetic\AdminRouteTestEntity;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Kernel;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Routing\RouteCompiler;
 
 class AdminRouteTest extends WebTestCase
 {
@@ -680,7 +681,7 @@ class AdminRouteTest extends WebTestCase
         $this->assertSame(['https'], $route->getSchemes());
         $this->assertSame(['GET', 'HEAD'], $route->getMethods());
         $this->assertSame(['foo' => '.*'], $route->getRequirements());
-        $this->assertSame('Symfony\Component\Routing\RouteCompiler', $route->getOption('compiler_class'));
+        $this->assertSame(RouteCompiler::class, $route->getOption('compiler_class'));
         $this->assertTrue($route->getOption('utf8'));
         $this->assertSame('context.getMethod() in ["GET", "HEAD"]', $route->getCondition());
 

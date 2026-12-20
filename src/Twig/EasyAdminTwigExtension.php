@@ -5,6 +5,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Twig;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Context\AdminContextInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Provider\AdminContextProviderInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGeneratorInterface;
+use Symfony\Bridge\Twig\Node\SearchAndRenderBlockNode;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Uid\Ulid;
 use Symfony\Contracts\Translation\TranslatableInterface;
@@ -34,7 +35,7 @@ class EasyAdminTwigExtension extends AbstractExtension
         return [
             new TwigFunction('ea', $this->ea(...)),
             new TwigFunction('ea_url', $this->getAdminUrlGenerator(...)),
-            new TwigFunction('ea_form_ealabel', null, ['node_class' => 'Symfony\Bridge\Twig\Node\SearchAndRenderBlockNode', 'is_safe' => ['html']]),
+            new TwigFunction('ea_form_ealabel', null, ['node_class' => SearchAndRenderBlockNode::class, 'is_safe' => ['html']]),
             new TwigFunction('ea_uid', static fn (string $prefix = 'ea-'): string => $prefix.Ulid::generate()),
         ];
     }

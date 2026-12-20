@@ -54,6 +54,7 @@
         "phpstan/phpstan-symfony": "^2.0",
         "phpunit/phpunit": "^11.5.24",
         "psr/log": "^1.0|^2.0|^3.0",
+        "rector/rector": "^2.9",
         "symfony/browser-kit": "^6.4.32|^7.0|^8.0",
         "symfony/css-selector": "^6.4.24|^7.0|^8.0",
         "symfony/debug-bundle": "^6.4.27|^7.0|^8.0",

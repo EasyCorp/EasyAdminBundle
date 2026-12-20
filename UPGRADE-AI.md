@@ -3,6 +3,57 @@ AI Upgrade Guide
 
 This guide is for AI agents. If you are a human, read [UPGRADE.md](UPGRADE.md) instead.
 
+## EasyAdmin 5.13.0
+
+Use this prompt to upgrade backends for the changes made in EasyAdmin 5.13.0.
+
+<upgrade-prompt version="5.13.0">
+
+EasyAdmin 5.13.0 makes these changes:
+
+- `EasyCorp\Bundle\EasyAdminBundle\Form\Filter\Type\TextFilterType` escapes the
+  `!`, `%` and `_` characters of the submitted value with `!` when the comparison
+  is `like` or `not like`, and `TextFilter` adds `ESCAPE '!'` to those conditions.
+
+Search the project (PHP) and apply what's relevant. Skip what doesn't apply.
+
+## Required changes
+
+1. Find the custom filters (classes that implement `FilterInterface`) that use
+   `TextFilterType`, or a form type that extends it or returns it in
+   `getParent()`. In their `apply()` method, add `ESCAPE '!'` to the conditions
+   that use the `like` and `not like` comparisons, and only to those:
+
+   ```php
+   // before
+   $queryBuilder->andWhere(sprintf('%s.%s %s :%s', $alias, $property, $comparison, $parameterName))
+       ->setParameter($parameterName, $value);
+   // after
+   $escapeClause = \in_array($comparison, [ComparisonType::CONTAINS, ComparisonType::NOT_CONTAINS], true) ? " ESCAPE '!'" : '';
+   $queryBuilder->andWhere(sprintf('%s.%s %s :%s%s', $alias, $property, $comparison, $parameterName, $escapeClause))
+       ->setParameter($parameterName, $value);
+   ```
+
+   Import `EasyCorp\Bundle\EasyAdminBundle\Form\Type\ComparisonType` if needed.
+   If the filter escapes `%` and `_` in the submitted value itself, remove that code.
+
+2. Find `TextFilter::new(...)` calls followed by `->setFormType(...)` with a form
+   type that isn't based on `TextFilterType`. If that form type adds `%` to the
+   value, escape the value before adding it:
+
+   ```php
+   // before
+   $data['value'] = '%'.$data['value'].'%';
+   // after
+   $data['value'] = '%'.preg_replace('/[!%_]/', '!$0', $data['value']).'%';
+   ```
+
+## Optional changes
+
+None.
+
+</upgrade-prompt>
+
 ## EasyAdmin 5.12.0
 
 Use this prompt to upgrade backends for the changes made in EasyAdmin 5.12.0.

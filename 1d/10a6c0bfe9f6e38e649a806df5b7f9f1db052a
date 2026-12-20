@@ -1,0 +1,25 @@
+---------------------------------------------------------------------------
+
+by TomasVotruba at 2026-12-19T21:27:11Z
+
+Ready to go :+1:
+
+---------------------------------------------------------------------------
+
+by javiereguiluz at 2026-12-20T09:14:51Z
+
+Thanks a lot Tomáš! I liked this a lot, but I reverted two minor changes. Your proposal was fully correct, but I still read code frequently and I found some changes realted to this confusing: _"remove variables that are assigned and returned on the next line"_.
+
+-----
+
+In examples like this one, I agree and makes code even better to read:
+
+<img width="956" height="518" alt="imagen_b205ede142d095dc" src="https://github.com/user-attachments/assets/325549df-db9f-4400-846e-f439ae652410" />
+
+-----
+
+But I reverted this change because I think it makes it less readable. In the proposed version, I must "compile the code in my head" to understand what this returns:
+
+<img width="1296" height="218" alt="imagen_48e83ac00ffa7526" src="https://github.com/user-attachments/assets/42449b2c-a8cc-4c8b-a66b-0ab925322d25" />
+
+But I merged 95% of your proposal, so thanks a lot!

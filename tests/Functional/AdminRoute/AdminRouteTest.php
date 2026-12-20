@@ -34,7 +34,7 @@ class AdminRouteTest extends WebTestCase
     {
         parent::setUp();
 
-        $client = static::createClient();
+        static::createClient();
 
         self::ensureKernelShutdown();
     }

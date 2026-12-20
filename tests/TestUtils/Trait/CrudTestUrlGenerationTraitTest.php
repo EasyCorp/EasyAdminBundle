@@ -143,7 +143,6 @@ final class CrudTestUrlGenerationTraitTest extends KernelTestCase
             }
         };
 
-        $entityId = 'Test_id';
         $expectedUrl = $this->adminUrlGenerator
             ->setDashboard($dashboardFqcn ?? self::TEST_DASHBOARD)
             ->setController($controllerFqcn ?? self::TEST_CONTROLLER)

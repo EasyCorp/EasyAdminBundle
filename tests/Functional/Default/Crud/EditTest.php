@@ -50,7 +50,7 @@ class EditTest extends AbstractCrudTestCase
     {
         $entity = CategoryFactory::createOne();
 
-        $crawler = $this->client->request('GET', $this->generateEditFormUrl($entity->getId()));
+        $this->client->request('GET', $this->generateEditFormUrl($entity->getId()));
 
         $this->assertResponseIsSuccessful();
         $this->assertSelectorExists('form', 'Edit page should display a form');
@@ -75,7 +75,7 @@ class EditTest extends AbstractCrudTestCase
     {
         $entity = CategoryFactory::createOne();
 
-        $crawler = $this->client->request('GET', $this->generateEditFormUrl($entity->getId()));
+        $this->client->request('GET', $this->generateEditFormUrl($entity->getId()));
 
         $this->assertResponseIsSuccessful();
 

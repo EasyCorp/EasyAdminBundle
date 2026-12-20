@@ -153,7 +153,7 @@ final class EntityPermissionAccessTest extends AbstractCrudTestCase
         static::assertResponseIsSuccessful();
         static::assertSame(
             [(string) $firstCategory->getId(), (string) $secondCategory->getId()],
-            $crawler->filter('tbody tr[data-id]')->each(static fn (Crawler $row) => $row->attr('data-id'))
+            $crawler->filter('tbody tr[data-id]')->each(static fn (Crawler $row): ?string => $row->attr('data-id'))
         );
         static::assertCount(0, $crawler->filter('tbody tr.datagrid-row-empty'));
     }

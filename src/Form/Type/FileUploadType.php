@@ -361,11 +361,11 @@ class FileUploadType extends AbstractType implements DataMapperInterface
                 : null;
         };
 
-        $allowAdd = static fn (Options $options) => $options['multiple'];
+        $allowAdd = static fn (Options $options): bool => $options['multiple'];
 
         // null (no class check) for multiple files (data is an array) and for
         // Flysystem storage (data is a FlysystemFile, which is not a File)
-        $dataClass = static fn (Options $options) => $options['multiple'] || null !== $options['flysystem_storage'] ? null : File::class;
+        $dataClass = static fn (Options $options): ?string => $options['multiple'] || null !== $options['flysystem_storage'] ? null : File::class;
 
         $emptyData = static fn (Options $options): ?array => $options['multiple'] ? [] : null;
 

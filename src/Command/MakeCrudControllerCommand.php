@@ -67,7 +67,7 @@ class MakeCrudControllerCommand extends Command
         $controllerFileNamePattern = sprintf('%s{number}CrudController.php', $entityClassName);
 
         $projectDir = $this->projectDir;
-        $controllerDir = $io->ask('Which directory do you want to generate the CRUD controller in?', 'src/Controller/Admin/', static function (string $selectedDir) use ($fs, $projectDir) {
+        $controllerDir = $io->ask('Which directory do you want to generate the CRUD controller in?', 'src/Controller/Admin/', static function (string $selectedDir) use ($fs, $projectDir): string {
             $absoluteDir = u($selectedDir)->ensureStart($projectDir.\DIRECTORY_SEPARATOR);
             if (null !== $absoluteDir->indexOf('..')) {
                 throw new \RuntimeException(sprintf('The given directory path can\'t contain ".." and must be relative to the project directory (which is "%s")', $projectDir));

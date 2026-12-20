@@ -30,7 +30,7 @@ class ComparisonType extends AbstractType
         $resolver->setDefaults([
             'label' => false,
             'type' => 'numeric',
-            'choices' => static function (Options $options) {
+            'choices' => static function (Options $options): array {
                 return match ($options['type']) {
                     'numeric' => [
                         'filter.label.is_equal_to' => self::EQ,

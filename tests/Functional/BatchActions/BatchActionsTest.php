@@ -130,8 +130,8 @@ final class BatchActionsTest extends AbstractCrudTestCase
         $crawler = $this->client->request('GET', $this->generateIndexUrl());
         self::assertResponseIsSuccessful();
 
-        $checkboxValues = $crawler->filter('.form-batch-checkbox')->each(static fn (Crawler $checkbox) => $checkbox->attr('value'));
-        $rowEntityIds = $crawler->filter('table.datagrid tbody tr[data-id]')->each(static fn (Crawler $row) => $row->attr('data-id'));
+        $checkboxValues = $crawler->filter('.form-batch-checkbox')->each(static fn (Crawler $checkbox): ?string => $checkbox->attr('value'));
+        $rowEntityIds = $crawler->filter('table.datagrid tbody tr[data-id]')->each(static fn (Crawler $row): ?string => $row->attr('data-id'));
 
         self::assertCount(\count($createdIds), $rowEntityIds, 'Each created entity should be rendered as a row');
         self::assertSame($rowEntityIds, $checkboxValues, 'Each row should have exactly one checkbox with its entity ID');

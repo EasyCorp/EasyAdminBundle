@@ -45,7 +45,7 @@ final class FormFactoryTest extends TestCase
         $this->symfonyFormFactory
             ->expects($this->once())
             ->method('createNamedBuilder')
-            ->willReturnCallback(static function ($name, $type, $data, $options) use (&$capturedOptions, $formBuilder) {
+            ->willReturnCallback(static function ($name, $type, $data, $options) use (&$capturedOptions, $formBuilder): FormBuilderInterface {
                 $capturedOptions = $options;
 
                 return $formBuilder;
@@ -72,7 +72,7 @@ final class FormFactoryTest extends TestCase
         $this->symfonyFormFactory
             ->expects($this->once())
             ->method('createNamedBuilder')
-            ->willReturnCallback(static function ($name, $type, $data, $options) use (&$capturedOptions, $formBuilder) {
+            ->willReturnCallback(static function ($name, $type, $data, $options) use (&$capturedOptions, $formBuilder): FormBuilderInterface {
                 $capturedOptions = $options;
 
                 return $formBuilder;
@@ -98,7 +98,7 @@ final class FormFactoryTest extends TestCase
         $this->symfonyFormFactory
             ->expects($this->once())
             ->method('createNamedBuilder')
-            ->willReturnCallback(static function ($name, $type, $data, $options) use (&$capturedOptions, $formBuilder) {
+            ->willReturnCallback(static function ($name, $type, $data, $options) use (&$capturedOptions, $formBuilder): FormBuilderInterface {
                 $capturedOptions = $options;
 
                 return $formBuilder;
@@ -140,7 +140,7 @@ final class FormFactoryTest extends TestCase
         $this->symfonyFormFactory
             ->expects($this->once())
             ->method('createNamedBuilder')
-            ->willReturnCallback(static function ($name, $type, $data, $options) use (&$capturedOptions, $formBuilder) {
+            ->willReturnCallback(static function ($name, $type, $data, $options) use (&$capturedOptions, $formBuilder): FormBuilderInterface {
                 $capturedOptions = $options;
 
                 return $formBuilder;
@@ -189,7 +189,7 @@ final class FormFactoryTest extends TestCase
         $this->symfonyFormFactory
             ->expects($this->once())
             ->method('createNamed')
-            ->willReturnCallback(static function ($name, $type, $data, $options) use (&$capturedOptions, $form) {
+            ->willReturnCallback(static function ($name, $type, $data, $options) use (&$capturedOptions, $form): FormInterface {
                 $capturedOptions = $options;
 
                 return $form;

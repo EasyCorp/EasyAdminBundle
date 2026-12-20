@@ -872,6 +872,9 @@ final class EntityRepositoryTest extends TestCase
         $this->entityRepository->resolveNestedAssociations(null, $rootEntityDto, 'invalid');
     }
 
+    /**
+     * @param array<string, string> $sort
+     */
     private function createSearchDto(string $query = '', array $sort = [], ?array $appliedFilters = []): SearchDto
     {
         return new SearchDto(
@@ -893,6 +896,9 @@ final class EntityRepositoryTest extends TestCase
         return new SearchDto(new Request(), null, '', $defaultSort, $customSort, []);
     }
 
+    /**
+     * @param string[] $collectionAssociations
+     */
     private function createEntityDto(array $mappedFields = [], array $mappedAssociations = [], string $fqcn = 'App\Entity\Product', array $collectionAssociations = []): EntityDto
     {
         $metadata = $this->createMock(ClassMetadata::class);

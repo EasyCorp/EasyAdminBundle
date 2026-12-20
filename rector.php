@@ -10,6 +10,7 @@ use Rector\Php74\Rector\If_\IfToNullCoalescingAssignRector;
 use Rector\Php80\Rector\Catch_\RemoveUnusedVariableInCatchRector;
 use Rector\Php81\Rector\Array_\ArrayToFirstClassCallableRector;
 use Rector\Privatization\Rector\Class_\FinalizeTestCaseClassRector;
+use Rector\TypeDeclarationDocblocks\Rector\Property\MergePhpstanDocTagIntoNativeRector;
 
 return RectorConfig::configure()
     ->withPaths([
@@ -24,6 +25,7 @@ return RectorConfig::configure()
         FinalizeTestCaseClassRector::class,
         FunctionFirstClassCallableRector::class,
         IfToNullCoalescingAssignRector::class,
+        MergePhpstanDocTagIntoNativeRector::class,
         NullCoalescingOperatorRector::class,
         RemoveUnusedVariableInCatchRector::class,
         StringClassNameToClassConstantRector::class,

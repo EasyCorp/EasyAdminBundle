@@ -389,6 +389,9 @@ final class MenuItemMatcherTest extends KernelTestCase
         return $menuItemDto;
     }
 
+    /**
+     * @param array<string, string> $queryParameters
+     */
     private function createRequest(?string $crudControllerFqcn = null, ?string $entityId = null, ?string $action = null, ?string $routeName = null, ?array $routeParameters = null, ?string $requestPath = null, array $queryParameters = []): Request
     {
         // set up attributes (always used for matching)

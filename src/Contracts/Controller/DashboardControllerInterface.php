@@ -24,9 +24,7 @@ interface DashboardControllerInterface
     public function configureAssets(): Assets;
 
     /**
-     * @return MenuItemInterface[]
-     *
-     * @phpstan-return iterable<MenuItemInterface>
+     * @return iterable<MenuItemInterface>
      */
     public function configureMenuItems(): iterable;
 

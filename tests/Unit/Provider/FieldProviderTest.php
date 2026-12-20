@@ -152,6 +152,9 @@ final class FieldProviderTest extends KernelTestCase
         ];
     }
 
+    /**
+     * @param Field[] $fields
+     */
     private function removeUniqueIds(array $fields): array
     {
         array_map(static fn (Field $field) => $field->getAsDto()->setUniqueId('-'), $fields);

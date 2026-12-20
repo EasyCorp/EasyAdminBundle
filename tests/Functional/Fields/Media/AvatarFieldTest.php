@@ -4,7 +4,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Fields\Media;
 
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\AbstractFieldFunctionalTestCase;
 
-class AvatarFieldTest extends AbstractFieldFunctionalTestCase
+final class AvatarFieldTest extends AbstractFieldFunctionalTestCase
 {
     public function testAvatarFieldDisplaysOnIndex(): void
     {

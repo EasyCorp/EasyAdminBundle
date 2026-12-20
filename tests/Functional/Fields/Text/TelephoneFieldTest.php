@@ -6,7 +6,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\AbstractFieldFunctionalTest
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\DomCrawler\Crawler;
 
-class TelephoneFieldTest extends AbstractFieldFunctionalTestCase
+final class TelephoneFieldTest extends AbstractFieldFunctionalTestCase
 {
     public function testTelephoneFieldDisplaysOnIndex(): void
     {

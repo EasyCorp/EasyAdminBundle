@@ -9,7 +9,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Command\UpdateAiSkillCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
-class UpdateAiSkillCommandTest extends AiTestCase
+final class UpdateAiSkillCommandTest extends AiTestCase
 {
     /**
      * @var string|false

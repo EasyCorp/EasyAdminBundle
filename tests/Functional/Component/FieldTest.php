@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 /**
  * Rendering tests for the <twig:ea:Field> component.
  */
-class FieldTest extends AbstractFieldFunctionalTestCase
+final class FieldTest extends AbstractFieldFunctionalTestCase
 {
     public function testFieldRendersTheMarkupOfTheFormThemeRows(): void
     {

@@ -7,7 +7,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\Loader\ArrayLoader;
 use Symfony\Component\Translation\Translator;
 
-class ExceptionContextTest extends TestCase
+final class ExceptionContextTest extends TestCase
 {
     public function testTranslationParametersWrapNamesInPercentSigns(): void
     {

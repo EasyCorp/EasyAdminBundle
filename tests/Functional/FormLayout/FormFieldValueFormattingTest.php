@@ -13,7 +13,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\For
  * Verifies that formatValue() receives the original field value,
  * not the one modified with other options (e.g. max length).
  */
-class FormFieldValueFormattingTest extends AbstractCrudTestCase
+final class FormFieldValueFormattingTest extends AbstractCrudTestCase
 {
     protected function setUp(): void
     {

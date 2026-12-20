@@ -12,7 +12,7 @@ use Symfony\Component\Translation\TranslatableMessage;
 /**
  * Rendering tests for the <twig:ea:Timeline> and <twig:ea:Timeline:Item> components.
  */
-class TimelineTest extends AbstractFieldFunctionalTestCase
+final class TimelineTest extends AbstractFieldFunctionalTestCase
 {
     public function testDefaultTimeline(): void
     {

@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\IdentityTranslator;
 use Symfony\Component\Translation\TranslatableMessage;
 
-class AvatarTest extends TestCase
+final class AvatarTest extends TestCase
 {
     public function testMountDefaults(): void
     {

@@ -7,7 +7,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Option\ButtonColor;
 use PHPUnit\Framework\TestCase;
 
-class ActionFactoryTest extends TestCase
+final class ActionFactoryTest extends TestCase
 {
     public function testAutomaticOrdering(): void
     {

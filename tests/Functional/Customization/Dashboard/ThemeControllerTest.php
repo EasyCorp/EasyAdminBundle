@@ -7,7 +7,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Contr
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Controller\Dashboard\ThemeTestDashboardController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kernel;
 
-class ThemeControllerTest extends AbstractCrudTestCase
+final class ThemeControllerTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

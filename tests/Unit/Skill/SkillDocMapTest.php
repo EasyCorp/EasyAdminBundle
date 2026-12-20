@@ -5,7 +5,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Skill;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Skill\Support\SkillFile;
 use PHPUnit\Framework\TestCase;
 
-class SkillDocMapTest extends TestCase
+final class SkillDocMapTest extends TestCase
 {
     private const CLASSES_WITHOUT_DOC_PAGE = ['Field', 'FormField'];
     // these fields are defined in EasyAdmin Pro but documented here, in doc/fields/

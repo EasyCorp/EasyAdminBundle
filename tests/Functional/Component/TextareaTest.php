@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 /**
  * Rendering tests for the <twig:ea:Textarea> component.
  */
-class TextareaTest extends AbstractFieldFunctionalTestCase
+final class TextareaTest extends AbstractFieldFunctionalTestCase
 {
     public function testDefaultTextareaUsesTheClassesOfTheFormTheme(): void
     {

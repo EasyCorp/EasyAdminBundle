@@ -5,7 +5,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Filters;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\ComparisonType;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\FilterTestEntityFactory;
 
-class DateTimeFilterTest extends FilterFunctionalTestCase
+final class DateTimeFilterTest extends FilterFunctionalTestCase
 {
     protected function setUp(): void
     {

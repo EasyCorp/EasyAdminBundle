@@ -10,7 +10,7 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
  * This app always runs without debug mode and doesn't set the parameter that enables
  * the UI Kit, so the UI Kit routes don't exist and the profiler panel can't link to it.
  */
-class EasyAdminDataCollectorWithoutUiKitTest extends WebTestCase
+final class EasyAdminDataCollectorWithoutUiKitTest extends WebTestCase
 {
     protected static function getKernelClass(): string
     {

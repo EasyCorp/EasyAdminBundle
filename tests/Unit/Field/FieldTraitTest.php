@@ -5,7 +5,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Field;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use PHPUnit\Framework\TestCase;
 
-class FieldTraitTest extends TestCase
+final class FieldTraitTest extends TestCase
 {
     public function testSetFormTypeOption(): void
     {

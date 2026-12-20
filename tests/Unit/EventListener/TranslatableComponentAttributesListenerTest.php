@@ -11,7 +11,7 @@ use Symfony\UX\TwigComponent\AnonymousComponent;
 use Symfony\UX\TwigComponent\ComponentMetadata;
 use Symfony\UX\TwigComponent\Event\PreMountEvent;
 
-class TranslatableComponentAttributesListenerTest extends TestCase
+final class TranslatableComponentAttributesListenerTest extends TestCase
 {
     public function testStringableTranslatablesAreTranslatedInEasyAdminComponents(): void
     {

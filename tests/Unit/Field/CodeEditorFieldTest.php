@@ -12,7 +12,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\CodeEditorField;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\CodeEditorType;
 use PHPUnit\Framework\Attributes\TestWith;
 
-class CodeEditorFieldTest extends AbstractFieldTestCase
+final class CodeEditorFieldTest extends AbstractFieldTestCase
 {
     protected function setUp(): void
     {

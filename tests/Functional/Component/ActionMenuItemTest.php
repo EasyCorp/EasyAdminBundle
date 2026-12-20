@@ -12,7 +12,7 @@ use Symfony\Component\Security\Csrf\CsrfToken;
 /**
  * Rendering tests for the <twig:ea:ActionMenu:ActionList:Item> component.
  */
-class ActionMenuItemTest extends AbstractFieldFunctionalTestCase
+final class ActionMenuItemTest extends AbstractFieldFunctionalTestCase
 {
     private function renderItem(string $template, array $context = []): string
     {

@@ -9,7 +9,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Slider;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class SliderTest extends TestCase
+final class SliderTest extends TestCase
 {
     #[DataProvider('provideMountValues')]
     public function testMountValue(int|float|string|null $value, int|float|null $expectedValue): void

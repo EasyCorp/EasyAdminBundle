@@ -7,7 +7,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Option\Radius;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class FlagTest extends TestCase
+final class FlagTest extends TestCase
 {
     public function testKnownCountryCodeRendersShippedSvg(): void
     {

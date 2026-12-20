@@ -5,7 +5,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Skill;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Skill\Support\ApiReferenceGenerator;
 use PHPUnit\Framework\TestCase;
 
-class SkillApiReferenceTest extends TestCase
+final class SkillApiReferenceTest extends TestCase
 {
     private const OUT_OF_DATE_MESSAGE = 'skills/easyadmin/references/api.md is out of date. Run "make skill-api-reference" and commit the result.';
 

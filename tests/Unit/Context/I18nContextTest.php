@@ -6,7 +6,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Option\TextDirection;
 use EasyCorp\Bundle\EasyAdminBundle\Context\I18nContext;
 use PHPUnit\Framework\TestCase;
 
-class I18nContextTest extends TestCase
+final class I18nContextTest extends TestCase
 {
     public function testForTestingWithDefaults(): void
     {

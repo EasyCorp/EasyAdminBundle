@@ -20,7 +20,7 @@ use Symfony\Component\HttpFoundation\Response;
  * same Actions object (by the dashboard, the CRUD controller or an actions extension)
  * instead of replacing them.
  */
-class ActionPermissionsMergeTest extends AbstractCrudTestCase
+final class ActionPermissionsMergeTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

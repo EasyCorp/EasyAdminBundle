@@ -16,7 +16,7 @@ use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 
-class CrudFormControllerFinderTest extends TestCase
+final class CrudFormControllerFinderTest extends TestCase
 {
     #[DataProvider('provideCurrentDashboards')]
     public function testFindByEntity(string $currentDashboardFqcn, string $entityFqcn, ?string $expectedCrudControllerFqcn): void

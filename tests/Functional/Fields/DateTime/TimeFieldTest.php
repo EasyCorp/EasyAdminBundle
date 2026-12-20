@@ -5,7 +5,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Fields\DateTime;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\AbstractFieldFunctionalTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 
-class TimeFieldTest extends AbstractFieldFunctionalTestCase
+final class TimeFieldTest extends AbstractFieldFunctionalTestCase
 {
     public function testTimeFieldDisplaysOnIndex(): void
     {

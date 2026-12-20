@@ -13,7 +13,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\Synt
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
-class FieldProviderTest extends KernelTestCase
+final class FieldProviderTest extends KernelTestCase
 {
     private FieldProvider $fieldProvider;
 

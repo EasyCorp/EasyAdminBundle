@@ -5,7 +5,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Fields\Intl;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\AbstractFieldFunctionalTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 
-class LanguageFieldTest extends AbstractFieldFunctionalTestCase
+final class LanguageFieldTest extends AbstractFieldFunctionalTestCase
 {
     public function testLanguageFieldDisplaysOnIndex(): void
     {

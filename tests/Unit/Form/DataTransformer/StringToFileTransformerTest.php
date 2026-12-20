@@ -10,7 +10,7 @@ use Symfony\Component\Form\Exception\TransformationFailedException;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
-class StringToFileTransformerTest extends TestCase
+final class StringToFileTransformerTest extends TestCase
 {
     private string $uploadDir;
     private Filesystem $filesystem;

@@ -20,7 +20,7 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * The permission of a form tab, column or fieldset also applies to the fields defined inside it.
  */
-class LayoutFieldPermissionTest extends AbstractCrudTestCase
+final class LayoutFieldPermissionTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

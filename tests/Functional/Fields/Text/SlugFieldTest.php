@@ -5,7 +5,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Fields\Text;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\AbstractFieldFunctionalTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 
-class SlugFieldTest extends AbstractFieldFunctionalTestCase
+final class SlugFieldTest extends AbstractFieldFunctionalTestCase
 {
     public function testSlugFieldDisplaysOnIndex(): void
     {

@@ -10,7 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kerne
 /**
  * Tests for Crud::setDefaultSort() with multiple fields.
  */
-class DefaultSortMultipleFieldsTest extends AbstractCrudTestCase
+final class DefaultSortMultipleFieldsTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

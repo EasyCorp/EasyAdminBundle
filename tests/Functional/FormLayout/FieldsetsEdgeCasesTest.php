@@ -11,7 +11,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\For
  * Tests for fieldsets with fields both inside and outside fieldsets.
  * This tests the automatic fieldset creation and manual fieldset configuration.
  */
-class FieldsetsEdgeCasesTest extends AbstractCrudTestCase
+final class FieldsetsEdgeCasesTest extends AbstractCrudTestCase
 {
     protected function setUp(): void
     {

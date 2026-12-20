@@ -7,7 +7,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\AbstractFieldFunctionalTest
 /**
  * Rendering tests for the <twig:ea:NativeSelect> component.
  */
-class NativeSelectTest extends AbstractFieldFunctionalTestCase
+final class NativeSelectTest extends AbstractFieldFunctionalTestCase
 {
     public function testDefaultSelectUsesTheClassesOfTheFormTheme(): void
     {

@@ -9,7 +9,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
  * This app doesn't set the parameter that enables the UI Kit, so the
  * UI Kit only exists in debug mode.
  */
-class UiKitDebugModeTest extends KernelTestCase
+final class UiKitDebugModeTest extends KernelTestCase
 {
     protected static function getKernelClass(): string
     {

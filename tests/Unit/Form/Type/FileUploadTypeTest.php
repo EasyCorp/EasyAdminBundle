@@ -20,7 +20,7 @@ use Symfony\Component\Validator\Constraints\File;
 use Symfony\Component\Validator\Constraints\GroupSequence;
 use Symfony\Component\Validator\Validation;
 
-class FileUploadTypeTest extends TypeTestCase
+final class FileUploadTypeTest extends TypeTestCase
 {
     private string $projectDir;
     private string $externalDir;

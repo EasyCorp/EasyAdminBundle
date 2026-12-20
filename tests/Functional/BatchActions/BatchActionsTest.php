@@ -11,7 +11,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\Cat
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Kernel;
 use Symfony\Component\DomCrawler\Crawler;
 
-class BatchActionsTest extends AbstractCrudTestCase
+final class BatchActionsTest extends AbstractCrudTestCase
 {
     protected EntityRepository $repository;
 

@@ -12,7 +12,7 @@ use Symfony\Component\Validator\ConstraintViolation;
 use Symfony\Component\Validator\ConstraintViolationList;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
-class EntityUpdaterTest extends TestCase
+final class EntityUpdaterTest extends TestCase
 {
     private ValidatorInterface $validator;
     private EntityUpdater $entityUpdater;

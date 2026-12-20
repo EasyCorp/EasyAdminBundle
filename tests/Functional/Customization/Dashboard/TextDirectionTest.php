@@ -10,7 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kerne
 /**
  * Tests for Dashboard::setTextDirection() configuration method.
  */
-class TextDirectionTest extends AbstractCrudTestCase
+final class TextDirectionTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

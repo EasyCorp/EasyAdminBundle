@@ -10,7 +10,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * Query strings are written by hand, by bots and by attackers, so a filter with
  * a wrong or missing comparison or value must be ignored instead of failing.
  */
-class MalformedFilterQueryTest extends FilterFunctionalTestCase
+final class MalformedFilterQueryTest extends FilterFunctionalTestCase
 {
     protected function setUp(): void
     {

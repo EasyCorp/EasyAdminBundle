@@ -12,7 +12,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\Blo
  * Choice labels are rendered as HTML in the index and detail pages unless the
  * field calls escapeHtml() explicitly (e.g. because the labels are stored data).
  */
-class ChoiceLabelsEscapingTest extends AbstractCrudTestCase
+final class ChoiceLabelsEscapingTest extends AbstractCrudTestCase
 {
     private BlogPost $blogPost;
 

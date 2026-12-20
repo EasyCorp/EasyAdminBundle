@@ -5,7 +5,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Fields\Text;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\AbstractFieldFunctionalTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 
-class CodeEditorFieldTest extends AbstractFieldFunctionalTestCase
+final class CodeEditorFieldTest extends AbstractFieldFunctionalTestCase
 {
     public function testCodeEditorFieldDisplaysOnIndex(): void
     {

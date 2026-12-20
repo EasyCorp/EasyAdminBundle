@@ -9,7 +9,7 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\PropertyAccess\PropertyAccess;
 use Symfony\Component\PropertyAccess\PropertyPath;
 
-class NestedPropertyPathAccessorsTest extends TestCase
+final class NestedPropertyPathAccessorsTest extends TestCase
 {
     public function testValuesAreReadAndWrittenWithTheGivenPropertyAccessor(): void
     {

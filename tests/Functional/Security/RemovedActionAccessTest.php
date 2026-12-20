@@ -16,7 +16,7 @@ use Symfony\Component\DomCrawler\Crawler;
  * hides it: its permission and its disabled state are still enforced when the URL
  * of the controller method or route that it was linked to is requested.
  */
-class RemovedActionAccessTest extends AbstractCrudTestCase
+final class RemovedActionAccessTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

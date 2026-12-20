@@ -14,7 +14,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * Any search term can match for a result to be returned.
  * This controller is configured to only search in author.name and author.email fields.
  */
-class SearchAnyTermsTest extends AbstractCrudTestCase
+final class SearchAnyTermsTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

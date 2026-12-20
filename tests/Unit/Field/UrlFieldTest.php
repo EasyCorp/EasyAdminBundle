@@ -12,7 +12,7 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Validator\Constraints\Url;
 
-class UrlFieldTest extends AbstractFieldTestCase
+final class UrlFieldTest extends AbstractFieldTestCase
 {
     protected function setUp(): void
     {

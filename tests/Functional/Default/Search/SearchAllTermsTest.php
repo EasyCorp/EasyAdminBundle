@@ -12,7 +12,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * Tests for the default all-terms search mode (AND logic).
  * All search terms must match for a result to be returned.
  */
-class SearchAllTermsTest extends AbstractCrudTestCase
+final class SearchAllTermsTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

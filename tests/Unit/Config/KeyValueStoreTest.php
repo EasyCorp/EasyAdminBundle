@@ -5,7 +5,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Config;
 use EasyCorp\Bundle\EasyAdminBundle\Config\KeyValueStore;
 use PHPUnit\Framework\TestCase;
 
-class KeyValueStoreTest extends TestCase
+final class KeyValueStoreTest extends TestCase
 {
     public function testHas(): void
     {

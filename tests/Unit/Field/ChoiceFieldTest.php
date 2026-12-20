@@ -15,7 +15,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use function Symfony\Component\Translation\t;
 
-class ChoiceFieldTest extends AbstractFieldTestCase
+final class ChoiceFieldTest extends AbstractFieldTestCase
 {
     protected function setUp(): void
     {

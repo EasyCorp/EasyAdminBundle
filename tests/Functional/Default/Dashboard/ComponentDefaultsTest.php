@@ -8,7 +8,7 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
  * The default options of Twig components configured in the configureCrud() method of the
  * dashboard also apply to pages without a CRUD controller (e.g. the dashboard page).
  */
-class ComponentDefaultsTest extends WebTestCase
+final class ComponentDefaultsTest extends WebTestCase
 {
     public function testDashboardBadgeVariantAppliesToPagesWithoutCrudController(): void
     {

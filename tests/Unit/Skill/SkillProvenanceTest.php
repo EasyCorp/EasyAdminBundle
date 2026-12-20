@@ -6,7 +6,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Skill\Support\SkillFile;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class SkillProvenanceTest extends TestCase
+final class SkillProvenanceTest extends TestCase
 {
     private const PROVENANCE_COMMENT_PATTERN = '/<!--\s*(.+?)\s*-->\s*$/';
     private const CODE_REFERENCE_PATTERN = '/^(?<path>[^:]+)::(?<symbol>[A-Za-z_][A-Za-z0-9_]*)$/';

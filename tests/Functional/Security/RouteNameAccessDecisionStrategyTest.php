@@ -18,7 +18,7 @@ use Symfony\Component\HttpFoundation\Response;
  * configured strategy, so a rule that mixes attributes of different voters can require
  * all of them.
  */
-class RouteNameAccessDecisionStrategyTest extends WebTestCase
+final class RouteNameAccessDecisionStrategyTest extends WebTestCase
 {
     private static string $kernelClass = Kernel::class;
 

@@ -17,7 +17,7 @@ use Twig\Environment;
 use Twig\Error\RuntimeError;
 use Twig\Loader\ArrayLoader;
 
-class ExceptionListenerTest extends TestCase
+final class ExceptionListenerTest extends TestCase
 {
     #[DataProvider('unhandledException')]
     public function testUnhandledException(bool $kernelDebug, bool $contextIsNull, \Exception $exception): void

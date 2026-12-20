@@ -11,7 +11,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kerne
  * Symfony resolves the parent templates of form themes using only the Twig globals,
  * so this checks that the EasyAdmin CRUD templates can be extended from a form theme.
  */
-class FormThemeExtendingCrudTemplateTest extends AbstractCrudTestCase
+final class FormThemeExtendingCrudTemplateTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

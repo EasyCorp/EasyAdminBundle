@@ -11,7 +11,7 @@ use Symfony\Component\Translation\TranslatableMessage;
  * Rendering tests for the <twig:ea:CodeBlock> component. The output is never trimmed,
  * because the component must not add any whitespace to the code.
  */
-class CodeBlockTest extends AbstractFieldFunctionalTestCase
+final class CodeBlockTest extends AbstractFieldFunctionalTestCase
 {
     public function testBlock(): void
     {

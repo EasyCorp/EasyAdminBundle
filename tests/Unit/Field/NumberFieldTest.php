@@ -8,7 +8,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Intl\IntlFormatter;
 use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\Form\Extension\Core\Type\NumberType;
 
-class NumberFieldTest extends AbstractFieldTestCase
+final class NumberFieldTest extends AbstractFieldTestCase
 {
     protected function setUp(): void
     {

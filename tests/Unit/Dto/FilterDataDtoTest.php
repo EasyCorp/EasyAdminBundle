@@ -9,7 +9,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Dto\FilterDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\ResolvedPropertyDto;
 use PHPUnit\Framework\TestCase;
 
-class FilterDataDtoTest extends TestCase
+final class FilterDataDtoTest extends TestCase
 {
     public function testNewWithoutResolvedProperty(): void
     {

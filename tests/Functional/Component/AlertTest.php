@@ -10,7 +10,7 @@ use Symfony\Component\DomCrawler\Crawler;
 /**
  * Rendering tests for the <twig:ea:Alert> component.
  */
-class AlertTest extends AbstractFieldFunctionalTestCase
+final class AlertTest extends AbstractFieldFunctionalTestCase
 {
     private function renderAlert(string $template, array $context = []): string
     {

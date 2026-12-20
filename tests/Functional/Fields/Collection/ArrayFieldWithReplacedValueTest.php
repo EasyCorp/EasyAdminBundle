@@ -12,7 +12,7 @@ use Symfony\Component\DomCrawler\Crawler;
  * another value (e.g. to mask them), so the 'index' and 'detail' pages must display
  * that value instead of the stored items.
  */
-class ArrayFieldWithReplacedValueTest extends AbstractFieldFunctionalTestCase
+final class ArrayFieldWithReplacedValueTest extends AbstractFieldFunctionalTestCase
 {
     protected function getControllerFqcn(): string
     {

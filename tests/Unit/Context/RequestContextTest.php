@@ -6,7 +6,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Context\RequestContext;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 
-class RequestContextTest extends TestCase
+final class RequestContextTest extends TestCase
 {
     public function testForTestingWithDefaults(): void
     {

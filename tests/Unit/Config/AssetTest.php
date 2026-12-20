@@ -5,7 +5,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Config;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Asset;
 use PHPUnit\Framework\TestCase;
 
-class AssetTest extends TestCase
+final class AssetTest extends TestCase
 {
     public function testReprisePackageNameDefaultsToNull(): void
     {

@@ -23,7 +23,7 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * If this behavior changes, update that skill rule too.
  */
-class EntityPermissionAccessTest extends AbstractCrudTestCase
+final class EntityPermissionAccessTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

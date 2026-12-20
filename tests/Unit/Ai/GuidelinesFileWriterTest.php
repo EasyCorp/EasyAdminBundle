@@ -5,7 +5,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Ai;
 use EasyCorp\Bundle\EasyAdminBundle\Ai\GuidelinesFileWriter;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-class GuidelinesFileWriterTest extends AiTestCase
+final class GuidelinesFileWriterTest extends AiTestCase
 {
     private const BLOCK = "Use EasyAdmin 5.5.2.\n\nRead the skill at `.claude/skills/easyadmin/SKILL.md`.";
 

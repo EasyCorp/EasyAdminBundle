@@ -12,7 +12,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\Use
  * Tests which CRUD controller provides the form embedded by
  * AssociationField::renderAsEmbeddedForm().
  */
-class AssociationFieldEmbeddedFormTest extends AbstractCrudTestCase
+final class AssociationFieldEmbeddedFormTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

@@ -22,7 +22,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\RouteCollection;
 
-class AdminUrlGeneratorTest extends KernelTestCase
+final class AdminUrlGeneratorTest extends KernelTestCase
 {
     private RequestStack $requestStack;
 

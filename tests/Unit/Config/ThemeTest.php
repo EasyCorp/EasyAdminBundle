@@ -10,7 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Theme;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class ThemeTest extends TestCase
+final class ThemeTest extends TestCase
 {
     #[DataProvider('provideValidColors')]
     public function testPrimaryColorAcceptsValidFormats(string $color): void

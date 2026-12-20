@@ -10,7 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kerne
 /**
  * Tests for Crud::overrideTemplate() configuration method.
  */
-class OverrideTemplateTest extends AbstractCrudTestCase
+final class OverrideTemplateTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

@@ -11,7 +11,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\For
 /**
  * Tests for columns containing fieldsets.
  */
-class FormLayoutColumnsWithFieldsetsTest extends AbstractCrudTestCase
+final class FormLayoutColumnsWithFieldsetsTest extends AbstractCrudTestCase
 {
     protected function setUp(): void
     {

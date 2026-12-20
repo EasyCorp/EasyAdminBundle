@@ -14,7 +14,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /**
  * Tests sorting by OneToMany relationship count.
  */
-class SortByOneToManyCountTest extends AbstractCrudTestCase
+final class SortByOneToManyCountTest extends AbstractCrudTestCase
 {
     /**
      * @var array<string, int>

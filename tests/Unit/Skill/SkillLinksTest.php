@@ -6,7 +6,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Skill\Support\SkillFile;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class SkillLinksTest extends TestCase
+final class SkillLinksTest extends TestCase
 {
     private const PACKAGE_PATH_PREFIX = 'vendor/easycorp/easyadmin-bundle/';
     private const DOC_PATH_PREFIX = 'doc/';

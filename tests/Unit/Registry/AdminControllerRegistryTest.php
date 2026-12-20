@@ -14,7 +14,7 @@ use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 
-class AdminControllerRegistryTest extends TestCase
+final class AdminControllerRegistryTest extends TestCase
 {
     public function testGetDashboardRouteReturnsRouteWhenExists(): void
     {

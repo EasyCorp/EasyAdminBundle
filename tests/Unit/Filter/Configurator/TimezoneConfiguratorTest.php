@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Intl\Timezones;
 
-class TimezoneConfiguratorTest extends TestCase
+final class TimezoneConfiguratorTest extends TestCase
 {
     private TimezoneConfigurator $configurator;
     private EntityDto $entityDto;

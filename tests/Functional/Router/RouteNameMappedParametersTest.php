@@ -15,7 +15,7 @@ use Symfony\Component\HttpKernel\Kernel as HttpKernel;
  * parameters into the mapped request attributes, which the entity value resolver
  * relies on since Symfony 8.2.
  */
-class RouteNameMappedParametersTest extends WebTestCase
+final class RouteNameMappedParametersTest extends WebTestCase
 {
     protected static function getKernelClass(): string
     {

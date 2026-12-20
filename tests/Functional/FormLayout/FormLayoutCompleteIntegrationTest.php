@@ -12,7 +12,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\For
  * Tests for complete integration of all form layout features
  * (Tabs + Columns + Fieldsets + Rows).
  */
-class FormLayoutCompleteIntegrationTest extends AbstractCrudTestCase
+final class FormLayoutCompleteIntegrationTest extends AbstractCrudTestCase
 {
     protected function setUp(): void
     {

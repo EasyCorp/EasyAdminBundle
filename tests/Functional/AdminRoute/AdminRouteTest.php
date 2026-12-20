@@ -24,7 +24,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Kernel;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Routing\RouteCompiler;
 
-class AdminRouteTest extends WebTestCase
+final class AdminRouteTest extends WebTestCase
 {
     protected static function getKernelClass(): string
     {

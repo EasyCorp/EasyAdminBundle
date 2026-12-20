@@ -17,7 +17,7 @@ use Symfony\Component\Form\Test\TypeTestCase;
 use Symfony\Component\Translation\IdentityTranslator;
 use Symfony\Component\Uid\Ulid;
 
-class CrudFormTypeTest extends TypeTestCase
+final class CrudFormTypeTest extends TypeTestCase
 {
     protected function getExtensions(?ViolationMapperInterface $violationMapper = null): array
     {

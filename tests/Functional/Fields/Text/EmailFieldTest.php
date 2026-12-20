@@ -5,7 +5,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Fields\Text;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\AbstractFieldFunctionalTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 
-class EmailFieldTest extends AbstractFieldFunctionalTestCase
+final class EmailFieldTest extends AbstractFieldFunctionalTestCase
 {
     public function testEmailFieldDisplaysOnIndex(): void
     {

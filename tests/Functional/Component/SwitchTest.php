@@ -12,7 +12,7 @@ use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Translation\TranslatableMessage;
 
-class SwitchTest extends AbstractFieldFunctionalTestCase
+final class SwitchTest extends AbstractFieldFunctionalTestCase
 {
     public function testDefaultSizeEmitsNoSizeClass(): void
     {

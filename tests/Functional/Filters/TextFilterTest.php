@@ -6,7 +6,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Form\Type\ComparisonType;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\FilterTestEntityFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\DatabasePlatformTrait;
 
-class TextFilterTest extends FilterFunctionalTestCase
+final class TextFilterTest extends FilterFunctionalTestCase
 {
     use DatabasePlatformTrait;
 

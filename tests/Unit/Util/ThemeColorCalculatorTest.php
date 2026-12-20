@@ -6,7 +6,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Util\ThemeColorCalculator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class ThemeColorCalculatorTest extends TestCase
+final class ThemeColorCalculatorTest extends TestCase
 {
     #[DataProvider('provideDarkBackgrounds')]
     public function testDarkBackgroundsGetWhiteForeground(string $color): void

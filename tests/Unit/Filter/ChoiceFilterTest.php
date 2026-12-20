@@ -10,7 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Filter\Fixtures\UnitEnumChoice;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\TranslatableMessage;
 
-class ChoiceFilterTest extends TestCase
+final class ChoiceFilterTest extends TestCase
 {
     public function testSetTranslatableChoicesWithTranslatableMessages(): void
     {

@@ -10,7 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kerne
 /**
  * Tests for Dashboard::setFaviconPath() configuration method.
  */
-class FaviconTest extends AbstractCrudTestCase
+final class FaviconTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

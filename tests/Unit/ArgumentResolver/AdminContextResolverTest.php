@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
 
-class AdminContextResolverTest extends TestCase
+final class AdminContextResolverTest extends TestCase
 {
     private AdminContextProviderInterface $adminContextProvider;
     private AdminContextResolver $resolver;

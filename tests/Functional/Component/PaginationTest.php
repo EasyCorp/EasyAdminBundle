@@ -11,7 +11,7 @@ use Symfony\Component\DomCrawler\Crawler;
  * Rendering tests for the <twig:ea:Pagination> component (using its raw mode,
  * which doesn't require an admin context or an EntityPaginator).
  */
-class PaginationTest extends AbstractFieldFunctionalTestCase
+final class PaginationTest extends AbstractFieldFunctionalTestCase
 {
     private function renderPagination(string $template, array $context = []): Crawler
     {

@@ -7,7 +7,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Form\Type\ComparisonType;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Form\Test\TypeTestCase;
 
-class TextFilterTypeTest extends TypeTestCase
+final class TextFilterTypeTest extends TypeTestCase
 {
     #[DataProvider('submit')]
     public function test(array $dataToSubmit, array $expectedData): void

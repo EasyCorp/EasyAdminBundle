@@ -6,7 +6,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Skill\Support\SkillFile;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class SkillTrailerTest extends TestCase
+final class SkillTrailerTest extends TestCase
 {
     private const ALLOWED_KEYS = ['must_exist', 'must_not_exist', 'constant', 'doc_file', 'source_contains', 'source_not_contains'];
     private const REQUIRED_KEYS = ['must_exist', 'must_not_exist', 'source_contains'];

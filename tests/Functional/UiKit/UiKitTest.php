@@ -9,7 +9,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 
-class UiKitTest extends WebTestCase
+final class UiKitTest extends WebTestCase
 {
     private const COMPONENTS_DIR = __DIR__.'/../../../templates/ui_kit/components';
 

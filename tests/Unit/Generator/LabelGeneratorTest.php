@@ -6,7 +6,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Generator\LabelGenerator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class LabelGeneratorTest extends TestCase
+final class LabelGeneratorTest extends TestCase
 {
     #[DataProvider('humanizeDataProvider')]
     public function testHumanize(string $expectedLabel, string $input): void

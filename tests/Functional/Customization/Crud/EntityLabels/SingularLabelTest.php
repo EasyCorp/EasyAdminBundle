@@ -9,7 +9,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kerne
 /**
  * Tests for Crud::setEntityLabelInSingular() configuration method.
  */
-class SingularLabelTest extends AbstractCrudTestCase
+final class SingularLabelTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

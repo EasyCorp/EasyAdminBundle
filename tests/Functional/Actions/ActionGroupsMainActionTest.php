@@ -14,7 +14,7 @@ use Symfony\Component\DomCrawler\Crawler;
  * displayIf() callable returns false, when the user lacks its permission or when
  * the action is disabled.
  */
-class ActionGroupsMainActionTest extends AbstractCrudTestCase
+final class ActionGroupsMainActionTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

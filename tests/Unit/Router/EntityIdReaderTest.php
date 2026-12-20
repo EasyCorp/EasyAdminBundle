@@ -7,7 +7,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 
-class EntityIdReaderTest extends TestCase
+final class EntityIdReaderTest extends TestCase
 {
     /**
      * @param array<string, mixed> $attributes

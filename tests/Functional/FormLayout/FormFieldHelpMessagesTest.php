@@ -11,7 +11,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\For
  * Tests for the ->setHelp() method of fields and how that
  * help message is rendered in forms and detail pages.
  */
-class FormFieldHelpMessagesTest extends AbstractCrudTestCase
+final class FormFieldHelpMessagesTest extends AbstractCrudTestCase
 {
     protected function setUp(): void
     {

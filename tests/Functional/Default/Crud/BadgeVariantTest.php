@@ -15,7 +15,7 @@ use Symfony\Component\DomCrawler\Crawler;
  * Anchors the ChoiceField rule of skills/easyadmin/SKILL.md about setBadgeVariant().
  * If this behavior changes, update that skill rule too.
  */
-class BadgeVariantTest extends AbstractCrudTestCase
+final class BadgeVariantTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

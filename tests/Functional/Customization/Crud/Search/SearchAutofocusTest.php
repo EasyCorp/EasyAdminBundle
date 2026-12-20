@@ -10,7 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kerne
 /**
  * Tests for Crud::setAutofocusSearch() configuration method.
  */
-class SearchAutofocusTest extends AbstractCrudTestCase
+final class SearchAutofocusTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

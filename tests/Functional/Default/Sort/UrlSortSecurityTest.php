@@ -16,7 +16,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\Blo
  * produces a distinct row order. That lets every test compare against the controller's default `id ASC` order and detect when an
  * attacker-controlled sort actually took effect.
  */
-class UrlSortSecurityTest extends AbstractCrudTestCase
+final class UrlSortSecurityTest extends AbstractCrudTestCase
 {
     // title values in id ASC order (the controller's default sort)
     private const DEFAULT_ORDER = ['Zulu', 'Alpha', 'Mike'];

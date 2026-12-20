@@ -11,7 +11,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\Configurator\ColorConfigurator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Form\Extension\Core\Type\ColorType;
 
-class ColorFieldTest extends AbstractFieldTestCase
+final class ColorFieldTest extends AbstractFieldTestCase
 {
     protected function setUp(): void
     {

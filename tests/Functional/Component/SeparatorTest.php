@@ -11,7 +11,7 @@ use Symfony\Component\Translation\TranslatableMessage;
 /**
  * Rendering tests for the <twig:ea:Separator> component.
  */
-class SeparatorTest extends AbstractFieldFunctionalTestCase
+final class SeparatorTest extends AbstractFieldFunctionalTestCase
 {
     public function testDefaultSeparatorIsHorizontalAndDecorative(): void
     {

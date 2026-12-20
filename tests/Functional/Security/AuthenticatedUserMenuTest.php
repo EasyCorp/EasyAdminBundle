@@ -10,7 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Kernel;
 /**
  * Tests for user menu customization with authenticated users.
  */
-class AuthenticatedUserMenuTest extends AbstractCrudTestCase
+final class AuthenticatedUserMenuTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

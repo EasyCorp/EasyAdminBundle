@@ -10,7 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kerne
 /**
  * Tests for Crud::setSearchFields() configuration method.
  */
-class SearchFieldsTest extends AbstractCrudTestCase
+final class SearchFieldsTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

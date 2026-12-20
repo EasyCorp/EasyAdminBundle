@@ -11,7 +11,7 @@ use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\TranslatableMessage;
 
-class ActionDtoTest extends TestCase
+final class ActionDtoTest extends TestCase
 {
     public function testConfirmationMessageDefaultValue(): void
     {

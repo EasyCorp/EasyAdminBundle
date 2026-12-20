@@ -9,7 +9,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\FormField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\HiddenField;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
-class FormFieldsTest extends WebTestCase
+final class FormFieldsTest extends WebTestCase
 {
     private const URL = '/admin/_ea_ui_kit/form_fields';
 

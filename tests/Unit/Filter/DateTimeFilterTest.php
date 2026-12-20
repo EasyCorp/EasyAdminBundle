@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
  * The UTC types are string literals (and their metadata is stubbed) because
  * their constants need Doctrine DBAL 4.5 and the test suite also runs with older versions.
  */
-class DateTimeFilterTest extends TestCase
+final class DateTimeFilterTest extends TestCase
 {
     #[DataProvider('utcColumnProvider')]
     public function testApplyBindsUtcTypeForUtcColumns(string $doctrineType, \DateTimeInterface $value, string $expectedParameterType): void

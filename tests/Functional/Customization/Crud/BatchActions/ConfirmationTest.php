@@ -10,7 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kerne
 /**
  * Tests for Crud::askConfirmationOnBatchActions() configuration method.
  */
-class ConfirmationTest extends AbstractCrudTestCase
+final class ConfirmationTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

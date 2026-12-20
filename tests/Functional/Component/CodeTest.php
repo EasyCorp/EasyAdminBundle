@@ -10,7 +10,7 @@ use PHPUnit\Framework\Attributes\TestWith;
  * Rendering tests for the <twig:ea:Code> component. The output is never trimmed,
  * because the component must not add any whitespace to the code.
  */
-class CodeTest extends AbstractFieldFunctionalTestCase
+final class CodeTest extends AbstractFieldFunctionalTestCase
 {
     public function testDefaultCodeIsInline(): void
     {

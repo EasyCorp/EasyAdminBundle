@@ -10,7 +10,7 @@ use Symfony\Component\Form\Extension\Core\Type\FormType;
 /**
  * Rendering tests for the <twig:ea:PageHeader> component.
  */
-class PageHeaderTest extends AbstractFieldFunctionalTestCase
+final class PageHeaderTest extends AbstractFieldFunctionalTestCase
 {
     public function testPageHeaderWithOnlyTheTitle(): void
     {

@@ -12,7 +12,7 @@ use Symfony\Component\Translation\TranslatableMessage;
 /**
  * Rendering tests for the <twig:ea:Steps> and <twig:ea:Steps:Item> components.
  */
-class StepsTest extends AbstractFieldFunctionalTestCase
+final class StepsTest extends AbstractFieldFunctionalTestCase
 {
     public function testDefaultStepsAreHorizontalAndMedium(): void
     {

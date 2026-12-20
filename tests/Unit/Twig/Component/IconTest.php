@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 
-class IconTest extends TestCase
+final class IconTest extends TestCase
 {
     #[DataProvider('provideGetInternalIconData')]
     public function testGetInternalIcon(string $iconName, string $appIconSet): void

@@ -9,7 +9,7 @@ use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\TimeType;
 use Symfony\Component\Form\Test\TypeTestCase;
 
-class DateTimeFilterTypeTest extends TypeTestCase
+final class DateTimeFilterTypeTest extends TypeTestCase
 {
     #[DataProvider('submit')]
     public function test(array $options, array $dataToSubmit, array $expectedData, string $expectedError = ''): void

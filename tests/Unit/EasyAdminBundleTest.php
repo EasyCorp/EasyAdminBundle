@@ -11,7 +11,7 @@ use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\DependencyInjection\Loader\PhpFileLoader;
 
-class EasyAdminBundleTest extends TestCase
+final class EasyAdminBundleTest extends TestCase
 {
     #[DataProvider('provideUiKitParameterValues')]
     public function testUiKitIsEnabledAccordingToTheParameter(bool $debug, mixed $parameterValue, bool $isEnabled): void

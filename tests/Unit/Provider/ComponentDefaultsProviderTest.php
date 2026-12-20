@@ -20,7 +20,7 @@ use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 
-class ComponentDefaultsProviderTest extends TestCase
+final class ComponentDefaultsProviderTest extends TestCase
 {
     public function testWithoutAdminContext(): void
     {

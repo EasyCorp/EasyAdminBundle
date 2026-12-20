@@ -20,7 +20,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 
-class BadgeTest extends TestCase
+final class BadgeTest extends TestCase
 {
     #[DataProvider('provideKnownStringColors')]
     public function testMountWithKnownStringColor(string $color, BadgeColor $expectedColor): void

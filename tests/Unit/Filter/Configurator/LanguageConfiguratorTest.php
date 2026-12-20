@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Intl\Languages;
 
-class LanguageConfiguratorTest extends TestCase
+final class LanguageConfiguratorTest extends TestCase
 {
     private LanguageConfigurator $configurator;
     private EntityDto $entityDto;

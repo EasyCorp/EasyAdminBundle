@@ -24,7 +24,7 @@ use Symfony\Component\Translation\IdentityTranslator;
 use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Contracts\Translation\TranslatableInterface;
 
-class FormLayoutFactoryTest extends TestCase
+final class FormLayoutFactoryTest extends TestCase
 {
     #[DataProvider('provideFormLayouts')]
     public function testFixFormColumns(array $fieldConfig, string $expectedLayout): void

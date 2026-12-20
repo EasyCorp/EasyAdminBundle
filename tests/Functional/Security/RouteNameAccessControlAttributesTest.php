@@ -14,7 +14,7 @@ use Symfony\Component\HttpFoundation\Response;
  * '?routeName=' must give the same decision as browsing its own URL, also when the given
  * name is an alias of the route.
  */
-class RouteNameAccessControlAttributesTest extends WebTestCase
+final class RouteNameAccessControlAttributesTest extends WebTestCase
 {
     protected static function getKernelClass(): string
     {

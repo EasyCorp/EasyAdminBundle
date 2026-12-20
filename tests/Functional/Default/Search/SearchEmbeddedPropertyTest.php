@@ -13,7 +13,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * Tests for search on root-level embedded properties.
  * The controller is configured to search in name and address.city fields.
  */
-class SearchEmbeddedPropertyTest extends AbstractCrudTestCase
+final class SearchEmbeddedPropertyTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

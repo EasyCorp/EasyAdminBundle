@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 /**
  * Rendering tests for the <twig:ea:Checkbox> component.
  */
-class CheckboxTest extends AbstractFieldFunctionalTestCase
+final class CheckboxTest extends AbstractFieldFunctionalTestCase
 {
     public function testCheckboxUsesTheMarkupOfTheFormTheme(): void
     {

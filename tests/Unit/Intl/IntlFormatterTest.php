@@ -6,7 +6,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Intl\IntlFormatter;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class IntlFormatterTest extends TestCase
+final class IntlFormatterTest extends TestCase
 {
     private ?string $originalLocale = null;
 

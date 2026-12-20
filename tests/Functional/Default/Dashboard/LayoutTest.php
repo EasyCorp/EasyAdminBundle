@@ -13,7 +13,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\
  * - setTextDirection (RTL/LTR)
  * - setFaviconPath.
  */
-class LayoutTest extends AbstractCrudTestCase
+final class LayoutTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

@@ -4,7 +4,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Filters;
 
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\FilterTestEntityFactory;
 
-class BooleanFilterTest extends FilterFunctionalTestCase
+final class BooleanFilterTest extends FilterFunctionalTestCase
 {
     protected function setUp(): void
     {

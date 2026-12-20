@@ -18,7 +18,7 @@ use Symfony\Component\DomCrawler\Crawler;
  * The URLs that change an entity (the delete button and the boolean switch) must
  * point to the entity of their row, whatever the query string of the current page.
  */
-class EntityActionUrlTest extends AbstractCrudTestCase
+final class EntityActionUrlTest extends AbstractCrudTestCase
 {
     protected EntityRepository $categories;
 

@@ -12,7 +12,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 /**
  * Rendering tests for the <twig:ea:Slider> component.
  */
-class SliderTest extends AbstractFieldFunctionalTestCase
+final class SliderTest extends AbstractFieldFunctionalTestCase
 {
     public function testDefaultSlider(): void
     {

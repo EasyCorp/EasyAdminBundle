@@ -19,7 +19,7 @@ use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 /**
  * Tests CSRF protection for CRUD operations.
  */
-class CsrfProtectionTest extends AbstractCrudTestCase
+final class CsrfProtectionTest extends AbstractCrudTestCase
 {
     protected EntityRepository $categories;
 

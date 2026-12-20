@@ -14,7 +14,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Factory\PaginatorFactory;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 
-class PaginatorFactoryTest extends TestCase
+final class PaginatorFactoryTest extends TestCase
 {
     private AdminContextProviderInterface $adminContextProvider;
     private EntityPaginatorInterface $entityPaginator;

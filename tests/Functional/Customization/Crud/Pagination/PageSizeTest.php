@@ -10,7 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kerne
 /**
  * Tests for Crud::setPaginatorPageSize() configuration method.
  */
-class PageSizeTest extends AbstractCrudTestCase
+final class PageSizeTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

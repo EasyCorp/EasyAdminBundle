@@ -14,7 +14,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\Cat
  *
  * If this behavior changes, update that skill rule too.
  */
-class CustomActionCsrfTest extends AbstractCrudTestCase
+final class CustomActionCsrfTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

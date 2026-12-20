@@ -18,7 +18,7 @@ use Symfony\Component\DomCrawler\Crawler;
  * the user sees it on that page. The fields of the other pages (e.g. the one of the
  * 'new' form, which never shows the stored values) don't make the property visible.
  */
-class FieldPermissionPerPageQueryTest extends AbstractCrudTestCase
+final class FieldPermissionPerPageQueryTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

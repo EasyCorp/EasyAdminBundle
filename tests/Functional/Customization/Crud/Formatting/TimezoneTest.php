@@ -11,7 +11,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kerne
 /**
  * Tests for Crud::setTimezone() configuration method.
  */
-class TimezoneTest extends AbstractCrudTestCase
+final class TimezoneTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

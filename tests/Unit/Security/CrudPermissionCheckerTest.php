@@ -23,7 +23,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
-class CrudPermissionCheckerTest extends KernelTestCase
+final class CrudPermissionCheckerTest extends KernelTestCase
 {
     public function testThrowsWhenTargetIsNotACrudController(): void
     {

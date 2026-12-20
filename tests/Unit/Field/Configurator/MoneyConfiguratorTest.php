@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\Forms;
 use Symfony\Component\PropertyAccess\PropertyAccess;
 
-class MoneyConfiguratorTest extends TestCase
+final class MoneyConfiguratorTest extends TestCase
 {
     /**
      * The divisor between a Money object's amount (expressed in the smallest currency

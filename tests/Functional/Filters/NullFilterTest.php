@@ -5,7 +5,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Filters;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\NullFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\FilterTestEntityFactory;
 
-class NullFilterTest extends FilterFunctionalTestCase
+final class NullFilterTest extends FilterFunctionalTestCase
 {
     protected function setUp(): void
     {

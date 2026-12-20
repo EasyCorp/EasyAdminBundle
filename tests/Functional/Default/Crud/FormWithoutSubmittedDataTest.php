@@ -17,7 +17,7 @@ use PHPUnit\Framework\Attributes\TestWith;
  * protection is disabled and every field is either disabled or an unchecked
  * checkbox (see #7819).
  */
-class FormWithoutSubmittedDataTest extends AbstractCrudTestCase
+final class FormWithoutSubmittedDataTest extends AbstractCrudTestCase
 {
     /** @var EntityRepository<FormTestEntity> */
     private EntityRepository $repository;

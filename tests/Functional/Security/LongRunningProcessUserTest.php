@@ -13,7 +13,7 @@ use Symfony\Component\DomCrawler\Crawler;
  * Tests that each user gets the fields and actions of their own permissions when the
  * same kernel serves the requests of many users (FrankenPHP worker mode, RoadRunner, Swoole).
  */
-class LongRunningProcessUserTest extends AbstractCrudTestCase
+final class LongRunningProcessUserTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

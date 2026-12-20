@@ -5,7 +5,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Dto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\AssetDto;
 use PHPUnit\Framework\TestCase;
 
-class AssetDtoTest extends TestCase
+final class AssetDtoTest extends TestCase
 {
     public function testReprisePackageNameDefaultsToNull(): void
     {

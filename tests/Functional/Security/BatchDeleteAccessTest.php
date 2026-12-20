@@ -28,7 +28,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Kernel;
  * The CSRF token of batch delete is shared by all CRUD controllers of the same entity,
  * so these tests take it from a CRUD controller without restrictions.
  */
-class BatchDeleteAccessTest extends AbstractCrudTestCase
+final class BatchDeleteAccessTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

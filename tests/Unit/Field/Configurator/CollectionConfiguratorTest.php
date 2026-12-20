@@ -17,7 +17,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Field\AbstractFieldTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
 
-class CollectionConfiguratorTest extends AbstractFieldTestCase
+final class CollectionConfiguratorTest extends AbstractFieldTestCase
 {
     private EntityDto $rootEntityDto;
 

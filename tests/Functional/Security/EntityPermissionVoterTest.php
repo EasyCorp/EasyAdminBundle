@@ -16,7 +16,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Kernel;
  * with a null subject. The ID of an existing entity added to the URL must not
  * replace that subject.
  */
-class EntityPermissionVoterTest extends AbstractCrudTestCase
+final class EntityPermissionVoterTest extends AbstractCrudTestCase
 {
     private const ADMIN = ['PHP_AUTH_USER' => 'admin', 'PHP_AUTH_PW' => '1234'];
     private const USER = ['PHP_AUTH_USER' => 'user', 'PHP_AUTH_PW' => '1234'];

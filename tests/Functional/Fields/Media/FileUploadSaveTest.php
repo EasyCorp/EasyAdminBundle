@@ -13,7 +13,7 @@ use Symfony\Component\Filesystem\Filesystem;
  * The files removed or replaced in the form are deleted only after the entity is
  * saved, so a failed save doesn't leave the database pointing to deleted files.
  */
-class FileUploadSaveTest extends AbstractFieldFunctionalTestCase
+final class FileUploadSaveTest extends AbstractFieldFunctionalTestCase
 {
     private const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
 

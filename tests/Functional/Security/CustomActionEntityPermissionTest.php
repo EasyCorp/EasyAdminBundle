@@ -18,7 +18,7 @@ use Symfony\Component\DomCrawler\Crawler;
  * instance (a NULL subject, which voters grant to let users create entities), so these
  * actions can't be run on the entities that the entity permission denies.
  */
-class CustomActionEntityPermissionTest extends AbstractCrudTestCase
+final class CustomActionEntityPermissionTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

@@ -26,7 +26,7 @@ use Symfony\Component\HttpKernel\Controller\ControllerResolverInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
-class EntityRepositoryTest extends TestCase
+final class EntityRepositoryTest extends TestCase
 {
     private AdminContextProviderInterface $adminContextProvider;
     private ManagerRegistry $doctrine;

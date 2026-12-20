@@ -23,7 +23,7 @@ use Symfony\Component\DomCrawler\Crawler;
  * escape the contents that the configurators of TextField, TextareaField and
  * ChoiceField didn't process.
  */
-class TextTemplateEscapingTest extends AbstractCrudTestCase
+final class TextTemplateEscapingTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

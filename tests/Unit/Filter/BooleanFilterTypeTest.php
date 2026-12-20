@@ -6,7 +6,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Form\Filter\Type\BooleanFilterType;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Form\Test\TypeTestCase;
 
-class BooleanFilterTypeTest extends TypeTestCase
+final class BooleanFilterTypeTest extends TypeTestCase
 {
     #[DataProvider('submit')]
     public function test(string $dataToSubmit, bool $expectedData): void

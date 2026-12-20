@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 /**
  * Rendering tests for the <twig:ea:Input> component.
  */
-class InputTest extends AbstractFieldFunctionalTestCase
+final class InputTest extends AbstractFieldFunctionalTestCase
 {
     public function testDefaultInputUsesTheClassesOfTheFormTheme(): void
     {

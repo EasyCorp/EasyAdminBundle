@@ -10,7 +10,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 /**
  * Tests for locale switching functionality in the dashboard.
  */
-class LocaleTest extends AbstractCrudTestCase
+final class LocaleTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

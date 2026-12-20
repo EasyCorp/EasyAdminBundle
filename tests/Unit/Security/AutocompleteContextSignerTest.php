@@ -7,7 +7,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
 
-class AutocompleteContextSignerTest extends TestCase
+final class AutocompleteContextSignerTest extends TestCase
 {
     public function testSignatureIsValidForTheSignedContext(): void
     {

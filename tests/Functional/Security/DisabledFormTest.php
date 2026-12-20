@@ -17,7 +17,7 @@ use Symfony\Component\HttpFoundation\Response;
  * Symfony considers a disabled form submitted and valid without checking its CSRF
  * token or validating it, so the 'new' and 'edit' actions can't save anything with it.
  */
-class DisabledFormTest extends AbstractCrudTestCase
+final class DisabledFormTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

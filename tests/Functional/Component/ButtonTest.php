@@ -11,7 +11,7 @@ use Twig\Loader\ChainLoader;
 /**
  * Rendering tests for the <twig:ea:Button> component.
  */
-class ButtonTest extends AbstractFieldFunctionalTestCase
+final class ButtonTest extends AbstractFieldFunctionalTestCase
 {
     /**
      * TwigComponent 2.x renders boolean attributes as 'disabled' and 3.x as 'disabled=""',

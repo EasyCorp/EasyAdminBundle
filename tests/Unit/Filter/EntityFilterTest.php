@@ -13,7 +13,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Form\Type\ComparisonType;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class EntityFilterTest extends TestCase
+final class EntityFilterTest extends TestCase
 {
     public function testApplyWithNestedToManyAssociation(): void
     {

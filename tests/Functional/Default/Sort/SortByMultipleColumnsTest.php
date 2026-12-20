@@ -13,7 +13,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /**
  * Tests sorting by multiple columns simultaneously.
  */
-class SortByMultipleColumnsTest extends AbstractCrudTestCase
+final class SortByMultipleColumnsTest extends AbstractCrudTestCase
 {
     use DatabasePlatformTrait;
 

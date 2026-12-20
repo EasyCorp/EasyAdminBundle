@@ -11,7 +11,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\For
 /**
  * Tests for edge cases and unusual but valid configurations.
  */
-class FormLayoutEdgeCasesTest extends AbstractCrudTestCase
+final class FormLayoutEdgeCasesTest extends AbstractCrudTestCase
 {
     protected function setUp(): void
     {

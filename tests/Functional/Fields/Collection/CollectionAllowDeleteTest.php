@@ -16,7 +16,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\Fie
  * Tests that collections which don't allow deleting items still show the delete
  * button in the items added in the browser, until those items are saved.
  */
-class CollectionAllowDeleteTest extends AbstractCrudTestCase
+final class CollectionAllowDeleteTest extends AbstractCrudTestCase
 {
     private const DELETE_BUTTON = '.field-collection-delete-button';
 

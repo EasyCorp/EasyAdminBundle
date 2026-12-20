@@ -15,7 +15,7 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
  * - Different menu items per dashboard
  * - Different titles and branding per dashboard.
  */
-class MultipleDashboardsTest extends WebTestCase
+final class MultipleDashboardsTest extends WebTestCase
 {
     private function getCrudIndexUrl(string $dashboardFqcn): string
     {

@@ -6,7 +6,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Skill\Support\SkillFile;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class SkillPackagingTest extends TestCase
+final class SkillPackagingTest extends TestCase
 {
     private const LINE_ENDINGS_ATTRIBUTE = 'skills/**/*.md text eol=lf';
     private const CONTRIBUTOR_SKILLS_PATTERN = '/.claude/skills/*/SKILL.md';

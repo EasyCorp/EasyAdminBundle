@@ -10,7 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kerne
 /**
  * Tests for Crud::setNumberFormat() configuration method.
  */
-class NumberFormatTest extends AbstractCrudTestCase
+final class NumberFormatTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

@@ -11,7 +11,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\For
 /**
  * Tests for tabs with multi-column layouts.
  */
-class FormLayoutTabsWithColumnsTest extends AbstractCrudTestCase
+final class FormLayoutTabsWithColumnsTest extends AbstractCrudTestCase
 {
     protected function setUp(): void
     {

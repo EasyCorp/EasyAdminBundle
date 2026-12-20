@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Intl\Countries;
 
-class CountryConfiguratorTest extends TestCase
+final class CountryConfiguratorTest extends TestCase
 {
     private CountryConfigurator $configurator;
     private EntityDto $entityDto;

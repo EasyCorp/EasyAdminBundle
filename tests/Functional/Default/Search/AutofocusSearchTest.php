@@ -11,7 +11,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\
 /**
  * Tests for the search autofocus feature.
  */
-class AutofocusSearchTest extends AbstractCrudTestCase
+final class AutofocusSearchTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

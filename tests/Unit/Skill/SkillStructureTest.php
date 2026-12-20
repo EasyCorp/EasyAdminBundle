@@ -6,7 +6,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Ai\SkillInstaller;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Skill\Support\SkillFile;
 use PHPUnit\Framework\TestCase;
 
-class SkillStructureTest extends TestCase
+final class SkillStructureTest extends TestCase
 {
     private const MAX_SKILL_LINES = 500;
     // the Agent Skills specification recommends a body under 5,000 tokens; this

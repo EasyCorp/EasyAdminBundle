@@ -12,7 +12,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * Tests sorting on multi-level association traversal.
  * The controller sorts by publisher.favoriteCategory.name (2-level association chain).
  */
-class SortByMultiLevelAssociationTest extends AbstractCrudTestCase
+final class SortByMultiLevelAssociationTest extends AbstractCrudTestCase
 {
     use BlogPostsWithPublisherCategoriesTrait;
     use DatabasePlatformTrait;

@@ -7,7 +7,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\AbstractFieldFunctionalTest
 /**
  * Rendering tests for the <twig:ea:ActionMenu:Overlay> component.
  */
-class ActionMenuOverlayTest extends AbstractFieldFunctionalTestCase
+final class ActionMenuOverlayTest extends AbstractFieldFunctionalTestCase
 {
     private function renderOverlay(string $template): string
     {

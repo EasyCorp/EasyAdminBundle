@@ -6,7 +6,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Orm\Escaper;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class EscaperTest extends TestCase
+final class EscaperTest extends TestCase
 {
     #[DataProvider('sqlAliasDataProvider')]
     public function testEscapeDqlAlias(string $expectedAlias, string $entityName): void

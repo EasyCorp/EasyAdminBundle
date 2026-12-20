@@ -12,7 +12,7 @@ use Money\Currency;
 use Money\Money;
 use PHPUnit\Framework\Attributes\TestWith;
 
-class MoneyFieldTest extends AbstractFieldTestCase
+final class MoneyFieldTest extends AbstractFieldTestCase
 {
     protected function setUp(): void
     {

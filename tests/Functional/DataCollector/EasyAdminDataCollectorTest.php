@@ -14,7 +14,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\Cate
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\CategoryFactory;
 use EasyCorp\Bundle\EasyAdminBundle\UiKit\UiKitController;
 
-class EasyAdminDataCollectorTest extends AbstractCrudTestCase
+final class EasyAdminDataCollectorTest extends AbstractCrudTestCase
 {
     protected function setUp(): void
     {

@@ -11,7 +11,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\BlogPostFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\CategoryFactory;
 
-class AutocompleteGroupByTest extends AbstractCrudTestCase
+final class AutocompleteGroupByTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

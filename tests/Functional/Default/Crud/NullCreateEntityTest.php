@@ -13,7 +13,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\Synt
  * Tests CRUD controllers whose createEntity() returns null, so the "new" form
  * creates the entity with its "empty_data" option (see #6957).
  */
-class NullCreateEntityTest extends AbstractCrudTestCase
+final class NullCreateEntityTest extends AbstractCrudTestCase
 {
     /** @var EntityRepository<ConstructorArgsTestEntity> */
     private EntityRepository $repository;

@@ -6,7 +6,7 @@ use Doctrine\ORM\Mapping\ClassMetadata;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
 use PHPUnit\Framework\TestCase;
 
-class EntityDtoTest extends TestCase
+final class EntityDtoTest extends TestCase
 {
     public function testNewWithInstanceAcceptsMatchingInstance(): void
     {

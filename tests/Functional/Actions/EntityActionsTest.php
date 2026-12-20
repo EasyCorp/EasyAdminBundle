@@ -13,7 +13,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\Cat
  * Tests for entity action features including displayIf(), custom actions,
  * render modes, and HTML attributes.
  */
-class EntityActionsTest extends AbstractCrudTestCase
+final class EntityActionsTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

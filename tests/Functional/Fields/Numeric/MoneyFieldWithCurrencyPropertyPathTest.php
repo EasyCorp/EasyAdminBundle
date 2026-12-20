@@ -6,7 +6,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\AbstractFieldFunctionalTest
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\Synthetic\FieldTestEntityMoneyCurrencyPathCrudController;
 use PHPUnit\Framework\Attributes\TestWith;
 
-class MoneyFieldWithCurrencyPropertyPathTest extends AbstractFieldFunctionalTestCase
+final class MoneyFieldWithCurrencyPropertyPathTest extends AbstractFieldFunctionalTestCase
 {
     protected function getControllerFqcn(): string
     {

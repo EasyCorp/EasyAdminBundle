@@ -5,7 +5,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\AdminRoute;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\I18nKernel;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
-class I18nAdminRouteTest extends WebTestCase
+final class I18nAdminRouteTest extends WebTestCase
 {
     private const LOCALES = ['en', 'ja', 'es'];
 

@@ -29,7 +29,7 @@ use Symfony\Component\HttpFoundation\Response;
  * The autocomplete action only applies the options of the field named in its
  * "autocompleteContext" query parameter when the user can see that field.
  */
-class AutocompleteContextTest extends AbstractCrudTestCase
+final class AutocompleteContextTest extends AbstractCrudTestCase
 {
     private const USER_LABEL = 'User 1';
     private const USER_LABEL_WITH_EMAIL = 'User 1 (user1@example.com)';

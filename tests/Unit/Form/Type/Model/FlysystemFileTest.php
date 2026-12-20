@@ -5,7 +5,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Form\Type\Model;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\Model\FlysystemFile;
 use PHPUnit\Framework\TestCase;
 
-class FlysystemFileTest extends TestCase
+final class FlysystemFileTest extends TestCase
 {
     public function testGetPathname(): void
     {

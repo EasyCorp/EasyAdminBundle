@@ -17,7 +17,7 @@ use Symfony\Component\Form\PreloadedExtension;
 use Symfony\Component\Form\Test\TypeTestCase;
 use Twig\Environment;
 
-class CrudAutocompleteTypeTest extends TypeTestCase
+final class CrudAutocompleteTypeTest extends TypeTestCase
 {
     private EntityRepository $repository;
     private ClassMetadata $classMetadata;

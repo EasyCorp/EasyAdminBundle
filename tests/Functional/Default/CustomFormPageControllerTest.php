@@ -4,7 +4,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Default;
 
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
-class CustomFormPageControllerTest extends WebTestCase
+final class CustomFormPageControllerTest extends WebTestCase
 {
     public function testCustomFormUsesEasyAdminFormThemeInsideAdminContext(): void
     {

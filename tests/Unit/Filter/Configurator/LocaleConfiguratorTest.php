@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Intl\Locales;
 
-class LocaleConfiguratorTest extends TestCase
+final class LocaleConfiguratorTest extends TestCase
 {
     private LocaleConfigurator $configurator;
     private EntityDto $entityDto;

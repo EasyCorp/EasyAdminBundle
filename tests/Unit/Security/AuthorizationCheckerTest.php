@@ -8,7 +8,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationCredentialsNotFoundException;
 
-class AuthorizationCheckerTest extends TestCase
+final class AuthorizationCheckerTest extends TestCase
 {
     private AuthorizationCheckerInterface $innerChecker;
     private AuthorizationChecker $authorizationChecker;

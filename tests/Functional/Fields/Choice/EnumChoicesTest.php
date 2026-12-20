@@ -13,7 +13,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\Synt
  * A choice field of an enum property lists all the enum cases only when
  * setChoices() isn't called; an empty list of choices accepts no value.
  */
-class EnumChoicesTest extends AbstractCrudTestCase
+final class EnumChoicesTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

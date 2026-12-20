@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Test\TypeTestCase;
 
-class NumericFilterTypeTest extends TypeTestCase
+final class NumericFilterTypeTest extends TypeTestCase
 {
     #[DataProvider('submit')]
     public function test(array $options, array $dataToSubmit, array $expectedData, string $expectedError = ''): void

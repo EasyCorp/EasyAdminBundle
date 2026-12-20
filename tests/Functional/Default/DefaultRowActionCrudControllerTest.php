@@ -12,7 +12,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\DefaultRowAction\DefaultRowActionMissingCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\CategoryFactory;
 
-class DefaultRowActionCrudControllerTest extends AbstractCrudTestCase
+final class DefaultRowActionCrudControllerTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

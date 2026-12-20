@@ -22,7 +22,7 @@ use Symfony\Component\DomCrawler\Crawler;
  * The labels of ChoiceField are written by the developer, so they are rendered
  * as HTML unless the field escapes them.
  */
-class ExpandedChoiceLabelsTest extends AbstractCrudTestCase
+final class ExpandedChoiceLabelsTest extends AbstractCrudTestCase
 {
     private User $user;
     private BlogPost $blogPost;

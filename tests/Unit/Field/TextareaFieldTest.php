@@ -9,7 +9,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 
-class TextareaFieldTest extends AbstractFieldTestCase
+final class TextareaFieldTest extends AbstractFieldTestCase
 {
     protected function setUp(): void
     {

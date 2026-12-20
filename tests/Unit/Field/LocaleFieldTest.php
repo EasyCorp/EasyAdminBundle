@@ -9,7 +9,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\LocaleField;
 use Symfony\Component\Form\Extension\Core\Type\LocaleType;
 use Symfony\Component\Intl\Locales;
 
-class LocaleFieldTest extends AbstractFieldTestCase
+final class LocaleFieldTest extends AbstractFieldTestCase
 {
     protected function setUp(): void
     {

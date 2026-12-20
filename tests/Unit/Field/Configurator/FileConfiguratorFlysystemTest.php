@@ -14,7 +14,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
-class FileConfiguratorFlysystemTest extends AbstractFieldTestCase
+final class FileConfiguratorFlysystemTest extends AbstractFieldTestCase
 {
     private FilesystemOperator&MockObject $filesystem;
 

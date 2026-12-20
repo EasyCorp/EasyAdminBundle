@@ -6,7 +6,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Theme;
 use PHPUnit\Framework\TestCase;
 
-class DashboardDtoTest extends TestCase
+final class DashboardDtoTest extends TestCase
 {
     public function testGetLocalesFromList(): void
     {

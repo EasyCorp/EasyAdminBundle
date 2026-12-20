@@ -8,7 +8,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Command\InstallAiSkillCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
-class InstallAiSkillCommandTest extends AiTestCase
+final class InstallAiSkillCommandTest extends AiTestCase
 {
     public function testInstallForAllAgents(): void
     {

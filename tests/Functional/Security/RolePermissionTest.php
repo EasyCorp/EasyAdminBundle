@@ -15,7 +15,7 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Tests role-based permission checks for CRUD actions.
  */
-class RolePermissionTest extends AbstractCrudTestCase
+final class RolePermissionTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

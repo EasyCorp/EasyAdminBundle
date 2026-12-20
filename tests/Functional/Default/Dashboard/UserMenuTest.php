@@ -12,7 +12,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\
  * Tests for authenticated user menu customization are in
  * \EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Security\AuthenticatedUserMenuTest
  */
-class UserMenuTest extends AbstractCrudTestCase
+final class UserMenuTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

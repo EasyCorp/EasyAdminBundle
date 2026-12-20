@@ -10,7 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kerne
 /**
  * Tests for Crud::setHelp() configuration method.
  */
-class HelpMessagesTest extends AbstractCrudTestCase
+final class HelpMessagesTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

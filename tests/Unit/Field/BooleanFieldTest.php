@@ -12,7 +12,7 @@ use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 
-class BooleanFieldTest extends AbstractFieldTestCase
+final class BooleanFieldTest extends AbstractFieldTestCase
 {
     protected function setUp(): void
     {

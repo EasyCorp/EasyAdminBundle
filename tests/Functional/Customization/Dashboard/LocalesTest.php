@@ -10,7 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kerne
 /**
  * Tests for Dashboard::setLocales() configuration method.
  */
-class LocalesTest extends AbstractCrudTestCase
+final class LocalesTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

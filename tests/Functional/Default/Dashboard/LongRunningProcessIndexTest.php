@@ -13,7 +13,7 @@ use Symfony\Component\DomCrawler\Crawler;
  * Tests that the links of the index page don't carry anything from previous requests
  * when the same kernel serves many requests (FrankenPHP worker mode, RoadRunner, Swoole).
  */
-class LongRunningProcessIndexTest extends AbstractCrudTestCase
+final class LongRunningProcessIndexTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

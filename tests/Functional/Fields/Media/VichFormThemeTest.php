@@ -17,7 +17,7 @@ use Twig\Environment;
  * Links to uploaded files force a download instead of opening the file, except
  * for the files of well-known types that browsers can't run scripts from.
  */
-class VichFormThemeTest extends KernelTestCase
+final class VichFormThemeTest extends KernelTestCase
 {
     #[TestWith(['/uploads/payload.svg', true])]
     #[TestWith(['/uploads/payload.SVG', true])]

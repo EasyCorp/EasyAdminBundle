@@ -8,7 +8,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Dto\ActionDto;
 use PHPUnit\Framework\TestCase;
 use function Symfony\Component\Translation\t;
 
-class ActionGroupTest extends TestCase
+final class ActionGroupTest extends TestCase
 {
     public function testActionGroupWithAutomaticLabel(): void
     {

@@ -7,7 +7,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Ai\SkillInstaller;
 use EasyCorp\Bundle\EasyAdminBundle\Ai\SkillStatus;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-class SkillInstallerTest extends AiTestCase
+final class SkillInstallerTest extends AiTestCase
 {
     private SkillInstaller $skillInstaller;
 

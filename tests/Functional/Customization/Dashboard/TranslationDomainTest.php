@@ -11,7 +11,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kerne
 /**
  * Tests for Dashboard::setTranslationDomain() configuration method.
  */
-class TranslationDomainTest extends AbstractCrudTestCase
+final class TranslationDomainTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

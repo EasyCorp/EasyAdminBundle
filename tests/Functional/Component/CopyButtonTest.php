@@ -9,7 +9,7 @@ use Symfony\Component\DomCrawler\Crawler;
 /**
  * Rendering tests for the <twig:ea:CopyButton> component.
  */
-class CopyButtonTest extends AbstractFieldFunctionalTestCase
+final class CopyButtonTest extends AbstractFieldFunctionalTestCase
 {
     public function testDefaultCopyButtonIsAnIconOnlyButton(): void
     {

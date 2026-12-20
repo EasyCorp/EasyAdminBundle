@@ -16,7 +16,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Kernel;
  * etc.) are escaped in the page titles and labels rendered as HTML, including when
  * those placeholders are part of the entity data returned by a closure.
  */
-class PlaceholderEscapingTest extends AbstractCrudTestCase
+final class PlaceholderEscapingTest extends AbstractCrudTestCase
 {
     // Category::__toString() returns the name, so the placeholder is replaced by the name itself
     private const CATEGORY_NAME = '<img src=x onerror=alert(1)> & \'Category 1\' %entity_as_string%';

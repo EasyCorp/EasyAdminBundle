@@ -8,7 +8,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Intl\IntlFormatter;
 use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\Form\Extension\Core\Type\PercentType;
 
-class PercentFieldTest extends AbstractFieldTestCase
+final class PercentFieldTest extends AbstractFieldTestCase
 {
     protected function setUp(): void
     {

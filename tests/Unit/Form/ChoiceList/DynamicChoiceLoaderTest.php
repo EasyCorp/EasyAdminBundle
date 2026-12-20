@@ -7,7 +7,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\ChoiceList\ArrayChoiceList;
 use Symfony\Component\Form\ChoiceList\Loader\ChoiceLoaderInterface;
 
-class DynamicChoiceLoaderTest extends TestCase
+final class DynamicChoiceLoaderTest extends TestCase
 {
     private ChoiceLoaderInterface $loader;
 

@@ -8,7 +8,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\Cat
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\FilterTestEntityFactory;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-class EntityFilterTest extends FilterFunctionalTestCase
+final class EntityFilterTest extends FilterFunctionalTestCase
 {
     /**
      * @var array<string, Category>

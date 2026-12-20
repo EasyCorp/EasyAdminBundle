@@ -13,7 +13,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 /**
  * Tests for default new/create form behavior in EasyAdmin CRUD operations.
  */
-class NewTest extends AbstractCrudTestCase
+final class NewTest extends AbstractCrudTestCase
 {
     /** @var EntityRepository<Category> */
     protected EntityRepository $repository;

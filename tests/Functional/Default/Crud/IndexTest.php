@@ -13,7 +13,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\Cat
 /**
  * Tests for default index page behavior in EasyAdmin CRUD operations.
  */
-class IndexTest extends AbstractCrudTestCase
+final class IndexTest extends AbstractCrudTestCase
 {
     protected function getControllerFqcn(): string
     {

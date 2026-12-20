@@ -13,7 +13,7 @@ use Symfony\Component\Filesystem\Filesystem as SymfonyFilesystem;
 use Symfony\Component\Form\Exception\TransformationFailedException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
-class StringToFileTransformerFlysystemTest extends TestCase
+final class StringToFileTransformerFlysystemTest extends TestCase
 {
     private function createTransformer(
         FilesystemOperator $filesystem,

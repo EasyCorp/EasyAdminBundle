@@ -8,6 +8,7 @@ use Rector\Php74\Rector\Assign\NullCoalescingOperatorRector;
 use Rector\Php74\Rector\If_\IfToNullCoalescingAssignRector;
 use Rector\Php80\Rector\Catch_\RemoveUnusedVariableInCatchRector;
 use Rector\Php81\Rector\Array_\ArrayToFirstClassCallableRector;
+use Rector\Privatization\Rector\Class_\FinalizeTestCaseClassRector;
 
 return RectorConfig::configure()
     ->withPaths([
@@ -18,6 +19,7 @@ return RectorConfig::configure()
     ->withRules([
         ArrayToFirstClassCallableRector::class,
         ClassConstantToSelfClassRector::class,
+        FinalizeTestCaseClassRector::class,
         FunctionFirstClassCallableRector::class,
         IfToNullCoalescingAssignRector::class,
         NullCoalescingOperatorRector::class,

@@ -13,7 +13,7 @@ use function Symfony\Component\Translation\t;
  * as badges, i.e. the integration between the formatted value built by
  * ChoiceConfigurator and the <twig:ea:Badge> component used in the template.
  */
-class ChoiceFieldBadgeRenderTest extends AbstractFieldFunctionalTestCase
+final class ChoiceFieldBadgeRenderTest extends AbstractFieldFunctionalTestCase
 {
     /**
      * @param TranslatableChoiceMessage[] $choices

@@ -12,7 +12,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /**
  * Tests sorting by ManyToMany relationship count.
  */
-class SortByManyToManyCountTest extends AbstractCrudTestCase
+final class SortByManyToManyCountTest extends AbstractCrudTestCase
 {
     /**
      * @var array<string, int>

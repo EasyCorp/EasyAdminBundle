@@ -42,7 +42,7 @@ class DefaultSortTest extends AbstractCrudTestCase
         static::assertResponseIsSuccessful();
         $this->assertIndexPageEntityCount(3);
 
-        $displayedIds = $crawler->filter('tbody tr td[data-column="id"]')->each(static fn ($cell) => (int) trim($cell->text()));
+        $displayedIds = $crawler->filter('tbody tr td[data-column="id"]')->each(static fn ($cell): int => (int) trim($cell->text()));
         $expectedIds = array_reverse(array_map(static fn ($entity) => $entity->getId(), $entities));
         static::assertSame($expectedIds, $displayedIds, 'Rows should be sorted by id DESC');
 

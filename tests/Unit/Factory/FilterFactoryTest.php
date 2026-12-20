@@ -332,7 +332,7 @@ class FilterFactoryTest extends TestCase
     {
         $metadata = $this->createMock(ClassMetadata::class);
         $metadata->method('getSingleIdentifierFieldName')->willReturn('id');
-        $metadata->method('hasAssociation')->willReturnCallback(static function ($name) use ($associationName) {
+        $metadata->method('hasAssociation')->willReturnCallback(static function ($name) use ($associationName): bool {
             return $name === $associationName;
         });
         $metadata->method('getAssociationTargetClass')->with($associationName)->willReturn($targetClass);

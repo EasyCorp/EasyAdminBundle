@@ -42,7 +42,7 @@ class OverrideDetailPartialsTest extends AbstractCrudTestCase
         static::assertSelectorNotExists('.field-group:not(.custom-field-group)');
 
         // the entity contents are still rendered inside the custom template
-        $fieldValues = $crawler->filter('.custom-field-group .field-value')->each(static fn ($node) => trim($node->text()));
+        $fieldValues = $crawler->filter('.custom-field-group .field-value')->each(static fn ($node): string => trim($node->text()));
         static::assertContains('Detail page entity', $fieldValues);
     }
 

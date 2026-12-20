@@ -53,7 +53,7 @@ class BatchActionsTest extends AbstractCrudTestCase
     public function testBatchActivateAction(): void
     {
         $inactiveEntities = CategoryFactory::createMany(2, ['active' => false]);
-        $entityIdsToActivate = array_map(static fn (Category $entity) => $entity->getId(), $inactiveEntities);
+        $entityIdsToActivate = array_map(static fn (Category $entity): ?int => $entity->getId(), $inactiveEntities);
 
         $this->submitBatchAction('batchActivate', $entityIdsToActivate);
         self::assertResponseIsSuccessful();
@@ -69,7 +69,7 @@ class BatchActionsTest extends AbstractCrudTestCase
     public function testBatchDeactivateAction(): void
     {
         $activeEntities = CategoryFactory::createMany(2, ['active' => true]);
-        $entityIdsToDeactivate = array_map(static fn (Category $entity) => $entity->getId(), $activeEntities);
+        $entityIdsToDeactivate = array_map(static fn (Category $entity): ?int => $entity->getId(), $activeEntities);
 
         $this->submitBatchAction('batchDeactivate', $entityIdsToDeactivate);
         self::assertResponseIsSuccessful();
@@ -97,7 +97,7 @@ class BatchActionsTest extends AbstractCrudTestCase
     public function testBatchActionWithMultipleEntities(): void
     {
         $inactiveEntities = CategoryFactory::createMany(3, ['active' => false]);
-        $entityIdsToActivate = array_map(static fn (Category $entity) => $entity->getId(), $inactiveEntities);
+        $entityIdsToActivate = array_map(static fn (Category $entity): ?int => $entity->getId(), $inactiveEntities);
 
         $crawler = $this->submitBatchAction('batchActivate', $entityIdsToActivate);
         self::assertResponseIsSuccessful();
@@ -125,7 +125,7 @@ class BatchActionsTest extends AbstractCrudTestCase
     public function testCheckboxesHaveCorrectEntityIds(): void
     {
         $entities = CategoryFactory::createMany(3);
-        $createdIds = array_map(static fn (Category $entity) => (string) $entity->getId(), $entities);
+        $createdIds = array_map(static fn (Category $entity): string => (string) $entity->getId(), $entities);
 
         $crawler = $this->client->request('GET', $this->generateIndexUrl());
         self::assertResponseIsSuccessful();

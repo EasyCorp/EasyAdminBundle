@@ -128,7 +128,7 @@ class PaginationTest extends AbstractCrudTestCase
         // because the condition for ellipsis requires more pages
         // (lastPage > (rangeSize + rangeEdgeSize) * 2 = (1 + 1) * 2 = 4, and 6 > 4 is true,
         // but currentPage=3 does not exceed rangeSize + rangeEdgeSize + 1 = 3, so no ellipsis before)
-        $pageTexts = $pageNumbers->each(static fn (Crawler $node) => trim($node->text()));
+        $pageTexts = $pageNumbers->each(static fn (Crawler $node): string => trim($node->text()));
 
         $this->assertSame(['1', '2', '3', '4', '5', '6'], $pageTexts, 'All 6 page numbers should be shown');
         $this->assertSelectorTextSame('.page-item.active .page-link', '3');
@@ -146,7 +146,7 @@ class PaginationTest extends AbstractCrudTestCase
 
         $pageTexts = $crawler
             ->filter('.pagination .page-item:not(.page-item-previous):not(.page-item-next) .page-link')
-            ->each(static fn (Crawler $node) => trim($node->text()));
+            ->each(static fn (Crawler $node): string => trim($node->text()));
 
         // the ellipsis item includes a visually hidden 'More pages' label
         $this->assertSame(['1', '2', '…More pages', '6'], $pageTexts);
@@ -292,7 +292,7 @@ class PaginationTest extends AbstractCrudTestCase
 
     private function createCategories(int $count): void
     {
-        CategoryFactory::createMany($count, static fn (int $i) => [
+        CategoryFactory::createMany($count, static fn (int $i): array => [
             'name' => sprintf('Category %d', $i),
             'slug' => sprintf('category-%d', $i),
         ]);

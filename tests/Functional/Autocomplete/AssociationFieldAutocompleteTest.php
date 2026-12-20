@@ -274,6 +274,6 @@ class AssociationFieldAutocompleteTest extends AbstractCrudTestCase
      */
     private function getCategoryIds(): array
     {
-        return array_map(static fn (Category $category) => (string) $category->getId(), $this->categories);
+        return array_map(static fn (Category $category): string => (string) $category->getId(), $this->categories);
     }
 }

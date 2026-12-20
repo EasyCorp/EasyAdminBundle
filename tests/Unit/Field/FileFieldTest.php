@@ -102,7 +102,7 @@ class FileFieldTest extends AbstractFieldTestCase
 
     public function testSetUploadedFileNamePatternWithClosure(): void
     {
-        $pattern = static fn ($file) => 'custom_'.$file->getFilename();
+        $pattern = static fn ($file): string => 'custom_'.$file->getFilename();
         $field = FileField::new('document');
         $field->setUploadedFileNamePattern($pattern);
         $fieldDto = $this->configure($field);

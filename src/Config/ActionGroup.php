@@ -22,7 +22,7 @@ final readonly class ActionGroup implements \Stringable
     {
     }
 
-    public function __toString()
+    public function __toString(): string
     {
         return $this->dto->getName();
     }

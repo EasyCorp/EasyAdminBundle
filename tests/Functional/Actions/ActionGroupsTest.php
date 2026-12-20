@@ -87,7 +87,7 @@ class ActionGroupsTest extends AbstractCrudTestCase
         $crawler = $this->client->request('GET', $this->generateIndexUrl());
 
         // find dropdowns with headers
-        $dropdownsWithHeaders = $crawler->filter('.action-group')->reduce(static function ($node) {
+        $dropdownsWithHeaders = $crawler->filter('.action-group')->reduce(static function ($node): bool {
             return $node->filter('.dropdown-header')->count() > 0;
         });
 
@@ -172,7 +172,7 @@ class ActionGroupsTest extends AbstractCrudTestCase
         $crawler = $this->client->request('GET', $this->generateIndexUrl());
 
         // find dropdowns with icon but no text
-        $dropdownsWithIconOnly = $crawler->filter('.action-group')->reduce(static function ($node) {
+        $dropdownsWithIconOnly = $crawler->filter('.action-group')->reduce(static function ($node): bool {
             $button = $node->filter('button.dropdown-toggle')->first();
             if (0 === $button->count()) {
                 return false;
@@ -233,7 +233,7 @@ class ActionGroupsTest extends AbstractCrudTestCase
         static::assertCount(1, $firstSubmenu->filter('a.dropdown-toggle'), 'Submenu should have a dropdown toggle');
         static::assertCount(1, $firstSubmenu->filter('ul.dropdown-menu'), 'Submenu should have a nested dropdown menu');
 
-        $splitButtonSubmenus = $submenus->reduce(static function ($node) {
+        $splitButtonSubmenus = $submenus->reduce(static function ($node): bool {
             return $node->filter('.dropdown-toggle-split')->count() > 0;
         });
         static::assertGreaterThan(0, $splitButtonSubmenus->count(), 'Should have at least one split button submenu (group2)');
@@ -242,7 +242,7 @@ class ActionGroupsTest extends AbstractCrudTestCase
         static::assertCount(1, $splitSubmenu->filter('.d-flex'), 'Split submenu should have flex container');
         static::assertCount(1, $splitSubmenu->filter('.dropdown-toggle-split'), 'Split submenu should have split toggle button');
 
-        $submenusWithHeaders = $submenus->reduce(static function ($node) {
+        $submenusWithHeaders = $submenus->reduce(static function ($node): bool {
             return $node->filter('.dropdown-menu .dropdown-header')->count() > 0;
         });
         static::assertGreaterThan(0, $submenusWithHeaders->count(), 'Should have at least one submenu with headers (group3)');
@@ -255,7 +255,7 @@ class ActionGroupsTest extends AbstractCrudTestCase
         static::assertCount(1, $inactiveRow);
         static::assertCount(3, $inactiveRow->filter('.dropdown-submenu'), 'Inactive entities should not have the group6 submenu');
 
-        $hasGroup6 = static fn ($row): bool => $row->filter('.dropdown-submenu')->reduce(static function ($submenu) {
+        $hasGroup6 = static fn ($row): bool => $row->filter('.dropdown-submenu')->reduce(static function ($submenu): bool {
             return str_contains($submenu->text(), 'Action Group 6');
         })->count() > 0;
         static::assertTrue($hasGroup6($firstRow), 'Active entities should display group6');
@@ -277,7 +277,7 @@ class ActionGroupsTest extends AbstractCrudTestCase
         static::assertGreaterThanOrEqual(5, $crawler->filter('.action-group')->count());
         static::assertGreaterThan(0, $crawler->filter('.action-group button.dropdown-toggle-split')->count());
 
-        $dropdownsWithHeaders = $crawler->filter('.action-group')->reduce(static function ($node) {
+        $dropdownsWithHeaders = $crawler->filter('.action-group')->reduce(static function ($node): bool {
             return $node->filter('.dropdown-header')->count() > 0;
         });
         static::assertGreaterThan(0, $dropdownsWithHeaders->count(), 'Should have dropdowns with headers');
@@ -294,7 +294,7 @@ class ActionGroupsTest extends AbstractCrudTestCase
 
         $crawler = $this->client->request('GET', $this->generateDetailUrl($activeEntity->getId()));
 
-        $group6Count = $crawler->filter('.action-group')->reduce(static function ($node) {
+        $group6Count = $crawler->filter('.action-group')->reduce(static function ($node): bool {
             return str_contains($node->text(), 'Action Group 6');
         })->count();
 
@@ -302,7 +302,7 @@ class ActionGroupsTest extends AbstractCrudTestCase
 
         $crawler = $this->client->request('GET', $this->generateDetailUrl($inactiveEntity->getId()));
 
-        $group6Count = $crawler->filter('.action-group')->reduce(static function ($node) {
+        $group6Count = $crawler->filter('.action-group')->reduce(static function ($node): bool {
             return str_contains($node->text(), 'Action Group 6');
         })->count();
 
@@ -333,7 +333,7 @@ class ActionGroupsTest extends AbstractCrudTestCase
         static::assertGreaterThanOrEqual(3, $crawler->filter('.action-group')->count());
 
         // test dropdown with headers and dividers
-        $dropdownsWithHeaders = $crawler->filter('.action-group')->reduce(static function ($node) {
+        $dropdownsWithHeaders = $crawler->filter('.action-group')->reduce(static function ($node): bool {
             return $node->filter('.dropdown-header')->count() > 0;
         });
         static::assertGreaterThan(0, $dropdownsWithHeaders->count());
@@ -348,7 +348,7 @@ class ActionGroupsTest extends AbstractCrudTestCase
         static::assertGreaterThan(0, $linkActions->count());
 
         $hasValidLinks = false;
-        $linkActions->each(static function ($link) use (&$hasValidLinks) {
+        $linkActions->each(static function ($link) use (&$hasValidLinks): void {
             $href = $link->attr('href');
             if ('#' === $href || 'http://localhost/admin/action-groups-entity/a-global-action' === $href) {
                 $hasValidLinks = true;
@@ -401,7 +401,7 @@ class ActionGroupsTest extends AbstractCrudTestCase
         static::assertCount(1, $splitDropdown->filter('.dropdown-menu .dropdown-item.action-action2'));
 
         $entityRow = $crawler->filter(sprintf('table.datagrid tbody tr[data-id="%d"]', $entity->getId()));
-        $entitySplitSubmenu = $entityRow->filter('.dropdown-submenu')->reduce(static fn ($node) => $node->filter('.dropdown-toggle-split')->count() > 0);
+        $entitySplitSubmenu = $entityRow->filter('.dropdown-submenu')->reduce(static fn ($node): bool => $node->filter('.dropdown-toggle-split')->count() > 0);
         static::assertCount(1, $entitySplitSubmenu->filter('.dropdown-item.action-main_action'), 'The main action of entity groups should have the default CSS class');
         static::assertCount(1, $entitySplitSubmenu->filter('.dropdown-menu .dropdown-item.action-action1'), 'Entity group items should have the default CSS class');
 
@@ -414,7 +414,7 @@ class ActionGroupsTest extends AbstractCrudTestCase
         $crawler = $this->client->request('GET', $this->generateIndexUrl());
 
         // test regular dropdown structure
-        $regularDropdowns = $crawler->filter('.action-group')->reduce(static function ($node) {
+        $regularDropdowns = $crawler->filter('.action-group')->reduce(static function ($node): bool {
             return 0 === $node->filter('button.dropdown-toggle-split')->count();
         });
 
@@ -427,7 +427,7 @@ class ActionGroupsTest extends AbstractCrudTestCase
         static::assertCount(1, $regularDropdown->filter('.dropdown-menu'));
 
         // test split button structure
-        $splitDropdowns = $crawler->filter('.action-group')->reduce(static function ($node) {
+        $splitDropdowns = $crawler->filter('.action-group')->reduce(static function ($node): bool {
             return $node->filter('button.dropdown-toggle-split')->count() > 0;
         });
 

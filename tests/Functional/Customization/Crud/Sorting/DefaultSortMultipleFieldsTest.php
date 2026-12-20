@@ -48,7 +48,7 @@ class DefaultSortMultipleFieldsTest extends AbstractCrudTestCase
         $this->assertIndexPageEntityCount(4);
 
         // rows are sorted by name ASC and rows with the same name by id DESC
-        $displayedRows = $crawler->filter('tbody tr')->each(static fn ($row) => [
+        $displayedRows = $crawler->filter('tbody tr')->each(static fn ($row): array => [
             (int) trim($row->filter('td[data-column="id"]')->text()),
             trim($row->filter('td[data-column="name"]')->text()),
         ]);

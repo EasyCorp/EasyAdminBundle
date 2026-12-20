@@ -28,7 +28,7 @@ class AdminRouteGeneratorTest extends KernelTestCase
         self::bootKernel();
 
         $cacheMock = $this->createMock(CacheItemPoolInterface::class);
-        $cacheMock->method('getItem')->willReturnCallback(static function ($key) {
+        $cacheMock->method('getItem')->willReturnCallback(static function ($key): CacheItem {
             $item = new CacheItem();
             $item->expiresAfter(3600);
 

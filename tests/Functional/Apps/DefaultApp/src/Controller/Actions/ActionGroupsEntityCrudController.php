@@ -192,10 +192,10 @@ class ActionGroupsEntityCrudController extends AbstractCrudController
             ->add(Crud::PAGE_NEW, $groupNew3)
 
             // test CSS class combinations with regular actions
-            ->update(Crud::PAGE_INDEX, Action::EDIT, static function (Action $action) {
+            ->update(Crud::PAGE_INDEX, Action::EDIT, static function (Action $action): Action {
                 return $action->setCssClass('btn btn-sm btn-primary');
             })
-            ->update(Crud::PAGE_INDEX, Action::DELETE, static function (Action $action) {
+            ->update(Crud::PAGE_INDEX, Action::DELETE, static function (Action $action): Action {
                 return $action->addCssClass('text-danger');
             });
     }

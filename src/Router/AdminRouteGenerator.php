@@ -203,7 +203,7 @@ final readonly class AdminRouteGenerator implements AdminRouteGeneratorInterface
                 // temporary Route so mapped placeholders (e.g. /{id:product.id}) are also detected as catch-all.
                 $detailRoutePath = $actionsRouteConfig['detail']['routePath'] ?? null;
                 if (null !== $detailRoutePath && \in_array((new Route($detailRoutePath))->getPath(), ['/{entityId}', '/{id}'], true)) {
-                    uasort($actionsRouteConfig, static function ($a, $b) {
+                    uasort($actionsRouteConfig, static function ($a, $b): int {
                         $aRouteName = $a['routeName'] ?? '';
                         $bRouteName = $b['routeName'] ?? '';
 

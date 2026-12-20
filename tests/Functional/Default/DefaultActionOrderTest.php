@@ -30,7 +30,7 @@ class DefaultActionOrderTest extends AbstractCrudTestCase
         $crawler = $this->client->request('GET', $this->generateIndexUrl());
 
         $globalActionNames = [];
-        $crawler->filter('.global-actions [data-action-name]')->each(static function ($node) use (&$globalActionNames) {
+        $crawler->filter('.global-actions [data-action-name]')->each(static function ($node) use (&$globalActionNames): void {
             $globalActionNames[] = $node->attr('data-action-name');
         });
 
@@ -48,7 +48,7 @@ class DefaultActionOrderTest extends AbstractCrudTestCase
         static::assertCount(1, $row);
 
         $entityActionNames = [];
-        $row->filter('[data-action-name]')->each(static function ($node) use (&$entityActionNames) {
+        $row->filter('[data-action-name]')->each(static function ($node) use (&$entityActionNames): void {
             $actionName = $node->attr('data-action-name');
             if (!\in_array($actionName, $entityActionNames, true)) {
                 $entityActionNames[] = $actionName;

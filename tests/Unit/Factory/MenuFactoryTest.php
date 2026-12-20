@@ -71,7 +71,7 @@ class MenuFactoryTest extends TestCase
         $this->setupAdminContext();
         $this->authChecker
             ->method('isGranted')
-            ->willReturnCallback(static function (string $permission, MenuItemDto $item) {
+            ->willReturnCallback(static function (string $permission, MenuItemDto $item): bool {
                 $label = $item->getLabel();
                 $labelStr = $label instanceof TranslatableInterface ? $label->getMessage() : $label;
 
@@ -98,7 +98,7 @@ class MenuFactoryTest extends TestCase
         $this->setupAdminContext();
         $this->authChecker
             ->method('isGranted')
-            ->willReturnCallback(static function (string $permission, MenuItemDto $item) {
+            ->willReturnCallback(static function (string $permission, MenuItemDto $item): bool {
                 $label = $item->getLabel();
                 $labelStr = $label instanceof TranslatableInterface ? $label->getMessage() : $label;
 
@@ -282,7 +282,7 @@ class MenuFactoryTest extends TestCase
 
         $this->adminUrlGenerator->expects($this->once())
             ->method('setAll')
-            ->with($this->callback(static function (array $params) {
+            ->with($this->callback(static function (array $params): bool {
                 return 'value' === ($params['custom'] ?? null)
                     && 'other' === ($params['foo'] ?? null);
             }))

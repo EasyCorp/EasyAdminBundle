@@ -42,7 +42,7 @@ class DashboardContextTest extends TestCase
         $dto->setRouteName('admin');
 
         $context = new DashboardContext($dto, 'App\\Controller\\DashboardController', new AssetsDto(), false);
-        $context->setMainMenuBuilder(static function () use (&$callCount) {
+        $context->setMainMenuBuilder(static function () use (&$callCount): MainMenuDto {
             ++$callCount;
 
             return new MainMenuDto([]);

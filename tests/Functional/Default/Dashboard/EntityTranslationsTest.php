@@ -59,7 +59,7 @@ class EntityTranslationsTest extends AbstractCrudTestCase
         $tableHeaders = $crawler->filter('table.datagrid thead th');
 
         $headerTexts = [];
-        $tableHeaders->each(static function ($node) use (&$headerTexts) {
+        $tableHeaders->each(static function ($node) use (&$headerTexts): void {
             $headerTexts[] = trim($node->text());
         });
 
@@ -77,7 +77,7 @@ class EntityTranslationsTest extends AbstractCrudTestCase
         // when menu item label is null, it should use the entity's plural translation
         $menuItems = $crawler->filter('.ea-sidebar-item a');
         $menuTexts = [];
-        $menuItems->each(static function ($node) use (&$menuTexts) {
+        $menuItems->each(static function ($node) use (&$menuTexts): void {
             $menuTexts[] = trim($node->text());
         });
 

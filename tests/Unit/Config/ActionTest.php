@@ -28,7 +28,7 @@ class ActionTest extends TestCase
 
     public function testCallableLabelForDynamicLabelGeneration(): void
     {
-        $callable = static function (object $entity) {
+        $callable = static function (object $entity): string {
             return sprintf('Delete %s', $entity);
         };
 
@@ -99,8 +99,8 @@ class ActionTest extends TestCase
         yield [false];
         yield [''];
         yield ['Edit'];
-        yield [static fn (object $entity) => sprintf('Edit %s', $entity)];
-        yield [static function (object $entity) {
+        yield [static fn (object $entity): string => sprintf('Edit %s', $entity)];
+        yield [static function (object $entity): string {
             return sprintf('Edit %s', $entity);
         }];
         yield [t('Edit')];
@@ -120,7 +120,7 @@ class ActionTest extends TestCase
 
     public function testGetAsConfigObjectPreservesCallableUrl(): void
     {
-        $callable = static fn () => 'https://dynamic.example.com';
+        $callable = static fn (): string => 'https://dynamic.example.com';
         $action = Action::new('my_action')
             ->linkToUrl($callable);
 
@@ -209,7 +209,7 @@ class ActionTest extends TestCase
 
     public function testAskConfirmationWithClosure(): void
     {
-        $closure = static fn (object $entity) => sprintf('Archive %s?', $entity);
+        $closure = static fn (object $entity): string => sprintf('Archive %s?', $entity);
         $actionConfig = Action::new('archive')
             ->linkToCrudAction('archive')
             ->askConfirmation($closure, 'Archive');

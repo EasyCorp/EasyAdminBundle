@@ -59,7 +59,7 @@ class CrudAutocompleteSubscriberTest extends TestCase
         $repo
             ->expects($this->once())
             ->method('findBy')
-            ->willReturnCallback(static function (array $criteria) use (&$capturedData) {
+            ->willReturnCallback(static function (array $criteria) use (&$capturedData): array {
                 $capturedData = $criteria['id'][0];
 
                 return [];
@@ -147,7 +147,7 @@ class CrudAutocompleteSubscriberTest extends TestCase
         $repo
             ->expects($this->once())
             ->method('findBy')
-            ->willReturnCallback(static function (array $criteria) use (&$capturedData) {
+            ->willReturnCallback(static function (array $criteria) use (&$capturedData): array {
                 $capturedData = $criteria['id'][0];
 
                 return [];

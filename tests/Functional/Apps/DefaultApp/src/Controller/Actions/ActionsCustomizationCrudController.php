@@ -35,10 +35,10 @@ class ActionsCustomizationCrudController extends AbstractCrudController
         $action2 = Action::new('action2')->linkToCrudAction(Action::DETAIL)->setCssClass('foo');
         $action3 = Action::new('action3')->linkToCrudAction(Action::DETAIL)->addCssClass('bar');
         $action4 = Action::new('action4')->linkToCrudAction(Action::DETAIL)->setCssClass('foo')->addCssClass('bar');
-        $action5 = Action::new('action5')->linkToCrudAction(Action::DETAIL)->setLabel(static fn (Category $entity) => 'Action 5: '.$entity->getName());
+        $action5 = Action::new('action5')->linkToCrudAction(Action::DETAIL)->setLabel(static fn (Category $entity): string => 'Action 5: '.$entity->getName());
 
         $labelGenerator = new ActionLabelGenerator();
-        $action6 = Action::new('action6')->linkToCrudAction(Action::DETAIL)->setLabel(static fn (Category $entity) => $labelGenerator->generateLabel($entity));
+        $action6 = Action::new('action6')->linkToCrudAction(Action::DETAIL)->setLabel(static fn (Category $entity): string => $labelGenerator->generateLabel($entity));
 
         $action7 = Action::new('action7')->linkToCrudAction(Action::DETAIL)->setLabel(static fn (Category $entity) => t('Action %number%: %name%', ['%number%' => 7, '%name%' => $entity->getName()]));
 
@@ -49,12 +49,12 @@ class ActionsCustomizationCrudController extends AbstractCrudController
 
         $action10 = Action::new('action10')->linkToCrudAction(Action::DETAIL)->askConfirmation();
         $action11 = Action::new('action11')->linkToCrudAction(Action::DETAIL)->askConfirmation('Visitors will not see this item anymore.');
-        $action12 = Action::new('action12')->linkToCrudAction(Action::DETAIL)->askConfirmation(static fn (Category $entity) => match ($entity->getName()) {
+        $action12 = Action::new('action12')->linkToCrudAction(Action::DETAIL)->askConfirmation(static fn (Category $entity): string|bool => match ($entity->getName()) {
             'Category 1' => 'Visitors will not see '.$entity->getName().' anymore.',
             'Category 2' => true,
             default => false,
         });
-        $action13 = Action::new('action13')->linkToCrudAction(Action::INDEX)->createAsGlobalAction()->askConfirmation(static fn (...$arguments) => sprintf('The closure received %d arguments.', \count($arguments)));
+        $action13 = Action::new('action13')->linkToCrudAction(Action::INDEX)->createAsGlobalAction()->askConfirmation(static fn (...$arguments): string => sprintf('The closure received %d arguments.', \count($arguments)));
 
         return $actions
             ->add(Crud::PAGE_INDEX, $action1)
@@ -70,10 +70,10 @@ class ActionsCustomizationCrudController extends AbstractCrudController
             ->add(Crud::PAGE_INDEX, $action11)
             ->add(Crud::PAGE_INDEX, $action12)
             ->add(Crud::PAGE_INDEX, $action13)
-            ->update(Crud::PAGE_DETAIL, Action::DELETE, static function (Action $action) {
+            ->update(Crud::PAGE_DETAIL, Action::DELETE, static function (Action $action): Action {
                 return $action->askConfirmation('All the comments of this item will be deleted too.');
             })
-            ->update(Crud::PAGE_INDEX, Action::NEW, static function (Action $action) {
+            ->update(Crud::PAGE_INDEX, Action::NEW, static function (Action $action): Action {
                 return $action->setIcon('fa fa-fw fa-plus')->setLabel(false);
             })
         ;

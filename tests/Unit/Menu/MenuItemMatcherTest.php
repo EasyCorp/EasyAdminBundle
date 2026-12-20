@@ -418,7 +418,7 @@ class MenuItemMatcherTest extends KernelTestCase
             $queryParameters[EA::ENTITY_ID] = $entityId;
             $queryParameters[EA::ROUTE_NAME] = $routeName;
             $queryParameters[EA::ROUTE_PARAMS] = $routeParameters;
-            $queryParameters = array_filter($queryParameters, static fn ($value) => null !== $value);
+            $queryParameters = array_filter($queryParameters, static fn ($value): bool => null !== $value);
         }
 
         $serverParameters = [

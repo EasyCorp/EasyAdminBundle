@@ -301,7 +301,7 @@ class FileUploadType extends AbstractType implements DataMapperInterface
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $uploadNew = static function (UploadedFile $file, string $uploadDir, string $fileName) {
+        $uploadNew = static function (UploadedFile $file, string $uploadDir, string $fileName): void {
             $subDir = \dirname($fileName);
             if ('.' !== $subDir) {
                 $uploadDir = rtrim($uploadDir, '/\\').'/'.$subDir;
@@ -310,7 +310,7 @@ class FileUploadType extends AbstractType implements DataMapperInterface
             $file->move($uploadDir, $fileName);
         };
 
-        $uploadDelete = static function (File $file) {
+        $uploadDelete = static function (File $file): void {
             unlink($file->getPathname());
         };
 
@@ -367,7 +367,7 @@ class FileUploadType extends AbstractType implements DataMapperInterface
         // Flysystem storage (data is a FlysystemFile, which is not a File)
         $dataClass = static fn (Options $options) => $options['multiple'] || null !== $options['flysystem_storage'] ? null : File::class;
 
-        $emptyData = static fn (Options $options) => $options['multiple'] ? [] : null;
+        $emptyData = static fn (Options $options): ?array => $options['multiple'] ? [] : null;
 
         $resolver->setDefaults([
             'upload_dir' => $this->projectDir.'/public/uploads/files/',
@@ -439,7 +439,7 @@ class FileUploadType extends AbstractType implements DataMapperInterface
 
             return $value;
         });
-        $resolver->setNormalizer('upload_filename', static function (Options $options, $fileNamePatternOrCallable) {
+        $resolver->setNormalizer('upload_filename', static function (Options $options, $fileNamePatternOrCallable): \Closure {
             $fileConstraints = $options['file_constraints'];
             $resolvePatternPlaceholders = static function (string $filename, UploadedFile $file) use ($fileConstraints): string {
                 $uuid = Uuid::v4();
@@ -480,7 +480,7 @@ class FileUploadType extends AbstractType implements DataMapperInterface
 
             // strings are always patterns, even if they match the name of a PHP function (e.g. 'time')
             if (!\is_string($fileNamePatternOrCallable) && \is_callable($fileNamePatternOrCallable)) {
-                return static function (UploadedFile $file) use ($fileNamePatternOrCallable, $resolvePatternPlaceholders) {
+                return static function (UploadedFile $file) use ($fileNamePatternOrCallable, $resolvePatternPlaceholders): string {
                     return $resolvePatternPlaceholders($fileNamePatternOrCallable($file), $file);
                 };
             }
@@ -493,7 +493,7 @@ class FileUploadType extends AbstractType implements DataMapperInterface
                 }
             }
 
-            return static function (UploadedFile $file) use ($fileNamePatternOrCallable, $resolvePatternPlaceholders) {
+            return static function (UploadedFile $file) use ($fileNamePatternOrCallable, $resolvePatternPlaceholders): string {
                 return $resolvePatternPlaceholders($fileNamePatternOrCallable, $file);
             };
         });
@@ -504,7 +504,7 @@ class FileUploadType extends AbstractType implements DataMapperInterface
 
             return (bool) $value;
         });
-        $resolver->setNormalizer('file_constraints', static function (Options $options, $constraints) {
+        $resolver->setNormalizer('file_constraints', static function (Options $options, $constraints): array {
             return \is_object($constraints) ? [$constraints] : (array) $constraints;
         });
     }

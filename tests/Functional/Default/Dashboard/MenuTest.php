@@ -131,7 +131,7 @@ class MenuTest extends AbstractCrudTestCase
 
         // the "Categories" linkTo() menu item has a custom query parameter set via setQueryParameter()
         $categoriesLink = $crawler->filter('.ea-sidebar-item a.ea-sidebar-item-link')->reduce(
-            static fn ($node) => str_contains($node->text(), 'Categories')
+            static fn ($node): bool => str_contains($node->text(), 'Categories')
         );
         static::assertGreaterThan(0, $categoriesLink->count());
         static::assertStringContainsString('custom_param=custom_value', $categoriesLink->first()->attr('href'));

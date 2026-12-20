@@ -14,7 +14,7 @@ final readonly class Asset implements \Stringable
     {
     }
 
-    public function __toString()
+    public function __toString(): string
     {
         return $this->dto->getValue();
     }

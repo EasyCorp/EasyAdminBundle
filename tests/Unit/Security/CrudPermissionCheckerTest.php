@@ -60,7 +60,7 @@ class CrudPermissionCheckerTest extends KernelTestCase
         $authChecker = $this->createMock(AuthorizationCheckerInterface::class);
         $authChecker->expects($this->once())->method('isGranted')
             ->with(Permission::EA_EXECUTE_ACTION, $this->callback(
-                static fn (array $subject) => 'action1' === $subject['action'] && CategoryCrudController::class === $subject['crud']->getControllerFqcn(),
+                static fn (array $subject): bool => 'action1' === $subject['action'] && CategoryCrudController::class === $subject['crud']->getControllerFqcn(),
             ))
             ->willReturn(true);
 
@@ -76,7 +76,7 @@ class CrudPermissionCheckerTest extends KernelTestCase
 
         $authChecker = $this->createMock(AuthorizationCheckerInterface::class);
         $authChecker->method('isGranted')->willReturnCallback(
-            static fn ($attribute) => 'ROLE_DENIED' !== $attribute,
+            static fn ($attribute): bool => 'ROLE_DENIED' !== $attribute,
         );
 
         $checker = $this->buildChecker($authChecker);
@@ -94,7 +94,7 @@ class CrudPermissionCheckerTest extends KernelTestCase
         $authChecker = $this->createMock(AuthorizationCheckerInterface::class);
         $authChecker->expects($this->once())->method('isGranted')
             ->with(Permission::EA_ACCESS_ENTITY, $this->callback(
-                static fn (EntityDto $subject) => Category::class === $subject->getFqcn() && 'ROLE_TARGET' === $subject->getPermission() && $entityInstance === $subject->getInstance(),
+                static fn (EntityDto $subject): bool => Category::class === $subject->getFqcn() && 'ROLE_TARGET' === $subject->getPermission() && $entityInstance === $subject->getInstance(),
             ))
             ->willReturn($isGranted);
 

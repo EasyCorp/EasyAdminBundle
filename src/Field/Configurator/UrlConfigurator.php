@@ -15,7 +15,7 @@ use function Symfony\Component\String\u;
 /**
  * @author Javier Eguiluz <javier.eguiluz@gmail.com>
  */
-final class UrlConfigurator implements FieldConfiguratorInterface
+final readonly class UrlConfigurator implements FieldConfiguratorInterface
 {
     /**
      * These schemes are considered dangerous and make the URL to not be rendered as a clickable link:
@@ -27,7 +27,7 @@ final class UrlConfigurator implements FieldConfiguratorInterface
     private const DANGEROUS_SCHEMES = ['javascript', 'data', 'vbscript', 'file'];
 
     public function __construct(
-        private readonly FormRegistryInterface $formRegistry,
+        private FormRegistryInterface $formRegistry,
     ) {
     }
 

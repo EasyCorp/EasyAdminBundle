@@ -5,7 +5,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Dto;
 /**
  * @author Javier Eguiluz <javier.eguiluz@gmail.com>
  */
-final class MenuItemBadgeDto
+final readonly class MenuItemBadgeDto
 {
     // these are the names as the predefined styles used by Bootstrap 5
     public const PREDEFINED_STYLES = ['primary', 'secondary', 'success', 'danger', 'warning', 'info', 'light', 'dark'];
@@ -13,7 +13,7 @@ final class MenuItemBadgeDto
     /**
      * @param array<string, mixed> $htmlAttributes
      */
-    public function __construct(private readonly mixed $content, private readonly string $style, private readonly array $htmlAttributes = [])
+    public function __construct(private mixed $content, private string $style, private array $htmlAttributes = [])
     {
     }
 

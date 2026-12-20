@@ -12,11 +12,11 @@ use EasyCorp\Bundle\EasyAdminBundle\Registry\TemplateRegistry;
  *
  * @author Javier Eguiluz <javier.eguiluz@gmail.com>
  */
-final class I18nContext
+final readonly class I18nContext
 {
     public function __construct(
-        private readonly I18nDto $i18nDto,
-        private readonly TemplateRegistry $templateRegistry,
+        private I18nDto $i18nDto,
+        private TemplateRegistry $templateRegistry,
     ) {
     }
 

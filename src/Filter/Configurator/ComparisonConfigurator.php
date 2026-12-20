@@ -16,12 +16,12 @@ use Symfony\Component\Form\Extension\Core\Type\DateIntervalType;
  * @author Yonel Ceruto <yonelceruto@gmail.com>
  * @author Javier Eguiluz <javier.eguiluz@gmail.com>
  */
-final class ComparisonConfigurator implements FilterConfiguratorInterface
+final readonly class ComparisonConfigurator implements FilterConfiguratorInterface
 {
     use ResolveMappedPropertyTrait;
 
     public function __construct(
-        private readonly ?NestedAssociationResolverInterface $associationResolver = null,
+        private ?NestedAssociationResolverInterface $associationResolver = null,
     ) {
         if (null === $associationResolver) {
             self::triggerMissingResolverDeprecation();

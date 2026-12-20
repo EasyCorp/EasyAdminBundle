@@ -11,10 +11,10 @@ use EasyCorp\Bundle\EasyAdminBundle\Dto\ComponentDefaultsDto;
  *
  * @internal
  */
-final class ComponentDefaultsProvider
+final readonly class ComponentDefaultsProvider
 {
     public function __construct(
-        private readonly AdminContextProviderInterface $adminContextProvider,
+        private AdminContextProviderInterface $adminContextProvider,
     ) {
     }
 

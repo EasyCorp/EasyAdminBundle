@@ -25,9 +25,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * @internal and @experimental don't use this in your own apps
  */
-final class FormLayoutFactory
+final readonly class FormLayoutFactory
 {
-    public function __construct(private readonly TranslatorInterface $translator)
+    public function __construct(private TranslatorInterface $translator)
     {
     }
 

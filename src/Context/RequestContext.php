@@ -11,11 +11,11 @@ use Symfony\Component\Security\Core\User\UserInterface;
  *
  * @author Javier Eguiluz <javier.eguiluz@gmail.com>
  */
-final class RequestContext
+final readonly class RequestContext
 {
     public function __construct(
-        private readonly Request $request,
-        private readonly ?UserInterface $user,
+        private Request $request,
+        private ?UserInterface $user,
     ) {
     }
 

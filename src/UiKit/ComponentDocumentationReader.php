@@ -16,10 +16,10 @@ use Twig\Token;
  *
  * @internal
  */
-final class ComponentDocumentationReader
+final readonly class ComponentDocumentationReader
 {
     public function __construct(
-        private readonly Environment $twig,
+        private Environment $twig,
     ) {
     }
 

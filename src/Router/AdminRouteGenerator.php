@@ -15,7 +15,7 @@ use Symfony\Component\Config\Resource\ReflectionClassResource;
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
 
-final class AdminRouteGenerator implements AdminRouteGeneratorInterface
+final readonly class AdminRouteGenerator implements AdminRouteGeneratorInterface
 {
     public const BUILT_IN_ACTION_NAMES = [
         Action::INDEX, Action::NEW, Action::EDIT, Action::DETAIL, Action::DELETE,
@@ -80,10 +80,10 @@ final class AdminRouteGenerator implements AdminRouteGeneratorInterface
      * @param iterable<object>                       $adminRouteControllers Controllers with the #[AdminRoute] attribute
      */
     public function __construct(
-        private readonly iterable $dashboardControllers,
-        private readonly iterable $crudControllers,
-        private readonly CacheItemPoolInterface $cache,
-        private readonly iterable $adminRouteControllers = [],
+        private iterable $dashboardControllers,
+        private iterable $crudControllers,
+        private CacheItemPoolInterface $cache,
+        private iterable $adminRouteControllers = [],
     ) {
     }
 

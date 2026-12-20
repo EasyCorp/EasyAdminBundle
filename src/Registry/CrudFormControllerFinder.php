@@ -14,10 +14,10 @@ use Psr\Cache\CacheItemPoolInterface;
  *
  * @internal
  */
-final class CrudFormControllerFinder
+final readonly class CrudFormControllerFinder
 {
     public function __construct(
-        private readonly CacheItemPoolInterface $cache,
+        private CacheItemPoolInterface $cache,
     ) {
     }
 

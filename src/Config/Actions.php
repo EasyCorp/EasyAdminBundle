@@ -9,9 +9,9 @@ use function Symfony\Component\Translation\t;
 /**
  * @author Javier Eguiluz <javier.eguiluz@gmail.com>
  */
-final class Actions
+final readonly class Actions
 {
-    private function __construct(private readonly ActionConfigDto $dto)
+    private function __construct(private ActionConfigDto $dto)
     {
     }
 

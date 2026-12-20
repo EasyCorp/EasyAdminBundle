@@ -75,7 +75,7 @@ use Twig\Environment;
  * @internal
  */
 #[AdminRoute(path: '/_ea_ui_kit', name: 'ea_ui_kit')]
-final class UiKitController
+final readonly class UiKitController
 {
     private const COMPONENTS_TEMPLATE_PREFIX = '@EasyAdmin/ui_kit/components';
     private const FOUNDATIONS = [
@@ -126,15 +126,15 @@ final class UiKitController
     ];
 
     public function __construct(
-        private readonly Environment $twig,
-        private readonly TwigSourceHighlighter $highlighter,
-        private readonly ComponentDocumentationReader $documentationReader,
-        private readonly AdminContextProviderInterface $adminContextProvider,
-        private readonly string $componentsDir,
-        private readonly string $componentTemplatesDir,
-        private readonly ControllerFactory $controllerFactory,
-        private readonly FieldFactory $fieldFactory,
-        private readonly FormFactory $formFactory,
+        private Environment $twig,
+        private TwigSourceHighlighter $highlighter,
+        private ComponentDocumentationReader $documentationReader,
+        private AdminContextProviderInterface $adminContextProvider,
+        private string $componentsDir,
+        private string $componentTemplatesDir,
+        private ControllerFactory $controllerFactory,
+        private FieldFactory $fieldFactory,
+        private FormFactory $formFactory,
     ) {
     }
 

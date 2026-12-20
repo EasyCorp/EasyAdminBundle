@@ -136,7 +136,7 @@ class BatchDeleteAccessTest extends AbstractCrudTestCase
         $this->entityManager->getEventManager()->addEventListener([Events::postLoad], new class($blogPost->getId()) {
             private bool $isLoadingBlogPost = false;
 
-            public function __construct(private int $blogPostId)
+            public function __construct(private readonly int $blogPostId)
             {
             }
 

@@ -33,16 +33,16 @@ use Symfony\Component\Security\Core\User\UserInterface;
  *
  * @implements AdminContextInterface<TEntity>
  */
-final class AdminContext implements AdminContextInterface
+final readonly class AdminContext implements AdminContextInterface
 {
     /**
      * @param CrudContext<TEntity> $crudContext
      */
     public function __construct(
-        private readonly RequestContext $requestContext,
-        private readonly CrudContext $crudContext,
-        private readonly DashboardContext $dashboardContext,
-        private readonly I18nContext $i18nContext,
+        private RequestContext $requestContext,
+        private CrudContext $crudContext,
+        private DashboardContext $dashboardContext,
+        private I18nContext $i18nContext,
     ) {
     }
 

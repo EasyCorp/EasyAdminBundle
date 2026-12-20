@@ -9,7 +9,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Dto\DashboardDto;
 /**
  * @author Javier Eguiluz <javier.eguiluz@gmail.com>
  */
-final class Dashboard
+final readonly class Dashboard
 {
     private DashboardDto $dto;
 

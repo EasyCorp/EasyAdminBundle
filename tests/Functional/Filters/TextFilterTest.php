@@ -5,6 +5,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Filters;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\ComparisonType;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\FilterTestEntityFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\DatabasePlatformTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 final class TextFilterTest extends FilterFunctionalTestCase
 {
@@ -181,5 +182,59 @@ final class TextFilterTest extends FilterFunctionalTestCase
         $this->client->request('GET', $url);
 
         $this->assertFilteredCount(0);
+    }
+
+    /**
+     * @return iterable<string, array{string, string, array<string>}>
+     */
+    public static function literalWildcardCharacters(): iterable
+    {
+        yield 'percent' => [ComparisonType::CONTAINS, '50%', ['sale 50% off']];
+        yield 'underscore' => [ComparisonType::CONTAINS, 'snake_case', ['snake_case name']];
+        yield 'starts with percent' => [ComparisonType::STARTS_WITH, '5%', ['5% discount']];
+        yield 'exclamation mark' => [ComparisonType::CONTAINS, 'a!b', ['a!b']];
+        yield 'ends with underscore' => [ComparisonType::ENDS_WITH, 'case_', ['upper case_']];
+    }
+
+    /**
+     * @param array<string> $expectedTexts
+     */
+    #[DataProvider('literalWildcardCharacters')]
+    public function testFilterTreatsWildcardCharactersAsLiteralText(string $comparison, string $value, array $expectedTexts): void
+    {
+        foreach (['sale 50% off', 'sale 500 off', 'snake_case name', 'snakeXcase name', '5% discount', '55 discount', 'upper case_', 'upper caseX', 'a!b', 'axb'] as $text) {
+            $this->entities[$text] = FilterTestEntityFactory::createOne(['textFilter' => $text]);
+        }
+
+        $url = $this->generateFilteredIndexUrl([
+            'textFilter' => [
+                'comparison' => $comparison,
+                'value' => $value,
+            ],
+        ]);
+
+        $this->client->request('GET', $url);
+
+        $this->assertFilteredCount(\count($expectedTexts));
+        $this->assertVisibleEntities($expectedTexts);
+    }
+
+    public function testFilterNotContainsTreatsWildcardCharactersAsLiteralText(): void
+    {
+        foreach (['sale 50% off', 'sale 500 off'] as $text) {
+            $this->entities[$text] = FilterTestEntityFactory::createOne(['textFilter' => $text]);
+        }
+
+        $url = $this->generateFilteredIndexUrl([
+            'textFilter' => [
+                'comparison' => ComparisonType::NOT_CONTAINS,
+                'value' => '50%',
+            ],
+        ]);
+
+        $this->client->request('GET', $url);
+
+        $this->assertFilteredCount(6 + 1);
+        $this->assertVisibleEntities(['alpha test string', 'beta sample text', 'gamma record', 'alphabetical order', 'delta entry', 'this ends with test', 'sale 500 off']);
     }
 }

@@ -65,6 +65,22 @@ final class TextFilterTypeTest extends TypeTestCase
             ['comparison' => ComparisonType::ENDS_WITH, 'value' => 'abc'],
             ['comparison' => 'like', 'value' => '%abc'],
         ];
+        yield 'wildcards of contains are escaped' => [
+            ['comparison' => ComparisonType::CONTAINS, 'value' => '50%_a!b[c]'],
+            ['comparison' => 'like', 'value' => '%50!%!_a!!b[c]%'],
+        ];
+        yield 'wildcards of starts with are escaped' => [
+            ['comparison' => ComparisonType::STARTS_WITH, 'value' => '5%'],
+            ['comparison' => 'like', 'value' => '5!%%'],
+        ];
+        yield 'wildcards of ends with are escaped' => [
+            ['comparison' => ComparisonType::ENDS_WITH, 'value' => 'a_'],
+            ['comparison' => 'like', 'value' => '%a!_'],
+        ];
+        yield 'wildcards of exact comparisons are kept' => [
+            ['comparison' => ComparisonType::EQ, 'value' => '50%_a!'],
+            ['comparison' => '=', 'value' => '50%_a!'],
+        ];
         yield [
             ['comparison' => ComparisonType::EQ, 'value' => 'abc'],
             ['comparison' => '=', 'value' => 'abc'],

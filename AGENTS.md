@@ -189,6 +189,10 @@ biome handles formatting (`yarn ci`). Conventions it doesn't enforce:
 - URLs: `example.com`, `example.org`, `example.net`
 - Trailing slashes for directories, leading dots for extensions
 
+- The images of `doc/images/` are generated with `make screenshots` (or
+  `make screenshots only=<part of the file name>`); don't take them by hand.
+  They are defined in `tools/screenshots/shots.mjs`
+
 ### Writing Style
 - American English, second person (you)
 - Gender-neutral (they/them)

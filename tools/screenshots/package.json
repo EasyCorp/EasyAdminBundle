@@ -1,0 +1,10 @@
+{
+    "name": "easyadmin-docs-screenshots",
+    "private": true,
+    "type": "module",
+    "description": "Takes the screenshots of the EasyAdmin documentation",
+    "dependencies": {
+        "playwright": "^1.65.0",
+        "sharp": "^0.34.5"
+    }
+}

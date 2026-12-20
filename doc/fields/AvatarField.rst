@@ -8,6 +8,11 @@ In :ref:`form pages (edit and new) <crud-pages>` it renders the avatar image URL
 in a ``<input type="text">`` field. In read-only pages (``index`` and ``detail``)
 it renders the ``<img>`` element represented by that URL.
 
+This is what the form field looks like:
+
+.. image:: ../images/fields/field-avatar.png
+   :alt: Default style of EasyAdmin avatar field
+
 Basic Information
 -----------------
 

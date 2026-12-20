@@ -35,7 +35,7 @@ class. Run the following command to quickly generate a dashboard controller:
 If you now visit the ``/admin`` URL of your application, you'll see the default
 EasyAdmin Welcome Page:
 
-.. image:: images/easyadmin-welcome-page.webp
+.. image:: images/easyadmin-welcome-page.png
    :alt: EasyAdmin 5 Welcome Page
 
 Later in this article you'll learn how to customize that page. If you don't see

@@ -4,6 +4,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entit
 
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\Category;
 
@@ -19,13 +20,13 @@ class FieldTestEntity
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $textField = null;
 
-    #[ORM\Column(type: 'text', nullable: true)]
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $textareaField = null;
 
-    #[ORM\Column(type: 'text', nullable: true)]
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $textEditorField = null;
 
-    #[ORM\Column(type: 'text', nullable: true)]
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $codeEditorField = null;
 
     #[ORM\Column(length: 255, nullable: true)]
@@ -44,23 +45,23 @@ class FieldTestEntity
     #[ORM\Column(nullable: true)]
     private ?int $integerField = null;
 
-    #[ORM\Column(type: 'float', nullable: true)]
+    #[ORM\Column(type: Types::FLOAT, nullable: true)]
     private ?float $numberField = null;
 
     #[ORM\Column(nullable: true)]
     private ?int $moneyField = null; // stored as cents
 
-    #[ORM\Column(type: 'float', nullable: true)]
+    #[ORM\Column(type: Types::FLOAT, nullable: true)]
     private ?float $percentField = null;
 
     // dateTime fields
-    #[ORM\Column(type: 'date', nullable: true)]
+    #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
     private ?\DateTimeInterface $dateField = null;
 
-    #[ORM\Column(type: 'time', nullable: true)]
+    #[ORM\Column(type: Types::TIME_MUTABLE, nullable: true)]
     private ?\DateTimeInterface $timeField = null;
 
-    #[ORM\Column(type: 'datetime', nullable: true)]
+    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
     private ?\DateTimeInterface $dateTimeField = null;
 
     // choice fields
@@ -70,17 +71,17 @@ class FieldTestEntity
     #[ORM\Column(length: 50, nullable: true)]
     private ?string $choiceField = null;
 
-    #[ORM\Column(type: 'json', nullable: true)]
+    #[ORM\Column(type: Types::JSON, nullable: true)]
     private array $multipleChoiceField = [];
 
     #[ORM\Column(length: 50, nullable: true, enumType: FieldTestStatus::class)]
     private ?FieldTestStatus $enumChoiceField = null;
 
     // collection fields
-    #[ORM\Column(type: 'json', nullable: true)]
+    #[ORM\Column(type: Types::JSON, nullable: true)]
     private array $arrayField = [];
 
-    #[ORM\Column(type: 'json', nullable: true)]
+    #[ORM\Column(type: Types::JSON, nullable: true)]
     private array $collectionField = [];
 
     // intl fields
@@ -103,13 +104,13 @@ class FieldTestEntity
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $fileField = null;
 
-    #[ORM\Column(type: 'json', nullable: true)]
+    #[ORM\Column(type: Types::JSON, nullable: true)]
     private array $multipleFileField = [];
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $imageField = null;
 
-    #[ORM\Column(type: 'json', nullable: true)]
+    #[ORM\Column(type: Types::JSON, nullable: true)]
     private array $multipleImageField = [];
 
     #[ORM\Column(length: 255, nullable: true)]

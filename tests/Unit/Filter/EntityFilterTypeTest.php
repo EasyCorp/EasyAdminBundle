@@ -7,6 +7,7 @@ use Doctrine\Common\EventManager;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Schema\DefaultSchemaManagerFactory;
 use Doctrine\DBAL\Schema\Schema;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Configuration;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\Mapping\Column;
@@ -225,10 +226,10 @@ final class EntityFilterTypeTest extends TypeTestCase
 class SingleIntIdEntity
 {
     public function __construct(
-        #[Id, Column(type: 'integer')]
+        #[Id, Column(type: Types::INTEGER)]
         protected int $id,
 
-        #[Column(type: 'string', nullable: true)]
+        #[Column(type: Types::STRING, nullable: true)]
         public ?string $name,
     ) {
     }

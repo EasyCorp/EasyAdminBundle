@@ -10,6 +10,8 @@ use Rector\Php74\Rector\If_\IfToNullCoalescingAssignRector;
 use Rector\Php80\Rector\Catch_\RemoveUnusedVariableInCatchRector;
 use Rector\Php81\Rector\Array_\ArrayToFirstClassCallableRector;
 use Rector\Privatization\Rector\Class_\FinalizeTestCaseClassRector;
+use Rector\TypeDeclaration\Rector\ArrowFunction\AddArrowFunctionReturnTypeRector;
+use Rector\TypeDeclaration\Rector\Closure\ClosureReturnTypeRector;
 use Rector\TypeDeclarationDocblocks\Rector\Property\MergePhpstanDocTagIntoNativeRector;
 
 return RectorConfig::configure()
@@ -19,8 +21,10 @@ return RectorConfig::configure()
         __DIR__.'/tests',
     ])
     ->withRules([
+        AddArrowFunctionReturnTypeRector::class,
         ArrayToFirstClassCallableRector::class,
         ClassConstantToSelfClassRector::class,
+        ClosureReturnTypeRector::class,
         ColumnTypeToTypesConstantRector::class,
         FinalizeTestCaseClassRector::class,
         FunctionFirstClassCallableRector::class,
@@ -29,5 +33,15 @@ return RectorConfig::configure()
         NullCoalescingOperatorRector::class,
         RemoveUnusedVariableInCatchRector::class,
         StringClassNameToClassConstantRector::class,
+    ])
+    ->withSkip([
+        // these would only add "mixed" or "null" types
+        AddArrowFunctionReturnTypeRector::class => [
+            __DIR__.'/src/Filter/EntityFilter.php',
+            __DIR__.'/tests/Unit/Field/Configurator/ChoiceConfiguratorTest.php',
+        ],
+        ClosureReturnTypeRector::class => [
+            __DIR__.'/tests/Unit/Dto/CrudDtoTest.php',
+        ],
     ])
 ;

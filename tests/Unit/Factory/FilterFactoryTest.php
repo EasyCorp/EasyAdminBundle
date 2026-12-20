@@ -321,7 +321,7 @@ final class FilterFactoryTest extends TestCase
         }
         $metadata->fieldMappings = $fieldMappings;
 
-        $metadata->method('getFieldMapping')->willReturnCallback(static function ($fieldName) use ($fieldMappings) {
+        $metadata->method('getFieldMapping')->willReturnCallback(static function ($fieldName) use ($fieldMappings): FieldMapping|array {
             return $fieldMappings[$fieldName] ?? throw new \InvalidArgumentException("Unknown field: $fieldName");
         });
 

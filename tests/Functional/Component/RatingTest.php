@@ -35,7 +35,7 @@ final class RatingTest extends AbstractFieldFunctionalTestCase
 
         self::assertSame(
             [[$solidStarSvg], [$solidStarSvg], [$solidStarSvg], [$outlineStarSvg, $solidStarSvg], [$outlineStarSvg]],
-            $rating->filter('.ea-rating > .ea-rating-item')->each(static fn (Crawler $item) => $item->filter('svg')->each(static fn (Crawler $svg) => $svg->outerHtml()))
+            $rating->filter('.ea-rating > .ea-rating-item')->each(static fn (Crawler $item): array => $item->filter('svg')->each(static fn (Crawler $svg): string => $svg->outerHtml()))
         );
         self::assertCount(3, $rating->filter('.ea-rating-item-filled > .ea-rating-icon-solid'));
         self::assertCount(1, $rating->filter('.ea-rating-item-partial > .ea-rating-icon-outline + .ea-rating-fill > .ea-rating-icon-solid'));
@@ -51,7 +51,7 @@ final class RatingTest extends AbstractFieldFunctionalTestCase
 
         self::assertSame(
             array_fill(0, 5, [$outlineStarSvg, $solidStarSvg]),
-            $fieldset->filter('label.ea-rating-item')->each(static fn (Crawler $item) => $item->filter('span.icon.ea-rating-icon[aria-hidden="true"] > svg')->each(static fn (Crawler $svg) => $svg->outerHtml()))
+            $fieldset->filter('label.ea-rating-item')->each(static fn (Crawler $item): array => $item->filter('span.icon.ea-rating-icon[aria-hidden="true"] > svg')->each(static fn (Crawler $svg): string => $svg->outerHtml()))
         );
         self::assertCount(5, $fieldset->filter('label.ea-rating-item > .ea-rating-icon-outline + .ea-rating-icon-solid'));
     }
@@ -63,7 +63,7 @@ final class RatingTest extends AbstractFieldFunctionalTestCase
         self::assertSame('3 out of 5', $rating->attr('aria-label'));
         self::assertSame(
             ['ea-rating-item ea-rating-item-filled', 'ea-rating-item ea-rating-item-filled', 'ea-rating-item ea-rating-item-filled', 'ea-rating-item', 'ea-rating-item'],
-            $rating->filter('.ea-rating > .ea-rating-item')->each(static fn (Crawler $item) => $item->attr('class'))
+            $rating->filter('.ea-rating > .ea-rating-item')->each(static fn (Crawler $item): ?string => $item->attr('class'))
         );
     }
 
@@ -223,12 +223,12 @@ final class RatingTest extends AbstractFieldFunctionalTestCase
         self::assertSame('Rating', $fieldset->filter('legend.visually-hidden')->text());
 
         $radios = $fieldset->filter('label.ea-rating-item > input[type="radio"].ea-rating-radio');
-        self::assertSame(['1', '2', '3', '4', '5'], $radios->each(static fn (Crawler $radio) => $radio->attr('value')));
-        self::assertSame(['review[score]'], array_unique($radios->each(static fn (Crawler $radio) => $radio->attr('name'))));
+        self::assertSame(['1', '2', '3', '4', '5'], $radios->each(static fn (Crawler $radio): ?string => $radio->attr('value')));
+        self::assertSame(['review[score]'], array_unique($radios->each(static fn (Crawler $radio): ?string => $radio->attr('name'))));
         self::assertCount(0, $fieldset->filter('input:checked, input[required]'));
         self::assertSame(
             ['1 out of 5', '2 out of 5', '3 out of 5', '4 out of 5', '5 out of 5'],
-            $fieldset->filter('label.ea-rating-item > .visually-hidden')->each(static fn (Crawler $text) => $text->text())
+            $fieldset->filter('label.ea-rating-item > .visually-hidden')->each(static fn (Crawler $text): string => $text->text())
         );
         self::assertCount(5, $fieldset->filter('label.ea-rating-item > span.icon.ea-rating-icon-outline[aria-hidden="true"]'));
         self::assertCount(5, $fieldset->filter('label.ea-rating-item > span.icon.ea-rating-icon-solid[aria-hidden="true"]'));

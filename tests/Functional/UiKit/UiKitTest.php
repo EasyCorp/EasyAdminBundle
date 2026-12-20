@@ -279,7 +279,7 @@ final class UiKitTest extends WebTestCase
         $this->assertCount(1 + \count(ThemeColor::cases()), $accentColors);
         $this->assertSame('', $accentColors->eq(0)->attr('data-css'));
         // the pickers are radio inputs and the current theme is selected without JavaScript
-        $this->assertSame(['', ''], $crawler->filter('[data-ea-ui-kit-theme-picker] input[type="radio"][checked]')->each(static fn (Crawler $input) => $input->attr('value')));
+        $this->assertSame(['', ''], $crawler->filter('[data-ea-ui-kit-theme-picker] input[type="radio"][checked]')->each(static fn (Crawler $input): ?string => $input->attr('value')));
 
         $zinc = $grays->reduce(static fn (Crawler $option): bool => 'Zinc' === trim($option->text()));
         $this->assertSame('->grays(GrayScale::ZINC)', $zinc->attr('data-php'));
@@ -290,7 +290,7 @@ final class UiKitTest extends WebTestCase
         $this->assertStringContainsString(':root, .ea-dark-scheme { --ea-primary: ', $blue->attr('data-css'));
         $this->assertStringContainsString('.ea-dark-scheme { --ea-primary: ', $blue->attr('data-css'));
 
-        $this->assertSame(['Grays', 'Accent color', 'Index page', 'Form page'], $crawler->filter('.ea-ui-kit-caption')->each(static fn (Crawler $caption) => $caption->text()));
+        $this->assertSame(['Grays', 'Accent color', 'Index page', 'Form page'], $crawler->filter('.ea-ui-kit-caption')->each(static fn (Crawler $caption): string => $caption->text()));
         $mockups = $crawler->filter('.ea-ui-kit-mockup');
         $this->assertCount(2, $mockups);
         $mockups->each(function (Crawler $mockup): void {
@@ -298,7 +298,7 @@ final class UiKitTest extends WebTestCase
             $this->assertCount(1, $mockup->filter('.is-active [aria-current="page"]'));
         });
         $this->assertSame(
-            $mockups->eq(1)->filter('.form-tabs-tablist .nav-link')->each(static fn (Crawler $tab) => $tab->attr('href')),
+            $mockups->eq(1)->filter('.form-tabs-tablist .nav-link')->each(static fn (Crawler $tab): ?string => $tab->attr('href')),
             $mockups->eq(1)->filter('.tab-content > .tab-pane')->each(static fn (Crawler $pane): string => '#'.$pane->attr('id')),
         );
     }
@@ -332,7 +332,7 @@ final class UiKitTest extends WebTestCase
     {
         return $crawler->filter('section.ea-ui-kit-example')
             ->reduce(static fn (Crawler $example): bool => str_contains($example->filter('.ea-ui-kit-source')->text(), 'internal:'))
-            ->each(static fn (Crawler $example) => $example->attr('id'));
+            ->each(static fn (Crawler $example): ?string => $example->attr('id'));
     }
 
     private function findEmptyIcons(Crawler $crawler): Crawler

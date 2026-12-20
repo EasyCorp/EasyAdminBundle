@@ -210,7 +210,7 @@ final class EntityFilterAutocompleteTest extends AbstractCrudTestCase
         $response = $this->client->getResponse();
 
         static::assertTrue($response->isSuccessful(), 'Filter with autocomplete-selected entity should work');
-        $rowIds = $crawler->filter('table.datagrid tbody tr[data-id]')->each(static fn (Crawler $row) => $row->attr('data-id'));
+        $rowIds = $crawler->filter('table.datagrid tbody tr[data-id]')->each(static fn (Crawler $row): ?string => $row->attr('data-id'));
         static::assertSame([(string) $matchingEntity->getId()], $rowIds);
     }
 

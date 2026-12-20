@@ -26,7 +26,7 @@ final class FileConfiguratorFlysystemTest extends AbstractFieldTestCase
 
         $locator = $this->createMock(ContainerInterface::class);
         $locator->method('has')->willReturnCallback(static fn (string $id): bool => 'default.storage' === $id);
-        $locator->method('get')->willReturnCallback(fn (string $id) => match ($id) {
+        $locator->method('get')->willReturnCallback(fn (string $id): FilesystemOperator => match ($id) {
             'default.storage' => $this->filesystem,
             default => throw new \RuntimeException("Unknown storage: $id"),
         });

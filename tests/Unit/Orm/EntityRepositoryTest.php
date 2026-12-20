@@ -754,7 +754,7 @@ final class EntityRepositoryTest extends TestCase
 
         $joins = [];
         $queryBuilder = $this->createResolveQueryBuilder();
-        $queryBuilder->method('leftJoin')->willReturnCallback(static function (string $join, string $alias) use (&$joins, $queryBuilder) {
+        $queryBuilder->method('leftJoin')->willReturnCallback(static function (string $join, string $alias) use (&$joins, $queryBuilder): QueryBuilder {
             $joins[] = [$join, $alias];
 
             return $queryBuilder;

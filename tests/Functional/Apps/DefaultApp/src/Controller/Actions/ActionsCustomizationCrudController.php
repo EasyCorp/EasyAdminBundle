@@ -8,6 +8,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\Category;
+use Symfony\Component\Translation\TranslatableMessage;
 use function Symfony\Component\Translation\t;
 
 /**
@@ -40,7 +41,7 @@ class ActionsCustomizationCrudController extends AbstractCrudController
         $labelGenerator = new ActionLabelGenerator();
         $action6 = Action::new('action6')->linkToCrudAction(Action::DETAIL)->setLabel(static fn (Category $entity): string => $labelGenerator->generateLabel($entity));
 
-        $action7 = Action::new('action7')->linkToCrudAction(Action::DETAIL)->setLabel(static fn (Category $entity) => t('Action %number%: %name%', ['%number%' => 7, '%name%' => $entity->getName()]));
+        $action7 = Action::new('action7')->linkToCrudAction(Action::DETAIL)->setLabel(static fn (Category $entity): TranslatableMessage => t('Action %number%: %name%', ['%number%' => 7, '%name%' => $entity->getName()]));
 
         // this tests that the 'Reset' label is interpreted as a string and not as a callable to the PHP reset() function
         $action8 = Action::new('action8')->linkToCrudAction(Action::DETAIL)->setLabel('Reset');

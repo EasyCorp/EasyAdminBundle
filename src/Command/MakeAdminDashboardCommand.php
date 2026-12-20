@@ -50,7 +50,7 @@ class MakeAdminDashboardCommand extends Command
         $controllerDir = $io->ask(
             sprintf('In which directory of your project do you want to generate "%s"?', $controllerClassName),
             'src/Controller/Admin/',
-            static function (string $selectedDir) use ($fs, $projectDir) {
+            static function (string $selectedDir) use ($fs, $projectDir): string {
                 $absoluteDir = u($selectedDir)->ensureStart($projectDir.\DIRECTORY_SEPARATOR);
                 if (null !== $absoluteDir->indexOf('..')) {
                     throw new \RuntimeException(sprintf('The given directory path can\'t contain ".." and must be relative to the project directory (which is "%s")', $projectDir));

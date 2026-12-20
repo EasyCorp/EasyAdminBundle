@@ -45,7 +45,7 @@ final class PaginationTest extends AbstractFieldFunctionalTestCase
 
         // prev + pages 1..6 + gap + page 10 + next
         $this->assertCount(10, $crawler->filter('li.page-item'));
-        $this->assertSame(['1', '2', '3', '4', '5', '6', '10'], $crawler->filter('li.page-item a[href^="?page="]:not([rel])')->each(static fn (Crawler $link) => $link->text()));
+        $this->assertSame(['1', '2', '3', '4', '5', '6', '10'], $crawler->filter('li.page-item a[href^="?page="]:not([rel])')->each(static fn (Crawler $link): string => $link->text()));
     }
 
     public function testFirstPageDisablesThePreviousLink(): void

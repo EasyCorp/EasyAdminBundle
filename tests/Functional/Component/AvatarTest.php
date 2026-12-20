@@ -219,8 +219,8 @@ final class AvatarTest extends AbstractFieldFunctionalTestCase
             TWIG;
         $avatars = $this->renderAndCrawl($template, ['members' => ['User 1', 'User 2', 'User 3', 'User 4']])->filter('.ea-avatar-group > .ea-avatar');
 
-        self::assertSame(['User 1', 'User 2', '2 more members'], $avatars->each(static fn (Crawler $avatar) => $avatar->attr('aria-label')));
-        self::assertSame(['U1', 'U2', '+2'], $avatars->each(static fn (Crawler $avatar) => $avatar->text()));
+        self::assertSame(['User 1', 'User 2', '2 more members'], $avatars->each(static fn (Crawler $avatar): ?string => $avatar->attr('aria-label')));
+        self::assertSame(['U1', 'U2', '+2'], $avatars->each(static fn (Crawler $avatar): string => $avatar->text()));
     }
 
     public function testGroupSize(): void

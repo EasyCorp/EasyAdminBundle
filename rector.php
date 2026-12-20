@@ -2,6 +2,7 @@
 
 use Rector\CodingStyle\Rector\FuncCall\FunctionFirstClassCallableRector;
 use Rector\Config\RectorConfig;
+use Rector\Doctrine\CodeQuality\Rector\Property\ColumnTypeToTypesConstantRector;
 use Rector\Php55\Rector\Class_\ClassConstantToSelfClassRector;
 use Rector\Php55\Rector\String_\StringClassNameToClassConstantRector;
 use Rector\Php74\Rector\Assign\NullCoalescingOperatorRector;
@@ -19,6 +20,7 @@ return RectorConfig::configure()
     ->withRules([
         ArrayToFirstClassCallableRector::class,
         ClassConstantToSelfClassRector::class,
+        ColumnTypeToTypesConstantRector::class,
         FinalizeTestCaseClassRector::class,
         FunctionFirstClassCallableRector::class,
         IfToNullCoalescingAssignRector::class,

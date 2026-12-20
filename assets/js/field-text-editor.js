@@ -7,77 +7,74 @@ window.Trix = Trix;
 
 // DOMContentLoaded is too late because Trix editors are already initialized by then (and the custom
 // config must be applied before that); this event is fired once per editor, including the ones
-// added later (e.g. in collections), so the fields are processed again each time
+// added later (e.g. in collections)
 let textEditorField = null;
-document.addEventListener('trix-before-initialize', () => {
-    textEditorField ??= new TextEditorField();
-    textEditorField.processFields();
+document.addEventListener('trix-before-initialize', (event) => {
+    const input = event.target.inputElement;
+    if (input?.matches('textarea.ea-text-editor-content')) {
+        textEditorField ??= new TextEditorField();
+        textEditorField.processField(input);
+    }
 });
 
 class TextEditorField {
     constructor() {
-        this.#enableFormChangesDetection();
         this.#handleFormSubmission();
-        document.addEventListener('trix-change', () => {
-            this.#markInvalidFormFields();
+        document.addEventListener('trix-change', (event) => {
+            const input = event.target.inputElement;
+            if (input?.matches('textarea.ea-text-editor-content')) {
+                this.#updateValidity(input);
+                // Trix updates the value of its <textarea> without firing an 'input' event, so DirtyForm
+                // (created by form.js) wouldn't detect the changes otherwise
+                input.dispatchEvent(new Event('input'));
+            }
         });
     }
 
-    processFields() {
-        this.#processRequiredAttribute();
-        // without the 'required' attribute, the custom validity makes form.js mark the
-        // empty required fields (and their tabs) as invalid
-        this.#markInvalidFormFields();
-    }
+    processField(trixContentElement) {
+        this.#applyPendingEditorConfigs();
 
-    #processRequiredAttribute() {
         // the content of Trix is stored in a hidden <textarea>; when it's required and empty, browsers fail
         // to display the validation error ("An invalid form control with name='foo' is not focusable"),
         // so the 'required' attribute is replaced by a custom attribute checked later
-        document.querySelectorAll('textarea.ea-text-editor-content').forEach((trixContentElement) => {
-            const trixEditorConfig = JSON.parse(trixContentElement.getAttribute('data-trix-editor-config'));
-            if (null !== trixEditorConfig) {
-                Trix.config = this.#mergeObjects(trixEditorConfig, Trix.config);
+        if (!trixContentElement.hasAttribute('data-ea-trix-is-required')) {
+            const isTrixFieldRequired = 'required' === trixContentElement.getAttribute('required') ? 'true' : 'false';
+            trixContentElement.setAttribute('data-ea-trix-is-required', isTrixFieldRequired);
+            trixContentElement.removeAttribute('required');
+        }
+
+        if (trixContentElement.dataset.numberOfRows !== '') {
+            const escapedId = CSS.escape(trixContentElement.id);
+            // a <style> element instead of an inline style, so strict CSPs (that disallow
+            // `style-src-attr 'unsafe-inline'`) don't strip it; 21px is the average line height
+            const styleElementId = `ea-trix-editor-size-${trixContentElement.id}`;
+            const styleElement = document.getElementById(styleElementId) ?? document.createElement('style');
+            styleElement.id = styleElementId;
+            const nonce = document.querySelector('meta[name="csp-nonce"]')?.getAttribute('content');
+            if (nonce) {
+                styleElement.setAttribute('nonce', nonce);
             }
 
-            // the fields processed before no longer have the 'required' attribute
-            if (!trixContentElement.hasAttribute('data-ea-trix-is-required')) {
-                const isTrixFieldRequired =
-                    'required' === trixContentElement.getAttribute('required') ? 'true' : 'false';
-                trixContentElement.setAttribute('data-ea-trix-is-required', isTrixFieldRequired);
-                trixContentElement.removeAttribute('required');
+            styleElement.textContent = `trix-editor[input="${escapedId}"] { min-block-size: ${21 * trixContentElement.dataset.numberOfRows}px; }`;
+            if (!styleElement.isConnected) {
+                document.head.appendChild(styleElement);
             }
+        }
 
-            if (trixContentElement.dataset.numberOfRows !== '') {
-                const escapedId = CSS.escape(trixContentElement.id);
-                const editor = document.querySelector(`trix-editor[input="${escapedId}"].trix-content`);
-
-                if (editor !== null) {
-                    // a <style> element instead of an inline style, so strict CSPs (that disallow
-                    // `style-src-attr 'unsafe-inline'`) don't strip it; 21px is the average line height
-                    const styleElementId = `ea-trix-editor-size-${trixContentElement.id}`;
-                    const styleElement = document.getElementById(styleElementId) ?? document.createElement('style');
-                    styleElement.id = styleElementId;
-                    const nonce = document.querySelector('meta[name="csp-nonce"]')?.getAttribute('content');
-                    if (nonce) {
-                        styleElement.setAttribute('nonce', nonce);
-                    }
-
-                    styleElement.textContent = `trix-editor[input="${escapedId}"] { min-block-size: ${21 * trixContentElement.dataset.numberOfRows}px; }`;
-                    if (!styleElement.isConnected) {
-                        document.head.appendChild(styleElement);
-                    }
-                }
-            }
-        });
+        this.#updateValidity(trixContentElement);
     }
 
-    // Trix updates the value of its <textarea> without firing an 'input' event, so DirtyForm
-    // (created by form.js) wouldn't detect the changes otherwise
-    #enableFormChangesDetection() {
-        document.addEventListener('trix-change', (event) => {
-            event.target.inputElement?.dispatchEvent(new Event('input'));
-        });
+    // the Trix config is shared by all editors and Trix caches the names and tags of its attributes when
+    // the first editor is initialized, so the config of the editors not processed yet must be applied too
+    #applyPendingEditorConfigs() {
+        document
+            .querySelectorAll('textarea.ea-text-editor-content:not([data-ea-trix-is-required])')
+            .forEach((trixContentElement) => {
+                const trixEditorConfig = JSON.parse(trixContentElement.getAttribute('data-trix-editor-config'));
+                if (null !== trixEditorConfig) {
+                    Trix.config = this.#mergeObjects(trixEditorConfig, Trix.config);
+                }
+            });
     }
 
     #handleFormSubmission() {
@@ -110,23 +107,10 @@ class TextEditorField {
         });
     }
 
-    #markInvalidFormFields() {
-        ['.ea-new-form', '.ea-edit-form'].forEach((formSelector) => {
-            const form = document.querySelector(formSelector);
-            if (null !== form) {
-                form.querySelectorAll('input,select,textarea').forEach((input) => {
-                    if (
-                        input.hasAttribute('data-ea-trix-is-required') &&
-                        input.getAttribute('data-ea-trix-is-required') === 'true' &&
-                        input.value === ''
-                    ) {
-                        input.setCustomValidity('invalid');
-                    } else {
-                        input.setCustomValidity('');
-                    }
-                });
-            }
-        });
+    #updateValidity(input) {
+        // without the 'required' attribute, the custom validity makes form.js mark the
+        // empty required fields (and their tabs) as invalid
+        input.setCustomValidity(input.dataset.eaTrixIsRequired === 'true' && input.value === '' ? 'invalid' : '');
     }
 
     #getLocalizedErrorMessage() {

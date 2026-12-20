@@ -31,7 +31,6 @@ class MenuFactoryTest extends TestCase
     private AdminUrlGeneratorInterface $adminUrlGenerator;
     private MenuItemMatcherInterface $menuItemMatcher;
     private MenuFactory $menuFactory;
-    private EntityTranslationIdGeneratorInterface $translationIdGenerator;
 
     protected function setUp(): void
     {
@@ -40,7 +39,7 @@ class MenuFactoryTest extends TestCase
         $this->logoutUrlGenerator = $this->createMock(LogoutUrlGenerator::class);
         $this->adminUrlGenerator = $this->createMock(AdminUrlGeneratorInterface::class);
         $this->menuItemMatcher = $this->createMock(MenuItemMatcherInterface::class);
-        $this->translationIdGenerator = $this->createMock(EntityTranslationIdGeneratorInterface::class);
+        $translationIdGenerator = $this->createMock(EntityTranslationIdGeneratorInterface::class);
 
         $this->menuFactory = new MenuFactory(
             $this->adminContextProvider,
@@ -48,7 +47,7 @@ class MenuFactoryTest extends TestCase
             $this->logoutUrlGenerator,
             $this->adminUrlGenerator,
             $this->menuItemMatcher,
-            $this->translationIdGenerator,
+            $translationIdGenerator,
         );
     }
 

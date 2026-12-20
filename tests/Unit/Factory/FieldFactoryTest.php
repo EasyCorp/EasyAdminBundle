@@ -32,11 +32,11 @@ class FieldFactoryTest extends KernelTestCase
     {
         $this->categoryDto = $this->createEntityDto(Category::class);
 
-        $authorizationCheckerInterface = $this->getMockBuilder(AuthorizationCheckerInterface::class)->disableOriginalConstructor()->getMock();
+        $authorizationCheckerInterface = $this->createMock(AuthorizationCheckerInterface::class);
         $authorizationCheckerInterface->method('isGranted')->willReturn(true);
 
         $this->fieldFactory = new FieldFactory(
-            $this->getMockBuilder(AdminContextProviderInterface::class)->disableOriginalConstructor()->getMock(),
+            $this->createMock(AdminContextProviderInterface::class),
             $authorizationCheckerInterface,
             [],
             new FormLayoutFactory(new IdentityTranslator()),

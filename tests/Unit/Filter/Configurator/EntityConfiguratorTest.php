@@ -27,7 +27,7 @@ final class EntityConfiguratorTest extends TestCase
 
     public function testConfigureResolvesNestedAssociation(): void
     {
-        $adminUrlGenerator = $this->createMock(AdminUrlGeneratorInterface::class);
+        $adminUrlGenerator = $this->createStub(AdminUrlGeneratorInterface::class);
 
         $configurator = new EntityConfigurator($adminUrlGenerator, $this->associationResolver);
 
@@ -64,7 +64,7 @@ final class EntityConfiguratorTest extends TestCase
 
     public function testConfigureIgnoresNonAssociationProperties(): void
     {
-        $adminUrlGenerator = $this->createMock(AdminUrlGeneratorInterface::class);
+        $adminUrlGenerator = $this->createStub(AdminUrlGeneratorInterface::class);
 
         $configurator = new EntityConfigurator($adminUrlGenerator, $this->associationResolver);
 

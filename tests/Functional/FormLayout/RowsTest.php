@@ -44,7 +44,7 @@ class RowsTest extends AbstractCrudTestCase
 
         // row elements exist in the form (they create visual breaks using various flex classes)
         $rowElements = $crawler->filter('.field-form_row');
-        static::assertTrue($rowElements->count() > 0, 'Should have row elements');
+        static::assertGreaterThan(0, $rowElements->count(), 'Should have row elements');
 
         // verify they have flex-related classes (can be flex-fill or flex-md-fill depending on breakpoint)
         foreach ($rowElements as $rowElement) {

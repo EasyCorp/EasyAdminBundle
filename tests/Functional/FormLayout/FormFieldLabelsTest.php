@@ -31,7 +31,7 @@ class FormFieldLabelsTest extends AbstractCrudTestCase
 
         // fields with no label defined
         static::assertSelectorTextSame('ul.nav-tabs #tablist-tab-1', 'Tab 1', 'The "Tab 1" does not define any label, so its visually hidden name is generated from its ID.');
-        static::assertSame($crawler->filter('ul.nav-tabs #tablist-tab-1')->attr('href'), '#tab-1', 'Tabs without explicit labels get IDs generated automatically with autoincrement numbers.');
+        static::assertSame('#tab-1', $crawler->filter('ul.nav-tabs #tablist-tab-1')->attr('href'), 'Tabs without explicit labels get IDs generated automatically with autoincrement numbers.');
         static::assertSelectorNotExists('.form-column.column-1 .form-column-title-content', 'The "Column 1" field does not define any label, so its label element is not rendered.');
         static::assertStringContainsString('form-column-no-header', $crawler->filter('.form-column.column-1')->attr('class'), 'Columns without explicit labels get a special CSS class to adjust the page design.');
         static::assertSelectorNotExists('.form-fieldset.fieldset-1 .form-fieldset-title-content', 'The "Fieldset 1" field does not define any label, so its label element is not rendered.');
@@ -40,7 +40,7 @@ class FormFieldLabelsTest extends AbstractCrudTestCase
 
         // fields with a NULL label defined
         static::assertSelectorTextSame('ul.nav-tabs #tablist-tab-2', 'Tab 2', 'The "Tab 2" defines its label as NULL, so its visually hidden name is generated from its ID.');
-        static::assertSame($crawler->filter('ul.nav-tabs #tablist-tab-2')->attr('href'), '#tab-2', 'Tabs without explicit labels get IDs generated automatically with autoincrement numbers.');
+        static::assertSame('#tab-2', $crawler->filter('ul.nav-tabs #tablist-tab-2')->attr('href'), 'Tabs without explicit labels get IDs generated automatically with autoincrement numbers.');
         static::assertSelectorNotExists('.form-column.column-2 .form-column-title-content', 'The "Column 2" field defines its label as NULL, so its label element is not rendered.');
         static::assertStringContainsString('form-column-no-header', $crawler->filter('.form-column.column-2')->attr('class'), 'Columns without explicit labels get a special CSS class to adjust the page design.');
         static::assertSelectorNotExists('.form-fieldset.fieldset-2 .form-fieldset-title-content', 'The "Fieldset 2" field defines its label as NULL, so its label element is not rendered.');
@@ -49,7 +49,7 @@ class FormFieldLabelsTest extends AbstractCrudTestCase
 
         // fields with a FALSE label defined
         static::assertSelectorTextSame('ul.nav-tabs #tablist-tab-3', 'Tab 3', 'The "Tab 3" defines its label as FALSE, so its visually hidden name is generated from its ID.');
-        static::assertSame($crawler->filter('ul.nav-tabs #tablist-tab-3')->attr('href'), '#tab-3', 'Tabs without explicit labels get IDs generated automatically with autoincrement numbers.');
+        static::assertSame('#tab-3', $crawler->filter('ul.nav-tabs #tablist-tab-3')->attr('href'), 'Tabs without explicit labels get IDs generated automatically with autoincrement numbers.');
         static::assertSelectorNotExists('.form-column.column-3 .form-column-title-content', 'The "Column 3" field defines its label as NULL, so its label element is not rendered.');
         static::assertStringContainsString('form-column-no-header', $crawler->filter('.form-column.column-3')->attr('class'), 'Columns without explicit labels get a special CSS class to adjust the page design.');
         static::assertSelectorNotExists('.form-fieldset.fieldset-3 .form-fieldset-title-content', 'The "Fieldset 3" field defines its label as FALSE, so its label element is not rendered.');
@@ -58,7 +58,7 @@ class FormFieldLabelsTest extends AbstractCrudTestCase
 
         // fields with a label defined as an empty string
         static::assertSelectorTextSame('ul.nav-tabs #tablist-tab-4', 'Tab 4', 'The "Tab 4" defines its label as an empty string, so its visually hidden name is generated from its ID.');
-        static::assertSame($crawler->filter('ul.nav-tabs #tablist-tab-4')->attr('href'), '#tab-4', 'Tabs without explicit labels get IDs generated automatically with autoincrement numbers.');
+        static::assertSame('#tab-4', $crawler->filter('ul.nav-tabs #tablist-tab-4')->attr('href'), 'Tabs without explicit labels get IDs generated automatically with autoincrement numbers.');
         static::assertSelectorNotExists('.form-column.column-4 .form-column-title-content', 'The "Column 4" field defines its label as an empty string, so its label element is not rendered.');
         static::assertStringContainsString('form-column-no-header', $crawler->filter('.form-column.column-4')->attr('class'), 'Columns without explicit labels get a special CSS class to adjust the page design.');
         static::assertSelectorNotExists('.form-fieldset.fieldset-4 .form-fieldset-title-content', 'The "Fieldset 4" field defines its label as an empty string, so its label element is not rendered.');
@@ -90,7 +90,7 @@ class FormFieldLabelsTest extends AbstractCrudTestCase
         static::assertSelectorNotExists('.form-column.column-7.form-column-no-header');
         static::assertSame('<a href="https://example.com">Fieldset</a> <b>7</b>', trim($crawler->filter('.form-fieldset.fieldset-7 .form-fieldset-title-content')->html()), 'The "Fieldset 7" defines its label as a text string with HTML contents, which must be rendered instead of escaped.');
         static::assertSelectorNotExists('.form-fieldset.fieldset-7.form-fieldset-no-header');
-        static::assertSame($crawler->filter('label[for="FormTestEntity_phone"]')->html(), '<a href="https://example.com">Phone</a> <b>Lorem</b> Ipsum', 'The "phone" field defines its label as regular string with HTML contents, which must be rendered instead of escaped (HTML is allowed in field labels).');
+        static::assertSame('<a href="https://example.com">Phone</a> <b>Lorem</b> Ipsum', $crawler->filter('label[for="FormTestEntity_phone"]')->html(), 'The "phone" field defines its label as regular string with HTML contents, which must be rendered instead of escaped (HTML is allowed in field labels).');
 
         // fields with a label defined as a translatable string with HTML contents
         static::assertSame('<span class="tab-nav-item-label" data-content="Tab 8"><span class="text-danger">Tab</span> <b>8</b></span>', trim($crawler->filter('ul.nav-tabs #tablist-tab-tab-8')->html()), 'The "Tab 8" defines its label as a translatable string with HTML contents, which must be rendered instead of escaped.');
@@ -99,7 +99,7 @@ class FormFieldLabelsTest extends AbstractCrudTestCase
         static::assertSelectorNotExists('.form-column.column-8.form-column-no-header');
         static::assertSame('<a href="https://example.com">Fieldset</a> <b>8</b>', trim($crawler->filter('.form-fieldset.fieldset-8 .form-fieldset-title-content')->html()), 'The "Fieldset 8" defines its label as a text string with HTML contents, which must be rendered instead of escaped.');
         static::assertSelectorNotExists('.form-fieldset.fieldset-8.form-fieldset-no-header');
-        static::assertSame($crawler->filter('label[for="FormTestEntity_street"]')->html(), '<a href="https://example.com">Street</a> <b>Lorem</b> Ipsum', 'The "street" field defines its label as translatable string with HTML contents, which must be rendered instead of escaped (HTML is allowed in field labels).');
+        static::assertSame('<a href="https://example.com">Street</a> <b>Lorem</b> Ipsum', $crawler->filter('label[for="FormTestEntity_street"]')->html(), 'The "street" field defines its label as translatable string with HTML contents, which must be rendered instead of escaped (HTML is allowed in field labels).');
     }
 
     public function testFieldsLabelsOnDetailPage(): void
@@ -110,7 +110,7 @@ class FormFieldLabelsTest extends AbstractCrudTestCase
 
         // fields with no label defined
         static::assertSelectorTextSame('ul.nav-tabs #tablist-tab-1', 'Tab 1', 'The "Tab 1" does not define any label, so its visually hidden name is generated from its ID.');
-        static::assertSame($crawler->filter('ul.nav-tabs #tablist-tab-1')->attr('href'), '#tab-1', 'Tabs without explicit labels get IDs generated automatically with autoincrement numbers.');
+        static::assertSame('#tab-1', $crawler->filter('ul.nav-tabs #tablist-tab-1')->attr('href'), 'Tabs without explicit labels get IDs generated automatically with autoincrement numbers.');
         static::assertSelectorNotExists('.form-column.column-1 .form-column-title-content', 'The "Column 1" field does not define any label, so its label element is not rendered.');
         static::assertStringContainsString('form-column-no-header', $crawler->filter('.form-column.column-1')->attr('class'), 'Columns without explicit labels get a special CSS class to adjust the page design.');
         static::assertSelectorNotExists('.form-fieldset.fieldset-1 .form-fieldset-title-content', 'The "Fieldset 1" field does not define any label, so its label element is not rendered.');
@@ -119,7 +119,7 @@ class FormFieldLabelsTest extends AbstractCrudTestCase
 
         // fields with a NULL label defined
         static::assertSelectorTextSame('ul.nav-tabs #tablist-tab-2', 'Tab 2', 'The "Tab 2" defines its label as NULL, so its visually hidden name is generated from its ID.');
-        static::assertSame($crawler->filter('ul.nav-tabs #tablist-tab-2')->attr('href'), '#tab-2', 'Tabs without explicit labels get IDs generated automatically with autoincrement numbers.');
+        static::assertSame('#tab-2', $crawler->filter('ul.nav-tabs #tablist-tab-2')->attr('href'), 'Tabs without explicit labels get IDs generated automatically with autoincrement numbers.');
         static::assertSelectorNotExists('.form-column.column-2 .form-column-title-content', 'The "Column 2" field defines its label as NULL, so its label element is not rendered.');
         static::assertStringContainsString('form-column-no-header', $crawler->filter('.form-column.column-2')->attr('class'), 'Columns without explicit labels get a special CSS class to adjust the page design.');
         static::assertSelectorNotExists('.form-fieldset.fieldset-2 .form-fieldset-title-content', 'The "Fieldset 2" field defines its label as NULL, so its label element is not rendered.');
@@ -128,7 +128,7 @@ class FormFieldLabelsTest extends AbstractCrudTestCase
 
         // fields with a FALSE label defined
         static::assertSelectorTextSame('ul.nav-tabs #tablist-tab-3', 'Tab 3', 'The "Tab 3" defines its label as FALSE, so its visually hidden name is generated from its ID.');
-        static::assertSame($crawler->filter('ul.nav-tabs #tablist-tab-3')->attr('href'), '#tab-3', 'Tabs without explicit labels get IDs generated automatically with autoincrement numbers.');
+        static::assertSame('#tab-3', $crawler->filter('ul.nav-tabs #tablist-tab-3')->attr('href'), 'Tabs without explicit labels get IDs generated automatically with autoincrement numbers.');
         static::assertSelectorNotExists('.form-column.column-3 .form-column-title-content', 'The "Column 3" field defines its label as NULL, so its label element is not rendered.');
         static::assertStringContainsString('form-column-no-header', $crawler->filter('.form-column.column-3')->attr('class'), 'Columns without explicit labels get a special CSS class to adjust the page design.');
         static::assertSelectorNotExists('.form-fieldset.fieldset-3 .form-fieldset-title-content', 'The "Fieldset 3" field defines its label as FALSE, so its label element is not rendered.');
@@ -137,7 +137,7 @@ class FormFieldLabelsTest extends AbstractCrudTestCase
 
         // fields with a label defined as an empty string
         static::assertSelectorTextSame('ul.nav-tabs #tablist-tab-4', 'Tab 4', 'The "Tab 4" defines its label as an empty string, so its visually hidden name is generated from its ID.');
-        static::assertSame($crawler->filter('ul.nav-tabs #tablist-tab-4')->attr('href'), '#tab-4', 'Tabs without explicit labels get IDs generated automatically with autoincrement numbers.');
+        static::assertSame('#tab-4', $crawler->filter('ul.nav-tabs #tablist-tab-4')->attr('href'), 'Tabs without explicit labels get IDs generated automatically with autoincrement numbers.');
         static::assertSelectorNotExists('.form-column.column-4 .form-column-title-content', 'The "Column 4" field defines its label as an empty string, so its label element is not rendered.');
         static::assertStringContainsString('form-column-no-header', $crawler->filter('.form-column.column-4')->attr('class'), 'Columns without explicit labels get a special CSS class to adjust the page design.');
         static::assertSelectorNotExists('.form-fieldset.fieldset-4 .form-fieldset-title-content', 'The "Fieldset 4" field defines its label as an empty string, so its label element is not rendered.');
@@ -169,7 +169,7 @@ class FormFieldLabelsTest extends AbstractCrudTestCase
         static::assertSelectorNotExists('.form-column.column-7.form-column-no-header');
         static::assertSame('<a href="https://example.com">Fieldset</a> <b>7</b>', trim($crawler->filter('.form-fieldset.fieldset-7 .form-fieldset-title-content')->html()), 'The "Fieldset 7" defines its label as a text string with HTML contents, which must be rendered instead of escaped.');
         static::assertSelectorNotExists('.form-fieldset.fieldset-7.form-fieldset-no-header');
-        static::assertSame(trim($crawler->filter('.field-group.field-phone .field-label > div')->html()), '<a href="https://example.com">Phone</a> <b>Lorem</b> Ipsum', 'The "phone" field defines its label as regular string with HTML contents, which must be rendered instead of escaped (HTML is allowed in field labels).');
+        static::assertSame('<a href="https://example.com">Phone</a> <b>Lorem</b> Ipsum', trim($crawler->filter('.field-group.field-phone .field-label > div')->html()), 'The "phone" field defines its label as regular string with HTML contents, which must be rendered instead of escaped (HTML is allowed in field labels).');
 
         // fields with a label defined as a translatable string with HTML contents
         static::assertSame('<span class="tab-nav-item-label" data-content="Tab 8"><span class="text-danger">Tab</span> <b>8</b></span>', trim($crawler->filter('ul.nav-tabs #tablist-tab-tab-8')->html()), 'The "Tab 8" defines its label as a translatable string with HTML contents, which must be rendered instead of escaped.');
@@ -178,6 +178,6 @@ class FormFieldLabelsTest extends AbstractCrudTestCase
         static::assertSelectorNotExists('.form-column.column-8.form-column-no-header');
         static::assertSame('<a href="https://example.com">Fieldset</a> <b>8</b>', trim($crawler->filter('.form-fieldset.fieldset-8 .form-fieldset-title-content')->html()), 'The "Fieldset 8" defines its label as a text string with HTML contents, which must be rendered instead of escaped.');
         static::assertSelectorNotExists('.form-fieldset.fieldset-8.form-fieldset-no-header');
-        static::assertSame(trim($crawler->filter('.field-group.field-street .field-label > div')->html()), '<a href="https://example.com">Street</a> <b>Lorem</b> Ipsum', 'The "street" field defines its label as translatable string with HTML contents, which must be rendered instead of escaped (HTML is allowed in field labels).');
+        static::assertSame('<a href="https://example.com">Street</a> <b>Lorem</b> Ipsum', trim($crawler->filter('.field-group.field-street .field-label > div')->html()), 'The "street" field defines its label as translatable string with HTML contents, which must be rendered instead of escaped (HTML is allowed in field labels).');
     }
 }

@@ -8,23 +8,21 @@ use EasyCorp\Bundle\EasyAdminBundle\Exception\InvalidEntityException;
 use EasyCorp\Bundle\EasyAdminBundle\Orm\EntityUpdater;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\PropertyAccess\PropertyAccess;
-use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Symfony\Component\Validator\ConstraintViolation;
 use Symfony\Component\Validator\ConstraintViolationList;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 class EntityUpdaterTest extends TestCase
 {
-    private PropertyAccessorInterface $propertyAccessor;
     private ValidatorInterface $validator;
     private EntityUpdater $entityUpdater;
 
     protected function setUp(): void
     {
-        $this->propertyAccessor = PropertyAccess::createPropertyAccessor();
+        $propertyAccessor = PropertyAccess::createPropertyAccessor();
         $this->validator = $this->createMock(ValidatorInterface::class);
 
-        $this->entityUpdater = new EntityUpdater($this->propertyAccessor, $this->validator);
+        $this->entityUpdater = new EntityUpdater($propertyAccessor, $this->validator);
     }
 
     public function testUpdatePropertySuccessfully(): void

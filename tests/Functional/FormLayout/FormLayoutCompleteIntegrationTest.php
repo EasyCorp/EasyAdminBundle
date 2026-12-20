@@ -54,7 +54,7 @@ class FormLayoutCompleteIntegrationTest extends AbstractCrudTestCase
 
         // verify that fieldsets are inside tab panes
         $tabPanes = $crawler->filter('.tab-pane');
-        static::assertTrue($tabPanes->count() > 0, 'Tab panes should exist');
+        static::assertGreaterThan(0, $tabPanes->count(), 'Tab panes should exist');
 
         // check first tab has columns and fieldsets inside
         $firstPane = $tabPanes->first();

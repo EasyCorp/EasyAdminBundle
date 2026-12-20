@@ -75,7 +75,7 @@ class TabsTest extends AbstractCrudTestCase
 
         // the first tab pane should be visible
         $tabPanes = $crawler->filter('.tab-pane');
-        static::assertTrue($tabPanes->count() > 0, 'Tab panes should exist');
+        static::assertGreaterThan(0, $tabPanes->count(), 'Tab panes should exist');
 
         // first tab pane should have active class
         $firstPane = $tabPanes->first();

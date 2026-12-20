@@ -485,7 +485,7 @@ class AdminUrlGeneratorTest extends KernelTestCase
 
         $cacheItem = new CacheItem();
         $cacheItem->set($adminRoutes);
-        $cacheMock = $this->getMockBuilder(CacheItemPoolInterface::class)->getMock();
+        $cacheMock = $this->createMock(CacheItemPoolInterface::class);
         $cacheMock->method('getItem')->willReturn($cacheItem);
         $cacheMock->method('save')->willReturn(true);
 

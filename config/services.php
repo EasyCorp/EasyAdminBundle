@@ -506,6 +506,7 @@ return static function (ContainerConfigurator $container): void {
             ->arg(1, tagged_locator('flysystem.storage', 'storage'))
 
         ->set(IntegerConfigurator::class)
+            ->arg(0, service(IntlFormatter::class))
 
         ->set(LanguageConfigurator::class)
 

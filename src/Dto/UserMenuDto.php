@@ -14,7 +14,9 @@ final class UserMenuDto
     private bool $logoutLinkDisabled = false;
     private ?string $name = null;
     private ?string $avatarUrl = null;
-    /** @var array<MenuItemDto> */
+    /**
+     * @var array<MenuItemDto>
+     */
     private array $items = [];
 
     public function isNameDisplayed(): bool

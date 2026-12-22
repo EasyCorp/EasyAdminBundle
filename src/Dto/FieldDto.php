@@ -37,7 +37,9 @@ final class FieldDto
     private ?string $propertyNameSuffix = null;
     private mixed $value = null;
     private mixed $formattedValue = null;
-    /** @var callable|null */
+    /**
+     * @var callable|null
+     */
     private $formatValueCallable;
     private TranslatableInterface|string|false|null $label = null;
     private ?string $formType = null;
@@ -53,11 +55,15 @@ final class FieldDto
     private ?string $columns = null;
     // same as $columns but used when the user doesn't define columns explicitly
     private string $defaultColumns = '';
-    /** @var array<string, mixed> */
+    /**
+     * @var array<string, mixed>
+     */
     private array $translationParameters = [];
     private ?string $templateName = 'crud/field/text';
     private ?string $templatePath = null;
-    /** @var array<string> */
+    /**
+     * @var array<string>
+     */
     private array $formThemePaths = [];
     private AssetsDto $assets;
     private KeyValueStore $customOptions;
@@ -67,7 +73,9 @@ final class FieldDto
      */
     private Ulid|string $uniqueId;
     private KeyValueStore $displayedOn;
-    /** @var array<string, bool|int|float|string> */
+    /**
+     * @var array<string, bool|int|float|string>
+     */
     private array $htmlAttributes = [];
 
     public function __construct()

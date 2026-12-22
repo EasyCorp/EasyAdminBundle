@@ -19,15 +19,23 @@ final class ActionGroupDto
     private ?string $icon = null;
     private string $cssClass = '';
     private string $addedCssClass = '';
-    /** @var array<string, string> */
+    /**
+     * @var array<string, string>
+     */
     private array $htmlAttributes = [];
     private ?string $templatePath = null;
     private ?ActionDto $mainAction = null;
-    /** @var array<int, ActionDto|array{type: string, content?: mixed}> */
+    /**
+     * @var array<int, ActionDto|array{type: string, content?: mixed}>
+     */
     private array $items = [];
-    /** @var list<ActionDto> */
+    /**
+     * @var list<ActionDto>
+     */
     private array $removedActions = [];
-    /** @var callable|null */
+    /**
+     * @var callable|null
+     */
     private $displayCallable;
     private ButtonColor $color = ButtonColor::Default;
     private ?ButtonVariant $variant = null;

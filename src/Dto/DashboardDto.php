@@ -22,7 +22,9 @@ final class DashboardDto
     private bool $absoluteUrls = true;
     private bool $enableDarkMode = true;
     private string $defaultColorScheme = ColorScheme::AUTO;
-    /** @var LocaleDto[] */
+    /**
+     * @var LocaleDto[]
+     */
     private array $locales = [];
     private bool $useEntityTranslations = false;
     private ?ThemeDto $theme = null;

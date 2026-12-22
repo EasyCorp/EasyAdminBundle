@@ -19,7 +19,9 @@ use PHPUnit\Framework\Attributes\TestWith;
  */
 final class FormWithoutSubmittedDataTest extends AbstractCrudTestCase
 {
-    /** @var EntityRepository<FormTestEntity> */
+    /**
+     * @var EntityRepository<FormTestEntity>
+     */
     private EntityRepository $repository;
 
     protected function setUp(): void

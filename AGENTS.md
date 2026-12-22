@@ -106,7 +106,7 @@ make tests ARGS="--filter=testFoo"    # one test
 
 ## PHP Code Standards
 
-php-cs-fixer (`@Symfony` + `@Symfony:risky`) auto-formats most style — trailing commas, braces, strict comparisons, Yoda conditions, blank lines, quotes, etc. Run `make linter-cs-fixer` and let it handle formatting. The rules below are the conventions it does **not** enforce.
+php-cs-fixer (`@Symfony` + `@Symfony:risky`) auto-formats most style — trailing commas, braces, strict comparisons, Yoda conditions, blank lines, quotes, multi-line docblocks for class elements (inline `/** @var */` hints stay single-line), etc. Run `make linter-cs-fixer` and let it handle formatting. The rules below are the conventions it does **not** enforce.
 
 ### Conventions
 - PHP 8.2+ syntax with constructor property promotion
@@ -139,7 +139,6 @@ php-cs-fixer (`@Symfony` + `@Symfony:risky`) auto-formats most style — trailin
 2. Constructor first, then public, protected, private methods in that order
 
 ### PHPDoc
-- No single-line docblocks
 - No `@return` for void methods
 - Group annotations by type
 

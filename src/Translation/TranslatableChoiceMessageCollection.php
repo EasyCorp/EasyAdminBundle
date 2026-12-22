@@ -15,7 +15,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 final readonly class TranslatableChoiceMessageCollection implements \Stringable, \IteratorAggregate, TranslatableInterface
 {
     public function __construct(
-        /** @var TranslatableChoiceMessage[] */
+        /**
+         * @var TranslatableChoiceMessage[]
+         */
         private array $choices,
         private bool $isRenderedAsBadge,
     ) {

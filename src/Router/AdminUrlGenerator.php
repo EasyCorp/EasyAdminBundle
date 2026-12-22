@@ -23,10 +23,14 @@ final class AdminUrlGenerator implements \Stringable, AdminUrlGeneratorInterface
     private const FRAGMENT_PARAMETER = '_fragment';
 
     private bool $isInitialized = false;
-    /** @var \WeakReference<Request>|null */
+    /**
+     * @var \WeakReference<Request>|null
+     */
     private ?\WeakReference $initializedForRequest = null;
     private ?string $dashboardRoute = null;
-    /** @var array<string, mixed> */
+    /**
+     * @var array<string, mixed>
+     */
     private array $routeParameters = [];
 
     public function __construct(

@@ -14,16 +14,26 @@ use Psr\Cache\CacheItemPoolInterface;
  */
 final class AdminControllerRegistry implements AdminControllerRegistryInterface
 {
-    /** @var array<string, string>|null */
+    /**
+     * @var array<string, string>|null
+     */
     private ?array $controllerFqcnToRouteMap = null;
-    /** @var array<string, string>|null */
+    /**
+     * @var array<string, string>|null
+     */
     private ?array $routeToControllerFqcnMap = null;
 
-    /** @var array<class-string, class-string>|null */
+    /**
+     * @var array<class-string, class-string>|null
+     */
     private ?array $crudFqcnToEntityFqcnMap = null;
-    /** @var array<class-string, class-string>|null */
+    /**
+     * @var array<class-string, class-string>|null
+     */
     private ?array $entityFqcnToCrudFqcnMap = null;
-    /** @var array<class-string, array<class-string, class-string>> */
+    /**
+     * @var array<class-string, array<class-string, class-string>>
+     */
     private array $dashboardEntityFqcnToCrudFqcnMap = [];
 
     public function __construct(

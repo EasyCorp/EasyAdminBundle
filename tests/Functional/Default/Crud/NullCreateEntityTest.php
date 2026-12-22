@@ -15,7 +15,9 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\Synt
  */
 final class NullCreateEntityTest extends AbstractCrudTestCase
 {
-    /** @var EntityRepository<ConstructorArgsTestEntity> */
+    /**
+     * @var EntityRepository<ConstructorArgsTestEntity>
+     */
     private EntityRepository $repository;
 
     protected function setUp(): void

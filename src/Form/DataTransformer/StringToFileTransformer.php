@@ -14,9 +14,13 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
  */
 class StringToFileTransformer implements DataTransformerInterface
 {
-    /** @var callable */
+    /**
+     * @var callable
+     */
     private $uploadFilename;
-    /** @var callable */
+    /**
+     * @var callable
+     */
     private $uploadValidate;
 
     public function __construct(

@@ -29,17 +29,25 @@ final class MenuItemDto
     private string $cssClass = '';
     private string|Expression|null $permission = null;
     private ?string $routeName = null;
-    /** @var array<string, mixed>|null */
+    /**
+     * @var array<string, mixed>|null
+     */
     private ?array $routeParameters = null;
     private ?string $linkUrl = null;
     private string $linkRel = '';
     private string $linkTarget = '_self';
-    /** @var array<string, mixed> */
+    /**
+     * @var array<string, mixed>
+     */
     private array $translationParameters = [];
     private ?MenuItemBadgeDto $badge = null;
-    /** @var MenuItemDto[] */
+    /**
+     * @var MenuItemDto[]
+     */
     private array $subItems = [];
-    /** @var array<string, mixed> */
+    /**
+     * @var array<string, mixed>
+     */
     private array $htmlAttributes = [];
 
     public function getType(): string

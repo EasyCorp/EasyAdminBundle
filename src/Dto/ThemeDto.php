@@ -59,7 +59,9 @@ final readonly class ThemeDto
         private Font|string|null $baseFont = null,
         private Font|string|null $monospaceFont = null,
         private ?int $baseFontWeight = null,
-        /** @var list<string>|null */
+        /**
+         * @var list<string>|null
+         */
         private ?array $baseFontFeatures = null,
     ) {
     }

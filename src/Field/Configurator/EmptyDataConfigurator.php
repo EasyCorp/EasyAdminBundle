@@ -27,7 +27,9 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\UrlField;
  */
 final class EmptyDataConfigurator implements FieldConfiguratorInterface
 {
-    /** All these fields use form types based on Symfony's TextType */
+    /**
+     * All these fields use form types based on Symfony's TextType.
+     */
     private const TEXT_BASED_FIELDS = [
         CodeEditorField::class,
         ColorField::class,

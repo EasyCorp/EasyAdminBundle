@@ -19,34 +19,48 @@ use function Symfony\Component\Translation\t;
  */
 final class CrudDto
 {
-    /** @var class-string<CrudControllerInterface>|null */
+    /**
+     * @var class-string<CrudControllerInterface>|null
+     */
     private ?string $controllerFqcn = null;
     private AssetsDto $fieldAssetsDto;
     private ?string $pageName = null;
     private ?string $actionName = null;
     private ?ActionConfigDto $actionConfigDto = null;
     private ?FilterConfigDto $filters = null;
-    /** @var class-string|null */
+    /**
+     * @var class-string|null
+     */
     private ?string $entityFqcn = null;
-    /** @var TranslatableInterface|string|callable|null */
+    /**
+     * @var TranslatableInterface|string|callable|null
+     */
     private $entityLabelInSingular;
-    /** @var TranslatableInterface|string|callable|null */
+    /**
+     * @var TranslatableInterface|string|callable|null
+     */
     private $entityLabelInPlural;
-    /** @var array<Crud::PAGE_*, string> */
+    /**
+     * @var array<Crud::PAGE_*, string>
+     */
     private array $defaultPageTitles = [
         Crud::PAGE_DETAIL => 'page_title.detail',
         Crud::PAGE_EDIT => 'page_title.edit',
         Crud::PAGE_INDEX => 'page_title.index',
         Crud::PAGE_NEW => 'page_title.new',
     ];
-    /** @var array<string, TranslatableInterface|string|callable|null> */
+    /**
+     * @var array<string, TranslatableInterface|string|callable|null>
+     */
     private array $customPageTitles = [
         Crud::PAGE_DETAIL => null,
         Crud::PAGE_EDIT => null,
         Crud::PAGE_INDEX => null,
         Crud::PAGE_NEW => null,
     ];
-    /** @var array<string, string|TranslatableInterface|null> */
+    /**
+     * @var array<string, string|TranslatableInterface|null>
+     */
     private array $helpMessages = [
         Crud::PAGE_DETAIL => null,
         Crud::PAGE_EDIT => null,
@@ -55,24 +69,34 @@ final class CrudDto
     ];
     private ?string $datePattern = 'medium';
     private ?string $timePattern = 'medium';
-    /** @var array{string, string} */
+    /**
+     * @var array{string, string}
+     */
     private array $dateTimePattern = ['medium', 'medium'];
     private string $dateIntervalFormat = '%%y Year(s) %%m Month(s) %%d Day(s)';
     private ?string $timezone = null;
     private ?string $numberFormat = null;
     private ?string $thousandsSeparator = null;
     private ?string $decimalSeparator = null;
-    /** @var array<string, 'ASC'|'DESC'> */
+    /**
+     * @var array<string, 'ASC'|'DESC'>
+     */
     private array $defaultSort = [];
-    /** @var array<string>|null */
+    /**
+     * @var array<string>|null
+     */
     private ?array $searchFields = [];
     private string $searchMode = SearchMode::ALL_TERMS;
     private bool $autofocusSearch = false;
     private bool $showEntityActionsAsDropdown = true;
     private ?PaginatorDto $paginatorDto = null;
-    /** @var array<string, string> */
+    /**
+     * @var array<string, string>
+     */
     private array $overriddenTemplates;
-    /** @var array<string> */
+    /**
+     * @var array<string>
+     */
     private array $formThemes = ['@EasyAdmin/crud/form_theme.html.twig'];
     private KeyValueStore $newFormOptions;
     private KeyValueStore $editFormOptions;
@@ -81,11 +105,15 @@ final class CrudDto
     private ?string $sidebarWidth = null;
     private bool $hideNullValues = false;
     private bool|string|TranslatableInterface $askConfirmationOnBatchActions = true;
-    /** @var string|string[]|null Action name(s) to try when clicking a row. Array = fallback chain, null = disabled */
+    /**
+     * @var string|string[]|null Action name(s) to try when clicking a row. Array = fallback chain, null = disabled
+     */
     private string|array|null $defaultRowAction = [Action::EDIT, Action::DETAIL];
     private string $defaultRowActionTrigger = ClickTrigger::SINGLE;
     private ComponentDefaultsDto $componentDefaults;
-    /** @var callable|null */
+    /**
+     * @var callable|null
+     */
     private $autocompleteCallback;
     private ?string $autocompleteTemplate = null;
     private bool $autocompleteRenderAsHtml = false;

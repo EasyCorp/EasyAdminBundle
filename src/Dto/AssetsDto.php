@@ -10,19 +10,33 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Option\IconSet;
  */
 final class AssetsDto
 {
-    /** @var AssetDto[] */
+    /**
+     * @var AssetDto[]
+     */
     private array $webpackEncoreAssets = [];
-    /** @var AssetDto[] */
+    /**
+     * @var AssetDto[]
+     */
     private array $repriseAssets = [];
-    /** @var AssetDto[] */
+    /**
+     * @var AssetDto[]
+     */
     private array $assetMapperAssets = [];
-    /** @var AssetDto[] */
+    /**
+     * @var AssetDto[]
+     */
     private array $cssAssets = [];
-    /** @var AssetDto[] */
+    /**
+     * @var AssetDto[]
+     */
     private array $jsAssets = [];
-    /** @var string[] */
+    /**
+     * @var string[]
+     */
     private array $headContents = [];
-    /** @var string[] */
+    /**
+     * @var string[]
+     */
     private array $bodyContents = [];
     private string $iconSet = IconSet::FontAwesome;
     private string $defaultIconPrefix = '';

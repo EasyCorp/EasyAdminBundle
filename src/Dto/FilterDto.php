@@ -17,7 +17,9 @@ final class FilterDto
     private readonly KeyValueStore $customOptions;
     private ?string $propertyName = null;
     private TranslatableInterface|string|false|null $label = null;
-    /** @var callable */
+    /**
+     * @var callable
+     */
     private $applyCallable;
 
     public function __construct()

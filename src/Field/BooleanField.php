@@ -21,9 +21,13 @@ final class BooleanField implements FieldInterface
     public const OPTION_HIDE_VALUE_WHEN_TRUE = 'hideValueWhenTrue';
     public const OPTION_HIDE_VALUE_WHEN_FALSE = 'hideValueWhenFalse';
     public const OPTION_BADGE_VARIANT = 'badgeVariant';
-    /** @internal */
+    /**
+     * @internal
+     */
     public const OPTION_TOGGLE_URL = 'toggleUrl';
-    /** @internal */
+    /**
+     * @internal
+     */
     public const CSRF_TOKEN_NAME = 'ea-toggle';
 
     public static function new(string $propertyName, TranslatableInterface|string|bool|null $label = null): self

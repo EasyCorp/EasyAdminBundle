@@ -17,24 +17,36 @@ final class ActionDto
 {
     private ?string $type = null;
     private ?string $name = null;
-    /** @var TranslatableInterface|string|callable|false|null */
+    /**
+     * @var TranslatableInterface|string|callable|false|null
+     */
     private mixed $label = null;
     private ?string $icon = null;
     private string $cssClass = '';
     private string $addedCssClass = '';
-    /** @var array<string, string|TranslatableInterface> */
+    /**
+     * @var array<string, string|TranslatableInterface>
+     */
     private array $htmlAttributes = [];
     private ?string $linkUrl = null;
     private ?string $templatePath = null;
     private ?string $crudActionName = null;
     private ?string $routeName = null;
-    /** @var array<string, mixed>|callable */
+    /**
+     * @var array<string, mixed>|callable
+     */
     private $routeParameters = [];
-    /** @var callable|string|null */
+    /**
+     * @var callable|string|null
+     */
     private $url;
-    /** @var array<string, mixed> */
+    /**
+     * @var array<string, mixed>
+     */
     private array $translationParameters = [];
-    /** @var callable|null */
+    /**
+     * @var callable|null
+     */
     private $displayCallable;
     private ButtonElement $htmlElement = ButtonElement::Button;
     private ButtonType $buttonType = ButtonType::Submit;

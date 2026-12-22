@@ -23,10 +23,14 @@ use PHPUnit\Framework\Attributes\TestWith;
  */
 final class UidAssociationTest extends AbstractCrudTestCase
 {
-    /** @var array{uuidRelation: list<UuidTestEntity>, ulidRelation: list<UlidTestEntity>} */
+    /**
+     * @var array{uuidRelation: list<UuidTestEntity>, ulidRelation: list<UlidTestEntity>}
+     */
     private array $relatedEntities;
 
-    /** @var list<UidRelationTestEntity> */
+    /**
+     * @var list<UidRelationTestEntity>
+     */
     private array $entities;
 
     protected function getControllerFqcn(): string

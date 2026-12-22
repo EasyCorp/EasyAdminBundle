@@ -13,17 +13,29 @@ enum ButtonVariant: string
     case Ghost = 'ghost';
     case Link = 'link';
 
-    /** @deprecated since 5.9.0, use ButtonColor::Default instead */
+    /**
+     * @deprecated since 5.9.0, use ButtonColor::Default instead
+     */
     case Default = 'default';
-    /** @deprecated since 5.9.0, use ButtonColor::Primary instead */
+    /**
+     * @deprecated since 5.9.0, use ButtonColor::Primary instead
+     */
     case Primary = 'primary';
-    /** @deprecated since 5.9.0, use ButtonColor::Success instead */
+    /**
+     * @deprecated since 5.9.0, use ButtonColor::Success instead
+     */
     case Success = 'success';
-    /** @deprecated since 5.9.0, use ButtonColor::Warning instead */
+    /**
+     * @deprecated since 5.9.0, use ButtonColor::Warning instead
+     */
     case Warning = 'warning';
-    /** @deprecated since 5.9.0, use ButtonColor::Danger instead */
+    /**
+     * @deprecated since 5.9.0, use ButtonColor::Danger instead
+     */
     case Danger = 'danger';
-    /** @deprecated since 5.9.0, use ButtonColor::Info instead */
+    /**
+     * @deprecated since 5.9.0, use ButtonColor::Info instead
+     */
     case Info = 'info';
 
     /**

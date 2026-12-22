@@ -341,7 +341,7 @@ final class ButtonTest extends AbstractFieldFunctionalTestCase
 
     public function testSpreadAttributesLandOnTheRootElement(): void
     {
-        $html = $this->renderButton('<twig:ea:Button {{ ...{\'data-foo\': \'bar\'} }}>x</twig:ea:Button>');
+        $html = $this->renderButton("<twig:ea:Button {{ ...{'data-foo': 'bar'} }}>x</twig:ea:Button>");
 
         self::assertStringContainsString('data-foo="bar"', $html);
     }

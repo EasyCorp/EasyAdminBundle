@@ -154,6 +154,7 @@ final class CommonPreConfiguratorTest extends AbstractFieldTestCase
 
         $addon = $fieldDto->getCustomOption(FieldInterface::OPTION_PREPEND);
         $this->assertNull($addon['icon']);
+        $this->assertArrayHasKey('html', $addon, 'Existing keys are: '.implode(', ', array_keys($addon)));
         $this->assertSame($content, $addon['html']);
     }
 
@@ -162,6 +163,7 @@ final class CommonPreConfiguratorTest extends AbstractFieldTestCase
         $fieldDto = $this->configure(Field::new('foo')->prepend(icon: 'internal:lock'));
 
         $addon = $fieldDto->getCustomOption(FieldInterface::OPTION_PREPEND);
+        $this->assertArrayHasKey('icon', $addon, 'Existing keys are: '.implode(', ', array_keys($addon)));
         $this->assertSame('internal:lock', $addon['icon']);
         $this->assertNull($addon['html']);
     }
@@ -171,6 +173,7 @@ final class CommonPreConfiguratorTest extends AbstractFieldTestCase
         $fieldDto = $this->configure(Field::new('foo')->append('Search', icon: 'internal:search'));
 
         $addon = $fieldDto->getCustomOption(FieldInterface::OPTION_APPEND);
+        $this->assertArrayHasKey('icon', $addon, 'Existing keys are: '.implode(', ', array_keys($addon)));
         $this->assertSame('internal:search', $addon['icon']);
         $this->assertSame('Search', $addon['html']->getMessage());
     }

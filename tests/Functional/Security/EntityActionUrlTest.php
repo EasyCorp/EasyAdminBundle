@@ -89,6 +89,7 @@ final class EntityActionUrlTest extends AbstractCrudTestCase
         static::assertSame(parse_url($this->getCrudUrl(Action::EDIT, $categoryId, [], $dashboardFqcn), \PHP_URL_PATH), parse_url($toggleUrl, \PHP_URL_PATH));
         $parameters = $this->getQueryParameters($toggleUrl);
         static::assertSame(['csrfToken', 'fieldName'], array_keys($parameters));
+        static::assertArrayHasKey('fieldName', $parameters, 'Existing keys are: '.implode(', ', array_keys($parameters)));
         static::assertSame('active', $parameters['fieldName']);
 
         // the same request that assets/js/field-boolean.js sends when the switch is turned on

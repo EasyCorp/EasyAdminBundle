@@ -133,7 +133,7 @@ final class EntityPermissionAccessTest extends AbstractCrudTestCase
         static::assertCount(0, $crawler->filter('tbody tr[data-id]'));
         static::assertCount(1, $crawler->filter('tbody tr.datagrid-row-empty .datagrid-row-empty-message'));
         static::assertStringContainsString(
-            'Some results can\'t be displayed',
+            "Some results can't be displayed",
             $crawler->filter('tbody tr.datagrid-row-empty .datagrid-row-empty-message')->text()
         );
     }

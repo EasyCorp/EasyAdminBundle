@@ -41,7 +41,7 @@ final class FormFieldsetHtmlAttributesTest extends AbstractCrudTestCase
         static::assertCount(
             1,
             $crawler->filter('.form-fieldset[data-baz="qux"]'),
-            'Custom attribute set via setFormTypeOptions([\'attr\' => ...]) should be rendered on the .form-fieldset wrapper'
+            "Custom attribute set via setFormTypeOptions(['attr' => ...]) should be rendered on the .form-fieldset wrapper"
         );
     }
 }

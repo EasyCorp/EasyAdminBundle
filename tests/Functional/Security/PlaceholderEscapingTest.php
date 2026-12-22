@@ -19,7 +19,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Kernel;
 final class PlaceholderEscapingTest extends AbstractCrudTestCase
 {
     // Category::__toString() returns the name, so the placeholder is replaced by the name itself
-    private const CATEGORY_NAME = '<img src=x onerror=alert(1)> & \'Category 1\' %entity_as_string%';
+    private const CATEGORY_NAME = "<img src=x onerror=alert(1)> & 'Category 1' %entity_as_string%";
     private const ID_SUFFIX = '<img src=x onerror=alert(1)>';
 
     protected static function getKernelClass(): string

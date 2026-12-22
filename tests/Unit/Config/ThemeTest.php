@@ -118,6 +118,7 @@ final class ThemeTest extends TestCase
     public function testLightPrimaryColorUsesItsForegroundAsTextInTheLightScheme(string|ThemeColor $color, string $expectedTextColor): void
     {
         $cssVariables = Theme::new()->primaryColor($color)->getAsDto()->getCssVariables();
+        $this->assertArrayHasKey('light', $cssVariables, 'Existing keys are: '.implode(', ', array_keys($cssVariables)));
 
         $this->assertSame(['--ea-primary-on-surface' => $expectedTextColor], $cssVariables['light']);
     }
@@ -239,6 +240,7 @@ final class ThemeTest extends TestCase
 
         $this->assertSame(sprintf('var(%s500)', $rampPrefix), $cssVariables['common']['--gray-500']);
         $this->assertCount(11, $cssVariables['common']);
+        $this->assertArrayHasKey('dark', $cssVariables, 'Existing keys are: '.implode(', ', array_keys($cssVariables)));
         $this->assertSame([], $cssVariables['dark']);
     }
 
@@ -314,6 +316,7 @@ final class ThemeTest extends TestCase
     public function testCssVariablesWithoutDarkPrimary(): void
     {
         $cssVariables = Theme::new()->primaryColor('#15803d')->getAsDto()->getCssVariables();
+        $this->assertArrayHasKey('dark', $cssVariables, 'Existing keys are: '.implode(', ', array_keys($cssVariables)));
 
         $this->assertSame([], $cssVariables['dark']);
     }
@@ -350,6 +353,7 @@ final class ThemeTest extends TestCase
         $cssVariables = $themeDto->getCssVariables()['common'];
 
         $this->assertSame($font, $themeDto->getBaseFont());
+        $this->assertArrayHasKey('--font-family-sans-serif', $cssVariables, 'Existing keys are: '.implode(', ', array_keys($cssVariables)));
         $this->assertSame(sprintf('"%1$s", "%1$s Fallback", var(--font-family-system-sans-serif)', $fontFamily), $cssVariables['--font-family-sans-serif']);
         $this->assertSame($fontWeights, [$cssVariables['--font-weight-normal'], $cssVariables['--font-weight-medium'], $cssVariables['--font-weight-semibold'], $cssVariables['--font-weight-bold']]);
         $this->assertArrayNotHasKey('--font-family-monospace', $cssVariables);
@@ -371,6 +375,7 @@ final class ThemeTest extends TestCase
         $cssVariables = $themeDto->getCssVariables()['common'];
 
         $this->assertNull($themeDto->getBaseFont());
+        $this->assertArrayHasKey('--font-family-monospace', $cssVariables, 'Existing keys are: '.implode(', ', array_keys($cssVariables)));
         $this->assertSame('"JetBrains Mono Variable", "JetBrains Mono Variable Fallback", var(--font-family-system-monospace)', $cssVariables['--font-family-monospace']);
         $this->assertArrayNotHasKey('--font-family-sans-serif', $cssVariables);
         $this->assertArrayNotHasKey('--font-weight-normal', $cssVariables);
@@ -399,10 +404,14 @@ final class ThemeTest extends TestCase
         $cssVariables = $themeDto->getCssVariables()['common'];
 
         $this->assertSame('Open Sans', $themeDto->getBaseFont());
+        $this->assertArrayHasKey('--font-family-sans-serif', $cssVariables, 'Existing keys are: '.implode(', ', array_keys($cssVariables)));
         $this->assertSame('"Open Sans", var(--font-family-system-sans-serif)', $cssVariables['--font-family-sans-serif']);
+        $this->assertArrayHasKey('--font-weight-normal', $cssVariables, 'Existing keys are: '.implode(', ', array_keys($cssVariables)));
         // Bunny Fonts serves static weights, so in-between weights would fall back to 400 anyway
         $this->assertSame('400', $cssVariables['--font-weight-normal']);
+        $this->assertArrayHasKey('--font-weight-medium', $cssVariables, 'Existing keys are: '.implode(', ', array_keys($cssVariables)));
         $this->assertSame('500', $cssVariables['--font-weight-medium']);
+        $this->assertArrayHasKey('--font-family-monospace', $cssVariables, 'Existing keys are: '.implode(', ', array_keys($cssVariables)));
         $this->assertSame('"Fira Code", var(--font-family-system-monospace)', $cssVariables['--font-family-monospace']);
         $this->assertSame([], $themeDto->getFontPreloadPaths());
         $this->assertSame('https://fonts.bunny.net/css2?family=Open+Sans:wght@400;500;600&family=Fira+Code:wght@400;500;600&display=swap', $themeDto->getRemoteFontStylesheetUrl());
@@ -485,6 +494,7 @@ final class ThemeTest extends TestCase
     public function testEmptyFontFeaturesDisableAllFeatures(): void
     {
         $cssVariables = Theme::new()->font(features: [])->getAsDto()->getCssVariables()['common'];
+        $this->assertArrayHasKey('--font-feature-settings', $cssVariables, 'Existing keys are: '.implode(', ', array_keys($cssVariables)));
 
         $this->assertSame('normal', $cssVariables['--font-feature-settings']);
     }
@@ -542,7 +552,7 @@ final class ThemeTest extends TestCase
     public function testMonospaceFontCantBeTheBaseFont(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('The Font::JetBrainsMono font can\'t be used as the base font');
+        $this->expectExceptionMessage("The Font::JetBrainsMono font can't be used as the base font");
 
         Theme::new()->font(base: Font::JetBrainsMono);
     }
@@ -551,7 +561,7 @@ final class ThemeTest extends TestCase
     public function testNonMonospaceFontsCantBeTheMonospaceFont(Font|string $font): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('can\'t be used as the monospace font');
+        $this->expectExceptionMessage("can't be used as the monospace font");
 
         Theme::new()->font(monospace: $font);
     }

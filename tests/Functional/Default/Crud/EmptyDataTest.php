@@ -18,7 +18,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\Cat
 final class EmptyDataTest extends AbstractCrudTestCase
 {
     /** @var EntityRepository<Category> */
-    protected EntityRepository $repository;
+    private EntityRepository $repository;
 
     protected function setUp(): void
     {

@@ -20,7 +20,7 @@ final class CrudTestActionsTraitTest extends WebTestCase
 
     protected KernelBrowser $client;
     protected AdminUrlGenerator $adminUrlGenerator;
-    protected EntityManagerInterface $entityManager;
+    private EntityManagerInterface $entityManager;
 
     protected function setUp(): void
     {

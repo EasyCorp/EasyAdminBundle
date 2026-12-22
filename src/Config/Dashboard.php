@@ -11,11 +11,9 @@ use EasyCorp\Bundle\EasyAdminBundle\Dto\DashboardDto;
  */
 final readonly class Dashboard
 {
-    private DashboardDto $dto;
-
-    private function __construct(DashboardDto $dashboardDto)
-    {
-        $this->dto = $dashboardDto;
+    private function __construct(
+        private DashboardDto $dto,
+    ) {
     }
 
     public static function new(): self

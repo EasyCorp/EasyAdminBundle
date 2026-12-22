@@ -20,7 +20,7 @@ use Symfony\Component\DomCrawler\Crawler;
  */
 final class EntityActionUrlTest extends AbstractCrudTestCase
 {
-    protected EntityRepository $categories;
+    private EntityRepository $categories;
 
     protected static function getKernelClass(): string
     {

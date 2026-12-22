@@ -19,7 +19,7 @@ use Symfony\Component\DomCrawler\Crawler;
  */
 final class BatchDeleteTest extends AbstractCrudTestCase
 {
-    protected EntityRepository $repository;
+    private EntityRepository $repository;
 
     protected static function getKernelClass(): string
     {

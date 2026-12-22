@@ -16,7 +16,7 @@ final class AddCustomHtmlAttributeDashboardControllerTest extends AbstractCrudTe
         return Kernel::class;
     }
 
-    protected EntityRepository $categories;
+    private EntityRepository $categories;
 
     protected function getControllerFqcn(): string
     {

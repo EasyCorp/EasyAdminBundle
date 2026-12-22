@@ -14,7 +14,7 @@ use Twig\Extension\GlobalsInterface;
 final class EasyAdminTwigExtensionTest extends KernelTestCase
 {
     #[DataProvider('provideValuesForRepresentAsString')]
-    public function testRepresentAsString($value, $expectedValue, bool $assertRegex = false, string|callable|null $toStringMethod = null): void
+    public function testRepresentAsString(string|int|float|bool|array|object|null $value, string $expectedValue, bool $assertRegex = false, string|callable|null $toStringMethod = null): void
     {
         $customTranslator = new class implements TranslatorInterface {
             public function trans(string $id, array $parameters = [], ?string $domain = null, ?string $locale = null): string
@@ -310,7 +310,7 @@ final class EasyAdminTwigExtensionTest extends KernelTestCase
         // a failing __toString() must not break the page rendering; e.g. the new entities
         // created for the collection form prototype may have uninitialized properties
         yield [new class implements \Stringable {
-            private \DateTimeImmutable $startDate;
+            private readonly \DateTimeImmutable $startDate;
 
             public function __toString(): string
             {
@@ -360,13 +360,13 @@ final class EasyAdminTwigExtensionTest extends KernelTestCase
             public static int $id = 1234;
         }, '/class@anonymous.* #[0-9a-f]{8}$/', true];
         yield [new class {
-            public function getId()
+            public function getId(): null
             {
                 return null;
             }
         }, '/class@anonymous.* #[0-9a-f]{8}$/', true];
         yield [new class {
-            public function getId()
+            public function getId(): \stdClass
             {
                 return new \stdClass();
             }

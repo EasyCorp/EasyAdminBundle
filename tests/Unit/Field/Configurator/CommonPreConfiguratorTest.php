@@ -3,6 +3,7 @@
 namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Field\Configurator;
 
 use Doctrine\ORM\Mapping\ClassMetadata;
+use Doctrine\ORM\QueryBuilder;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Field\FieldInterface;
@@ -89,7 +90,7 @@ final class CommonPreConfiguratorTest extends AbstractFieldTestCase
     {
         $associationResolver = $this->createMock(NestedAssociationResolverInterface::class);
         $associationResolver->method('resolveNestedAssociations')->willReturnCallback(
-            function ($queryBuilder, EntityDto $entityDto, string $propertyName, bool $mustEndWithAssociation = false) use ($isSingleValuedLeaf): ResolvedPropertyDto {
+            function (?QueryBuilder $queryBuilder, EntityDto $entityDto, string $propertyName, bool $mustEndWithAssociation = false) use ($isSingleValuedLeaf): ResolvedPropertyDto {
                 if (!$mustEndWithAssociation) {
                     throw new \InvalidArgumentException(sprintf('The "%s" property ends with an association.', $propertyName));
                 }

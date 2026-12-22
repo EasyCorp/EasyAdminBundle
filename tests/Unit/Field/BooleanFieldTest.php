@@ -24,11 +24,9 @@ final class BooleanFieldTest extends AbstractFieldTestCase
         $authChecker = $this->createMock(AuthorizationCheckerInterface::class);
         $authChecker->method('isGranted')->willReturn(false);
 
-        $csrfTokenManager = $this->createMock(CsrfTokenManagerInterface::class);
-
         $adminUrlGenerator = static::getContainer()->get(AdminUrlGenerator::class);
 
-        $this->configurator = new BooleanConfigurator($adminUrlGenerator, $authChecker, $csrfTokenManager);
+        $this->configurator = new BooleanConfigurator($adminUrlGenerator, $authChecker, $this->createMock(CsrfTokenManagerInterface::class));
     }
 
     public function testDefaultOptions(): void

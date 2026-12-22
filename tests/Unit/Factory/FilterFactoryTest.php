@@ -321,7 +321,7 @@ final class FilterFactoryTest extends TestCase
         }
         $metadata->fieldMappings = $fieldMappings;
 
-        $metadata->method('getFieldMapping')->willReturnCallback(static function ($fieldName) use ($fieldMappings): FieldMapping|array {
+        $metadata->method('getFieldMapping')->willReturnCallback(static function (string $fieldName) use ($fieldMappings): FieldMapping|array {
             return $fieldMappings[$fieldName] ?? throw new \InvalidArgumentException("Unknown field: $fieldName");
         });
 
@@ -332,7 +332,7 @@ final class FilterFactoryTest extends TestCase
     {
         $metadata = $this->createMock(ClassMetadata::class);
         $metadata->method('getSingleIdentifierFieldName')->willReturn('id');
-        $metadata->method('hasAssociation')->willReturnCallback(static function ($name) use ($associationName): bool {
+        $metadata->method('hasAssociation')->willReturnCallback(static function (string $name) use ($associationName): bool {
             return $name === $associationName;
         });
         $metadata->method('getAssociationTargetClass')->with($associationName)->willReturn($targetClass);

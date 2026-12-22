@@ -39,7 +39,6 @@ final class MenuFactoryTest extends TestCase
         $this->logoutUrlGenerator = $this->createMock(LogoutUrlGenerator::class);
         $this->adminUrlGenerator = $this->createMock(AdminUrlGeneratorInterface::class);
         $this->menuItemMatcher = $this->createMock(MenuItemMatcherInterface::class);
-        $translationIdGenerator = $this->createMock(EntityTranslationIdGeneratorInterface::class);
 
         $this->menuFactory = new MenuFactory(
             $this->adminContextProvider,
@@ -47,7 +46,7 @@ final class MenuFactoryTest extends TestCase
             $this->logoutUrlGenerator,
             $this->adminUrlGenerator,
             $this->menuItemMatcher,
-            $translationIdGenerator,
+            $this->createMock(EntityTranslationIdGeneratorInterface::class),
         );
     }
 
@@ -283,8 +282,10 @@ final class MenuFactoryTest extends TestCase
         $this->adminUrlGenerator->expects($this->once())
             ->method('setAll')
             ->with($this->callback(static function (array $params): bool {
-                return 'value' === ($params['custom'] ?? null)
-                    && 'other' === ($params['foo'] ?? null);
+                self::assertSame('value', $params['custom'] ?? null);
+                self::assertSame('other', $params['foo'] ?? null);
+
+                return true;
             }))
             ->willReturnSelf();
 

@@ -30,7 +30,6 @@ final class PaginatorFactoryTest extends TestCase
     public function testCreateReturnsPaginatedResults(): void
     {
         $paginatorDto = new PaginatorDto(10, 3, 1, true, null);
-        $queryBuilder = $this->createMock(QueryBuilder::class);
 
         $crudDto = new CrudDto();
         $crudDto->setPaginator($paginatorDto);
@@ -56,7 +55,7 @@ final class PaginatorFactoryTest extends TestCase
                 return $this->entityPaginator;
             });
 
-        $result = $this->paginatorFactory->create($queryBuilder);
+        $result = $this->paginatorFactory->create($this->createMock(QueryBuilder::class));
 
         $this->assertSame($this->entityPaginator, $result);
         $this->assertSame(5, $capturedDto->getPageNumber());
@@ -67,7 +66,6 @@ final class PaginatorFactoryTest extends TestCase
     public function testCreateDefaultsToPage1WhenNoPageParameter(): void
     {
         $paginatorDto = new PaginatorDto(20, 5, 2, false, true);
-        $queryBuilder = $this->createMock(QueryBuilder::class);
 
         $crudDto = new CrudDto();
         $crudDto->setPaginator($paginatorDto);
@@ -93,7 +91,7 @@ final class PaginatorFactoryTest extends TestCase
                 return $this->entityPaginator;
             });
 
-        $result = $this->paginatorFactory->create($queryBuilder);
+        $result = $this->paginatorFactory->create($this->createMock(QueryBuilder::class));
 
         $this->assertSame($this->entityPaginator, $result);
         $this->assertSame(1, $capturedDto->getPageNumber());
@@ -102,7 +100,6 @@ final class PaginatorFactoryTest extends TestCase
     public function testCreateConvertsStringPageToInteger(): void
     {
         $paginatorDto = new PaginatorDto(15, 4, 1, true, null);
-        $queryBuilder = $this->createMock(QueryBuilder::class);
 
         $crudDto = new CrudDto();
         $crudDto->setPaginator($paginatorDto);
@@ -128,7 +125,7 @@ final class PaginatorFactoryTest extends TestCase
                 return $this->entityPaginator;
             });
 
-        $this->paginatorFactory->create($queryBuilder);
+        $this->paginatorFactory->create($this->createMock(QueryBuilder::class));
 
         $this->assertSame(42, $capturedDto->getPageNumber());
     }
@@ -136,7 +133,6 @@ final class PaginatorFactoryTest extends TestCase
     public function testCreateHandlesInvalidPageParameterAsPage1(): void
     {
         $paginatorDto = new PaginatorDto(10, 3, 1, true, null);
-        $queryBuilder = $this->createMock(QueryBuilder::class);
 
         $crudDto = new CrudDto();
         $crudDto->setPaginator($paginatorDto);
@@ -163,7 +159,7 @@ final class PaginatorFactoryTest extends TestCase
                 return $this->entityPaginator;
             });
 
-        $this->paginatorFactory->create($queryBuilder);
+        $this->paginatorFactory->create($this->createMock(QueryBuilder::class));
 
         // (int)'invalid' = 0
         $this->assertSame(0, $capturedDto->getPageNumber());
@@ -172,7 +168,6 @@ final class PaginatorFactoryTest extends TestCase
     public function testCreatePreservesPaginatorDtoSettings(): void
     {
         $paginatorDto = new PaginatorDto(25, 7, 3, false, false);
-        $queryBuilder = $this->createMock(QueryBuilder::class);
 
         $crudDto = new CrudDto();
         $crudDto->setPaginator($paginatorDto);
@@ -198,7 +193,7 @@ final class PaginatorFactoryTest extends TestCase
                 return $this->entityPaginator;
             });
 
-        $this->paginatorFactory->create($queryBuilder);
+        $this->paginatorFactory->create($this->createMock(QueryBuilder::class));
 
         $this->assertSame(25, $capturedDto->getPageSize());
         $this->assertSame(7, $capturedDto->getRangeSize());

@@ -36,7 +36,7 @@ final class FieldFactoryTest extends KernelTestCase
         $authorizationCheckerInterface->method('isGranted')->willReturn(true);
 
         $this->fieldFactory = new FieldFactory(
-            $this->createMock(AdminContextProviderInterface::class),
+            $this->createStub(AdminContextProviderInterface::class),
             $authorizationCheckerInterface,
             [],
             new FormLayoutFactory(new IdentityTranslator()),

@@ -67,7 +67,7 @@ final class CrudAutocompleteSubscriberTest extends TestCase
                 return [];
             });
 
-        $subscriber = new CrudAutocompleteSubscriber($this->createMock(Environment::class));
+        $subscriber = new CrudAutocompleteSubscriber($this->createStub(Environment::class));
         $subscriber->preSubmit(
             $this->createFormEvent($platform, $repo, class_exists(FieldMapping::class)
                 ? new FieldMapping($fieldType, 'id', 'id')
@@ -155,7 +155,7 @@ final class CrudAutocompleteSubscriberTest extends TestCase
                 return [];
             });
 
-        $subscriber = new CrudAutocompleteSubscriber($this->createMock(Environment::class));
+        $subscriber = new CrudAutocompleteSubscriber($this->createStub(Environment::class));
         $subscriber->preSubmit(
             $this->createFormEvent($platform, $repo, class_exists(FieldMapping::class)
                 ? new FieldMapping($fieldType, 'id', 'id')

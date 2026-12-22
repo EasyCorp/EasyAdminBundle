@@ -26,7 +26,7 @@ final class BooleanFieldTest extends AbstractFieldTestCase
 
         $adminUrlGenerator = static::getContainer()->get(AdminUrlGenerator::class);
 
-        $this->configurator = new BooleanConfigurator($adminUrlGenerator, $authChecker, $this->createMock(CsrfTokenManagerInterface::class));
+        $this->configurator = new BooleanConfigurator($adminUrlGenerator, $authChecker, $this->createStub(CsrfTokenManagerInterface::class));
     }
 
     public function testDefaultOptions(): void
@@ -137,7 +137,7 @@ final class BooleanFieldTest extends AbstractFieldTestCase
         // reads its owner), so it must not be checked on pages without inline toggles
         $authChecker = $this->createMock(AuthorizationCheckerInterface::class);
         $authChecker->expects(self::never())->method('isGranted');
-        $this->configurator = new BooleanConfigurator(static::getContainer()->get(AdminUrlGenerator::class), $authChecker, $this->createMock(CsrfTokenManagerInterface::class));
+        $this->configurator = new BooleanConfigurator(static::getContainer()->get(AdminUrlGenerator::class), $authChecker, $this->createStub(CsrfTokenManagerInterface::class));
 
         $field = BooleanField::new('active');
         $field->renderAsSwitch();

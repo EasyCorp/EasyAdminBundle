@@ -27,7 +27,7 @@ final class CrudPermissionCheckerTest extends KernelTestCase
 {
     public function testThrowsWhenTargetIsNotACrudController(): void
     {
-        $checker = $this->buildChecker($this->createMock(AuthorizationCheckerInterface::class));
+        $checker = $this->buildChecker($this->createStub(AuthorizationCheckerInterface::class));
 
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage(sprintf('The "%s" class is not a CRUD controller', DashboardController::class));
@@ -37,7 +37,7 @@ final class CrudPermissionCheckerTest extends KernelTestCase
 
     public function testThrowsWhenTargetControllerDoesNotExist(): void
     {
-        $checker = $this->buildChecker($this->createMock(AuthorizationCheckerInterface::class));
+        $checker = $this->buildChecker($this->createStub(AuthorizationCheckerInterface::class));
 
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('The "App\\Controller\\MissingCrudController" class is not a CRUD controller');
@@ -47,7 +47,7 @@ final class CrudPermissionCheckerTest extends KernelTestCase
 
     public function testThrowsWhenDashboardControllerCannotBeResolved(): void
     {
-        $checker = $this->buildChecker($this->createMock(AuthorizationCheckerInterface::class));
+        $checker = $this->buildChecker($this->createStub(AuthorizationCheckerInterface::class));
 
         $this->expectException(\LogicException::class);
         $this->expectExceptionMessage('The "App\\Controller\\MissingDashboardController" dashboard controller');

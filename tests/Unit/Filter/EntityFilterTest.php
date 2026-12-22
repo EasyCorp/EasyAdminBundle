@@ -17,7 +17,7 @@ final class EntityFilterTest extends TestCase
 {
     public function testApplyWithNestedToManyAssociation(): void
     {
-        $queryBuilder = new QueryBuilder($this->createMock(EntityManagerInterface::class));
+        $queryBuilder = new QueryBuilder($this->createStub(EntityManagerInterface::class));
         $queryBuilder->select('entity')->from(\stdClass::class, 'entity');
 
         // when filtering on 'author.books', the to-one/to-many check must use the metadata
@@ -47,7 +47,7 @@ final class EntityFilterTest extends TestCase
 
     public function testApplyNotEqualWithNestedToManyAssociation(): void
     {
-        $queryBuilder = new QueryBuilder($this->createMock(EntityManagerInterface::class));
+        $queryBuilder = new QueryBuilder($this->createStub(EntityManagerInterface::class));
         $queryBuilder->select('entity')->from(\stdClass::class, 'entity');
 
         $authorClassMetadata = new ClassMetadata(\stdClass::class);
@@ -78,7 +78,7 @@ final class EntityFilterTest extends TestCase
 
     public function testApplyNotEqualWithCompositeIdentifier(): void
     {
-        $queryBuilder = new QueryBuilder($this->createMock(EntityManagerInterface::class));
+        $queryBuilder = new QueryBuilder($this->createStub(EntityManagerInterface::class));
         $queryBuilder->select('entity')->from(\stdClass::class, 'entity');
 
         $classMetadata = new ClassMetadata(\stdClass::class);
@@ -113,7 +113,7 @@ final class EntityFilterTest extends TestCase
     #[DataProvider('notEqualOnToOneAssociationProvider')]
     public function testApplyNotEqualOnToOneAssociationKeepsEntitiesWithoutRelation(string $comparison, mixed $value, string $expectedCondition): void
     {
-        $queryBuilder = new QueryBuilder($this->createMock(EntityManagerInterface::class));
+        $queryBuilder = new QueryBuilder($this->createStub(EntityManagerInterface::class));
         $queryBuilder->select('entity')->from(\stdClass::class, 'entity');
 
         $classMetadata = new ClassMetadata(\stdClass::class);

@@ -47,7 +47,7 @@ final class MenuFactoryTest extends TestCase
             $this->logoutUrlGenerator,
             $this->adminUrlGenerator,
             $this->menuItemMatcher,
-            $this->createMock(EntityTranslationIdGeneratorInterface::class),
+            $this->createStub(EntityTranslationIdGeneratorInterface::class),
         );
     }
 

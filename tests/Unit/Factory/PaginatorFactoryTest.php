@@ -56,7 +56,7 @@ final class PaginatorFactoryTest extends TestCase
                 return $this->entityPaginator;
             });
 
-        $result = $this->paginatorFactory->create($this->createMock(QueryBuilder::class));
+        $result = $this->paginatorFactory->create($this->createStub(QueryBuilder::class));
 
         $this->assertSame($this->entityPaginator, $result);
         $this->assertSame(5, $capturedDto->getPageNumber());
@@ -92,7 +92,7 @@ final class PaginatorFactoryTest extends TestCase
                 return $this->entityPaginator;
             });
 
-        $result = $this->paginatorFactory->create($this->createMock(QueryBuilder::class));
+        $result = $this->paginatorFactory->create($this->createStub(QueryBuilder::class));
 
         $this->assertSame($this->entityPaginator, $result);
         $this->assertSame(1, $capturedDto->getPageNumber());
@@ -126,7 +126,7 @@ final class PaginatorFactoryTest extends TestCase
                 return $this->entityPaginator;
             });
 
-        $this->paginatorFactory->create($this->createMock(QueryBuilder::class));
+        $this->paginatorFactory->create($this->createStub(QueryBuilder::class));
 
         $this->assertSame(42, $capturedDto->getPageNumber());
     }
@@ -160,7 +160,7 @@ final class PaginatorFactoryTest extends TestCase
                 return $this->entityPaginator;
             });
 
-        $this->paginatorFactory->create($this->createMock(QueryBuilder::class));
+        $this->paginatorFactory->create($this->createStub(QueryBuilder::class));
 
         // (int)'invalid' = 0
         $this->assertSame(0, $capturedDto->getPageNumber());
@@ -194,7 +194,7 @@ final class PaginatorFactoryTest extends TestCase
                 return $this->entityPaginator;
             });
 
-        $this->paginatorFactory->create($this->createMock(QueryBuilder::class));
+        $this->paginatorFactory->create($this->createStub(QueryBuilder::class));
 
         $this->assertSame(25, $capturedDto->getPageSize());
         $this->assertSame(7, $capturedDto->getRangeSize());

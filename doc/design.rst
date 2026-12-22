@@ -477,7 +477,7 @@ so it can use any condition::
         return Dashboard::new()
             ->setTitle($isProduction ? 'Acme' : 'Acme '.$testBadge)
             ->setTheme(Theme::new()
-                ->primaryColor($isProduction ? '#c2410c' : ThemeColor::Red)
+                ->primaryColor($isProduction ? ThemeColor::Neutral : ThemeColor::Red)
             );
     }
 
@@ -717,7 +717,7 @@ The Previous Default Design
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The default design of EasyAdmin changed in version 5.9. This brings back the
-previous primary color, gray colors and fonts. Everything else keeps the new
+previous primary color, gray colors, corners and fonts. Everything else keeps the new
 design, such as the links, which keep using the color of the text::
 
     use EasyCorp\Bundle\EasyAdminBundle\Config\Option\Font;
@@ -725,6 +725,7 @@ design, such as the links, which keep using the color of the text::
     Theme::new()
         ->primaryColor('hsl(230, 61%, 58%)', dark: 'hsl(224, 84%, 49%)')
         ->grays('slate', dark: 'neutral')
+        ->radius('xs')
         ->font(base: Font::System, monospace: Font::System);
 
 .. _design-prose:
@@ -1085,8 +1086,8 @@ Form Field Templates
 ~~~~~~~~~~~~~~~~~~~~
 
 EasyAdmin provides a ready-to-use Symfony `form theme`_ (not related to
-``setTheme()``). Dashboards and CRUD controllers define ``addFormTheme(string $themePath)``
-and ``setFormThemes(array $themePaths)`` methods so you can
+``setTheme()``). Call the ``addFormTheme()`` method in the ``configureCrud()`` method
+of your dashboard (for all the backend) or of a CRUD controller to
 `customize individual form fields`_ using your own form theme.
 
 .. tip::
@@ -1098,16 +1099,9 @@ and ``setFormThemes(array $themePaths)`` methods so you can
 
 Imagine a form field where you want to include an ``<a>`` element that links
 to additional information. If the field is called ``title`` and belongs to a
-``Product`` entity, the configuration would look like this::
-
-    TextField::new('title')
-        // ...
-        ->setFormTypeOptions([
-            'block_name' => 'custom_title',
-        ]);
-
-The next step is to define the template fragment used by that field, which
-requires you to know the `form fragment naming rules`_ defined by Symfony:
+``Product`` entity, the name of the Twig block is ``_Product_title_widget``. The full
+syntax is ``_<Entity name>_<Field name>_widget`` (see the
+`form fragment naming rules`_ defined by Symfony):
 
 .. code-block:: twig
 
@@ -1115,8 +1109,8 @@ requires you to know the `form fragment naming rules`_ defined by Symfony:
     {# note that the Twig block name starts with an uppercase letter
        ('_Product_...' instead of '_product_...') because the first part
        of the block name is the unmodified entity name #}
-    {% block _Product_custom_title_widget %}
-        {# ... #}
+    {% block _Product_title_widget %}
+        {{ form_widget(form) }}
         <a href="...">More information</a>
     {% endblock %}
 
@@ -1136,20 +1130,16 @@ forms::
         {
             return $crud
                 // ...
-
-                // don't forget to add EasyAdmin's form theme at the end of the list
-                // (otherwise you'll lose all the styles for the rest of form fields)
-                ->setFormThemes(['admin/form.html.twig', '@EasyAdmin/crud/form_theme.html.twig'])
+                ->addFormTheme('admin/form.html.twig')
             ;
         }
     }
 
-.. note::
-
-    You can also override the form widget by using the original field name.
-    In the example above it would look like this:
-    ``{% block _Product_title_widget %}``. The full syntax is:
-    ``{% block _<Entity name>_<Field name>_widget %}``.
+When several themes define the same block, the last theme wins. ``addFormTheme()``
+adds your theme after the one of EasyAdmin, so you can also override the standard
+blocks (e.g. ``textarea_widget``). Use ``setFormThemes()`` only to replace the entire
+list of themes. In that case, include ``@EasyAdmin/crud/form_theme.html.twig`` in the
+list, before your own themes, to keep the styles of the rest of form fields.
 
 .. _icon-customization:
 
@@ -1214,8 +1204,12 @@ optional ``title`` and ``icon`` keys::
     $this->addFlash('success', [
         'message' => 'post.published',
         'title' => 'post.published.title',
-        'icon' => 'fa-circle-check',
+        'icon' => 'fa-solid fa-circle-check',
     ]);
+
+The contents of the messages are rendered as HTML and they are not escaped (the
+``title`` is escaped). If a message includes values that come from users (e.g.
+the name of an entity), escape them first with ``htmlspecialchars()``.
 
 The ``message`` and ``title`` values are translated like plain string flash
 messages; the ``icon`` value accepts the same values as the ``ea:Icon``
@@ -1441,24 +1435,11 @@ exception are the ``!important`` rules of the backend, such as the Bootstrap
 utility classes (``d-none``, ``text-center``, etc.), which you can't override
 without removing the class from the HTML.
 
-Using the Source Assets with Webpack
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-EasyAdmin provides both the source files and the compiled versions of all its
-CSS and JavaScript assets, so you don't have to install anything to use them.
-If you want total control over the backend styles, you can integrate the
-source files of the ``assets/`` directory in your application with `Webpack`_
-(via Symfony's `Webpack Encore`_). EasyAdmin builds its assets with Webpack
-Encore and loads them with its own Symfony Asset package, which uses the
-hashed file names of ``public/manifest.json``, not the asset configuration of
-your application.
-
 .. _`Inter`: https://rsms.me/inter/
 .. _`JetBrains Mono`: https://www.jetbrains.com/lp/mono/
 .. _`Google Fonts`: https://fonts.google.com/
 .. _`Bunny Fonts`: https://fonts.bunny.net/
 .. _`OpenType features`: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_fonts/OpenType_fonts_guide
-.. _`Webpack`: https://webpack.js.org/
 .. _`Webpack Encore`: https://symfony.com/doc/current/frontend.html
 .. _`override templates from bundles`: https://symfony.com/doc/current/bundles/override.html#templates
 .. _`customize individual form fields`: https://symfony.com/doc/current/form/form_customization.html

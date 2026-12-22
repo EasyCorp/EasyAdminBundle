@@ -5,6 +5,12 @@ This is a very special field used to include hidden fields in the forms used
 to create and edit entities. You will probably never need this field, but it
 can help in uncommon scenarios.
 
+The field is only hidden in forms. The ``index`` and ``detail`` pages display its
+value as any other field. To not display it in those pages, use the
+``onlyOnForms()`` method::
+
+    yield HiddenField::new('...')->onlyOnForms();
+
 Basic Information
 -----------------
 

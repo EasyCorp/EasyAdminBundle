@@ -51,12 +51,9 @@ list::
 When you use the ``showCode`` option, the language code is displayed as a badge.
 Use this option to change the visual style of that badge.
 
-By default, it uses the badge variant configured with the ``setBadgeVariant()``
-method of the :ref:`CRUD design options <crud-design-options>` (``light`` if
-you don't configure it). The other values are ``solid``, ``outline`` and ``dot``.
-
-This option only changes the badges of this field, not the badges of other
-fields::
+The values are ``light`` (default), ``solid``, ``outline`` and ``dot``. To change
+all the badges of your backend, use the same option in the
+:ref:`CRUD design options <crud-design-options>`::
 
     yield LanguageField::new('...')->setBadgeVariant('dot');
 
@@ -92,6 +89,9 @@ following the `ISO 639-1 alpha-2`_ format. Use this option if you store the
 language code using the 3-letter value of the `ISO 639-2 alpha-3`_ format::
 
     yield LanguageField::new('...')->useAlpha3Codes();
+
+When using this option, pass 3-letter codes to the ``includeOnly()`` and
+``remove()`` options too.
 
 .. _`LanguageType`: https://symfony.com/doc/current/reference/forms/types/language.html
 .. _`ICU project`: https://icu.unicode.org/

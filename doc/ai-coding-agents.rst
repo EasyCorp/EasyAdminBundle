@@ -24,12 +24,6 @@ symbolic links, so they work on every operating system, including Windows.
 The skill is plain text that you can read and change at any time. It doesn't
 need network access and it doesn't send any telemetry.
 
-.. note::
-
-    The ``SKILL.md`` file in the ``vendor/`` directory contains HTML comments
-    that EasyAdmin uses to test the skill. The copies of your project don't
-    include them, because agents don't need them.
-
 Installing the Skill
 --------------------
 
@@ -106,12 +100,7 @@ following files and directories in your project:
 When the command doesn't find any of them, it preselects Claude Code and the
 shared ``.agents/skills/`` directory.
 
-.. tip::
-
-    Junie reads skills from both ``.junie/skills/`` and ``.agents/skills/``,
-    so the ``junie`` target is a convenience and not a requirement. The same
-    happens with Windsurf: its latest versions read ``.agents/skills/`` too
-    and consider ``.windsurf/skills/`` a legacy location.
+The latest versions of Junie and Windsurf also read ``.agents/skills/``.
 
 Installing Without Interaction
 ------------------------------
@@ -134,10 +123,6 @@ The ``--agent`` option can be used multiple times and accepts the values
 ``claude``, ``agents``, ``junie`` and ``windsurf``. Any other value makes
 the command fail and display the list of valid values.
 
-Used on its own, the ``--no-interaction`` option installs the skill for the
-detected agents, or for Claude Code and the shared ``.agents/skills/``
-directory when it detects none.
-
 The ``--agent`` and ``--all`` options only skip the first question. The
 command still asks the second one, unless you add ``--no-interaction``,
 which accepts its default answer and adds the EasyAdmin section to your AI
@@ -159,10 +144,18 @@ update to refresh those copies:
 
     $ php bin/console easyadmin:ai:update
 
-This command never asks anything and never creates new files. It refreshes
-only the copies that are already installed and it updates the instructions
-block only in the files that already contain it. To install the skill for an
-agent that you didn't select before, run ``easyadmin:ai:install`` again.
+This command never asks anything. It refreshes only the copies that are already
+installed and it updates the instructions block only in the files that already
+contain it. To install the skill for an agent that you didn't select before, run
+``easyadmin:ai:install`` again.
+
+.. caution::
+
+    The command replaces the entire contents of the ``easyadmin/`` skill
+    directories, so it **deletes** the files that aren't part of the skill. Don't
+    add your own files there. Write your changes in the instructions files (see
+    `Adding Your Own Conventions`_) or take ownership of the skill first (see
+    `Taking Ownership of the Skill`_).
 
 The update command displays no output and returns success when the skill
 isn't installed anywhere. That's why it's safe to run it automatically after
@@ -179,11 +172,6 @@ every Composer update. Add it to the ``post-update-cmd`` script of your
             ]
         }
     }
-
-The command is also silent when deploying to production. Composer defines
-the ``COMPOSER_DEV_MODE`` environment variable with a value of ``0`` when
-running ``composer install --no-dev``, and the command exits immediately in
-that case.
 
 If you prefer to run the update yourself, add the ``--check`` option to your
 continuous integration workflow:
@@ -223,15 +211,9 @@ the file, including your own instructions, is left exactly as it is. When
 the file doesn't exist, the install command creates it. The update command
 never creates it.
 
-Both commands replace the contents of the block on every run, so don't edit
-the text inside the markers. Write your own instructions outside of the
-block, as explained in the next section.
-
-.. note::
-
-    The commands replace the first pair of markers found in the file. Don't
-    write those markers anywhere else in the file, not even inside a code
-    block of your own.
+Both commands replace the contents of the block on every run. Don't edit the
+text inside the markers or write those markers anywhere else in the file. Write
+your own instructions outside of the block, as explained in the next section.
 
 Adding Your Own Conventions
 ---------------------------
@@ -294,11 +276,7 @@ same skill without running any command and their agents behave like yours.
 This is also what makes the ``--check`` option useful in continuous
 integration.
 
-Depending on the agents that you selected, these are the files to commit:
-
-* ``.claude/skills/easyadmin/`` and ``CLAUDE.md``;
-* ``.agents/skills/easyadmin/`` and ``AGENTS.md``;
-* ``.junie/skills/easyadmin/``;
-* ``.windsurf/skills/easyadmin/``.
+Commit the skill directories and the instructions files listed in the table of
+`Supported AI Coding Agents`_ for the agents that you selected.
 
 .. _`Agent Skills`: https://agentskills.io

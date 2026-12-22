@@ -54,6 +54,8 @@ Avatar images are rendered as squares, so there is only one option to set the
 are ``28px`` tall on the ``index`` page and ``48px`` tall on the ``detail`` page.
 Use this option to customize this value::
 
+    use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
+
     // if you pass an integer, it's considered the height in pixels
     yield AvatarField::new('...')->setHeight(36);
 

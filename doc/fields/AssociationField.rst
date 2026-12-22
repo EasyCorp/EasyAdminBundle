@@ -11,8 +11,12 @@ In :ref:`form pages (edit and new) <crud-pages>` it looks like this:
 .. image:: ../images/fields/field-association.png
    :alt: Default style of EasyAdmin association field
 
-In read-only pages (``index`` and ``detail``) it is displayed as a clickable link
-pointing to the ``detail`` action of the related entity.
+In read-only pages (``index`` and ``detail``) it depends on the type of association:
+
+* **To-one associations** are displayed as a link to the ``detail`` page of the
+  related entity. If that entity has no CRUD controller or the user can't access
+  it, its value is displayed without a link;
+* **To-many associations** are displayed as the number of related items.
 
 The field also supports :ref:`nested associations <field-association-nested>`
 using the dot syntax (e.g. ``AssociationField::new('author.publisher')``).
@@ -58,6 +62,9 @@ need to decide at runtime whether to use autocomplete::
         enable: $this->isGranted('ROLE_ADMIN')
     );
 
+This option requires a CRUD controller for the related entity. Otherwise, EasyAdmin
+throws an exception.
+
 Customizing Autocomplete Display
 .................................
 
@@ -79,13 +86,6 @@ appear in the dropdown. This is useful for adding extra information::
     use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 
     yield AssociationField::new('city')->autocomplete(
-        callback: static fn (City $c): string => sprintf('%s, %s', $c->getName(), $c->getState()->getCode())
-    );
-
-You can combine the ``enable`` parameter with other options::
-
-    yield AssociationField::new('city')->autocomplete(
-        enable: $cityCount > 50,
         callback: static fn (City $c): string => sprintf('%s, %s', $c->getName(), $c->getState()->getCode())
     );
 
@@ -114,31 +114,15 @@ Create the template file with your custom HTML:
 
 **HTML Rendering and Security**
 
-By default, all output is HTML-escaped for security. This prevents XSS
-attacks but means HTML tags will display as text. Use ``renderAsHtml: true``
-to allow HTML rendering::
-
-    // escaped output (default, safe)
-    yield AssociationField::new('category')->autocomplete(
-        template: 'admin/autocomplete/category.html.twig'
-    );
-
-    // HTML output (use only with trusted content)
-    yield AssociationField::new('product')->autocomplete(
-        template: 'admin/autocomplete/product.html.twig',
-        renderAsHtml: true
-    );
-
-    // callbacks can also generate HTML when combined with renderAsHtml
-    yield AssociationField::new('category')->autocomplete(
-        callback: static fn ($e): string => '<strong>' . htmlspecialchars($e->getTitle()) . '</strong>',
-        renderAsHtml: true
-    );
+By default, the output of callbacks and templates is escaped; pass
+``renderAsHtml: true`` to render it as HTML.
 
 .. caution::
 
-    When ``renderAsHtml`` is ``true``, you must handle escaping yourself
-    in the template to prevent XSS attacks.
+    When ``renderAsHtml`` is ``true``, the contents returned by callbacks are
+    not escaped. Escape the values that come from users yourself (e.g. with
+    ``htmlspecialchars()``) to prevent XSS attacks. Twig templates escape
+    their variables by default.
 
 Grouping Autocomplete Results
 .............................
@@ -201,7 +185,9 @@ of the related entity (e.g. ``Address``) inside the form of the entity that you
 are creating or editing (e.g. ``Customer``).
 
 The ``renderAsEmbeddedForm()`` option tells EasyAdmin to embed the CRUD form of
-the associated property instead of showing all its possible values in a dropdown::
+the associated property instead of showing all its possible values in a dropdown.
+It's only available for to-one associations; for to-many associations, use
+:doc:`CollectionField </fields/CollectionField>` instead::
 
     yield AssociationField::new('...')->renderAsEmbeddedForm();
 
@@ -217,6 +203,18 @@ use, pass the fully-qualified class name of the controller as the first argument
     yield AssociationField::new('...')->renderAsEmbeddedForm(
         CategoryCrudController::class, 'create_category_inside_an_article', 'edit_category_inside_an_article'
     );
+
+.. note::
+
+    If the embedded form includes association fields that use ``autocomplete()``
+    and you define custom page names, the ``framework.secret`` option of your
+    application can't be empty. This is its usual configuration:
+
+    .. code-block:: yaml
+
+        # config/packages/framework.yaml
+        framework:
+            secret: '%env(APP_SECRET)%'
 
 If you don't pass a CRUD controller as the first argument, the embedded form
 uses the controller set with the ``setCrudController()`` option, if any.
@@ -248,6 +246,9 @@ display "as is", set this option to not escape those contents::
 
     yield AssociationField::new('...')->renderAsHtml();
 
+When using ``autocomplete()``, use its ``renderAsHtml`` argument instead of this
+option.
+
 ``setBadgeVariant``
 ~~~~~~~~~~~~~~~~~~~
 
@@ -255,20 +256,17 @@ In read-only pages (``index`` and ``detail``), to-many associations display
 the number of related items as a badge. Use this option to change the visual
 style of that badge.
 
-By default, it uses the badge variant configured with the ``setBadgeVariant()``
-method of the :ref:`CRUD design options <crud-design-options>` (``light`` if
-you don't configure it). The other values are ``solid``, ``outline`` and ``dot``.
-
-This option only changes the badges of this field, not the badges of other
-fields::
+The values are ``light`` (default), ``solid``, ``outline`` and ``dot``. To change
+all the badges of your backend, use the same option in the
+:ref:`CRUD design options <crud-design-options>`::
 
     yield AssociationField::new('...')->setBadgeVariant('dot');
 
 ``setCrudController``
 ~~~~~~~~~~~~~~~~~~~~~
 
-In read-only pages (``index`` and ``detail``) this field is displayed as a
-clickable link that points to the ``detail`` page of the related entity.
+In read-only pages (``index`` and ``detail``) to-one associations are displayed as
+a clickable link that points to the ``detail`` page of the related entity.
 
 By default, EasyAdmin finds the CRUD controller of the related entity automatically.
 However, if you define more than one CRUD controller for that entity, you'll need
@@ -302,8 +300,7 @@ preferred choices::
 .. note::
 
     This option is not compatible with the remote autocomplete feature
-    (``->autocomplete()``). It only works with the native widget
-    (``->renderAsNativeWidget()``) or the local TomSelect widget (default).
+    (``->autocomplete()``).
 
 ``setQueryBuilder``
 ~~~~~~~~~~~~~~~~~~~
@@ -312,8 +309,10 @@ By default, EasyAdmin uses a generic database query to find the items of the
 related entity. Use this option if you need to use a custom query to filter results
 or to sort them in some specific way.
 
-The value of this option must be a ``callable`` that receives a ``QueryBuilder``
+The value of this option must be a closure that receives a ``QueryBuilder``
 object as its first argument and returns the modified ``QueryBuilder``::
+
+    use Doctrine\ORM\QueryBuilder;
 
     yield AssociationField::new('...')->setQueryBuilder(
         fn (QueryBuilder $queryBuilder): QueryBuilder => $queryBuilder->andWhere('...')
@@ -328,7 +327,7 @@ object as its first argument and returns the modified ``QueryBuilder``::
     :ref:`restricting the items displayed to users <security-fields>`.
 
 If you already define custom queries in repository methods, you can reuse them
-inside the callable::
+inside the closure::
 
     yield AssociationField::new('...')->setQueryBuilder(
         fn (QueryBuilder $queryBuilder): QueryBuilder => $queryBuilder->getEntityManager()->getRepository(Foo::class)->getSomeQueryBuilder()
@@ -336,7 +335,8 @@ inside the callable::
 
 Alternatively, you can use the `query_builder option`_ of Symfony's
 ``EntityType``. This is useful when the custom query is short and not reused
-elsewhere in the application::
+elsewhere in the application. Fields that use ``autocomplete()`` don't support
+this option::
 
     // get the entity repository somehow (e.g. injecting the entityManager)
     $someRepository = $this->entityManager->getRepository(SomeEntity::class);
@@ -357,6 +357,9 @@ Set this option to sort results using any of the other properties of the
 associated entity::
 
     yield AssociationField::new('user')->setSortProperty('name');
+
+This option is ignored in to-many associations, which are always sorted by the
+number of related items.
 
 .. _field-association-nested:
 

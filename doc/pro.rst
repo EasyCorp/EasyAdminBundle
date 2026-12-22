@@ -3,8 +3,6 @@ EasyAdmin Pro
 
 `EasyAdmin Pro`_ is a paid extension to EasyAdmin that adds the following features:
 
-* :doc:`Audit Log </audit-log>`: see who changed an entity, when they
-  changed it, and what the previous values were.
 * :doc:`Content Lock </content-lock>`: keep two people from editing the
   same entity at the same time.
 * :doc:`Messenger Inspector </messenger-inspector>`: find failed messages,
@@ -27,13 +25,10 @@ Requirements
 Your application must meet the :doc:`EasyAdmin requirements </index>` for
 your installed version, as well as these requirements for EasyAdmin Pro:
 
-* PHP 8.1 or higher, with the ``intl`` extension enabled;
-* Symfony 5.4, 6.4, 7.x or 8.x;
-* EasyAdmin 4.27.6 or later in the 4.x series, or EasyAdmin 5.x;
-* Doctrine ORM 2.14 or later in the 2.x series, or 3.6.8 or later in
-  the 3.x series;
-* Doctrine DBAL 3.7 or later in the 3.x series, or 4.x;
-* Doctrine Bundle 2.5 or later in the 2.x series, or 3.x.
+* The ``intl`` PHP extension;
+* If you use Doctrine ORM 3.x, version 3.6.8 or later.
+
+EasyAdmin Pro also works with EasyAdmin 4.27.6 or later in the 4.x series.
 
 Installing the Bundle
 ~~~~~~~~~~~~~~~~~~~~~
@@ -73,9 +68,9 @@ build. Run ``assets:install`` again after updating the bundle.
 Enabling the Features
 ~~~~~~~~~~~~~~~~~~~~~
 
-Audit Log, Content Lock and Messenger Inspector are disabled by default.
-Enable the ones you need in ``config/packages/easyadmin_pro.yaml``. For
-example, to protect edit forms with content locking:
+Content Lock and Messenger Inspector are disabled by default. Enable the
+ones you need in ``config/packages/easyadmin_pro.yaml``. For example, to
+protect edit forms with content locking:
 
 .. code-block:: yaml
 
@@ -84,23 +79,16 @@ example, to protect edit forms with content locking:
         content_lock:
             enabled: true
 
-Each feature's article walks you through its setup:
-
-* :doc:`Audit Log </audit-log>` also needs a signing key by default.
-* :doc:`Content Lock </content-lock>` works with your existing CRUD pages.
-* :doc:`Messenger Inspector </messenger-inspector>` requires Symfony
-  Messenger and a controller to display the inspector.
-* :doc:`Markdown Editor Field </fields/MarkdownEditorField>` needs no bundle
-  configuration; add the field to your CRUD controller.
+Messenger Inspector also requires Symfony Messenger and a controller to display
+the inspector. The article of each feature explains its setup.
 
 Database Configuration
 ~~~~~~~~~~~~~~~~~~~~~~
 
-The features that store data (Audit Log, Content Lock and Messenger
-Inspector) create their own database tables. By default, they use the
-``default`` Doctrine DBAL connection. Use the global
-``dbal_connection`` option to change the connection used by all
-features, or override it per feature:
+The features that store data (Content Lock and Messenger Inspector) create
+their own database tables. By default, they use the ``default`` Doctrine DBAL
+connection. Use the global ``dbal_connection`` option to change the connection
+used by all features, or override it per feature:
 
 .. code-block:: yaml
 
@@ -109,9 +97,9 @@ features, or override it per feature:
         # the DBAL connection used by all features (default: 'default')
         dbal_connection: 'default'
 
-        audit_log:
+        messenger_inspector:
             # this feature stores its data in a different connection
-            dbal_connection: 'audit'
+            dbal_connection: 'messenger'
 
 After enabling a feature, generate a Doctrine migration to create its
 tables, review the generated SQL, and apply it:
@@ -125,10 +113,9 @@ These commands require MakerBundle and DoctrineMigrationsBundle; EasyAdmin
 Pro doesn't install them for you. The enabled features' tables are included
 in Doctrine's schema automatically.
 
-Use ``table_name`` under each feature to change its main table name. Audit
-Log also provides ``integrity.head_table_name`` and
-``integrity.checkpoint_table_name``. The optional Messenger events table
-uses the main table name with an ``_events`` suffix.
+Use ``table_name`` under each feature to change its main table name. The
+optional Messenger events table uses the main table name with an ``_events``
+suffix.
 
 Overriding Templates
 ~~~~~~~~~~~~~~~~~~~~

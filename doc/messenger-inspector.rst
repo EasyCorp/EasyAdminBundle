@@ -89,16 +89,6 @@ dashboard whose route name is ``admin``, the route above is named
         'admin_messenger_inspector',
     );
 
-.. note::
-
-    ``#[AdminRoute]`` requires EasyAdmin pretty admin routes. If you don't
-    use them, replace it with Symfony's ``#[Route]`` attribute and use the
-    same route name in the menu::
-
-        use Symfony\Component\Routing\Attribute\Route;
-
-        #[Route('/admin/messenger-inspector', name: 'admin_messenger_inspector')]
-
 The Interface
 ~~~~~~~~~~~~~
 
@@ -162,6 +152,7 @@ For example, this voter prevents retries on the billing transport::
     namespace App\Security\Voter;
 
     use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
+    use Symfony\Component\Security\Core\Authorization\Voter\Vote;
     use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 
     final class RetryMessageVoter extends Voter
@@ -175,6 +166,7 @@ For example, this voter prevents retries on the billing transport::
             string $attribute,
             mixed $subject,
             TokenInterface $token,
+            ?Vote $vote = null,
         ): bool {
             if (!\is_array($subject)) {
                 return false;
@@ -251,10 +243,8 @@ panel:
     Hide the payload from the detail panel. This doesn't stop capture or
     remove payloads already stored.
 
-Payload display requires ``capture.payload`` to be enabled when the
-message is recorded (see `Storing Payloads`_). Values of promoted
-constructor parameters marked with ``#[\SensitiveParameter]`` are redacted
-during capture, so even full display can't reveal them.
+The payload is only available if ``capture.payload`` was enabled when the
+message was recorded (see `Storing Payloads`_).
 
 Recording Modes
 ---------------

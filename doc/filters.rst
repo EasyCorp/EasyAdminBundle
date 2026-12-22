@@ -31,27 +31,39 @@ numeric values, collections, etc.). The type of filter is automatically selected
 based on the data type of the property, but you can also define the filter type
 explicitly::
 
+    use EasyCorp\Bundle\EasyAdminBundle\Filter\BooleanFilter;
+
+    $filters->add(BooleanFilter::new('published'));
+
+Filters in Dashboards
+---------------------
+
+The ``configureFilters()`` method of the dashboard has no arguments and must
+return a new ``Filters`` object::
+
     namespace App\Controller\Admin;
 
     use EasyCorp\Bundle\EasyAdminBundle\Config\Filters;
-    use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
-    use EasyCorp\Bundle\EasyAdminBundle\Filter\BooleanFilter;
+    use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
 
-    class ProductCrudController extends AbstractCrudController
+    class DashboardController extends AbstractDashboardController
     {
         // ...
 
-        public function configureFilters(Filters $filters): Filters
+        public function configureFilters(): Filters
         {
-            return $filters
-                ->add('title')
-                ->add('price')
-                // most of the time there is no need to define the
-                // filter type because EasyAdmin can guess it automatically
-                ->add(BooleanFilter::new('published'))
+            return Filters::new()
+                ->add('createdAt')
             ;
         }
     }
+
+These filters are added to all the CRUD controllers of the dashboard, so use them
+only for properties that all your entities have. CRUD controllers receive them in
+the ``$filters`` argument and can add more filters, but they can't add another
+filter for the same property (EasyAdmin throws an exception). To ignore the filters
+of the dashboard, return a new object in the CRUD controller
+(``return Filters::new()->add(...)``) instead of using the ``$filters`` argument.
 
 Filters on Associated Properties
 --------------------------------
@@ -91,6 +103,30 @@ need to create the filter explicitly to use a different filter or to customize i
         }
     }
 
+Linking to a Filtered Listing
+-----------------------------
+
+The filters applied to a listing are stored in the ``filters`` query parameter of
+its URL. Add that parameter to your links to open a listing with some filters
+already applied. For example, in the :ref:`main menu <dashboard-menu>`::
+
+    use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
+
+    // filters that display a comparison selector (text, numbers, dates, choices, etc.)
+    yield MenuItem::linkTo(PostCrudController::class, 'Drafts')
+        ->setQueryParameter('filters', [
+            'status' => ['comparison' => '=', 'value' => 'draft'],
+        ]);
+
+    // filters without a comparison selector: BooleanFilter ('1' or '0')
+    // and NullFilter ('null' or 'not_null')
+    yield MenuItem::linkTo(PostCrudController::class, 'Published')
+        ->setQueryParameter('filters', ['published' => '1']);
+
+The CRUD controller must define those filters in its ``configureFilters()`` method.
+In filters of associated properties, replace the dots with colons (e.g. use
+``author:fullName`` for the ``author.fullName`` filter).
+
 Built-in Filters
 ----------------
 
@@ -104,12 +140,22 @@ All built-in filters share these common configuration methods:
 * ``setFormTypeOption(string $name, mixed $value)``: sets a single form type option
 * ``setFormTypeOptions(array $options)``: sets multiple form type options at once
 
+In numeric, date and choice filters, users can leave the value empty to find the
+items without a value (with the "equals" comparison) or the items with any value
+(with the "not equals" comparison).
+
+If a field uses the ``setPermission()`` method, the filter of the same property is
+ignored for the users who can't see that field. Read more about
+:ref:`restricting access to fields <security-fields>`.
+
 ArrayFilter
 ~~~~~~~~~~~
 
 Filters properties that store arrays or collections of values. Applied by
-default to Doctrine array fields. Renders a comparison selector (contains/not
-contains) and a multi-select input for the values to match::
+default to ``simple_array`` properties. The ``json`` properties use ``TextFilter``
+by default, so add this filter explicitly if they store arrays. Renders a comparison
+selector (contains/contains all/not contains) and a multi-select input for the
+values to match::
 
     use EasyCorp\Bundle\EasyAdminBundle\Filter\ArrayFilter;
 
@@ -122,7 +168,10 @@ contains) and a multi-select input for the values to match::
 Options:
 
 * ``setChoices(array $choices)``: defines the available choices to filter by
-* ``setTranslatableChoices(array $choices)``: same as above but with translatable labels
+  (``label => value``). If you don't define them, users can type any value
+* ``setTranslatableChoices(array $choices)``: like ``setChoices()``, but the array is
+  ``value => label`` and labels can be ``TranslatableInterface`` objects
+  (e.g. ``['tech' => t('tag.tech')]``)
 * ``canSelectMultiple()`` (``true``): allows selecting multiple values
 
 BooleanFilter
@@ -153,8 +202,10 @@ selector and a dropdown (or checkboxes/radio buttons) with the available choices
 
 Options:
 
-* ``setChoices(array $choices)``: defines the available choices
-* ``setTranslatableChoices(array $choices)``: defines choices with translatable labels
+* ``setChoices(array $choices)``: defines the available choices (``label => value``)
+* ``setTranslatableChoices(array $choices)``: like ``setChoices()``, but the array is
+  ``value => label`` and labels can be ``TranslatableInterface`` objects
+  (e.g. ``['draft' => t('post.draft')]``)
 * ``canSelectMultiple()`` (``false``): allows selecting multiple values
 * ``renderExpanded()`` (``false``): renders as checkboxes/radio buttons instead of dropdown
 
@@ -178,10 +229,17 @@ properties. You can use it directly when you need a simple comparison filter
 with custom form types::
 
     use EasyCorp\Bundle\EasyAdminBundle\Filter\ComparisonFilter;
+    use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 
-    $filters->add(ComparisonFilter::new('score'));
+    $filters->add(ComparisonFilter::new('score')
+        ->setFormTypeOption('value_type', IntegerType::class)
+    );
 
-This filter has no additional options beyond the common ones.
+The ``value_type`` form option defines the form type used to render the value
+input. It's required, except for ``dateinterval`` properties. This filter has no
+additional options beyond the common ones.
+
+.. _filters-intl-options:
 
 CountryFilter
 ~~~~~~~~~~~~~
@@ -202,9 +260,15 @@ Options:
 * ``includeOnly(array $countryCodes)`` (``null``): restricts choices to these country codes only
 * ``remove(array $countryCodes)`` (``null``): removes these country codes from the choices
 * ``preferredChoices(array $countryCodes)`` (``null``): displays these countries at the top of the list
-* ``useAlpha3Codes()`` (``false``): uses `ISO 3166-1 alpha-3`_ codes (e.g. ``USA``) instead of alpha-2 codes (e.g. ``US``)
 * ``canSelectMultiple()`` (``false``): allows selecting multiple countries
-* ``renderExpanded()`` (``false``): renders as checkboxes instead of dropdown
+* ``renderExpanded()`` (``false``): renders as radio buttons (or as checkboxes when
+  selecting multiple values) instead of a dropdown
+* ``useAlpha3Codes()`` (``false``): uses `ISO 3166-1 alpha-3`_ codes (e.g. ``USA``) instead of alpha-2 codes (e.g. ``US``)
+
+All these options, except ``useAlpha3Codes()``, are also available in the
+``CurrencyFilter``, ``LanguageFilter``, ``LocaleFilter`` and ``TimezoneFilter``
+filters explained below. In those filters, pass currency codes, language codes,
+etc. instead of country codes.
 
 CurrencyFilter
 ~~~~~~~~~~~~~~
@@ -219,13 +283,7 @@ with currency names translated to the current locale using the
         ->includeOnly(['USD', 'EUR', 'GBP', 'JPY'])
     );
 
-Options:
-
-* ``includeOnly(array $currencyCodes)`` (``null``): restricts choices to these currency codes only
-* ``remove(array $currencyCodes)`` (``null``): removes these currency codes from the choices
-* ``preferredChoices(array $currencyCodes)`` (``null``): displays these currencies at the top of the list
-* ``canSelectMultiple()`` (``false``): allows selecting multiple currencies
-* ``renderExpanded()`` (``false``): renders as checkboxes instead of dropdown
+This filter has the same :ref:`common options as CountryFilter <filters-intl-options>`.
 
 DateTimeFilter
 ~~~~~~~~~~~~~~
@@ -264,8 +322,10 @@ Options:
 
 * ``autocomplete()`` (``false``): loads choices dynamically via AJAX requests
   (recommended for large datasets) using the same
-  :ref:`autocomplete mechanism <crud-autocomplete>` as association fields
-* ``canSelectMultiple()`` (``false``): allows selecting multiple entities
+  :ref:`autocomplete mechanism <crud-autocomplete>` as association fields.
+  It requires a CRUD controller for the related entity
+* ``canSelectMultiple()`` (``false``; ``true`` for to-many associations): allows
+  selecting multiple entities
 
 LanguageFilter
 ~~~~~~~~~~~~~~
@@ -280,14 +340,10 @@ with language names translated to the current locale using the
         ->includeOnly(['en', 'es', 'fr', 'de', 'it', 'pt'])
     );
 
-Options:
+This filter has the same :ref:`common options as CountryFilter <filters-intl-options>`
+and adds the following:
 
-* ``includeOnly(array $languageCodes)`` (``null``): restricts choices to these language codes only
-* ``remove(array $languageCodes)`` (``null``): removes these language codes from the choices
-* ``preferredChoices(array $languageCodes)`` (``null``): displays these languages at the top of the list
 * ``useAlpha3Codes()`` (``false``): uses `ISO 639-2`_ alpha-3 codes (e.g. ``eng``) instead of alpha-2 (e.g. ``en``)
-* ``canSelectMultiple()`` (``false``): allows selecting multiple languages
-* ``renderExpanded()`` (``false``): renders as checkboxes instead of dropdown
 
 LocaleFilter
 ~~~~~~~~~~~~
@@ -302,13 +358,7 @@ names (language + region) translated to the current locale using the
         ->includeOnly(['en_US', 'en_GB', 'es_ES', 'fr_FR', 'de_DE'])
     );
 
-Options:
-
-* ``includeOnly(array $localeCodes)`` (``null``): restricts choices to these locale codes only
-* ``remove(array $localeCodes)`` (``null``): removes these locale codes from the choices
-* ``preferredChoices(array $localeCodes)`` (``null``): displays these locales at the top of the list
-* ``canSelectMultiple()`` (``false``): allows selecting multiple locales
-* ``renderExpanded()`` (``false``): renders as checkboxes instead of dropdown
+This filter has the same :ref:`common options as CountryFilter <filters-intl-options>`.
 
 NullFilter
 ~~~~~~~~~~
@@ -319,12 +369,12 @@ applied automatically to any field::
 
     use EasyCorp\Bundle\EasyAdminBundle\Filter\NullFilter;
 
-    $filters->add(NullFilter::new('deletedAt'));
+    $filters->add(NullFilter::new('deletedAt')->setChoiceLabels('Not deleted', 'Deleted'));
 
 Options:
 
-* ``setChoiceLabels(string $nullLabel, string $notNullLabel)``: customizes the
-  labels for the radio buttons (default: "Is Null" and "Is Not Null")
+* ``setChoiceLabels(string|TranslatableInterface $nullLabel, string|TranslatableInterface $notNullLabel)``
+  (required): the labels of the "is null" and "is not null" radio buttons
 
 NumericFilter
 ~~~~~~~~~~~~~
@@ -353,8 +403,8 @@ and a text input::
     $filters->add(TextFilter::new('title'));
 
 This filter has no additional options. The comparison operators include:
-contains, not contains, equals, not equals, starts with, ends with, and
-is empty/is not empty.
+contains, not contains, starts with, ends with, exactly and not exactly. To find
+the items whose value is ``null``, use ``NullFilter`` instead.
 
 TimezoneFilter
 ~~~~~~~~~~~~~~
@@ -368,14 +418,10 @@ timezone names (with UTC offsets) translated to the current locale using the
     // show only timezones for a specific country
     $filters->add(TimezoneFilter::new('timezone')->forCountryCode('US'));
 
-Options:
+This filter has the same :ref:`common options as CountryFilter <filters-intl-options>`
+and adds the following:
 
 * ``forCountryCode(string $countryCode)`` (``null``): restricts choices to timezones of the given country
-* ``includeOnly(array $timezoneIds)`` (``null``): restricts choices to these timezone identifiers only
-* ``remove(array $timezoneIds)`` (``null``): removes these timezone identifiers from the choices
-* ``preferredChoices(array $timezoneIds)`` (``null``): displays these timezones at the top of the list
-* ``canSelectMultiple()`` (``false``): allows selecting multiple timezones
-* ``renderExpanded()`` (``false``): renders as checkboxes instead of dropdown
 
 Custom Filters
 --------------
@@ -425,8 +471,11 @@ Consider this example which creates a custom date filter with some special value
         public function apply(QueryBuilder $queryBuilder, FilterDataDto $filterDataDto, ?FieldDto $fieldDto, EntityDto $entityDto): void
         {
             if ('today' === $filterDataDto->getValue()) {
-                $queryBuilder->andWhere(sprintf('%s.%s = :today', $filterDataDto->getEntityAlias(), $filterDataDto->getProperty()))
-                    ->setParameter('today', (new \DateTime('today'))->format('Y-m-d'));
+                // use the parameter name provided by EasyAdmin instead of a fixed one,
+                // so several filters of this type can be used at the same time
+                $parameterName = $filterDataDto->getParameterName();
+                $queryBuilder->andWhere(sprintf('%s.%s = :%s', $filterDataDto->getEntityAlias(), $filterDataDto->getProperty(), $parameterName))
+                    ->setParameter($parameterName, (new \DateTime('today'))->format('Y-m-d'));
             }
 
             // ...
@@ -456,7 +505,7 @@ widget with some predefined values::
             ]);
         }
 
-        public function getParent()
+        public function getParent(): string
         {
             return ChoiceType::class;
         }
@@ -482,6 +531,12 @@ You can now use this custom filter in any of your dashboards and CRUD controller
             ;
         }
     }
+
+If the options of a filter depend on information that is only available at runtime,
+create a class that implements
+``EasyCorp\Bundle\EasyAdminBundle\Contracts\Filter\FilterConfiguratorInterface``.
+It works like the :ref:`field configurators <field-configurators>`, but its service
+tag is ``ea.filter_configurator``.
 
 Unmapped Filters
 ----------------

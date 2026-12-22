@@ -22,7 +22,7 @@ Basic Information
 
   .. code-block:: html
 
-    <input type="number">
+    <input type="text">
 
 Options
 -------

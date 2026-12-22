@@ -9,9 +9,32 @@ Configuring the Fields to Display
 ---------------------------------
 
 If your :doc:`CRUD controller </crud>` extends the ``AbstractCrudController``
-provided by EasyAdmin, the fields are configured automatically. On the ``index``
-page you'll see a few fields, and on the other pages you'll see as many fields
-as needed to display all the properties of your Doctrine entity.
+provided by EasyAdmin, the fields are configured automatically. EasyAdmin takes
+the properties mapped as columns by Doctrine and excludes some of them depending
+on the page:
+
+====================  =========================================================
+Page                  Properties displayed by default
+====================  =========================================================
+``index``             The first seven, excluding the types ``text``, ``json``,
+                      ``guid``, ``blob``, ``binary`` and ``object``, and the
+                      properties called ``password``, ``salt``, ``slug``,
+                      ``updatedAt`` and ``uuid``
+``detail``            All, excluding the types ``json``, ``binary`` and
+                      ``object``
+``new`` and ``edit``  All, excluding the entity identifier and the types
+                      ``json``, ``blob``, ``binary`` and ``object``
+====================  =========================================================
+
+Doctrine associations are never included automatically. Add them with
+:doc:`AssociationField </fields/AssociationField>` or
+:doc:`CollectionField </fields/CollectionField>`.
+
+.. caution::
+
+    The ``detail``, ``new`` and ``edit`` pages also include properties with
+    sensitive data, such as ``password``. If your entity has any of them,
+    configure the fields explicitly as explained below.
 
 Implement the ``configureFields()`` method in your CRUD controller to customize
 the list of fields to display::
@@ -96,10 +119,12 @@ methods (e.g. ``public function getFirstName()``, ``public function firstName()`
 
 .. note::
 
-    EasyAdmin uses Symfony Forms to create and edit Doctrine entities. That's
-    why all entity properties must be nullable: their setters need to accept
-    ``null`` values and their getters must be allowed to return ``null``. In the
-    database, the associated fields don't have to be nullable.
+    EasyAdmin uses Symfony Forms to create and edit Doctrine entities. When a
+    form field is submitted empty, Symfony passes ``null`` to its setter. That's
+    why the setters of numbers, dates, associations, etc. must accept ``null``,
+    even if the database column isn't nullable. The text fields of non-nullable
+    properties use an empty string instead (see the ``setEmptyData()`` method
+    in :ref:`field-prepend-append`).
 
 .. _unmapped-fields:
 
@@ -134,7 +159,8 @@ conversion between field names and methods must comply with the rules of the
     public function configureFields(string $pageName): iterable
     {
         return [
-            TextField::new('fullName'),
+            // the entity can't store this value, so hide the field in forms
+            TextField::new('fullName')->hideOnForm(),
             // ...
         ];
     }
@@ -144,14 +170,16 @@ the same concept). This is detected automatically from the Doctrine metadata,
 so you never need to call the ``setVirtual()`` method on the field yourself.
 Virtual fields are optional (``required`` = ``false``) in forms by default, and
 their column header on the index page includes a ``field-virtual`` CSS class
-that you can use to style them differently.
+that you can use to style them differently. This isn't related to the ``mapped``
+option of Symfony Forms: EasyAdmin doesn't change that option in virtual fields.
 
-Note that unmapped fields are **not sortable** because they don't exist as a
-database table column, so they cannot be included in the Doctrine query. The
-sorting options of the listing are explained in :ref:`crud-search-sort-pagination`. In some
-cases, you can overcome this limitation yourself by computing the unmapped field
-contents using SQL. To do so, override the ``createIndexQueryBuilder()`` method
-used in your :doc:`CRUD controller </crud>`::
+Unmapped fields are **not sortable** by default because they don't exist as a
+database table column, so EasyAdmin can't add them to the Doctrine query. The
+sorting options of the listing are explained in :ref:`crud-search-sort-pagination`.
+If you can compute the field contents with DQL, you can sort by them. First, call
+``setSortable(true)`` to turn the column header into a link. Then, override the
+``createIndexQueryBuilder()`` method of your :doc:`CRUD controller </crud>` to
+apply the order selected by the user::
 
     namespace App\Controller\Admin;
 
@@ -170,7 +198,7 @@ used in your :doc:`CRUD controller </crud>`::
         public function configureFields(string $pageName): iterable
         {
             return [
-                TextField::new('fullName'),
+                TextField::new('fullName')->setSortable(true)->hideOnForm(),
                 // ...
             ];
         }
@@ -179,11 +207,12 @@ used in your :doc:`CRUD controller </crud>`::
         {
             $queryBuilder = parent::createIndexQueryBuilder($searchDto, $entityDto, $fields, $filters);
 
-            // if a user-defined sort is not set
-            if (0 === count($searchDto->getSort())) {
+            // this value comes from the URL, so never add it directly to the query
+            $direction = $searchDto->getCustomSort()['fullName'] ?? null;
+            if (null !== $direction) {
                 $queryBuilder
                     ->addSelect('CONCAT(entity.firstName, \' \', entity.lastName) AS HIDDEN full_name')
-                    ->addOrderBy('full_name', 'DESC');
+                    ->addOrderBy('full_name', 'DESC' === strtoupper($direction) ? 'DESC' : 'ASC');
             }
 
             return $queryBuilder;
@@ -274,6 +303,19 @@ and code editor fields are very wide).
 
 In this section, you'll learn how to customize the width of each field and also
 the whole form layout thanks to elements such as tabs, columns, fieldsets and rows.
+
+Tabs, columns and fieldsets are displayed in the ``new``, ``edit`` and ``detail``
+pages; rows are only used in the ``new`` and ``edit`` pages. Use methods such as
+``onlyOnForms()`` and ``onlyOnDetail()`` to display these elements only on
+:ref:`some pages <fields-per-page>`.
+
+You can combine these elements following these rules (EasyAdmin throws an
+exception otherwise):
+
+* Tabs can contain columns, fieldsets and rows. If you use tabs, add the first
+  tab before the first field;
+* Columns can contain fieldsets and rows, but they can't contain tabs. If you use
+  columns without tabs, add the first column before the first field.
 
 .. _form-tabs:
 
@@ -388,34 +430,6 @@ is what a form using all those elements looks like:
 .. image:: images/easyadmin-form-tabs-columns-fieldsets.png
    :alt: EasyAdmin form that uses tabs, columns, fieldsets and rows
 
-By default, tabs are rendered using a special Symfony form type. The name of
-this type is ``ea_form_tab`` + a random ULID value. This makes it impossible to
-override its template using a form theme. To customize it, use the ``propertySuffix``
-optional argument of the ``addTab()`` method::
-
-    FormField::addTab('Contact Information Tab', propertySuffix: 'contact');
-
-The suffix cannot be empty and must be a valid Symfony form name. The same optional
-argument is available in ``addColumn()``, ``addFieldset()`` and ``addRow()``, and any
-field can define it later with the ``setPropertySuffix()`` method.
-
-Following this example, you can define the following blocks to override the
-design of this tab:
-
-.. code-block:: twig
-
-    {% block _MyEntity_ea_form_tab_contact_row %}
-        {# ... #}
-        {{ block('ea_form_tab_open_row') }}
-        {# ... #}
-    {% endblock _MyEntity_ea_form_tab_contact_row %}
-
-    {% block _MyEntity_ea_form_tab_close_contact_row %}
-        {# ... #}
-        {{ block('ea_form_tab_close_row') }}
-        {# ... #}
-    {% endblock _MyEntity_ea_form_tab_close_contact_row %}
-
 .. _form-columns:
 
 Form Columns
@@ -473,13 +487,6 @@ The arguments of the ``addColumn()`` method are:
   instructions or help contents. You can include HTML tags and they will be
   rendered instead of escaped.
 
-.. note::
-
-    By default, EasyAdmin assumes that icon names correspond to `FontAwesome`_ CSS
-    classes. The necessary CSS styles and web fonts are included by default too,
-    so you don't need to take any additional steps to use FontAwesome icons. Alternatively,
-    you can :ref:`use your own icon sets <icon-customization>` instead of FontAwesome.
-
 Thanks to Bootstrap responsive classes, you can have columns of different sizes,
 or even no columns at all, depending on the browser window size. In the following
 example, breakpoints below ``lg`` don't display columns. The two columns don't
@@ -502,58 +509,13 @@ width::
     }
 
 You can also use columns inside tabs to further organize the contents of very
-complex layouts::
-
-    use EasyCorp\Bundle\EasyAdminBundle\Field\FormField;
-
-    public function configureFields(string $pageName): iterable
-    {
-        return [
-            FormField::addTab('User Data'),
-
-            FormField::addColumn('col-lg-8 col-xl-6'),
-            TextField::new('firstName'),
-            TextField::new('lastName'),
-
-            FormField::addColumn('col-lg-3 col-xl-2'),
-            TextField::new('phone'),
-            TextField::new('email')->hideOnIndex(),
-
-            FormField::addTab('Financial Information'),
-
-            // ...
-        ];
-    }
+complex layouts: call ``addColumn()`` after each call to ``addTab()``.
 
 .. note::
 
     By default, all fields inside columns are as wide as their containing column.
     Use form rows, as explained below, to customize the field width and/or to
     display more than one field on the same row.
-
-By default, columns are rendered using a special Symfony form type. The name of
-this type is ``ea_form_column`` + a random ULID value. This makes it impossible to
-override its template using a form theme. To customize it, use the ``propertySuffix``
-optional argument of the ``addColumn()`` method::
-
-    FormField::addColumn('col-lg-8 col-xl-6', propertySuffix: 'main');
-
-Following this example, you can define the following blocks to override the
-design of this column:
-
-.. code-block:: twig
-
-    {% block _MyEntity_ea_form_column_main_row %}
-        {# ... #}
-        {{ block('ea_form_column_open_row') }}
-        {# ... #}
-    {% endblock _MyEntity_ea_form_column_main_row %}
-
-    {% block _MyEntity_ea_form_column_close_main_row %}
-        {# ... #}
-        {{ block('ea_form_column_close_row') }}
-        {# ... #}
-    {% endblock _MyEntity_ea_form_column_close_main_row %}
 
 .. _form-fieldsets:
 
@@ -614,43 +576,12 @@ The ``collapsible()`` and ``renderCollapsed()`` methods require the fieldset to
 define either a label or an icon. They throw an exception when the fieldset
 defines neither of them.
 
-.. note::
-
-    By default, EasyAdmin assumes that icon names correspond to `FontAwesome`_ CSS
-    classes. The necessary CSS styles and web fonts are included by default too,
-    so you don't need to take any additional steps to use FontAwesome icons. Alternatively,
-    you can :ref:`use your own icon sets <icon-customization>` instead of FontAwesome.
-
 When using form columns, fieldsets inside them display a slightly different
 design to better group the different fields. That's why it's recommended to
 use fieldsets whenever you use columns. This is what it looks like:
 
 .. image:: images/easyadmin-form-columns-fieldsets.png
    :alt: EasyAdmin form that uses two columns and several fieldsets to group fields
-
-By default, fieldsets are rendered using a special Symfony form type. The name of
-this type is ``ea_form_fieldset`` + a random ULID value. This makes it impossible to
-override its template using a form theme. To customize it, use the ``propertySuffix``
-optional argument of the ``addFieldset()`` method::
-
-    FormField::addFieldset('Contact information', propertySuffix: 'contact');
-
-Following this example, you can define the following blocks to override the
-design of this fieldset:
-
-.. code-block:: twig
-
-    {% block _MyEntity_ea_form_fieldset_contact_row %}
-        {# ... #}
-        {{ block('ea_form_fieldset_open_row') }}
-        {# ... #}
-    {% endblock _MyEntity_ea_form_fieldset_contact_row %}
-
-    {% block _MyEntity_ea_form_fieldset_close_contact_row %}
-        {# ... #}
-        {{ block('ea_form_fieldset_close_row') }}
-        {# ... #}
-    {% endblock _MyEntity_ea_form_fieldset_close_contact_row %}
 
 .. _form-rows:
 
@@ -747,33 +678,56 @@ force the creation of a new line::
         ];
     }
 
-By default, rows are rendered using a special Symfony form type. The name of
-this type is ``ea_form_row`` + a random ULID value. This makes it impossible to
-override its template using a form theme. To customize it, use the ``propertySuffix``
-optional argument of the ``addRow()`` method::
-
-    FormField::addRow('xl', propertySuffix: 'main');
-
 The breakpoint name only accepts these values: ``''`` (the default, which creates
 the row on all widths), ``'sm'``, ``'md'``, ``'lg'``, ``'xl'`` and ``'xxl'``. The
 ``'xs'`` value is not accepted; use ``''`` instead to create the row on all widths.
 
-Following this example, you can define the following blocks to override the
-design of this row:
+.. _form-layout-templates:
+
+Customizing the Templates of the Layout Elements
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The names of the form fields created for tabs, columns, fieldsets and rows end in
+a random value. This makes it impossible to override their templates using a
+:ref:`form theme <form-field-templates>`. To do so, set a fixed value with the
+``propertySuffix`` optional argument of the ``addTab()``, ``addColumn()``,
+``addFieldset()`` and ``addRow()`` methods (or with the ``setPropertySuffix()``
+method)::
+
+    FormField::addTab('Contact Information Tab', propertySuffix: 'contact');
+
+The suffix cannot be empty and must be a valid Symfony form name. In this example,
+if the entity is called ``Customer``, define the following blocks in your form
+theme to override the design of the tab:
 
 .. code-block:: twig
 
-    {% block _MyEntity_ea_form_row_main_row %}
+    {% block _Customer_ea_form_tab_contact_row %}
         {# ... #}
-        {{ block('ea_form_row_open_row') }}
+        {{ block('ea_form_tabpane_open_row') }}
         {# ... #}
-    {% endblock _MyEntity_ea_form_row_main_row %}
+    {% endblock %}
 
-    {% block _MyEntity_ea_form_row_close_main_row %}
+    {% block _Customer_ea_form_tabpane_close_contact_row %}
         {# ... #}
-        {{ block('ea_form_row_close_row') }}
+        {{ block('ea_form_tabpane_close_row') }}
         {# ... #}
-    {% endblock _MyEntity_ea_form_row_close_main_row %}
+    {% endblock %}
+
+These are the blocks of each element, where ``*`` is the name of the entity and
+``contact`` is the suffix. Rows are a single element, so they only have one block:
+
+========  ============================================  ==============================
+Element   Block to define                               Original block
+========  ============================================  ==============================
+Tab       ``_*_ea_form_tab_contact_row``                ``ea_form_tabpane_open_row``
+..        ``_*_ea_form_tabpane_close_contact_row``      ``ea_form_tabpane_close_row``
+Column    ``_*_ea_form_column_contact_row``             ``ea_form_column_open_row``
+..        ``_*_ea_form_column_close_contact_row``       ``ea_form_column_close_row``
+Fieldset  ``_*_ea_form_fieldset_contact_row``           ``ea_form_fieldset_open_row``
+..        ``_*_ea_form_fieldset_close_contact_row``     ``ea_form_fieldset_close_row``
+Row       ``_*_ea_form_row_contact_row``                ``ea_form_row_row``
+========  ============================================  ==============================
 
 .. _fields_reference:
 
@@ -828,7 +782,7 @@ Doctrine Type               Recommended EasyAdmin Fields
 ==========================  ===========================================================
 ``array``                   ``ArrayField`` (Doctrine DBAL 3 only)
 ``ascii_string``            ``TextField``
-``bigint``                  ``TextField``
+``bigint``                  ``IntegerField``, ``TextField``
 ``binary``                  (not supported)
 ``blob``                    (not supported)
 ``boolean``                 ``BooleanField``
@@ -840,14 +794,14 @@ Doctrine Type               Recommended EasyAdmin Fields
 ``datetimetz``              ``DateTimeField``
 ``datetime_utc_immutable``  ``DateTimeField`` (Doctrine DBAL 4.5 or newer)
 ``datetime_utc``            ``DateTimeField`` (Doctrine DBAL 4.5 or newer)
-``dateinterval``            ``TextField``
+``dateinterval``            ``TextField`` (only with a getter that returns a string)
 ``decimal``                 ``NumberField``
 ``float``                   ``NumberField``
 ``guid``                    ``TextField``
 ``integer``                 ``IntegerField``
-``json_array``              ``ArrayField`` (Doctrine DBAL 2 only)
-``json``                    ``TextField``, ``TextareaField``, ``CodeEditorField``, ``ArrayField``
-``object``                  ``TextField``, ``TextareaField``, ``CodeEditorField`` (Doctrine DBAL 3 only)
+``json``                    ``ArrayField`` (only for lists of strings)
+``object``                  ``TextField`` (Doctrine DBAL 3 only; the object must
+                            implement ``\Stringable``)
 ``simple_array``            ``ArrayField``
 ``smallint``                ``IntegerField``
 ``string``                  ``TextField``
@@ -855,6 +809,15 @@ Doctrine Type               Recommended EasyAdmin Fields
 ``time_immutable``          ``TimeField``
 ``time``                    ``TimeField``
 ==========================  ===========================================================
+
+When you don't set the type of field (e.g. with ``Field::new()``), EasyAdmin uses
+``IntegerField`` for ``bigint``, ``ArrayField`` for ``json`` and ``TextareaField``
+for ``text``.
+
+``TextField`` and ``TextareaField`` throw an exception when the value can't be
+converted into a string. To display a complex JSON value or a ``\DateInterval``
+object, add a method to your entity that returns the value as a string and create
+an :ref:`unmapped field <unmapped-fields>` for it.
 
 In addition to these, EasyAdmin includes other field types for specific values:
 
@@ -966,8 +929,9 @@ and/or ``<body>`` elements of the backend pages::
         ->addHtmlContentsToBody('<!-- generated at '.time().' -->')
     ;
 
-By default, these web assets are loaded in all backend pages. If you need more
-precise control, use the ``Asset`` class to define the assets::
+By default, these web assets are loaded in all the CRUD pages (``index``,
+``detail``, ``edit`` and ``new``) that display the field. If you need more precise
+control, use the ``Asset`` class to define the assets::
 
     use EasyCorp\Bundle\EasyAdminBundle\Config\Asset;
     // ...
@@ -992,13 +956,21 @@ rendering it in the ``index`` and ``detail`` pages::
 
     IntegerField::new('stock', 'Stock')
         // callbacks usually take only the current value as argument
-        ->formatValue(static fn ($value): int|string => $value < 10 ? sprintf('%d **LOW STOCK**', $value) : $value)
+        ->formatValue(static fn ($value): int|string => $value < 10 ? sprintf('%d <strong>LOW STOCK</strong>', $value) : $value)
     ;
 
-    TextEditorField::new('description')
+    TextField::new('title')
         // callables also receive the entire entity instance as the second argument
-        ->formatValue(static fn ($value, $entity): int|string => $entity->isPublished() ? $value : 'Coming soon...')
+        ->formatValue(static fn ($value, $entity): string => $entity->isPublished() ? htmlspecialchars((string) $value) : '<em>Coming soon...</em>')
     ;
+
+.. caution::
+
+    If the callable returns a string, EasyAdmin renders it as HTML and doesn't
+    escape it. If that string includes values that come from users, escape them
+    with ``htmlspecialchars()`` as shown above. Otherwise, your backend will be
+    vulnerable to `XSS attacks`_, even if the field escapes its contents by
+    default.
 
 .. _field-prepend-append:
 
@@ -1164,14 +1136,15 @@ Next, create the template used to render the field in the ``index`` and ``detail
 details about these templates). The template can use any `Twig templating features`_
 and the following variables:
 
-* ``ea``, an ``EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext``
-  instance which stores the :ref:`admin context <admin-context>` and it's
-  available in all backend templates;
 * ``field``, an ``EasyCorp\Bundle\EasyAdminBundle\Dto\FieldDto``
   instance which stores the config and value of the field being rendered;
 * ``entity``, an ``EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto``
   instance which stores the instance of the entity to which the field belongs
   and other useful data about that Doctrine entity.
+
+These templates don't receive other variables. To get the
+:ref:`admin context <admin-context>`, call the ``ea()`` Twig function (e.g.
+``{{ ea().crud.currentPage }}``).
 
 .. note::
 
@@ -1204,24 +1177,14 @@ option as follows::
 
     namespace App\Admin\Field;
 
-    use EasyCorp\Bundle\EasyAdminBundle\Contracts\Field\FieldInterface;
-    use EasyCorp\Bundle\EasyAdminBundle\Field\FieldTrait;
-    use Symfony\Component\Form\Extension\Core\Type\TextareaType;
-    use Symfony\Contracts\Translation\TranslatableInterface;
-
+    // ...
     final class MapField implements FieldInterface
     {
         use FieldTrait;
 
         public const OPTION_MAP_PROVIDER = 'mapProvider';
 
-        public static function new(string $propertyName, TranslatableInterface|string|bool|null $label = null): self
-        {
-            return (new self())
-                // ...
-                ->setCustomOption(self::OPTION_MAP_PROVIDER, 'openstreetmap')
-            ;
-        }
+        // ...
 
         public function useGoogleMaps(): self
         {
@@ -1237,6 +1200,9 @@ option as follows::
             return $this;
         }
     }
+
+To define the default value of the option, call ``setCustomOption()`` in the
+``new()`` method of the field too.
 
 Later you can access these options via the ``getCustomOptions()`` method of the
 field DTO. For example, in a Twig template:
@@ -1280,8 +1246,7 @@ the built-in ones. A field configurator is a class that implements
     }
 
 The following example masks the local part of every ``EmailField`` value on the
-index page (``jane.doe@example.com`` is rendered as ``j***@example.com``), so
-the full address is only visible on the detail and edit pages::
+index page (``jane.doe@example.com`` is rendered as ``j***@example.com``)::
 
     namespace App\Admin\Configurator;
 
@@ -1312,15 +1277,15 @@ the full address is only visible on the detail and edit pages::
 
             [$local, $domain] = explode('@', $email, 2);
             $field->setFormattedValue(substr($local, 0, 1).'***@'.$domain);
+            // the default template also includes the original value in a 'mailto:' link
+            $field->setTemplatePath('admin/field/masked_email.html.twig');
         }
     }
 
-.. tip::
+.. code-block:: twig
 
-    In addition to matching the field FQCN, in ``supports()`` you can use other
-    criteria: matching a property name (``'propertyName' === $field->getProperty()``),
-    matching the value of a built-in or custom option
-    (``true === $field->getCustomOption('option-name')``), etc.
+    {# templates/admin/field/masked_email.html.twig #}
+    {{ field.formattedValue }}
 
 With the default Symfony services configuration (autowiring and autoconfiguration
 enabled), the configurator is registered automatically: EasyAdmin applies the
@@ -1348,9 +1313,10 @@ The built-in ``CommonPreConfigurator`` runs first (priority ``9999``) and
 .. _`PHP generators`: https://www.php.net/manual/en/language.generators.overview.php
 .. _`Twig templating features`: https://twig.symfony.com/doc/3.x/
 .. _`Symfony Form themes`: https://symfony.com/doc/current/form/form_themes.html
-.. _`Bootstrap grid system`: https://getbootstrap.com/docs/5.0/layout/grid/
-.. _`Bootstrap breakpoints`: https://getbootstrap.com/docs/5.0/layout/breakpoints/
+.. _`Bootstrap grid system`: https://getbootstrap.com/docs/5.3/layout/grid/
+.. _`Bootstrap breakpoints`: https://getbootstrap.com/docs/5.3/layout/breakpoints/
 .. _`Doctrine DBAL Type`: https://www.doctrine-project.org/projects/doctrine-dbal/en/latest/reference/types.html
 .. _`Custom Mapping Types`: https://www.doctrine-project.org/projects/doctrine-dbal/en/latest/reference/types.html#custom-mapping-types
 .. _`Custom Form Field Types`: https://symfony.com/doc/current/form/create_custom_field_type.html
 .. _`FontAwesome`: https://fontawesome.com/
+.. _`XSS attacks`: https://owasp.org/www-community/attacks/xss/

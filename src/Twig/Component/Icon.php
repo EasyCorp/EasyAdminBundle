@@ -24,7 +24,7 @@ class Icon
     private const ICONS_DIR = __DIR__.'/../../../assets/icons';
 
     /**
-     * The name of the icon (e.g. 'fa-user' for FontAwesome icons or 'internal:delete' for EasyAdmin icons).
+     * The name of the icon (e.g. 'fa-solid fa-user' for FontAwesome icons or 'internal:delete' for EasyAdmin icons).
      */
     public ?string $name = null;
     /**

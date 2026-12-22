@@ -49,13 +49,13 @@ throws a ``\RuntimeException`` when processing the field.
 ``setUnlockConfirmationMessage``
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-By default, both the slug and the other field are in sync and the slug text
-changes when the other field contents change. However, users can click on the
-lock icon of this field to stop syncing the contents, which is needed to
-customize the slug text.
+When the slug is empty, it's updated automatically while you type in the other
+field. If the slug already has a value (e.g. when editing an entity), it doesn't
+change, so the existing URLs keep working. Users can click on the lock icon of this
+field to edit the slug by hand.
 
-Use this option if you want to customize the message displayed when stopping
-the sync of contents::
+By default, no confirmation is requested before unlocking the field. Use this
+option to display a confirmation message::
 
     yield SlugField::new('...')->setUnlockConfirmationMessage(
         'It is highly recommended to use the automatic slugs, but you can customize them'

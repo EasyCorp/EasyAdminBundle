@@ -53,17 +53,18 @@ CRUD Routes
 
 Each of the CRUD actions defines an admin route following this name and path by default:
 
-==================  ======================
-CRUD route name     CRUD route path
-==================  ======================
-``*_index``         ``/``
-``*_new``           ``/new``
-``*_batch_delete``  ``/batch-delete``
-``*_autocomplete``  ``/autocomplete``
-``*_edit``          ``/{entityId}/edit``
-``*_delete``        ``/{entityId}/delete``
-``*_detail``        ``/{entityId}``
-==================  ======================
+====================  ======================
+CRUD route name       CRUD route path
+====================  ======================
+``*_index``           ``/``
+``*_new``             ``/new``
+``*_batch_delete``    ``/batch-delete``
+``*_autocomplete``    ``/autocomplete``
+``*_render_filters``  ``/render-filters``
+``*_edit``            ``/{entityId}/edit``
+``*_delete``          ``/{entityId}/delete``
+``*_detail``          ``/{entityId}``
+====================  ======================
 
 For example, for a CRUD controller called ``ProductCrudController`` that belongs
 to a backend with a route named ``admin`` and with the path ``/admin``, it will
@@ -150,10 +151,9 @@ You can also customize the path and/or route name of CRUD controllers using the
   ``methods``, ``schemes``, ``condition``, ``locale``, ``format``, ``utf8``
   and ``stateless``);
 * ``allowedDashboards``: if set, this route is only available for the given
-  dashboards (use ``null`` to explicitly allow all of them and ``[]`` to allow
-  none);
+  dashboards;
 * ``deniedDashboards``: if set, this route is not available for the given
-  dashboards (use ``null`` or ``[]`` to exclude no dashboard).
+  dashboards.
 
 The ``#[AdminRoute]`` attribute is repeatable, so you can apply it several
 times to the same class or method. See :ref:`actions-integrating-symfony` for
@@ -213,10 +213,8 @@ will be ``admin_product_latest`` and the path will be ``/admin/product/latest-pr
 
 The ``options`` defined in the ``#[AdminRoute]`` attribute of the CRUD controller
 class (e.g. ``host``, ``schemes`` or ``condition``) are applied to the routes of
-all its actions. The ``options`` defined in the ``#[AdminRoute]`` attribute of an
-action override the class-level options with the same name, except ``requirements``,
-``defaults`` and ``options``, which are merged with the class-level ones (the
-values of the action win for the keys defined in both)::
+all its actions. Each action can define its own ``options``, which are combined
+with the class-level ones as explained in :ref:`actions-integrating-symfony`::
 
     use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
     use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
@@ -248,9 +246,8 @@ values of the action win for the keys defined in both)::
     in the attribute of each action instead.
 
 The ``allowedDashboards`` and ``deniedDashboards`` options of the CRUD controller
-class apply to the routes of all its actions, including the built-in ones. The
-same options in the attribute of an action override the class-level options
-(each option on its own) as explained in :ref:`actions-integrating-symfony`::
+class apply to the routes of all its actions, including the built-in ones. Each
+action can override them::
 
     use App\Controller\Admin\DashboardController;
     use App\Controller\Admin\GuestDashboardController;
@@ -362,6 +359,14 @@ Design Options
             // variant (e.g. <twig:ea:Badge variant="solid"> or the fields that
             // call setBadgeVariant()) don't change
             ->setBadgeVariant('outline')
+
+            // set this option to display the actions of each row of the 'index' page
+            // as links or buttons instead of inside a dropdown
+            ->showEntityActionsInlined()
+
+            // set this option to 'false' to run batch actions without asking for
+            // confirmation, or pass a string to change the confirmation message
+            ->askConfirmationOnBatchActions(false)
         ;
     }
 
@@ -407,11 +412,11 @@ Read the section about how to
 Title and Help Options
 ~~~~~~~~~~~~~~~~~~~~~~
 
-By default, the page titles of the ``index`` and ``new`` pages are based on the
-:ref:`entity option <crud-entity-options>` values defined with the
-``setEntityLabelInSingular()`` and ``setEntityLabelInPlural()`` methods. In the
-``detail`` and ``edit`` pages, EasyAdmin tries first to convert the entity into
-a string representation and falls back to a generic title otherwise.
+By default, the page titles use the :ref:`entity labels <crud-entity-options>`
+defined with the ``setEntityLabelInSingular()`` and ``setEntityLabelInPlural()``
+methods. The title of the ``detail`` page also includes the entity ID (e.g.
+"Product (#123)"). To display the entity as a string instead, use the
+``%entity_as_string%`` placeholder explained below.
 
 You can override the default page titles with the following methods::
 
@@ -480,29 +485,29 @@ Date, Time and Number Formatting Options
             // are never converted)
             ->setTimezone('...')
 
-            // this option renders numeric values with a sprintf()
-            // call using this value as the first argument.
-            // this option overrides any formatting option for all numeric values
+            // this option renders the values of NumberField and IntegerField with a
+            // sprintf() call using this value as the first argument.
+            // it overrides any other formatting option of those fields
             // (e.g. setNumDecimals(), setRoundingMode(), etc. are ignored)
-            // NumberField and IntegerField can override this value with their
-            // own setNumberFormat() methods, which work in the same way
             ->setNumberFormat('%.2f')
 
             // Sets the character used to separate each thousand group in a number
             // e.g. if separator is ',' then 12345 is formatted as 12,345
-            // By default, EasyAdmin doesn't add any thousands separator to numbers;
-            // NumberField and IntegerField can override this value with their
-            // own setThousandsSeparator() methods, which work in the same way
+            // by default, NumberField uses the separator of the current locale
+            // and IntegerField doesn't add any thousands separator
             ->setThousandsSeparator(',')
 
             // Sets the character used to separate the decimal part of a non-integer number
             // e.g. if separator is '.' then 1/10 is formatted as 0.1
-            // by default, EasyAdmin displays the default decimal separator used by PHP;
-            // NumberField and IntegerField can override this value with their
-            // own setDecimalSeparator() methods, which work in the same way
+            // by default, NumberField uses the separator of the current locale
+            // (this option doesn't apply to IntegerField)
             ->setDecimalSeparator('.')
         ;
     }
+
+The number options only change ``IntegerField`` and ``NumberField``, which define
+methods with the same name to override the value for that field. Fields such as
+``MoneyField`` and ``PercentField`` format their values with their own options.
 
 .. _crud-search-sort-pagination:
 
@@ -511,13 +516,17 @@ Search, Order, and Pagination Options
 
 ::
 
+    use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
+    use EasyCorp\Bundle\EasyAdminBundle\Config\Option\SearchMode;
+
     public function configureCrud(Crud $crud): Crud
     {
         return $crud
             // ...
 
             // the Doctrine entity properties to search in
-            // (by default, all properties are searched)
+            // (by default, all properties of the entity are searched, except its
+            // associations; see below how each type of property is searched)
             ->setSearchFields(['name', 'description'])
             // use dots (e.g. 'seller.email') to search in Doctrine associations
             ->setSearchFields(['name', 'description', 'seller.email', 'seller.address.zipCode'])
@@ -546,15 +555,29 @@ Search, Order, and Pagination Options
 
 .. tip::
 
-    The search engine splits all terms by default (searching for ``foo bar``
-    returns items with ``foo`` and ``bar``). You can wrap all or part of your
-    query with quotes to make an exact search: ``"foo bar"`` only returns
-    items with that exact content, including the middle white space.
+    The search engine splits all terms by default (searching for ``red shoes``
+    returns items with ``red`` and ``shoes``). Wrap all or part of your query
+    with quotes to search for a phrase: ``"red shoes"`` only returns items that
+    contain that exact text, including the middle white space. The property can
+    contain other text before and after it.
 
 .. note::
 
     A search query can contain up to 32 different terms (a quoted string counts
     as one term). The rest of the terms are ignored.
+
+The way of looking for each term depends on the type of the Doctrine property:
+
+================  ==============================================================
+Property type     How it's searched
+================  ==============================================================
+Text              The property contains the term (case-insensitive)
+Numbers           The property is equal to the term, if the term is a number
+UUID and ULID     The property is equal to the term, if the term is a valid UUID
+                  or ULID
+JSON              The JSON contents include the term (not in PostgreSQL)
+Dates, booleans   Not searched (use :doc:`filters </filters>` instead)
+================  ==============================================================
 
 ::
 
@@ -599,24 +622,16 @@ Search, Order, and Pagination Options
 
     The pagination UI of the ``index`` page is rendered with a
     :ref:`custom Twig component <using-easyadmin-twig-components>` called
-    ``<twig:ea:Pagination>``, which you can also use in your own pages
-    and customize via its props and override blocks:
-
-    .. code-block:: twig
-
-        {# pass an EasyAdmin paginator object (e.g. when overriding backend templates) #}
-        <twig:ea:Pagination paginator="{{ paginator }}"/>
-
-        {# or pass raw values to use it anywhere, even outside EasyAdmin backends;
-           'urlPattern' is required and must contain the '{page}' placeholder #}
-        <twig:ea:Pagination currentPage="42" totalItems="1567" pageSize="25" urlPattern="?page={page}"/>
+    ``<twig:ea:Pagination>``, which you can also use in your own pages. Read
+    the :doc:`components chapter </components>` to learn about its options.
 
 .. note::
 
-    When using `Doctrine filters`_, listings may not include some items because
-    they were removed by those global Doctrine filters. Use the dashboard route
-    name to avoid applying those filters when the request URL belongs to the dashboard.
-    You can also get the dashboard route name via the :ref:`application context variable <admin-context>`.
+    If you use `Doctrine filters`_, listings don't include the items removed by
+    those filters. To see those items in your backend, disable the filter there.
+    The names of all backend routes start with the route name of your dashboard
+    (e.g. ``admin_product_index``), so you can use it to detect if a request
+    belongs to the backend.
 
 The default Doctrine query executed to get the list of entities displayed in the
 ``index`` page takes into account the sorting configuration, the optional search
@@ -748,6 +763,9 @@ the ``edit`` page of that entity. If the ``edit`` action is not available, it
 falls back to the ``detail`` action. This behavior is called the "default row action"
 and you can configure it with the ``setDefaultRowAction()`` method::
 
+    use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
+    use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
+
     public function configureCrud(Crud $crud): Crud
     {
         return $crud
@@ -783,27 +801,9 @@ about :ref:`action names and constants <action-names>`.
 
 .. tip::
 
-    The default row action can be configured
-    :ref:`globally in your dashboard <crud-shared-config>` (so it applies to all
-    CRUD controllers) and overridden in specific CRUD controllers::
-
-        // in your Dashboard
-        public function configureCrud(): Crud
-        {
-            return Crud::new()
-                // all CRUD controllers will navigate to 'detail' by default
-                ->setDefaultRowAction(Action::DETAIL)
-            ;
-        }
-
-        // in a specific CRUD controller
-        public function configureCrud(Crud $crud): Crud
-        {
-            return $crud
-                // only this CRUD controller will navigate to 'edit'
-                ->setDefaultRowAction(Action::EDIT)
-            ;
-        }
+    You can also configure the default row action
+    :ref:`in your dashboard <crud-shared-config>` to apply it to all CRUD
+    controllers. Each CRUD controller can override that value.
 
 .. tip::
 
@@ -850,13 +850,34 @@ Other Options
 Custom Redirect After Creating or Editing Entities
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-By default, when you click the "Save" button when creating or editing entities
-you are redirected to the previous page. If you want to change this behavior,
+By default, after creating or editing an entity, the "Create" and "Save changes"
+buttons redirect to the ``index`` page. If you want to change this behavior,
 override the ``getRedirectResponseAfterSave()`` method.
 
-For example, if you've added a :ref:`custom action <actions-custom>` called
-"Save and view detail", you may prefer to redirect to the detail page after
-saving the changes::
+For example, you may want to add a "Save and view detail" button to the ``edit``
+page. First, create a :ref:`custom action <actions-custom>` displayed as a submit
+button. The ``name`` attribute must be ``ea[newForm][btn]`` and the ``value``
+attribute is the text that identifies your button. Then, check that value to
+redirect to the detail page after saving the changes::
+
+    use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
+    use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
+    use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
+    use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
+    use Symfony\Component\HttpFoundation\RedirectResponse;
+
+    public function configureActions(Actions $actions): Actions
+    {
+        $saveAndViewDetail = Action::new('saveAndViewDetail', 'Save and view detail')
+            ->renderAsButton()
+            ->setHtmlAttributes([
+                'name' => 'ea[newForm][btn]',
+                'value' => 'saveAndViewDetail',
+            ])
+            ->linkToCrudAction(Action::EDIT);
+
+        return $actions->add(Crud::PAGE_EDIT, $saveAndViewDetail);
+    }
 
     protected function getRedirectResponseAfterSave(AdminContext $context, string $action): RedirectResponse
     {
@@ -906,17 +927,11 @@ in your dashboard and all controllers will inherit that configuration::
 Fields
 ------
 
-Fields allow you to display the contents of your Doctrine entities on each
-:ref:`CRUD page <crud-pages>`. EasyAdmin provides built-in fields to display
-all the common data types, but you can also :ref:`create your own fields <custom-fields>`.
-
-If your CRUD controller extends from the ``AbstractCrudController``, the fields
-are configured automatically. In the ``index`` page you'll see a few fields and
-in the rest of the pages you'll see as many fields as needed to display all the
-properties of your Doctrine entity.
-
-Read the :doc:`chapter about Fields </fields>` to learn how to configure which
-fields to display on each page, how to configure the way each field is rendered, etc.
+Fields display the contents of your Doctrine entities on each
+:ref:`CRUD page <crud-pages>`. EasyAdmin configures some fields automatically.
+Override the ``configureFields()`` method of your CRUD controller to select the
+fields displayed on each page and how to render them. Read the
+:doc:`chapter about Fields </fields>` to learn more about this.
 
 Customizing CRUD Actions
 ------------------------
@@ -936,6 +951,36 @@ used to get the results displayed on the index listing. If you want to customize
 that listing, it's better to override the ``createIndexQueryBuilder()`` method
 instead of the entire ``index()`` method. There are many of these methods, so
 you should check the ``EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController`` class.
+
+To customize the forms of the ``new`` and ``edit`` pages, override the
+``createNewFormBuilder()`` and ``createEditFormBuilder()`` methods. They return
+the Symfony form builder, so you can add `form events`_, data transformers, etc.
+For example, to change the submitted data before Symfony processes it::
+
+    use EasyCorp\Bundle\EasyAdminBundle\Config\KeyValueStore;
+    use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
+    use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
+    use Symfony\Component\Form\Event\PreSubmitEvent;
+    use Symfony\Component\Form\FormBuilderInterface;
+    use Symfony\Component\Form\FormEvents;
+
+    public function createEditFormBuilder(EntityDto $entityDto, KeyValueStore $formOptions, AdminContext $context): FormBuilderInterface
+    {
+        $formBuilder = parent::createEditFormBuilder($entityDto, $formOptions, $context);
+
+        $formBuilder->addEventListener(FormEvents::PRE_SUBMIT, function (PreSubmitEvent $event): void {
+            $data = $event->getData();
+            if (isset($data['reference'])) {
+                $data['reference'] = strtoupper($data['reference']);
+                $event->setData($data);
+            }
+        });
+
+        return $formBuilder;
+    }
+
+If you need the form object instead of its builder, override the
+``createNewForm()`` and ``createEditForm()`` methods.
 
 Another way to customize CRUD actions is to use the
 :doc:`events triggered by EasyAdmin </events>`, such as ``BeforeCrudActionEvent``
@@ -1026,14 +1071,6 @@ with ``->setFormTypeOption('entry_options.empty_data', ...)``.
 The other way of overriding this behavior is listening to the
 :doc:`events triggered by EasyAdmin </events>` when an entity is created, updated,
 persisted, deleted, etc.
-
-.. tip::
-
-    Storing who created an entity only tells you part of the story. To
-    know who changed each value later, when they did it and what the
-    previous value was, enable :doc:`Audit Log </audit-log>`
-    (EasyAdmin Pro). It records all Doctrine changes, including the
-    ones made outside your backend.
 
 Passing Additional Variables to CRUD Templates
 ----------------------------------------------
@@ -1300,58 +1337,47 @@ with the URL. If you have more than one dashboard, you must also set the Dashboa
 
         public function someMethod()
         {
-            // if your application only contains one Dashboard, it's enough
-            // to define the controller related to this URL
-            $url = $this->adminUrlGenerator
-                ->setController(ProductCrudController::class)
-                ->setAction(Action::INDEX)
-                ->generateUrl();
-
-            // in applications containing more than one Dashboard, you must also
-            // define the Dashboard associated with the URL
+            // the Dashboard is only needed in applications with more than one Dashboard
             $url = $this->adminUrlGenerator
                 ->setDashboard(DashboardController::class)
                 ->setController(ProductCrudController::class)
                 ->setAction(Action::INDEX)
                 ->generateUrl();
 
-            // some actions require additional parameters
-            $url = $this->adminUrlGenerator
-                ->setController(ProductCrudController::class)
-                ->setAction(Action::EDIT)
-                ->setEntityId($product->getId())
-                ->generateUrl();
-
             // ...
         }
     }
 
-The same applies to URLs generated in Twig templates:
+The same applies to the URLs generated with the ``ea_url()`` function in Twig
+templates.
 
-.. code-block:: twig
+.. _crud-performance:
 
-    {# if your application defines only one Dashboard #}
-    {% set url = ea_url()
-        .setController('App\\Controller\\Admin\\ProductCrudController')
-        .setAction('index') %}
-    {# if you prefer PHP constants, use this:
-       .setAction(constant('EasyCorp\\Bundle\\EasyAdminBundle\\Config\\Action::INDEX')) #}
+Performance of Big Backends
+---------------------------
 
-    {# if your application defines multiple Dashboards #}
-    {% set url = ea_url()
-        .setDashboard('App\\Controller\\Admin\\DashboardController')
-        .setController('App\\Controller\\Admin\\ProductCrudController')
-        .setAction('index') %}
+The following recommendations are useful for backends with lots of data or many
+CRUD controllers:
 
-    {# some actions require additional parameters #}
-    {% set url = ea_url()
-        .setController('App\\Controller\\Admin\\ProductCrudController')
-        .setAction('edit')
-        .setEntityId(product.id) %}
+* Call ``autocomplete()`` on the association fields and filters whose related entity
+  has many rows. Otherwise, their forms load all those entities
+  (:ref:`see details <field-association-autocomplete>`);
+* Don't use a very large value in ``setPaginatorPageSize()``. It's also the number of
+  entities loaded in each autocomplete request for that entity;
+* Avoid slow database queries in ``configureFields()``. EasyAdmin can call this method
+  several times in the same request. For example, when searching in the ``index``
+  page, it's called for the ``index``, ``detail``, ``edit`` and ``new`` pages;
+* If you have several dashboards, define which CRUD controllers belong to each of
+  them, so your application doesn't generate routes that it doesn't need
+  (:ref:`see details <security-controllers>`);
+* In production, use the `OPcache class preloading`_ to not load the PHP classes of
+  Symfony and EasyAdmin in each request.
 
 .. _`Symfony controllers`: https://symfony.com/doc/current/controller.html
-.. _`empty_data option`: https://symfony.com/doc/current/form/use_empty_data.html
+.. _`empty_data option`: https://symfony.com/doc/current/reference/forms/types/form.html#empty-data
+.. _`form events`: https://symfony.com/doc/current/form/events.html
 .. _`Doctrine filters`: https://www.doctrine-project.org/projects/doctrine-orm/en/current/reference/filters.html
 .. _`XSS attacks`: https://en.wikipedia.org/wiki/Cross-site_scripting
 .. _`HtmlSanitizer component`: https://symfony.com/components/HTML%20Sanitizer
+.. _`OPcache class preloading`: https://symfony.com/doc/current/performance.html#use-the-opcache-class-preloading
 .. _`utilities provided by Symfony to generate URLs`: https://symfony.com/doc/current/routing.html#generating-urls

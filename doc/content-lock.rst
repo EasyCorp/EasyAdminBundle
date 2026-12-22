@@ -46,6 +46,9 @@ open, the browser refreshes it every 30 seconds. Saving or leaving the
 page releases the lock. If the browser crashes or loses its connection,
 the lock expires after 15 minutes without a refresh.
 
+The lock only protects the edit form. Other actions, such as deleting the
+entity, aren't blocked.
+
 Anyone waiting on the locked page is taken to the edit form automatically
 when the lock is released or expires. They can also return to the index,
 or use "Edit anyway" if they have permission (see `Overriding a Lock`_).

@@ -15,7 +15,8 @@ Basic Information
 -----------------
 
 * **PHP Class**: ``EasyCorp\Bundle\EasyAdminBundle\Field\FileField``
-* **Doctrine DBAL Type** used to store this value: ``string``
+* **Doctrine DBAL Type** used to store this value: ``string`` (or ``json``
+  when uploading :ref:`multiple files <field-file-multiple>`)
 * **Symfony Form Type** used to render the field: ``FileUploadType``, a custom
   form type created by EasyAdmin
 * **Rendered as**:
@@ -27,6 +28,20 @@ Basic Information
 
 Options
 -------
+
+.. _field-file-multiple:
+
+``multiple``
+~~~~~~~~~~~~
+
+To upload several files in the same field, set the ``multiple`` form type option.
+The entity property must store an array (e.g. using the ``json`` type of Doctrine)::
+
+    yield FileField::new('attachments')
+        ->setUploadDir('public/uploads/files/')
+        ->setFormTypeOption('multiple', true);
+
+The constraints (``maxSize()``, ``mimeTypes()``, etc.) are applied to each file.
 
 ``setBasePath``
 ~~~~~~~~~~~~~~~
@@ -71,14 +86,17 @@ option to define the constraints applied to the uploaded file::
 
     use Symfony\Component\Validator\Constraints\File;
 
-    yield FileField::new('...')->setFileConstraints(new File(filenameCharset: 'ASCII'));
+    yield FileField::new('...')->setFileConstraints(new File(extensions: ['pdf']));
+
+.. _field-file-name-pattern:
 
 ``setUploadedFileNamePattern``
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-By default, uploaded files are stored with the same file name and extension as
-the original files. Use this option to rename the files after uploading.
-The string pattern passed as argument can include the following special values:
+By default, uploaded files are stored with the same name as the original files and
+the extension that matches their contents (this is the ``[name].[extension]`` pattern).
+Use this option to rename the files after uploading. The string pattern passed as
+argument can include the following special values:
 
 * ``[DD]``, the day part of the current date (with leading zeros, obtained as ``date('d')``)
 * ``[MM]``, the month part of the current date (with leading zeros, obtained as ``date('m')``)
@@ -94,8 +112,11 @@ The string pattern passed as argument can include the following special values:
   named ``photo.php.jpg`` is stored as ``photo-php`` and not as ``photo.php``)
 * ``[slug]``, the slug of the original name of the uploaded file generated with Symfony's
   String component (all lowercase and using ``-`` as the separator)
-* ``[extension]``, the original extension of the uploaded file (without the leading dot, e.g. ``png``)
-  (if the file has multiple extensions, only the last one is returned)
+* ``[extension]``, the extension of the uploaded file (without the leading dot, e.g. ``png``).
+  Symfony guesses it from the file contents, so it can be different from the original
+  one (e.g. a PNG image uploaded as ``photo.jpeg`` is stored as ``photo.png``). If
+  the original extension is listed in the ``extensions`` option of a ``File``
+  constraint, that extension is used instead (in lowercase)
 * ``[contenthash]``, a SHA1 hash of the original file contents (40-char hexadecimal
   string, e.g. ``3dfd6a9fbb83413b7f47c913ce2a95416dc6da88``)
 * ``[randomhash]``, a random hash not related in any way to the original file contents
@@ -104,7 +125,7 @@ The string pattern passed as argument can include the following special values:
   e.g. ``d9e7a184-5d5b-11ea-a62a-3499710062d0``) (generated with Symfony's Uid component)
 * ``[uuid32]``, a random UUID v4 value formatted as Base 32 (26-char string,
   e.g. ``6SWYGR8QAV27NACAHMK5RG0RPG``) (generated with Symfony's Uid component)
-* ``[uuid58]``, a random ULID value formatted as Base 58 (22-char string,
+* ``[uuid58]``, a random UUID v4 value formatted as Base 58 (22-char string,
   e.g. ``TuetYWNHhmuSQ3xPoVLv9M``) (generated with Symfony's Uid component)
 * ``[ulid]``, a random ULID value (26-char string, e.g. ``01AN4Z07BY79KA1307SR9X4MV3``)
   (generated with Symfony's Uid component)
@@ -122,6 +143,8 @@ You can combine them in any way::
 
 The argument of this method also accepts a closure that receives Symfony's
 ``UploadedFile`` instance as its first argument::
+
+    use Symfony\Component\HttpFoundation\File\UploadedFile;
 
     yield FileField::new('...')->setUploadedFileNamePattern(
         fn (UploadedFile $file): string => sprintf('upload_%d_%s.%s', random_int(1, 999), $file->getFilename(), $file->guessExtension())
@@ -221,10 +244,10 @@ the file name, not the file contents, and the ``[extension]`` placeholder of the
 file name pattern uses that extension. To check the contents too, use MIME types
 instead of those extensions.
 
-The ``[extension]`` placeholder also uses the extension of the file name (in
-lowercase) when that extension is listed in the ``extensions`` option of a
-``File`` constraint passed to ``setFileConstraints()``. Constraints nested inside
-other constraints (e.g. ``Sequentially``) are not considered.
+The ``[extension]`` placeholder also uses the extension of the file name when it's
+listed in the ``extensions`` option of a ``File`` constraint passed to
+``setFileConstraints()``. Constraints nested inside other constraints (e.g.
+``Sequentially``) are not considered.
 
 Replaced File Behavior
 ~~~~~~~~~~~~~~~~~~~~~~
@@ -305,6 +328,8 @@ protection above and render those files inline again::
     upload directory with the ``Content-Disposition: attachment`` header (via your
     web server configuration) or store uploads outside the public web root.
 
+.. _field-file-flysystem:
+
 Flysystem Integration (Remote Storage)
 --------------------------------------
 
@@ -340,29 +365,22 @@ Configure Flysystem in your application:
                     client: 'Aws\S3\S3Client'
                     bucket: 'my-bucket'
 
-Usage
-~~~~~
+``setFlysystemStorage``
+~~~~~~~~~~~~~~~~~~~~~~~
 
-Point the field at the storage you configured::
+Use this option to define the storage where files are uploaded. The argument is the
+key you defined under ``flysystem.storages`` in your Flysystem configuration::
 
     yield FileField::new('attachment')
         ->setFlysystemStorage('default.storage')
         ->setUploadDir('files/')
         ->setUploadedFileNamePattern('[uuid].[extension]');
 
-``setFlysystemStorage``
-~~~~~~~~~~~~~~~~~~~~~~~
-
-Sets the Flysystem storage service ID used to upload and delete files. This is
-the key you defined under ``flysystem.storages`` in your Flysystem
-configuration::
-
-    yield FileField::new('...')->setFlysystemStorage('default.storage');
-
-When this option is set, EasyAdmin automatically replaces the local upload,
-delete, and validation callables with Flysystem equivalents. The upload directory
-configured with ``setUploadDir()`` is used as a path prefix inside the Flysystem
-storage (not as a local directory).
+The upload directory configured with ``setUploadDir()`` is used as a path prefix
+inside the Flysystem storage (not as a local directory). The rest of options
+(``setUploadedFileNamePattern()``, ``setFileConstraints()``, ``mimeTypes()``,
+``maxSize()``, replaced file behaviors, ``isDeletable()``) work exactly the same
+way as with local files.
 
 ``setFlysystemUrlPrefix``
 ~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -385,24 +403,6 @@ Flysystem ``public_url`` configuration.
     When using Flysystem, the ``setBasePath()`` option is ignored. Configure
     ``public_url`` in your Flysystem storage, or call ``setFlysystemUrlPrefix()``
     to override it.
-
-How It Works
-~~~~~~~~~~~~
-
-When Flysystem is configured for a field:
-
-* **Upload**: new files are written to the Flysystem storage using
-  ``writeStream()`` instead of being moved to a local directory.
-* **Delete**: files are removed from the Flysystem storage using ``delete()``
-  instead of ``unlink()``.
-* **Validation**: file existence is checked using ``fileExists()`` instead of
-  the local filesystem.
-* **Display**: file URLs are built from the configured URL prefix instead of
-  using the Symfony ``asset()`` function.
-
-All existing options (``setUploadedFileNamePattern()``, ``setFileConstraints()``,
-``mimeTypes()``, ``maxSize()``, replaced file behaviors, ``isDeletable()``) continue
-to work exactly the same way with Flysystem.
 
 .. _`HTML "accept" attribute`: https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/accept
 .. _`Flysystem`: https://flysystem.thephpleague.com

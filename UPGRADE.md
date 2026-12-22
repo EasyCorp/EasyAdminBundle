@@ -902,7 +902,7 @@ were wrongly applied to both the wrapping `<span>` element and the inner `<svg>`
 Now, HTML attributes are only applied to the wrapping element. Update any custom CSS
 or JavaScript that targeted those attributes on the inner `<svg>` element.
 
-## Upgrading from Symfony 4.x to 5.x
+## Upgrading from EasyAdmin 4.x to 5.x
 
 ### Pretty URLs
 

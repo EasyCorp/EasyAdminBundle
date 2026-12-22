@@ -15,11 +15,8 @@ Basic Information
 -----------------
 
 * **PHP Class**: ``EasyCorp\Bundle\EasyAdminBundle\Field\ArrayField``
-* **Doctrine DBAL Type** used to store this value: it depends on the installed DBAL version
-
-  * DBAL **v4**: ``simple_array`` or ``json``
-  * DBAL **v3**: ``array``, ``simple_array`` or ``json``
-  * DBAL **v2**: ``array``, ``simple_array``, ``json_array`` or ``json``
+* **Doctrine DBAL Type** used to store this value: ``json`` or ``simple_array`` (and
+  also ``array`` in DBAL 3)
 
 * **Symfony Form Type** used to render the field: `CollectionType`_
 * **Rendered as**:
@@ -34,7 +31,19 @@ Basic Information
 Options
 -------
 
-This field does not define any custom option.
+This field does not define any custom option. The elements of the array are edited
+with text inputs. To use another type of input, set the ``entry_type`` option of
+the Symfony form type::
+
+    use Symfony\Component\Form\Extension\Core\Type\EmailType;
+
+    yield ArrayField::new('...')->setFormTypeOption('entry_type', EmailType::class);
+
+.. note::
+
+    This field only supports lists of scalar values. If your property stores nested
+    arrays (e.g. complex JSON data), add a method to the entity that returns the
+    data as a string and display it with an :ref:`unmapped field <unmapped-fields>`.
 
 .. _`Doctrine Array type`: https://www.doctrine-project.org/projects/doctrine-dbal/en/latest/reference/types.html#array-types
 .. _`CollectionType`: https://symfony.com/doc/current/reference/forms/types/collection.html

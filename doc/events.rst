@@ -4,31 +4,51 @@ Events
 EasyAdmin triggers several `Symfony events`_ during the execution of its
 requests, so you can listen to those events and run your own logic.
 
-Events are rarely needed today. In EasyAdmin 2 and earlier, backends were
-defined with YAML files, so events were the only way to add custom logic. Since
-EasyAdmin 3, everything is defined in PHP, so it's usually simpler to override
-the PHP classes and methods of your backend. Events are still fully supported.
+Most backends don't need events: it's usually simpler to override the methods of
+your CRUD controller, such as ``persistEntity()``, ``updateEntity()`` and
+``deleteEntity()``. Use events to run the same logic for several CRUD controllers.
 
 All events are dispatched as objects rather than string event names. They live
 under the ``EasyCorp\Bundle\EasyAdminBundle\Event\`` namespace:
 
-* Events related to Doctrine entities:
+==============================  =================================================  ===============================
+Event                           Dispatched                                         Main methods
+==============================  =================================================  ===============================
+``BeforeCrudActionEvent``       At the beginning of a CRUD action, before          ``getAdminContext()``,
+                                checking its permissions                           ``setResponse()``
+``AfterCrudActionEvent``        At the end of a CRUD action, before rendering      ``getAdminContext()``,
+                                its template                                       ``getResponseParameters()``,
+                                                                                   ``addResponseParameters()``,
+                                                                                   ``setResponse()``
+``AfterEntityBuiltEvent``       After creating the object that stores the          ``getEntity()``
+                                metadata of the entity (it's not dispatched for    (an ``EntityDto`` object)
+                                each entity of the ``index`` page)
+``AfterEntitySearchEvent``      After adding the search conditions to the query    ``getQueryBuilder()``,
+                                of the ``index`` page, and before adding its       ``getSearchDto()``,
+                                filters and sorting. It's only dispatched when     ``getEntityDto()``
+                                there is a search query
+``BeforeEntityPersistedEvent``  Before saving a new entity                         ``getEntityInstance()``
+``AfterEntityPersistedEvent``   After saving a new entity                          ``getEntityInstance()``,
+                                                                                   ``setResponse()``
+``BeforeEntityUpdatedEvent``    Before saving the changes of an entity             ``getEntityInstance()``
+``AfterEntityUpdatedEvent``     After saving the changes of an entity              ``getEntityInstance()``,
+                                                                                   ``setResponse()``
+``BeforeEntityDeletedEvent``    Before deleting an entity                          ``getEntityInstance()``,
+                                                                                   ``setResponse()``
+``AfterEntityDeletedEvent``     After deleting an entity                           ``getEntityInstance()``,
+                                                                                   ``setResponse()``
+==============================  =================================================  ===============================
 
-  * ``AfterEntityBuiltEvent``
-  * ``AfterEntityDeletedEvent``
-  * ``AfterEntityPersistedEvent``
-  * ``AfterEntitySearchEvent``
-  * ``AfterEntityUpdatedEvent``
-  * ``BeforeEntityDeletedEvent``
-  * ``BeforeEntityPersistedEvent``
-  * ``BeforeEntityUpdatedEvent``
+Keep in mind the following when using these events:
 
-* Events related to CRUD controllers:
-
-  * ``AfterCrudActionEvent``
-  * ``AfterEntitySearchEvent`` (it receives the search ``QueryBuilder``, so you
-    can modify the search results)
-  * ``BeforeCrudActionEvent``
+* ``BeforeCrudActionEvent`` and ``AfterCrudActionEvent`` are only dispatched by the
+  ``index``, ``detail``, ``edit``, ``new``, ``delete`` and ``batchDelete`` built-in
+  actions. Your custom actions don't dispatch them;
+* When deleting several entities with the batch action, the delete events are
+  dispatched once per entity. If you set a response in one of them, the action
+  stops, but the previous entities are already deleted;
+* Changing the value of a boolean switch in the ``index`` page also dispatches the
+  update events, but the response set in ``AfterEntityUpdatedEvent`` is ignored.
 
 Event Subscriber Example
 ------------------------
@@ -51,14 +71,14 @@ property of the ``BlogPost`` entity before persisting it::
         ) {
         }
 
-        public static function getSubscribedEvents()
+        public static function getSubscribedEvents(): array
         {
             return [
                 BeforeEntityPersistedEvent::class => ['setBlogPostSlug'],
             ];
         }
 
-        public function setBlogPostSlug(BeforeEntityPersistedEvent $event)
+        public function setBlogPostSlug(BeforeEntityPersistedEvent $event): void
         {
             $entity = $event->getEntityInstance();
 
@@ -80,10 +100,7 @@ entity). To do so, call the ``setResponse()`` method of the event. When a
 listener sets a response, EasyAdmin stops the event propagation and returns
 that response right away.
 
-This method is only available on the ``BeforeCrudActionEvent``,
-``AfterCrudActionEvent``, ``BeforeEntityDeletedEvent``,
-``AfterEntityDeletedEvent``, ``AfterEntityPersistedEvent`` and
-``AfterEntityUpdatedEvent`` events.
+This method is only available in the events that list it in the table above.
 
 The following example prevents the deletion of blog posts that are published
 and redirects to the index page instead::
@@ -104,14 +121,14 @@ and redirects to the index page instead::
         ) {
         }
 
-        public static function getSubscribedEvents()
+        public static function getSubscribedEvents(): array
         {
             return [
                 BeforeEntityDeletedEvent::class => ['preventBlogPostDeletion'],
             ];
         }
 
-        public function preventBlogPostDeletion(BeforeEntityDeletedEvent $event)
+        public function preventBlogPostDeletion(BeforeEntityDeletedEvent $event): void
         {
             $entity = $event->getEntityInstance();
 

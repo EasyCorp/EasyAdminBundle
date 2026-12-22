@@ -21,8 +21,7 @@ Basic Information
 
   .. code-block:: html
 
-    <!-- the type of element used is configurable -->
-    <input type="number"> or <input type="text">
+    <input type="text">
 
 Options
 -------
@@ -43,8 +42,8 @@ This option overrides, for this field only, the value of the
 ``setNumberFormat``
 ~~~~~~~~~~~~~~~~~~~
 
-By default, numbers are displayed "as is". If you prefer to format the value in
-any way, use this option and pass any formatting string valid as an argument of
+By default, numbers are formatted according to the current locale. If you prefer to
+format the value in any other way, use this option and pass any formatting string valid as an argument of
 the ``sprintf()`` function::
 
     // this would display numbers in scientific notation (e.g. 123456.7890 = '1.234568e+5')
@@ -61,9 +60,8 @@ This option overrides, for this field only, the value of the
 ``setNumDecimals``
 ~~~~~~~~~~~~~~~~~~
 
-By default, numbers are displayed "as is" without adding or removing decimals.
-Use this option if you want to format values with a certain number of
-decimals::
+By default, numbers are displayed with up to 3 decimals (e.g. ``5.123456`` is
+displayed as ``5.123``). Use this option to set the exact number of decimals::
 
     // this would format 3 as 3.00 and 5.123 as 5.12
     yield NumberField::new('...')->setNumDecimals(2);
@@ -82,19 +80,18 @@ the `PHP NumberFormatter class`_: ``ROUND_DOWN``, ``ROUND_FLOOR``, ``ROUND_UP``,
 ``setStoredAsString``
 ~~~~~~~~~~~~~~~~~~~~~
 
-By default, this field assumes that you store the value as a numeric property.
-If you store the value as a string (e.g. because it's a very large number) use
-this option to also display a ``<input type="text">`` element instead of the
-default ``<input type="number">`` element::
+By default, the entity property receives a number. If the property is a string
+(e.g. because it uses the ``decimal`` type of Doctrine) use this option so the form
+passes a string to it::
 
     yield NumberField::new('...')->setStoredAsString();
 
 ``setThousandsSeparator``
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
-By default, the numeric value does not separate thousands groups (e.g.
-``12345.67`` is displayed like that, instead of ``12,345.67``). Use this option
-to set the character used to separate thousands groups::
+By default, the field uses the thousands separator of the current locale (e.g.
+``12345.67`` is displayed as ``12,345.67`` in English). Use this option to set
+the character used to separate thousands groups::
 
     // this would display '12345.67' as '12 345.67'
     yield NumberField::new('...')->setThousandsSeparator(' ');

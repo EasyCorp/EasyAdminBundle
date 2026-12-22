@@ -34,11 +34,8 @@ The link still points to the original, complete URL.
 Restricts the protocols accepted as valid input by attaching a Symfony ``Url``
 constraint to the form field. Pass the protocols without the trailing colon::
 
-    UrlField::new('homepage')
+    yield UrlField::new('homepage')
         ->allowedProtocols(['http', 'https']);
-
-Regardless of this option, the field is rendered as an ``<input type="url">``
-element, so the browser applies its own format validation too.
 
 By default no protocol restriction is applied, so any scheme-looking value
 (like ``ftp://``, ``ssh://`` or ``mailto:``) is accepted. Use this option when
@@ -55,8 +52,11 @@ Defines the protocol prepended to the submitted value when it doesn't include
 one. If you don't set it, no protocol is prepended and the field is rendered
 using an ``<input type="url">`` element so the browser validates the value::
 
-    UrlField::new('homepage')
+    yield UrlField::new('homepage')
         ->setDefaultProtocol('https');
+
+When you set it, the field is rendered as an ``<input type="text">`` element, so
+browsers don't reject the URLs without a protocol.
 
 See the `UrlType default_protocol option`_ for details.
 

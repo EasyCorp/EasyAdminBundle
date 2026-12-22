@@ -12,7 +12,8 @@ Basic Information
 -----------------
 
 * **PHP Class**: ``EasyCorp\Bundle\EasyAdminBundle\Field\IntegerField``
-* **Doctrine DBAL Type** used to store this value: ``integer`` or ``smallint``
+* **Doctrine DBAL Type** used to store this value: ``integer``, ``smallint``
+  or ``bigint``
 * **Symfony Form Type** used to render the field: `IntegerType`_
 * **Rendered as**:
 

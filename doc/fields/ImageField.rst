@@ -15,7 +15,8 @@ Basic Information
 -----------------
 
 * **PHP Class**: ``EasyCorp\Bundle\EasyAdminBundle\Field\ImageField``
-* **Doctrine DBAL Type** used to store this value: ``string``
+* **Doctrine DBAL Type** used to store this value: ``string`` (or ``json``
+  when uploading :ref:`multiple images <field-file-multiple>`)
 * **Symfony Form Type** used to render the field: ``FileUploadType``, a custom
   form type created by EasyAdmin
 * **Rendered as**:
@@ -70,49 +71,21 @@ By default, the uploaded file is validated using an empty `Image constraint`_
 (which means it only validates that the uploaded file is of type image). Use this
 option to define the constraints applied to the uploaded file::
 
-    yield ImageField::new('...')->setFileConstraints(new Image(filenameCharset: 'ASCII'));
+    use Symfony\Component\Validator\Constraints\Image;
+
+    yield ImageField::new('...')->setFileConstraints(new Image(maxWidth: 2000, maxHeight: 2000));
+
+Your constraints replace the default ``Image`` constraint, so include it if you
+still want to validate that the uploaded file is an image.
 
 ``setUploadedFileNamePattern``
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-By default, uploaded images are stored with the same file name and extension as
-the original files. Use this option to rename the image files after uploading.
-The string pattern passed as argument can include the following special values:
-
-* ``[DD]``, the day part of the current date (with leading zeros, obtained as ``date('d')``)
-* ``[MM]``, the month part of the current date (with leading zeros, obtained as ``date('m')``)
-* ``[YYYY]``, the full year of the current date (obtained as ``date('Y')``)
-* ``[YY]``, the two-digit year of the current date (obtained as ``date('y')``)
-* ``[hh]``, the hour of the current time in 24h format (with leading zeros, obtained as ``date('H')``)
-* ``[mm]``, the minutes of the current time (with leading zeros, obtained as ``date('i')``)
-* ``[ss]``, the seconds of the current time (with leading zeros, obtained as ``date('s')``)
-* ``[timestamp]``, the current timestamp (obtained as ``time()``; e.g. ``1773256492``)
-* ``[name]``, the original name of the uploaded file without its last extension
-  (when the pattern defines no extension after it, e.g. ``[name]`` instead of
-  ``[name].[extension]``, the dots of the name are replaced by ``-``, so a file
-  named ``photo.php.jpg`` is stored as ``photo-php`` and not as ``photo.php``)
-* ``[slug]``, the slug of the original name of the uploaded file generated with Symfony's
-  String component (all lowercase and using ``-`` as the separator)
-* ``[extension]``, the original extension of the uploaded file (without the leading dot, e.g. ``png``)
-  (if the file has multiple extensions, only the last one is returned)
-* ``[contenthash]``, a SHA1 hash of the original file contents (40-char hexadecimal
-  string, e.g. ``3dfd6a9fbb83413b7f47c913ce2a95416dc6da88``)
-* ``[randomhash]``, a random hash not related in any way to the original file contents
-  (40-char hexadecimal string, e.g. ``8ff61576fb5f07f82dd9dbb7874cef74e24fcb26``)
-* ``[uuid]``, a random UUID v4 value formatted as RFC 4122 (36-char hexadecimal string,
-  e.g. ``d9e7a184-5d5b-11ea-a62a-3499710062d0``) (generated with Symfony's Uid component)
-* ``[uuid32]``, a random UUID v4 value formatted as Base 32 (26-char string,
-  e.g. ``6SWYGR8QAV27NACAHMK5RG0RPG``) (generated with Symfony's Uid component)
-* ``[uuid58]``, a random ULID value formatted as Base 58 (22-char string,
-  e.g. ``TuetYWNHhmuSQ3xPoVLv9M``) (generated with Symfony's Uid component)
-* ``[ulid]``, a random ULID value (26-char string, e.g. ``01AN4Z07BY79KA1307SR9X4MV3``)
-  (generated with Symfony's Uid component)
-
-.. deprecated:: 5.1
-
-    The ``[day]``, ``[month]`` and ``[year]`` placeholders are deprecated. Use
-    ``[DD]``, ``[MM]`` and ``[YYYY]`` instead. The old placeholders will be
-    removed in EasyAdmin 6.0.
+By default, uploaded images are stored with the same name as the original files and
+the extension that matches their contents. Use this option to rename the image files
+after uploading. The string pattern passed as argument can include special values
+such as ``[slug]``, ``[contenthash]``, ``[uuid]`` and ``[extension]``. Read the
+:ref:`full list of placeholders <field-file-name-pattern>` available in ``FileField``.
 
 You can combine them in any way::
 
@@ -123,6 +96,8 @@ The argument of this method also accepts a closure that receives Symfony's
 ``UploadedFile`` instance as its only argument. Unlike the
 :doc:`FileField </fields/FileField>` closure, it is not given the current entity
 instance::
+
+    use Symfony\Component\HttpFoundation\File\UploadedFile;
 
     yield ImageField::new('...')->setUploadedFileNamePattern(
         fn (UploadedFile $file): string => sprintf('upload_%d_%s.%s', random_int(1, 999), $file->getFilename(), $file->guessExtension())
@@ -178,10 +153,8 @@ You can customize the error message by passing a second argument::
 
     yield ImageField::new('...')->maxSize('2M', 'The image "{{ name }}" is too large ({{ size }} {{ suffix }}). Maximum allowed: {{ limit }} {{ suffix }}.');
 
-The available placeholders for the error message are: ``{{ file }}`` (the absolute
-file path), ``{{ name }}`` (the base file name), ``{{ size }}`` (the file size),
-``{{ limit }}`` (the maximum allowed size) and ``{{ suffix }}`` (the size unit,
-e.g. ``kB``, ``MB``).
+The error message can include the same placeholders as the ``maxSize()`` option of
+:doc:`FileField </fields/FileField>`.
 
 ``mimeTypes``
 ~~~~~~~~~~~~~
@@ -200,9 +173,8 @@ shown when the validation fails by passing a second argument::
 
     yield ImageField::new('...')->mimeTypes('.png,.jpg', 'The image "{{ name }}" has MIME type "{{ type }}" but only "{{ types }}" are allowed.');
 
-The available placeholders for the error message are: ``{{ file }}`` (the absolute
-file path), ``{{ name }}`` (the base file name), ``{{ type }}`` (the MIME type of
-the uploaded file) and ``{{ types }}`` (the list of allowed MIME types).
+The error message can include the same placeholders as the ``mimeTypes()`` option of
+:doc:`FileField </fields/FileField>`.
 
 ``setHeight``
 ~~~~~~~~~~~~~
@@ -210,6 +182,8 @@ the uploaded file) and ``{{ types }}`` (the list of allowed MIME types).
 By default, images are at most 50px tall (36px with the ``xs`` and ``sm``
 spacings of the theme) on the ``index`` page and at most 300px tall on the
 ``detail`` page. Use this option to set a different maximum height, in pixels::
+
+    use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 
     yield ImageField::new('...')->setHeight(80);
 
@@ -224,40 +198,20 @@ theme.
 Replaced File Behavior
 ~~~~~~~~~~~~~~~~~~~~~~
 
-When a user uploads a new image to replace an existing one, ``ImageField``
-controls what happens to the old file on disk. There are three behaviors:
+Use one of these options to define what happens to the old image when a user uploads
+a new image to replace it:
 
-``deleteReplacedFile``
-......................
+* ``deleteReplacedFile()`` (default): the old image is deleted. If the new image has
+  the same name as an existing file, a numeric suffix (``_1``, ``_2``, etc.) is
+  added to its name;
+* ``keepReplacedFile()``: the old image is kept. If the new image has the same name
+  as an existing file, that file is overwritten;
+* ``keepReplacedFileOrFail()``: the old image is kept. If the new image has the same
+  name as an existing file, the form shows an error.
 
-This is the **default** behavior. The old file is deleted from disk. If the new
-file has the same name as an existing file, a numeric suffix (``_1``, ``_2``,
-etc.) is appended to avoid conflicts::
-
-    yield ImageField::new('...')->deleteReplacedFile();
-
-``keepReplacedFile``
-....................
-
-The old file is kept on disk. If you upload a new file with the same name, the
-contents are silently overwritten::
-
-    yield ImageField::new('...')->keepReplacedFile();
-
-``keepReplacedFileOrFail``
-..........................
-
-The old file is kept on disk. If the new file's name conflicts with an existing
-file, an error is thrown::
-
-    yield ImageField::new('...')->keepReplacedFileOrFail();
-
-These behaviors only apply to replaced files. When a user explicitly deletes an
-image (with the delete checkbox or the delete button of each image), the file is
-always deleted from disk.
-
-Files are deleted only after the entity is saved, so they are kept if saving the
-entity fails.
+These options only apply to replaced images. When a user explicitly deletes an
+image, the file is always deleted. Files are deleted only after the entity is
+saved, so they are kept if saving the entity fails.
 
 Serving Uploaded Images Safely
 ------------------------------
@@ -305,62 +259,17 @@ need to store images in a remote storage service (Amazon S3, Google Cloud Storag
 Azure Blob Storage, etc.) you can integrate with `Flysystem`_ via the
 `league/flysystem-bundle`_.
 
-Refer to the :doc:`FileField documentation </fields/FileField>` for the
-installation and Flysystem configuration steps.
-
-Usage
-~~~~~
-
-Use the ``setFlysystemStorage()`` method to tell EasyAdmin which Flysystem storage
-to use. The argument is the service ID of the storage as defined in your Flysystem
-configuration (e.g. ``default.storage``)::
+First, read the :ref:`Flysystem section of FileField <field-file-flysystem>` to learn
+how to install and configure Flysystem. Then, use the ``setFlysystemStorage()``
+method to define the storage where images are uploaded::
 
     yield ImageField::new('photo')
         ->setFlysystemStorage('default.storage')
         ->setUploadDir('images/')
         ->setUploadedFileNamePattern('[uuid].[extension]');
 
-``setFlysystemStorage``
-~~~~~~~~~~~~~~~~~~~~~~~
-
-Sets the Flysystem storage service ID to use for uploading and deleting images.
-This is the key you defined under ``flysystem.storages`` in your Flysystem
-configuration::
-
-    yield ImageField::new('...')->setFlysystemStorage('default.storage');
-
-When this option is set, EasyAdmin automatically replaces the local upload,
-delete, and validation callables with Flysystem equivalents. The upload directory
-configured with ``setUploadDir()`` is used as a path prefix inside the Flysystem
-storage (not as a local directory).
-
-``setFlysystemUrlPrefix``
-~~~~~~~~~~~~~~~~~~~~~~~~~
-
-**This method is optional.** By default, EasyAdmin generates the public URL of
-each image from the Flysystem storage itself (via the ``public_url`` or
-``public_url_generator`` option configured for that storage). Use this method
-only to override that default; for example when the admin UI needs to serve
-images from a different host than the one configured in Flysystem, or when your
-Flysystem storage has no public URL generator configured::
-
-    yield ImageField::new('...')->setFlysystemUrlPrefix('https://cdn.example.com/uploads');
-
-When set, this prefix is combined with the image path to generate the full URL
-shown in the ``index`` and ``detail`` pages, and takes precedence over the
-Flysystem ``public_url`` configuration.
-
-.. note::
-
-    When using Flysystem, the ``setBasePath()`` option is ignored. Configure
-    ``public_url`` in your Flysystem storage, or call ``setFlysystemUrlPrefix()``
-    to override it.
-
-All existing options (``setUploadedFileNamePattern()``, ``setFileConstraints()``,
-``mimeTypes()``, ``maxSize()``, replaced file behaviors, ``isDeletable()``) continue
-to work exactly the same way with Flysystem. See the
-:doc:`FileField documentation </fields/FileField>` for details about how
-Flysystem integration works internally.
+The ``setFlysystemUrlPrefix()`` option and the rest of the behavior are also the
+same as in ``FileField``.
 
 .. _`HTML "accept" attribute`: https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/accept
 .. _`Image constraint`: https://symfony.com/doc/current/reference/constraints/Image.html

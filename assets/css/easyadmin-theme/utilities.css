@@ -23,6 +23,32 @@
     --ea-transition-timing: var(--ea-ease-in-out);
 }
 
+/* iOS zooms the page when focusing an editable element with a font smaller than 16px.
+   '-webkit-touch-callout' is only supported on iOS, so other devices keep the default
+   size. The search label has an invisible copy of the search text that sets the width of
+   the input, so both need the same size. These rules are in the 'utilities' layer because they
+   must override the font size set by every component, whatever its specificity.
+   The size isn't a design token because the 16px threshold is defined by iOS */
+@supports (-webkit-touch-callout: none) {
+    input:not(
+            [type="button"],
+            [type="checkbox"],
+            [type="file"],
+            [type="radio"],
+            [type="range"],
+            [type="reset"],
+            [type="submit"]
+        ),
+    select,
+    textarea,
+    trix-editor,
+    .CodeMirror,
+    .ts-wrapper:is(.form-select, .form-control),
+    .content-top .content-search .content-search-label::after {
+        font-size: 16px;
+    }
+}
+
 /* Shared border-radius tokens, modeled on the shadcn/ui radius scale and tied to
    the project's --border-radius* variables. Components expose a "radius" option
    that adds one of these classes; when unset, they inherit the default radius.

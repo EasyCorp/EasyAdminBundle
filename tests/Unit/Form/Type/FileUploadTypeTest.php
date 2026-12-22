@@ -12,6 +12,7 @@ use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Extension\HttpFoundation\HttpFoundationExtension;
 use Symfony\Component\Form\Extension\Validator\ValidatorExtension;
 use Symfony\Component\Form\Extension\Validator\ViolationMapper\ViolationMapperInterface;
+use Symfony\Component\Form\FormExtensionInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\PreloadedExtension;
 use Symfony\Component\Form\Test\TypeTestCase;
@@ -46,6 +47,9 @@ final class FileUploadTypeTest extends TypeTestCase
         }
     }
 
+    /**
+     * @return FormExtensionInterface[]
+     */
     protected function getExtensions(?ViolationMapperInterface $violationMapper = null): array
     {
         $type = new FileUploadType($this->projectDir, new Filesystem());

@@ -56,6 +56,7 @@ final class AdminContextResolverTest extends TestCase
         $result = iterator_to_array($this->resolver->resolve($request, $argument));
 
         $this->assertCount(1, $result);
+        $this->assertArrayHasKey(0, $result, 'Existing keys are: '.implode(', ', array_keys($result)));
         $this->assertSame($adminContext, $result[0]);
     }
 

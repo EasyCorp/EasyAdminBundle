@@ -138,39 +138,39 @@ final class Pagination
 
     public function getCurrentPage(): int
     {
-        return null !== $this->paginator ? $this->paginator->getCurrentPage() : ($this->currentPage ?? 1);
+        return $this->paginator?->getCurrentPage() ?? $this->currentPage ?? 1;
     }
 
     public function getLastPage(): int
     {
-        return null !== $this->paginator ? $this->paginator->getLastPage() : ($this->lastPage ?? 1);
+        return $this->paginator?->getLastPage() ?? $this->lastPage ?? 1;
     }
 
     public function hasPreviousPage(): bool
     {
-        return null !== $this->paginator ? $this->paginator->hasPreviousPage() : $this->getCurrentPage() > 1;
+        return $this->paginator?->hasPreviousPage() ?? $this->getCurrentPage() > 1;
     }
 
     public function getPreviousPage(): int
     {
-        return null !== $this->paginator ? $this->paginator->getPreviousPage() : max(1, $this->getCurrentPage() - 1);
+        return $this->paginator?->getPreviousPage() ?? max(1, $this->getCurrentPage() - 1);
     }
 
     public function hasNextPage(): bool
     {
-        return null !== $this->paginator ? $this->paginator->hasNextPage() : $this->getCurrentPage() < $this->getLastPage();
+        return $this->paginator?->hasNextPage() ?? $this->getCurrentPage() < $this->getLastPage();
     }
 
     public function getNextPage(): int
     {
-        return null !== $this->paginator ? $this->paginator->getNextPage() : min($this->getLastPage(), $this->getCurrentPage() + 1);
+        return $this->paginator?->getNextPage() ?? min($this->getLastPage(), $this->getCurrentPage() + 1);
     }
 
     // returns NULL when the total number of results is unknown
     // (raw mode with only a "lastPage" prop); the counter is hidden in that case
     public function getNumResults(): ?int
     {
-        return null !== $this->paginator ? $this->paginator->getNumResults() : $this->totalItems;
+        return $this->paginator?->getNumResults() ?? $this->totalItems;
     }
 
     /**
@@ -187,7 +187,7 @@ final class Pagination
 
     public function getUrlForPage(int $page): string
     {
-        return null !== $this->paginator ? $this->paginator->generateUrlForPage($page) : str_replace('{page}', (string) $page, $this->urlPattern ?? '');
+        return $this->paginator?->generateUrlForPage($page) ?? str_replace('{page}', (string) $page, $this->urlPattern ?? '');
     }
 
     public function isRtl(): bool

@@ -5,6 +5,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Factory;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Mapping\FieldMapping;
+use Doctrine\ORM\QueryBuilder;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FieldCollection;
 use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
 use EasyCorp\Bundle\EasyAdminBundle\Context\I18nContext;
@@ -252,7 +253,7 @@ final class FilterFactoryTest extends TestCase
             // properties of the root entity resolve to that same entity and property name
             $associationResolver = $this->createStub(NestedAssociationResolverInterface::class);
             $associationResolver->method('resolveNestedAssociations')->willReturnCallback(
-                static fn ($queryBuilder, EntityDto $entityDto, string $propertyName): ResolvedPropertyDto => new ResolvedPropertyDto($entityDto, null, $propertyName)
+                static fn (?QueryBuilder $queryBuilder, EntityDto $entityDto, string $propertyName): ResolvedPropertyDto => new ResolvedPropertyDto($entityDto, null, $propertyName)
             );
         }
 

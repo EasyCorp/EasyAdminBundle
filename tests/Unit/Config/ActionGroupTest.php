@@ -199,6 +199,7 @@ final class ActionGroupTest extends TestCase
         $items = $dto->getItems();
         $this->assertCount(3, $items);
         $this->assertInstanceOf(ActionDto::class, $items[0]);
+        $this->assertArrayHasKey(1, $items, 'Existing keys are: '.implode(', ', array_keys($items)));
         $this->assertSame(['type' => 'divider'], $items[1]);
         $this->assertInstanceOf(ActionDto::class, $items[2]);
     }
@@ -214,8 +215,10 @@ final class ActionGroupTest extends TestCase
         $dto = $group->getAsDto();
         $items = $dto->getItems();
         $this->assertCount(4, $items);
+        $this->assertArrayHasKey(0, $items, 'Existing keys are: '.implode(', ', array_keys($items)));
         $this->assertSame(['type' => 'header', 'content' => 'Group 1'], $items[0]);
         $this->assertInstanceOf(ActionDto::class, $items[1]);
+        $this->assertArrayHasKey(2, $items, 'Existing keys are: '.implode(', ', array_keys($items)));
         $this->assertSame(['type' => 'header', 'content' => 'Group 2'], $items[2]);
         $this->assertInstanceOf(ActionDto::class, $items[3]);
     }
@@ -246,10 +249,13 @@ final class ActionGroupTest extends TestCase
         $dto = $group->getAsDto();
         $items = $dto->getItems();
         $this->assertCount(6, $items);
+        $this->assertArrayHasKey(0, $items, 'Existing keys are: '.implode(', ', array_keys($items)));
         $this->assertSame(['type' => 'header', 'content' => 'Group 1'], $items[0]);
         $this->assertSame('action1', $items[1]->getName());
         $this->assertSame('action2', $items[2]->getName());
+        $this->assertArrayHasKey(3, $items, 'Existing keys are: '.implode(', ', array_keys($items)));
         $this->assertSame(['type' => 'divider'], $items[3]);
+        $this->assertArrayHasKey(4, $items, 'Existing keys are: '.implode(', ', array_keys($items)));
         $this->assertSame(['type' => 'header', 'content' => 'Group 2'], $items[4]);
         $this->assertSame('action3', $items[5]->getName());
 

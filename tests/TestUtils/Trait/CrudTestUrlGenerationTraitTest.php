@@ -328,11 +328,9 @@ class CrudTestUrlGenerationTraitTestClass
 {
     use CrudTestUrlGeneration;
 
-    protected AdminUrlGenerator $adminUrlGenerator;
-
-    public function __construct(AdminUrlGeneratorInterface $adminUrlGenerator)
-    {
-        $this->adminUrlGenerator = $adminUrlGenerator;
+    public function __construct(
+        protected AdminUrlGeneratorInterface $adminUrlGenerator,
+    ) {
     }
 
     protected function getControllerFqcn(): string

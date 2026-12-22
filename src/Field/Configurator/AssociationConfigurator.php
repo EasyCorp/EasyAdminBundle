@@ -367,7 +367,9 @@ final class AssociationConfigurator implements FieldConfiguratorInterface
 
         if (!$entityClassMetadata->hasAssociation($nextProperty)) {
             return false;
-        } elseif (0 === \count($nestedProperties)) {
+        }
+
+        if (0 === \count($nestedProperties)) {
             return true;
         }
 

@@ -16,7 +16,7 @@ final class AdminRouteLoader extends Loader
     public function __construct(
         private readonly AdminRouteGeneratorInterface $adminRouteGenerator,
     ) {
-        parent::__construct(null);
+        parent::__construct();
     }
 
     public function supports(mixed $resource, ?string $type = null): bool

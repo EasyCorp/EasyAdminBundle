@@ -22,9 +22,13 @@ final class DashboardContext
     private ?MainMenuDto $mainMenu = null;
     private ?UserMenuDto $userMenu = null;
 
-    /** @var (callable(): MainMenuDto)|null */
+    /**
+     * @var (callable(): MainMenuDto)|null
+     */
     private $mainMenuBuilder;
-    /** @var (callable(): UserMenuDto)|null */
+    /**
+     * @var (callable(): UserMenuDto)|null
+     */
     private $userMenuBuilder;
 
     public function __construct(

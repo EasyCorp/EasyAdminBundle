@@ -36,7 +36,9 @@ class Flag
     private ?bool $flagExists = null;
     private ?string $flagFilePath = null;
 
-    /** @var array<string, string> */
+    /**
+     * @var array<string, string>
+     */
     private static array $svgCache = [];
 
     public function mount(string|Radius|null $radius = null): void

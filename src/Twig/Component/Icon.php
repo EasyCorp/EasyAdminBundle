@@ -37,7 +37,9 @@ class Icon
     public string|TranslatableInterface|null $label = null;
     private ?string $iconSet = null;
 
-    /** @var array<string, array{path: string, contents: string}> */
+    /**
+     * @var array<string, array{path: string, contents: string}>
+     */
     private static array $internalIconCache = [];
 
     public function __construct(

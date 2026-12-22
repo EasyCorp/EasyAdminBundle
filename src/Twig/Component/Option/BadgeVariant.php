@@ -12,19 +12,33 @@ enum BadgeVariant: string
     case Dot = 'dot';
 
     // in previous versions, the variant was the color of the badge
-    /** @deprecated since 5.7.0, use BadgeColor::Primary instead */
+    /**
+     * @deprecated since 5.7.0, use BadgeColor::Primary instead
+     */
     case Primary = 'primary';
-    /** @deprecated since 5.7.0, use BadgeColor::Secondary instead */
+    /**
+     * @deprecated since 5.7.0, use BadgeColor::Secondary instead
+     */
     case Secondary = 'secondary';
-    /** @deprecated since 5.7.0, use BadgeColor::Success instead */
+    /**
+     * @deprecated since 5.7.0, use BadgeColor::Success instead
+     */
     case Success = 'success';
-    /** @deprecated since 5.7.0, use BadgeColor::Danger instead */
+    /**
+     * @deprecated since 5.7.0, use BadgeColor::Danger instead
+     */
     case Danger = 'danger';
-    /** @deprecated since 5.7.0, use BadgeColor::Warning instead */
+    /**
+     * @deprecated since 5.7.0, use BadgeColor::Warning instead
+     */
     case Warning = 'warning';
-    /** @deprecated since 5.7.0, use BadgeColor::Info instead */
+    /**
+     * @deprecated since 5.7.0, use BadgeColor::Info instead
+     */
     case Info = 'info';
-    /** @deprecated since 5.7.0, use BadgeColor::Dark instead */
+    /**
+     * @deprecated since 5.7.0, use BadgeColor::Dark instead
+     */
     case Dark = 'dark';
 
     /**

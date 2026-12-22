@@ -15,7 +15,9 @@ use Symfony\Component\Form\ChoiceList\Loader\ChoiceLoaderInterface;
  */
 class DynamicChoiceLoader implements ChoiceLoaderInterface
 {
-    /** @var array<string> */
+    /**
+     * @var array<string>
+     */
     private array $choices = [];
     private bool $cached = false;
     private ?ArrayChoiceList $choiceList = null;

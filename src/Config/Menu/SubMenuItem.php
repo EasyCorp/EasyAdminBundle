@@ -18,7 +18,9 @@ final class SubMenuItem implements MenuItemInterface
         setLinkTarget as private;
     }
 
-    /** @var MenuItemInterface[] */
+    /**
+     * @var MenuItemInterface[]
+     */
     private array $subMenuItems = [];
 
     public function __construct(TranslatableInterface|string $label, ?string $icon = null)

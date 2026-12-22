@@ -24,12 +24,18 @@ final class FormFieldReference
 
     public bool $boolean = true;
     public ?int $choice = 1;
-    /** @var list<int> */
+    /**
+     * @var list<int>
+     */
     public array $choiceMultiple = [0, 2];
     public ?int $choiceExpanded = 1;
-    /** @var list<int> */
+    /**
+     * @var list<int>
+     */
     public array $choiceExpandedMultiple = [0, 2];
-    /** @var list<int> */
+    /**
+     * @var list<int>
+     */
     public array $choiceAutocomplete = [0, 2];
 
     public ?int $integer = 42;
@@ -47,9 +53,13 @@ final class FormFieldReference
     public ?string $language = 'es';
     public ?string $locale = 'sw_KE';
 
-    /** @var list<string> */
+    /**
+     * @var list<string>
+     */
     public array $array = ['Lorem', 'Ipsum'];
-    /** @var list<string> */
+    /**
+     * @var list<string>
+     */
     public array $collection = ['Lorem', 'Ipsum'];
 
     public ?string $image = null;

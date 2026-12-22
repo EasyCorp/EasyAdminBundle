@@ -33,11 +33,17 @@ class AdminDashboard
          * } The configuration used when creating the Symfony route for the dashboard (these values are passed "as is" without any additional validation)
          */
         public array $routeOptions = [],
-        /** @var array<string, array{routeName?: string, routePath?: string}>|null Allows to change the default route name and/or path of the CRUD actions for this dashboard */
+        /**
+         * @var array<string, array{routeName?: string, routePath?: string}>|null Allows to change the default route name and/or path of the CRUD actions for this dashboard
+         */
         public ?array $routes = null,
-        /** @var class-string[]|null If defined, only these CRUD controllers will have a route defined for them */
+        /**
+         * @var class-string[]|null If defined, only these CRUD controllers will have a route defined for them
+         */
         public ?array $allowedControllers = null,
-        /** @var class-string[]|null If defined, all CRUD controllers will have a route defined for them except these ones */
+        /**
+         * @var class-string[]|null If defined, all CRUD controllers will have a route defined for them except these ones
+         */
         public ?array $deniedControllers = null,
     ) {
     }

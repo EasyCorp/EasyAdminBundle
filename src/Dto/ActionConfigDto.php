@@ -22,11 +22,17 @@ final class ActionConfigDto
         Crud::PAGE_INDEX => [],
         Crud::PAGE_NEW => [],
     ];
-    /** @var list<ActionDto|ActionGroupDto> */
+    /**
+     * @var list<ActionDto|ActionGroupDto>
+     */
     private array $removedActions = [];
-    /** @var string[] */
+    /**
+     * @var string[]
+     */
     private array $disabledActions = [];
-    /** @var array<string, string|Expression> */
+    /**
+     * @var array<string, string|Expression>
+     */
     private array $actionPermissions = [];
     private bool $useAutomaticOrdering = true;
 

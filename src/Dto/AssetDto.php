@@ -19,7 +19,9 @@ final class AssetDto implements \Stringable
     private ?string $webpackPackageName = null;
     private string $webpackEntrypointName = '_default';
     private ?string $reprisePackageName = null;
-    /** @var array<string, string> */
+    /**
+     * @var array<string, string>
+     */
     private array $htmlAttributes = [];
     private KeyValueStore $loadedOn;
 

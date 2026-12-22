@@ -20,18 +20,26 @@ final class AssociationField implements FieldInterface
     public const OPTION_EMBEDDED_CRUD_FORM_CONTROLLER = 'crudControllerFqcn';
     public const OPTION_WIDGET = 'widget';
     public const OPTION_QUERY_BUILDER_CALLABLE = 'queryBuilderCallable';
-    /** @internal this option is intended for internal use only */
+    /**
+     * @internal this option is intended for internal use only
+     */
     public const OPTION_RELATED_URL = 'relatedUrl';
-    /** @internal this option is intended for internal use only */
+    /**
+     * @internal this option is intended for internal use only
+     */
     public const OPTION_DOCTRINE_ASSOCIATION_TYPE = 'associationType';
 
     public const WIDGET_AUTOCOMPLETE = 'autocomplete';
     public const WIDGET_NATIVE = 'native';
 
-    /** @internal this option is intended for internal use only */
+    /**
+     * @internal this option is intended for internal use only
+     */
     public const PARAM_AUTOCOMPLETE_CONTEXT = 'autocompleteContext';
 
-    /** @internal this option is intended for internal use only */
+    /**
+     * @internal this option is intended for internal use only
+     */
     public const OPTION_RENDER_AS_EMBEDDED_FORM = 'renderAsEmbeddedForm';
 
     public const OPTION_EMBEDDED_CRUD_FORM_NEW_PAGE_NAME = 'crudNewPageName';

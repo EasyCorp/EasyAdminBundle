@@ -16,7 +16,9 @@ use Symfony\Contracts\Service\ResetInterface;
 
 final class CrudPermissionChecker implements CrudPermissionCheckerInterface, ResetInterface
 {
-    /** @var array<string, array{CrudDto, EntityDto<object>}> */
+    /**
+     * @var array<string, array{CrudDto, EntityDto<object>}>
+     */
     private array $targetCache = [];
 
     public function __construct(

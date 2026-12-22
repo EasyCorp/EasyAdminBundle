@@ -15,7 +15,9 @@ use PHPUnit\Framework\Attributes\TestWith;
  */
 final class NewTest extends AbstractCrudTestCase
 {
-    /** @var EntityRepository<Category> */
+    /**
+     * @var EntityRepository<Category>
+     */
     private EntityRepository $repository;
 
     protected function getControllerFqcn(): string

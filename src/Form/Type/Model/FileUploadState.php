@@ -10,18 +10,26 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
  */
 class FileUploadState
 {
-    /** @var array<File|FlysystemFile> */
+    /**
+     * @var array<File|FlysystemFile>
+     */
     private array $currentFiles = [];
 
-    /** @var UploadedFile[] */
+    /**
+     * @var UploadedFile[]
+     */
     private array $uploadedFiles = [];
 
     private bool $delete = false;
 
-    /** @var string[] */
+    /**
+     * @var string[]
+     */
     private array $deletedFiles = [];
 
-    /** @var array<File|FlysystemFile> */
+    /**
+     * @var array<File|FlysystemFile>
+     */
     private array $removedFiles = [];
 
     public function __construct(private bool $allowAdd = false)

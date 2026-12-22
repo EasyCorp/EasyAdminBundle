@@ -102,9 +102,13 @@ final class IntlFormatter implements IntlFormatterInterface
         'monetary_grouping_separator' => \NumberFormatter::MONETARY_GROUPING_SEPARATOR_SYMBOL,
     ];
 
-    /** @var array<\IntlDateFormatter> */
+    /**
+     * @var array<\IntlDateFormatter>
+     */
     private array $dateFormatters = [];
-    /** @var array<\NumberFormatter> */
+    /**
+     * @var array<\NumberFormatter>
+     */
     private array $numberFormatters = [];
 
     public function formatCurrency(int|float $amount, string $currency, array $attrs = [], ?string $locale = null): string

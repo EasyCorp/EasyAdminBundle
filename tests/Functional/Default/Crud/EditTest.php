@@ -17,7 +17,9 @@ use function Zenstruck\Foundry\Persistence\delete;
  */
 final class EditTest extends AbstractCrudTestCase
 {
-    /** @var EntityRepository<Category> */
+    /**
+     * @var EntityRepository<Category>
+     */
     private EntityRepository $repository;
 
     protected function getControllerFqcn(): string

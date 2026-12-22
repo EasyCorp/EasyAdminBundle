@@ -11,7 +11,9 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\Field;
  */
 final class FieldCollection implements \ArrayAccess, \Countable, \IteratorAggregate
 {
-    /** @var array<string, FieldDto> */
+    /**
+     * @var array<string, FieldDto>
+     */
     private array $fields;
 
     /**

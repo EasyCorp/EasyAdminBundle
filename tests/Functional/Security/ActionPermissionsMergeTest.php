@@ -99,7 +99,7 @@ final class ActionPermissionsMergeTest extends AbstractCrudTestCase
     #[DataProvider('provideNewAccess')]
     public function testPermissionsGivenToSetPermissionsAreApplied(string $crudControllerFqcn, string $username, int $expectedStatusCode): void
     {
-        $this->requestAs($username, 'GET', $this->generateNewFormUrl(null, null, $crudControllerFqcn));
+        $this->requestAs($username, 'GET', $this->generateNewFormUrl(null, null));
 
         static::assertResponseStatusCodeSame($expectedStatusCode);
     }

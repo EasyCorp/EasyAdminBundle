@@ -1,0 +1,12 @@
+---------------------------------------------------------------------------
+
+by javiereguiluz at 2026-12-22T20:08:54Z
+
+While merging, I reverted this minor change:
+
+```diff
+-return $this->message->getMessage();
++return (string) $this->message->getMessage();
+```
+
+The `message` property is typed as `TranslatableInterface` and the `getMessage()` method in it returns `string` so it cannot be nullable and it should always be a string. Thanks!

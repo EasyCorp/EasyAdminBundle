@@ -14,8 +14,10 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
  */
 final readonly class EntityUpdater implements EntityUpdaterInterface
 {
-    public function __construct(private PropertyAccessorInterface $propertyAccessor, private ValidatorInterface $validator)
-    {
+    public function __construct(
+        private PropertyAccessorInterface $propertyAccessor,
+        private ValidatorInterface $validator,
+    ) {
     }
 
     public function updateProperty(EntityDto $entityDto, string $propertyName, mixed $value): void

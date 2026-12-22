@@ -24,8 +24,12 @@ use function Symfony\Component\String\u;
 )]
 class MakeCrudControllerCommand extends Command
 {
-    public function __construct(private readonly string $projectDir, private readonly ClassMaker $classMaker, private readonly ManagerRegistry $doctrine, ?string $name = null)
-    {
+    public function __construct(
+        private readonly string $projectDir,
+        private readonly ClassMaker $classMaker,
+        private readonly ManagerRegistry $doctrine,
+        ?string $name = null,
+    ) {
         parent::__construct($name);
     }
 

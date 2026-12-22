@@ -19,8 +19,9 @@ use Twig\TemplateWrapper;
  */
 final readonly class CountryConfigurator implements FieldConfiguratorInterface
 {
-    public function __construct(private Environment $twig)
-    {
+    public function __construct(
+        private Environment $twig,
+    ) {
     }
 
     public function supports(FieldDto $field, EntityDto $entityDto): bool

@@ -228,7 +228,6 @@ class SingleIntIdEntity
     public function __construct(
         #[Id, Column(type: Types::INTEGER)]
         protected int $id,
-
         #[Column(type: Types::STRING, nullable: true)]
         public ?string $name,
     ) {

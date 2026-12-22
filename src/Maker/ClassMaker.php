@@ -10,8 +10,10 @@ final readonly class ClassMaker
 {
     private Filesystem $fs;
 
-    public function __construct(private KernelInterface $kernel, private string $projectDir)
-    {
+    public function __construct(
+        private KernelInterface $kernel,
+        private string $projectDir,
+    ) {
         $this->fs = new Filesystem();
     }
 

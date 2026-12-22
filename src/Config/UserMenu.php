@@ -11,8 +11,9 @@ use EasyCorp\Bundle\EasyAdminBundle\Dto\UserMenuDto;
  */
 final readonly class UserMenu
 {
-    private function __construct(private UserMenuDto $dto)
-    {
+    private function __construct(
+        private UserMenuDto $dto,
+    ) {
     }
 
     public static function new(): self

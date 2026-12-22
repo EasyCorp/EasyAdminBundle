@@ -10,8 +10,9 @@ use EasyCorp\Bundle\EasyAdminBundle\Dto\FilterConfigDto;
  */
 final readonly class Filters
 {
-    private function __construct(private FilterConfigDto $dto)
-    {
+    private function __construct(
+        private FilterConfigDto $dto,
+    ) {
     }
 
     public static function new(): self

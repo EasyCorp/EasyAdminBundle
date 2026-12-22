@@ -38,8 +38,9 @@ class CrudFormType extends AbstractType
      */
     public const FIELD_OPTION_IS_ENTITY_GRANTED = 'isEntityGranted';
 
-    public function __construct(private readonly DoctrineOrmTypeGuesser $doctrineOrmTypeGuesser)
-    {
+    public function __construct(
+        private readonly DoctrineOrmTypeGuesser $doctrineOrmTypeGuesser,
+    ) {
     }
 
     public function buildForm(FormBuilderInterface $builder, array $options): void

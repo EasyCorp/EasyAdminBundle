@@ -13,8 +13,11 @@ final readonly class FormTabBadgeDto
     /**
      * @param array<string, mixed> $htmlAttributes
      */
-    public function __construct(private mixed $content, private string $style, private array $htmlAttributes = [])
-    {
+    public function __construct(
+        private mixed $content,
+        private string $style,
+        private array $htmlAttributes = [],
+    ) {
     }
 
     public function getContent(): mixed

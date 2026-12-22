@@ -10,8 +10,9 @@ use Symfony\Component\Intl\Locales;
  */
 final readonly class Locale implements \Stringable
 {
-    private function __construct(private LocaleDto $dto)
-    {
+    private function __construct(
+        private LocaleDto $dto,
+    ) {
     }
 
     public function __toString(): string

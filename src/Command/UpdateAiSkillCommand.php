@@ -26,8 +26,11 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 )]
 class UpdateAiSkillCommand extends Command
 {
-    public function __construct(private readonly SkillInstaller $skillInstaller, private readonly GuidelinesFileWriter $guidelinesFileWriter, ?string $name = null)
-    {
+    public function __construct(
+        private readonly SkillInstaller $skillInstaller,
+        private readonly GuidelinesFileWriter $guidelinesFileWriter,
+        ?string $name = null,
+    ) {
         parent::__construct($name);
     }
 

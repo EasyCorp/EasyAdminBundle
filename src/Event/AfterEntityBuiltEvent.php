@@ -9,8 +9,9 @@ use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
  */
 final readonly class AfterEntityBuiltEvent
 {
-    public function __construct(private EntityDto $entityDto)
-    {
+    public function __construct(
+        private EntityDto $entityDto,
+    ) {
     }
 
     public function getEntity(): EntityDto

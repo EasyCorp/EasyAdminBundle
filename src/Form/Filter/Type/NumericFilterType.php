@@ -20,8 +20,10 @@ class NumericFilterType extends AbstractType
     /**
      * @param array<string, mixed> $valueTypeOptions
      */
-    public function __construct(?string $valueType = null, private readonly array $valueTypeOptions = [])
-    {
+    public function __construct(
+        ?string $valueType = null,
+        private readonly array $valueTypeOptions = [],
+    ) {
         $this->valueType = $valueType ?? NumberType::class;
     }
 

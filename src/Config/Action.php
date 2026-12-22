@@ -33,8 +33,9 @@ final readonly class Action implements \Stringable
     // these are actions that can be applied to one or more entities at the same time
     public const TYPE_BATCH = 'batch';
 
-    private function __construct(private ActionDto $dto)
-    {
+    private function __construct(
+        private ActionDto $dto,
+    ) {
     }
 
     public function __toString(): string

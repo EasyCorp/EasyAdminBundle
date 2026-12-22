@@ -10,8 +10,9 @@ final readonly class MainMenuDto
     /**
      * @param MenuItemDto[] $items
      */
-    public function __construct(private array $items)
-    {
+    public function __construct(
+        private array $items,
+    ) {
     }
 
     /**

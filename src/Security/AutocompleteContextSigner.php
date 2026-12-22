@@ -14,8 +14,9 @@ use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
  */
 final readonly class AutocompleteContextSigner
 {
-    public function __construct(private ParameterBagInterface $parameterBag)
-    {
+    public function __construct(
+        private ParameterBagInterface $parameterBag,
+    ) {
     }
 
     public function sign(string $crudControllerFqcn, string $propertyName, string $originatingPage, string $crudControllerPageName): string

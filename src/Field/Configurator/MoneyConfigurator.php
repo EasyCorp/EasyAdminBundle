@@ -21,8 +21,10 @@ final readonly class MoneyConfigurator implements FieldConfiguratorInterface
 {
     public const DEFAULT_DIVISOR = 100;
 
-    public function __construct(private IntlFormatterInterface $intlFormatter, private PropertyAccessorInterface $propertyAccessor)
-    {
+    public function __construct(
+        private IntlFormatterInterface $intlFormatter,
+        private PropertyAccessorInterface $propertyAccessor,
+    ) {
     }
 
     public function supports(FieldDto $field, EntityDto $entityDto): bool

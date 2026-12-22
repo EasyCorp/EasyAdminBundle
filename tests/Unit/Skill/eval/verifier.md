@@ -33,7 +33,7 @@ Verdicts:
 
 For every `fatal`, `wrong` and `old_version` verdict, cite the file and line
 in the repository that proves it (for example
-`src/Config/Actions.php:114` for a permission set on the wrong class, or
+`src/Config/Actions.php:115` for a permission set on the wrong class, or
 `templates/components/Button.html.twig:32` for a form that carries no CSRF
 token). A verdict without a citation is not accepted.
 

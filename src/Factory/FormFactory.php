@@ -20,8 +20,10 @@ use Symfony\Component\HttpFoundation\Request;
  */
 final readonly class FormFactory
 {
-    public function __construct(private FormFactoryInterface $symfonyFormFactory, private AdminUrlGeneratorInterface $adminUrlGenerator)
-    {
+    public function __construct(
+        private FormFactoryInterface $symfonyFormFactory,
+        private AdminUrlGeneratorInterface $adminUrlGenerator,
+    ) {
     }
 
     public function createEditFormBuilder(EntityDto $entityDto, KeyValueStore $formOptions, AdminContext $context): FormBuilderInterface

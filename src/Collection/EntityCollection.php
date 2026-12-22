@@ -12,8 +12,9 @@ final class EntityCollection implements \ArrayAccess, \Countable, \IteratorAggre
     /**
      * @param array<string, EntityDto> $entities
      */
-    public function __construct(private array $entities = [])
-    {
+    public function __construct(
+        private array $entities = [],
+    ) {
     }
 
     public function get(string $entityId): ?EntityDto

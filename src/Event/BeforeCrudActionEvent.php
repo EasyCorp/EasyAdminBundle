@@ -11,8 +11,9 @@ final class BeforeCrudActionEvent
 {
     use StoppableEventTrait;
 
-    public function __construct(private readonly ?AdminContext $adminContext)
-    {
+    public function __construct(
+        private readonly ?AdminContext $adminContext,
+    ) {
     }
 
     public function getAdminContext(): ?AdminContext

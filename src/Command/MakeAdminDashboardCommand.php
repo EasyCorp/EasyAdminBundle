@@ -23,8 +23,11 @@ use function Symfony\Component\String\u;
 )]
 class MakeAdminDashboardCommand extends Command
 {
-    public function __construct(private readonly ClassMaker $classMaker, private readonly string $projectDir, ?string $name = null)
-    {
+    public function __construct(
+        private readonly ClassMaker $classMaker,
+        private readonly string $projectDir,
+        ?string $name = null,
+    ) {
         parent::__construct($name);
     }
 

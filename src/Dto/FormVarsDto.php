@@ -11,8 +11,10 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Dto;
  */
 final readonly class FormVarsDto
 {
-    public function __construct(private ?FieldDto $fieldDto = null, private ?EntityDto $entityDto = null)
-    {
+    public function __construct(
+        private ?FieldDto $fieldDto = null,
+        private ?EntityDto $entityDto = null,
+    ) {
     }
 
     public function getField(): ?FieldDto

@@ -11,8 +11,9 @@ use Symfony\Component\WebLink\Link;
  */
 final readonly class Asset implements \Stringable
 {
-    private function __construct(private AssetDto $dto)
-    {
+    private function __construct(
+        private AssetDto $dto,
+    ) {
     }
 
     public function __toString(): string

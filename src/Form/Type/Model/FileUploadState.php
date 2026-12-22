@@ -32,8 +32,9 @@ class FileUploadState
      */
     private array $removedFiles = [];
 
-    public function __construct(private bool $allowAdd = false)
-    {
+    public function __construct(
+        private bool $allowAdd = false,
+    ) {
     }
 
     /**

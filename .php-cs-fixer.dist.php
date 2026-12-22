@@ -33,5 +33,7 @@ return (new PhpCsFixer\Config())
         'phpdoc_to_comment' => false,
         // Override @Symfony ruleset to keep mixed return type for PHPStan
         'no_superfluous_phpdoc_tags' => ['allow_hidden_params' => true, 'allow_mixed' => true, 'remove_inheritdoc' => true],
+        // keep declare(strict_types=1) where added
+        'declare_strict_types' => false,
     ])
 ;

@@ -18,6 +18,10 @@ In :ref:`form pages (edit and new) <crud-pages>` it looks like this:
     as Markdown, :doc:`MarkdownEditorField </fields/MarkdownEditorField>`
     (EasyAdmin Pro) adds a formatting toolbar and a live preview.
 
+In the ``detail`` page, the contents are displayed directly. In the ``index`` page,
+the field displays a link that opens the contents in a modal window. In both pages,
+the HTML tags of the contents are escaped, so they are displayed as text.
+
 Basic Information
 -----------------
 
@@ -43,9 +47,8 @@ as needed to display its contents. This height also grows dynamically (via
 JavaScript) to always match the number of rows of its contents.
 
 This option sets the number of rows displayed when the field contents are empty.
-By default this option is not set, so the initial height is the small default
-height of the Trix editor. That's why it's a good idea to increase this value
-when the expected content is much longer (e.g. a blog post)::
+By default, the initial height is small (``5`` rows), so it's a good idea to
+increase this value when the expected content is much longer (e.g. a blog post)::
 
     yield TextEditorField::new('...')->setNumOfRows(30);
 

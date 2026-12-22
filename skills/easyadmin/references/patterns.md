@@ -222,7 +222,7 @@ class ProductCrudController extends AbstractCrudController
 
         $product->setStatus('published');
         $entityManager->flush();
-        $this->addFlash('success', sprintf('"%s" is now published.', $product->getName()));
+        $this->addFlash('success', sprintf('"%s" is now published.', htmlspecialchars($product->getName())));
 
         return $this->redirectToRoute('admin_product_index');
     }
@@ -232,8 +232,7 @@ class ProductCrudController extends AbstractCrudController
 `setPermission('publish', ...)` hides the button from other users and, because
 `admin_product_publish` is a custom action route of this same CRUD controller,
 EasyAdmin also returns a 403 error when they open its URL. `{id}` in the path
-lets Symfony inject the typed `Product` argument; without DoctrineBundle's
-`controller_resolver.auto_mapping`, add `#[MapEntity]` to that argument.
+lets Symfony inject the typed `Product` argument.
 
 ## 5. Batch action
 

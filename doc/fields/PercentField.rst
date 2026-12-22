@@ -32,8 +32,12 @@ Options
 By default, percentages are displayed without decimals. Use this option if you
 want to format values with a certain number of decimals::
 
-    // this would format 3 as 3.00 and 5.123 as 5.12
+    // this would display 3% as 3.00% and 5.123% as 5.12%
     yield PercentField::new('...')->setNumDecimals(2);
+
+The values submitted in forms are also rounded to this number of decimals. If your
+percentages have decimals, use this option to not lose them when saving the form
+(e.g. ``15.6`` is saved as ``16`` by default).
 
 ``setRoundingMode``
 ~~~~~~~~~~~~~~~~~~~
@@ -51,15 +55,10 @@ the `PHP NumberFormatter class`_: ``ROUND_DOWN``, ``ROUND_FLOOR``, ``ROUND_UP``,
 
 By default, percentages are stored as fractional values from ``0`` to ``1``
 (e.g. 15% is stored as ``0.15`` and 67.84% is stored as ``0.6784``). If you
-prefer to store percentages as integer values from ``0`` to ``100``, set this
+prefer to store percentages as values from ``0`` to ``100``, set this
 option to ``false``::
 
     yield PercentField::new('...')->setStoredAsFractional(false);
-
-.. caution::
-
-    If your percentages can have decimals, you must store them as fractional
-    values, so don't disable this option.
 
 Regardless of how you store these values, EasyAdmin always displays percentages
 as values from ``0`` to ``100`` (e.g. even if you store 15% as ``0.15`` in the
@@ -75,8 +74,10 @@ string to use that as the symbol::
     // this won't display any symbol
     yield PercentField::new('...')->setSymbol(false);
 
-    // this will display the "per mille" (per thousand) symbol next to values
-    yield PercentField::new('...')->setSymbol('‰');
+    // this will display '15 percent' instead of '15%'
+    yield PercentField::new('...')->setSymbol(' percent');
+
+This option doesn't change the value, only the symbol displayed next to it.
 
 .. note::
 

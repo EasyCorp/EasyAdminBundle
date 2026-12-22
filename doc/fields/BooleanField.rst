@@ -9,9 +9,9 @@ an advanced ``<input type="checkbox">`` created with JavaScript):
 .. image:: ../images/fields/field-boolean.png
    :alt: Default style of EasyAdmin boolean field
 
-In read-only pages (``index`` and ``detail``) it renders either as a static
-``Yes``/``No`` label or as a dynamic switch/toggle that can flip the value when
-clicking on it.
+In the ``index`` page it's rendered as a dynamic switch/toggle that changes the
+value when clicking on it (or as a static ``Yes``/``No`` label if you disable the
+switch). In the ``detail`` page it's always rendered as a ``Yes``/``No`` label.
 
 Basic Information
 -----------------
@@ -48,25 +48,15 @@ Keep in mind that:
 ``hideValueWhenTrue``
 ~~~~~~~~~~~~~~~~~~~~~
 
-Use this option to not display anything when the field value is ``true``. This
-is useful to simplify the backend display in listings where most rows have the same
-``true`` value and you want to ignore those and better highlight the rows with
-the ``false`` value::
+Same as ``hideValueWhenFalse()``, but for the ``true`` value::
 
     yield BooleanField::new('...')->hideValueWhenTrue();
-
-Keep in mind that:
-
-* This option is ignored when using the ``renderAsSwitch()`` option, which always
-  displays a switch/toggle with the field value;
-* This option is only applied to the ``index`` page; in the ``detail`` page you
-  will always see the field value to avoid any confusion.
 
 ``renderAsSwitch``
 ~~~~~~~~~~~~~~~~~~
 
-By default, in read-only pages (``index`` and ``detail``) this field is rendered
-as a dynamic switch/toggle that can flip the underlying value when clicking on it.
+By default, in the ``index`` page this field is rendered as a dynamic
+switch/toggle that can flip the underlying value when clicking on it.
 This switch is rendered with the :doc:`Switch component </components>`. If you
 prefer to not allow changing the property value in this way, use this option::
 
@@ -118,15 +108,12 @@ the ``danger`` (red) buttons::
 ``setBadgeVariant``
 ~~~~~~~~~~~~~~~~~~~
 
-When the field is not rendered as a switch, its values are displayed as badges.
-Use this option to change the visual style of those badges.
+When the field is not rendered as a switch, and always in the ``detail`` page, its
+values are displayed as badges. Use this option to change the visual style of those badges.
 
-By default, it uses the badge variant configured with the ``setBadgeVariant()``
-method of the :ref:`CRUD design options <crud-design-options>` (``light`` if
-you don't configure it). The other values are ``solid``, ``outline`` and ``dot``.
-
-This option only changes the badges of this field, not the badges of other
-fields::
+The values are ``light`` (default), ``solid``, ``outline`` and ``dot``. To change
+all the badges of your backend, use the same option in the
+:ref:`CRUD design options <crud-design-options>`::
 
     yield BooleanField::new('...')->renderAsSwitch(false)->setBadgeVariant('dot');
 

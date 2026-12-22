@@ -119,10 +119,10 @@ The same pages are online at `https://symfony.com/bundles/EasyAdminBundle/curren
   `#[AdminDashboard(routePath: '/admin', routeName: 'admin')]` and both
   arguments are required. Without it, route generation throws and no admin
   route exists. Do not add a Symfony `#[Route]` to `index()`: no other way of
-  configuring the dashboard route works. <!-- src/Router/AdminRouteGenerator.php:665-677; src/Attribute/AdminDashboard.php::__construct; doc/dashboards.rst:96-97 -->
+  configuring the dashboard route works. <!-- src/Router/AdminRouteGenerator.php:665-677; src/Attribute/AdminDashboard.php::__construct; doc/dashboards.rst:102-103 -->
 - The project needs `config/routes/easyadmin.yaml` with `resource: .` and
   `type: easyadmin.routes`. Symfony Flex creates it; without Flex, create it
-  by hand. <!-- src/Router/AdminRouteLoader.php::ROUTE_LOADER_TYPE; doc/dashboards.rst:55-64 -->
+  by hand. <!-- src/Router/AdminRouteLoader.php::ROUTE_LOADER_TYPE; doc/dashboards.rst:61-70 -->
 - Link CRUD controllers with
   `MenuItem::linkTo(ProductCrudController::class, 'Products', 'fa fa-box')`:
   controller class first, then label, then icon. `MenuItem::linkToCrud()` was
@@ -133,7 +133,7 @@ The same pages are online at `https://symfony.com/bundles/EasyAdminBundle/curren
   `linkToDashboard('Home', 'fa fa-home')`, `linkToLogout(...)`,
   `linkToExitImpersonation(...)`, `section('Catalog')` and
   `subMenu('Blog', 'fa fa-book')->setSubItems([...])`. There are no other
-  factories, and the parent of a submenu links to nothing. <!-- src/Config/MenuItem.php::linkToRoute; src/Config/MenuItem.php::linkToUrl; src/Config/MenuItem.php::subMenu; doc/dashboards.rst:735-736 -->
+  factories, and the parent of a submenu links to nothing. <!-- src/Config/MenuItem.php::linkToRoute; src/Config/MenuItem.php::linkToUrl; src/Config/MenuItem.php::subMenu; doc/dashboards.rst:687-688 -->
 - `linkToRoute()` to a Symfony route that does not exist renders a menu that
   looks fine and fails with `RouteNotFoundException` when clicked. Link only to
   routes that exist or that you create in the same change; never guess route
@@ -141,7 +141,7 @@ The same pages are online at `https://symfony.com/bundles/EasyAdminBundle/curren
 - `index()` belongs to the dashboard interface: do not add arguments to it.
   Inject services through the constructor. To open a CRUD page instead of a
   dashboard, redirect from it:
-  `return $this->redirectToRoute('admin_product_index');`. <!-- src/Contracts/Controller/DashboardControllerInterface.php::index; doc/dashboards.rst:151-154; src/Resources/skeleton/dashboard.tpl:14-19; doc/dashboards.rst:401-410 -->
+  `return $this->redirectToRoute('admin_product_index');`. <!-- src/Contracts/Controller/DashboardControllerInterface.php::index; doc/dashboards.rst:157-160; src/Resources/skeleton/dashboard.tpl:14-19; doc/dashboards.rst:402-411 -->
 <!-- rules:end -->
 
 ## CRUD controller
@@ -157,17 +157,17 @@ The same pages are online at `https://symfony.com/bundles/EasyAdminBundle/curren
   `createIndexQueryBuilder(SearchDto $searchDto, EntityDto $entityDto, FieldCollection $fields, FilterCollection $filters): QueryBuilder`. <!-- src/Contracts/Controller/CrudControllerInterface.php::createEntity; src/Contracts/Controller/CrudControllerInterface.php::createIndexQueryBuilder -->
 - In `createIndexQueryBuilder()`, call `parent::createIndexQueryBuilder(...)`
   and use the literal root alias `entity` (`->andWhere('entity.owner = :user')`).
-  Global Doctrine filters hide rows silently. <!-- src/Orm/EntityRepository.php::createQueryBuilder; doc/fields.rst:178-185; doc/crud.rst:608-611 -->
+  Global Doctrine filters hide rows silently. <!-- src/Orm/EntityRepository.php::createQueryBuilder; doc/fields.rst:206-214; doc/crud.rst:630-634 -->
 - Link to admin pages like to any other Symfony route: `$this->redirectToRoute('admin_product_detail', ['entityId' => $id])`
   in PHP, `path('admin_product_edit', {entityId: post.id})` in Twig. Reserve
   `AdminUrlGeneratorInterface` (`$this->container->get(AdminUrlGeneratorInterface::class)`
   inside controllers) for URLs built dynamically:
   `->setController(ProductCrudController::class)->setAction(Action::DETAIL)->setEntityId($id)->generateUrl()`.
   `setId()` is not on the interface; use `setEntityId()`. With a controller and
-  no action, the URL points to `index`. <!-- doc/crud.rst:1127-1143; src/Controller/AbstractCrudController.php::getSubscribedServices; src/Router/AdminUrlGeneratorInterface.php::setEntityId; src/Router/AdminUrlGenerator.php::generateUrl; doc/crud.rst:1249-1251 -->
+  no action, the URL points to `index`. <!-- doc/crud.rst:1164-1180; src/Controller/AbstractCrudController.php::getSubscribedServices; src/Router/AdminUrlGeneratorInterface.php::setEntityId; src/Router/AdminUrlGenerator.php::generateUrl; doc/crud.rst:1286-1288 -->
 - Route names join controller and action names with underscores, so an entity
   whose name is a prefix of another can produce duplicate route names; the
-  exception names both controllers. <!-- src/Router/AdminRouteGenerator.php::getDuplicatedRouteNameErrorMessage; doc/crud.rst:92-98 -->
+  exception names both controllers. <!-- src/Router/AdminRouteGenerator.php::getDuplicatedRouteNameErrorMessage; doc/crud.rst:93-99 -->
 <!-- rules:end -->
 
 ## Fields
@@ -205,16 +205,16 @@ The same pages are online at `https://symfony.com/bundles/EasyAdminBundle/curren
   related entity; `setCrudController(CategoryCrudController::class)`;
   `setQueryBuilder(fn (QueryBuilder $qb) => $qb->andWhere('entity.active = true'))`
   takes a `\Closure`; `setPreferredChoices()` does not work together with
-  `autocomplete()`. <!-- src/Field/AssociationField.php::autocomplete; src/Field/AssociationField.php::setQueryBuilder; doc/fields/AssociationField.rst:304-306 -->
+  `autocomplete()`. <!-- src/Field/AssociationField.php::autocomplete; src/Field/AssociationField.php::setQueryBuilder; doc/fields/AssociationField.rst:302-303 -->
 - `ImageField` and `FileField`: `setBasePath('uploads/images')`,
   `setUploadDir('public/uploads/images')`,
   `setUploadedFileNamePattern('[randomhash].[extension]')`. The flags are
   `isDeletable()`, `isViewable()`, `isDownloadable()` (no `setDeletable()`),
   and the validation methods are `maxSize()` and `mimeTypes()` without a
   `set` prefix. `[day]`, `[month]` and `[year]` are deprecated placeholders;
-  use `[DD]`, `[MM]`, `[YYYY]`. <!-- src/Field/ImageField.php::setUploadedFileNamePattern; src/Field/ImageField.php::isDeletable; src/Field/ImageField.php::maxSize; doc/fields/ImageField.rst:111-115 -->
-- Properties edited through forms must be nullable, because Symfony Forms
-  calls the setter with `null` before validation runs. <!-- doc/fields.rst:98-102 -->
+  use `[DD]`, `[MM]`, `[YYYY]`. <!-- src/Field/ImageField.php::setUploadedFileNamePattern; src/Field/ImageField.php::isDeletable; src/Field/ImageField.php::maxSize; doc/fields/FileField.rst:133-137 -->
+- Setters of numbers, dates and associations edited in forms must accept `null`:
+  Symfony calls them with `null` when the field is empty, before validation. <!-- doc/fields.rst:122-128 -->
 - Similar names differ across fields: `setNumDecimals()` (Number, Money,
   Percent) versus `setNumOfRows()` (Textarea, TextEditor, CodeEditor);
   `setStoredAsCents()` (Money), `setStoredAsFractional()` (Percent),
@@ -229,7 +229,7 @@ The same pages are online at `https://symfony.com/bundles/EasyAdminBundle/curren
   linked with `Action::new('publish', 'Publish', 'fa fa-check')->linkToCrudAction('publish')`
   and added with `$actions->add(Crud::PAGE_INDEX, $publish)`. Without the
   attribute, rendering the page throws
-  `is missing the #[AdminRoute] attribute`. <!-- src/Factory/ActionFactory.php::generateActionUrl; src/Attribute/AdminRoute.php::__construct; doc/actions.rst:846-850 -->
+  `is missing the #[AdminRoute] attribute`. <!-- src/Factory/ActionFactory.php::generateActionUrl; src/Attribute/AdminRoute.php::__construct; doc/actions.rst:863-867 -->
 - `#[AdminRoute]` accepts only `path`, `name`, `options`, `allowedDashboards`
   and `deniedDashboards`. There is no `methods` argument: HTTP methods,
   requirements and defaults go inside `options`. Allowed methods are GET,
@@ -237,17 +237,17 @@ The same pages are online at `https://symfony.com/bundles/EasyAdminBundle/curren
 - `{id}` (or `{entityId}`) in the path is what makes a custom action an
   entity action: the route carries the entity id and Symfony injects the typed
   entity (`public function publish(Product $product)`). Without the
-  placeholder the method cannot receive the entity. Without DoctrineBundle's
-  `controller_resolver.auto_mapping`, add `#[MapEntity]` to the argument; with
-  `{entityId}` use the mapped form `{entityId:product.id}`. Only when a typed
+  placeholder the method cannot receive the entity. With `{entityId}`, add
+  `#[MapEntity(id: 'entityId')]` to the argument or use the mapped form
+  `{entityId:product.id}`. Only when a typed
   argument is impossible, inject `AdminContext $context` and read
-  `$context->getEntity()->getInstance()`, which is nullable and untyped. <!-- src/Router/AdminRouteGenerator.php:761-764; src/Router/AdminRouteGenerator.php::getEntityIdPlaceholderName; doc/actions.rst:852-865; src/Dto/EntityDto.php::getInstance -->
+  `$context->getEntity()->getInstance()`, which is nullable and untyped. <!-- src/Router/AdminRouteGenerator.php:761-764; src/Router/AdminRouteGenerator.php::getEntityIdPlaceholderName; doc/actions.rst:869-881; src/Dto/EntityDto.php::getInstance -->
 - Batch actions also need `#[AdminRoute('/approve', name: 'approve', options: ['methods' => ['POST']])]`
   on the method, receive `BatchActionDto $batchActionDto`
   (`getEntityIds()`, `getEntityFqcn()`, `getCsrfToken()`), are created with
   `Action::new('approve')->linkToCrudAction('approve')->createAsBatchAction()`
   and are added with `$actions->addBatchAction($approve)`; they exist only on
-  the index page. <!-- src/Factory/ActionFactory.php::processGlobalActions; src/Dto/BatchActionDto.php::getEntityIds; src/Config/Actions.php::addBatchAction; doc/actions.rst:907-941 -->
+  the index page. <!-- src/Factory/ActionFactory.php::processGlobalActions; src/Dto/BatchActionDto.php::getEntityIds; src/Config/Actions.php::addBatchAction; doc/actions.rst:1000-1034 -->
 - EasyAdmin adds no CSRF token to a custom action rendered with
   `->renderAsForm()`: the `<form method="POST">` holds only the button. Only
   the built-in delete action (`ea-delete-<controllerFqcn>`), batch actions and
@@ -261,7 +261,7 @@ The same pages are online at `https://symfony.com/bundles/EasyAdminBundle/curren
   `$actions->setPermission('publish', 'ROLE_EDITOR')` and
   `$actions->setPermission(Action::DELETE, 'ROLE_ADMIN')`.
   `Action::setPermission()` does not exist. Both accept a string role or a
-  Symfony `Expression`. <!-- src/Config/Actions.php::setPermission; src/Config/Actions.php::setPermissions; doc/security.rst:147-166 -->
+  Symfony `Expression`. <!-- src/Config/Actions.php::setPermission; src/Config/Actions.php::setPermissions; doc/security.rst:140-159 -->
 - Rendering methods are `renderAsLink()`, `renderAsButton()` and
   `renderAsForm()`; the `displayAs*()` names were removed in 5.0. Style them
   with `asPrimaryAction()`, `asDangerAction()` (also Success, Warning, Info)
@@ -269,7 +269,7 @@ The same pages are online at `https://symfony.com/bundles/EasyAdminBundle/curren
 - `setCssClass()` drops the default `.btn-*` and `.action-<name>` classes (and
   with them the selectors used by the test helpers), `addCssClass()` keeps
   them; `displayIf()` on a global action receives no entity; removing or
-  disabling `Action::DELETE` also removes `Action::BATCH_DELETE`. <!-- src/Config/Actions.php::remove; src/Config/Actions.php::disable; src/Factory/ActionFactory.php::applyCssClasses; doc/actions.rst:767-771; doc/actions.rst:220-222 -->
+  disabling `Action::DELETE` also removes `Action::BATCH_DELETE`. <!-- src/Config/Actions.php::remove; src/Config/Actions.php::disable; src/Factory/ActionFactory.php::applyCssClasses; doc/actions.rst:781-785; doc/actions.rst:231-233 -->
 - `autocomplete` and `renderFilters` are built-in action names: do not use
   them for custom actions. <!-- src/Router/AdminRouteGenerator.php::BUILT_IN_ACTION_NAMES -->
 <!-- rules:end -->
@@ -295,20 +295,20 @@ The same pages are online at `https://symfony.com/bundles/EasyAdminBundle/curren
   cannot see, and the detail, edit, new, delete and batch delete actions throw
   `InsufficientEntityPermissionException`. Custom entity actions requested with
   the ID of a denied entity throw `ForbiddenActionException`. It does not
-  restrict the index page itself. <!-- src/Controller/AbstractCrudController.php::detail; src/Controller/AbstractCrudController.php::edit; src/Controller/AbstractCrudController.php::new; src/Controller/AbstractCrudController.php::delete; src/Controller/AbstractCrudController.php::batchDelete; doc/security.rst:307-351; tests/Functional/Security/EntityPermissionAccessTest.php; tests/Functional/Security/BatchDeleteAccessTest.php -->
+  restrict the index page itself. <!-- src/Controller/AbstractCrudController.php::detail; src/Controller/AbstractCrudController.php::edit; src/Controller/AbstractCrudController.php::new; src/Controller/AbstractCrudController.php::delete; src/Controller/AbstractCrudController.php::batchDelete; doc/security.rst:300-344; tests/Functional/Security/EntityPermissionAccessTest.php; tests/Functional/Security/BatchDeleteAccessTest.php -->
 - Action permissions and `disable()` are checked per action, on the button and on the URL.
   `setPermission(Action::INDEX, 'ROLE_ADMIN')` blocks index, autocomplete and filters, not detail, edit, new or delete.
   A custom action URL (`linkToCrudAction()`, or `linkToRoute()` to an admin route of the same CRUD controller)
   throws `ForbiddenActionException` unless one action linked to it is enabled and granted: no check needed in the method.
   `linkToUrl()` and other routes only lose the button: protect them, or a whole CRUD controller,
-  with `security.access_control` or `#[IsGranted('ROLE_ADMIN')]`. <!-- src/Controller/AbstractCrudController.php::index; src/Controller/AbstractCrudController.php::detail; src/Controller/AbstractCrudController.php::autocomplete; src/EventListener/AdminRouterSubscriber.php::assertCustomCrudActionIsGranted; src/Router/AdminUrlGenerator.php::setRoute; tests/Functional/Security/RolePermissionTest.php; tests/Functional/Security/CustomActionAccessTest.php; doc/security.rst:26; doc/security.rst:138-184; doc/actions.rst:351-358 -->
+  with `security.access_control` or `#[IsGranted('ROLE_ADMIN')]`. <!-- src/Controller/AbstractCrudController.php::index; src/Controller/AbstractCrudController.php::detail; src/Controller/AbstractCrudController.php::autocomplete; src/EventListener/AdminRouterSubscriber.php::assertCustomCrudActionIsGranted; src/Router/AdminUrlGenerator.php::setRoute; tests/Functional/Security/RolePermissionTest.php; tests/Functional/Security/CustomActionAccessTest.php; doc/security.rst:34; doc/security.rst:131-177; doc/actions.rst:358-365 -->
 - `MenuItem::setPermission()` only hides the menu item; the linked pages stay
-  reachable unless their actions are protected too. <!-- src/Config/Menu/MenuItemTrait.php::setPermission; doc/security.rst:115-118 -->
+  reachable unless their actions are protected too. <!-- src/Config/Menu/MenuItemTrait.php::setPermission; doc/security.rst:108-111 -->
 - Field-level access: `IntegerField::new('sales')->setPermission('ROLE_ADMIN')`
   hides the field on every page for other users. On `FormField::addTab()`,
   `addColumn()` or `addFieldset()` it also hides the fields inside them.
   Every `setPermission()` accepts a `new Expression('"ROLE_EDITOR" in role_names')`
-  besides a role string. <!-- src/Field/FieldTrait.php::setPermission; src/Factory/FieldFactory.php::getFieldsOfDeniedLayoutContainers; doc/security.rst:261-305; doc/security.rst:448-454; tests/Functional/Security/LayoutFieldPermissionTest.php -->
+  besides a role string. <!-- src/Field/FieldTrait.php::setPermission; src/Factory/FieldFactory.php::getFieldsOfDeniedLayoutContainers; doc/security.rst:254-298; doc/security.rst:435-441; tests/Functional/Security/LayoutFieldPermissionTest.php -->
 <!-- rules:end -->
 
 ## Functional tests
@@ -326,7 +326,7 @@ The same pages are online at `https://symfony.com/bundles/EasyAdminBundle/curren
   of `references/api.md`. <!-- src/Test/Trait/CrudTestUrlGeneration.php::generateIndexUrl; src/Test/Trait/CrudTestUrlGeneration.php::getCrudUrl; src/Test/Trait/CrudTestIndexAsserts.php::assertIndexEntityActionExists -->
 - The base class does not log anyone in and loads no fixtures: log in with
   `$this->client->loginUser($user)` and create data through
-  `$this->entityManager` before requesting pages. <!-- src/Test/AbstractCrudTestCase.php::setUp; doc/tests.rst:45-50 -->
+  `$this->entityManager` before requesting pages. <!-- src/Test/AbstractCrudTestCase.php::setUp; doc/tests.rst:38-46 -->
 <!-- rules:end -->
 
 ## Templates, design and events
@@ -336,13 +336,13 @@ The same pages are online at `https://symfony.com/bundles/EasyAdminBundle/curren
   `null` outside the admin. `ea_url()` returns the URL generator. <!-- src/Twig/EasyAdminTwigExtension.php::getFunctions; UPGRADE.md:796-815 -->
 - Override page templates with `Crud::overrideTemplate('crud/index', 'admin/product/index.html.twig')`
   and field templates with `->setTemplatePath()`. The `new` and `edit` pages render form fields
-  through Symfony form themes (`Crud::addFormTheme()`), not through field templates. <!-- src/Config/Crud.php::overrideTemplate; src/Config/Crud.php::addFormTheme; src/Field/FieldTrait.php::setTemplatePath; doc/fields.rst:937-939 -->
+  through Symfony form themes (`Crud::addFormTheme()`), not through field templates. <!-- src/Config/Crud.php::overrideTemplate; src/Config/Crud.php::addFormTheme; src/Field/FieldTrait.php::setTemplatePath; doc/fields.rst:900-902 -->
 - Backend CSS lives in cascade layers (`vendor`, `ea`, `ea-overrides`), so
   unlayered custom CSS wins without `!important`. Override design tokens on
-  `:root, .ea-dark-scheme`, not only on `:root`. <!-- UPGRADE.md:857-881; doc/design.rst:314-316; doc/design.rst:1411-1415 -->
+  `:root, .ea-dark-scheme`, not only on `:root`. <!-- UPGRADE.md:857-881; doc/design.rst:314-316; doc/design.rst:1405-1409 -->
 - Custom pages extend `@EasyAdmin/page/content.html.twig`, not `@EasyAdmin/layout.html.twig`: only the former styles the
   HTML of the `main` block (headings, lists, tables, blue links). Elsewhere, add the `ea-prose` class (`ea-not-prose` opts out).
-  Don't write CSS for those elements: unlayered CSS beats these styles. <!-- templates/page/content.html.twig; doc/design.rst:731-831 -->
+  Don't write CSS for those elements: unlayered CSS beats these styles. <!-- templates/page/content.html.twig; doc/design.rst:732-832 -->
 - Use the shipped Twig components in custom templates instead of raw
   Bootstrap markup (`<twig:ea:Button>`, `<twig:ea:Badge>`, `<twig:ea:Alert>`,
   `<twig:ea:Icon>`, `<twig:ea:Modal>` and the others in `doc/components.rst`).
@@ -352,8 +352,8 @@ The same pages are online at `https://symfony.com/bundles/EasyAdminBundle/curren
 - Lifecycle hooks: override `persistEntity()`, `updateEntity()`,
   `deleteEntity()` or `createEntity()` in the controller, or subscribe by
   class name to the events in `vendor/easycorp/easyadmin-bundle/src/Event/`
-  (`BeforeEntityPersistedEvent`, `BeforeCrudActionEvent`...). Only the `*CrudActionEvent` events can return a
-  `Response`. <!-- src/Event/BeforeEntityPersistedEvent.php; src/Event/AfterCrudActionEvent.php::setResponse; doc/events.rst:15-30; doc/events.rst:73-78 -->
+  (`BeforeEntityPersistedEvent`, `BeforeCrudActionEvent`...). The `*CrudActionEvent`, `*EntityDeletedEvent`,
+  `AfterEntityPersistedEvent` and `AfterEntityUpdatedEvent` events can return a `Response`. <!-- src/Event/BeforeEntityPersistedEvent.php; src/Event/AfterCrudActionEvent.php::setResponse; doc/events.rst:14-40; doc/events.rst:97-103 -->
 <!-- rules:end -->
 
 <!-- skill-check
@@ -433,7 +433,7 @@ source_contains: src/Config/Actions.php | $this->dto->removeAction($pageName, Ac
 source_contains: templates/crud/includes/_action_confirmation_modal.html.twig | csrf_token('ea-delete-'
 source_contains: templates/page/content.html.twig | {% block body_class 'page-content' %}
 source_contains: doc/security.rst | is_granted($permission, $item)
-source_contains: doc/actions.rst | controller_resolver.auto_mapping
+source_contains: doc/actions.rst | #[MapEntity(id: 'entityId')]
 source_not_contains: templates/components/Button.html.twig | csrf_token
 source_not_contains: templates/components/Button.html.twig | _token
 -->

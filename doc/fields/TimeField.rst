@@ -33,7 +33,9 @@ Options
 
 By default, in form pages (``edit`` and ``new``) the field is rendered as an
 HTML5 input field. This is done because modern browsers display an advanced
-time picker for these fields, making them easier to use.
+time picker for these fields, making them easier to use. The following options
+change that behavior by setting the ``widget`` and ``html5`` options of the
+underlying Symfony form type.
 
 ``renderAsChoice``
 ~~~~~~~~~~~~~~~~~~
@@ -43,24 +45,14 @@ the hour and minutes, use this option::
 
     yield TimeField::new('...')->renderAsChoice();
 
-.. note::
-
-    Setting this option is equivalent to setting ``widget = choice`` and
-    ``html5 = true`` options in the underlying ``TimeType`` Symfony field.
-
 ``renderAsNativeWidget``
 ~~~~~~~~~~~~~~~~~~~~~~~~
 
-This option allows you to programmatically enable/disable this behavior (e.g.
-based on the result of some expression). Setting it to ``false`` is equivalent
-to calling ``renderAsChoice()``::
+This is the default behavior: the field is rendered as a native HTML5 input. Pass
+``false`` to disable it (e.g. based on the result of some expression), which is
+the same as calling ``renderAsChoice()``::
 
     yield TimeField::new('...')->renderAsNativeWidget(false);
-
-.. note::
-
-    Setting this option is equivalent to setting ``widget = single_text`` and
-    ``html5 = true`` options in the underlying ``TimeType`` Symfony field.
 
 ``renderAsText``
 ~~~~~~~~~~~~~~~~
@@ -69,11 +61,6 @@ If you prefer to display the time as a single ``<input type="text">`` element,
 use this option::
 
     yield TimeField::new('...')->renderAsText();
-
-.. note::
-
-    Setting this option is equivalent to setting ``widget = single_text`` and
-    ``html5 = false`` options in the underlying ``TimeType`` Symfony field.
 
 ``setFormat``
 ~~~~~~~~~~~~~

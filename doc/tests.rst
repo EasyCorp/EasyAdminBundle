@@ -14,7 +14,6 @@ class is based on traits that define custom asserts and helpers:
 #. `Asserts`_
 #. `Selector Helpers`_
 
-
 Functional Test Case Example
 ----------------------------
 
@@ -29,10 +28,22 @@ First, your test class needs to extend the ``AbstractCrudTestCase``::
 
     use App\Controller\Admin\AppDashboardController;
     use App\Controller\Admin\CategoryCrudController;
+    use App\Entity\User;
+    use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
     use EasyCorp\Bundle\EasyAdminBundle\Test\AbstractCrudTestCase;
 
     final class CategoryCrudControllerTest extends AbstractCrudTestCase
     {
+        protected function setUp(): void
+        {
+            parent::setUp();
+
+            // log in a user that has access to the backend
+            $user = $this->entityManager->getRepository(User::class)
+                ->findOneBy(['email' => 'admin@example.com']);
+            $this->client->loginUser($user);
+        }
+
         protected function getControllerFqcn(): string
         {
             return CategoryCrudController::class;
@@ -45,12 +56,27 @@ First, your test class needs to extend the ``AbstractCrudTestCase``::
 
         public function testIndexPage(): void
         {
-            // this example doesn't use security; in your application you may
-            // need to ensure that the user is logged in before the test runs
             $this->client->request('GET', $this->generateIndexUrl());
+
             static::assertResponseIsSuccessful();
+            // the test database contains 12 categories
+            $this->assertIndexFullEntityCount(12);
+            $this->assertGlobalActionExists(Action::NEW);
+            $this->assertIndexColumnExists('name');
+        }
+
+        public function testNewPage(): void
+        {
+            $this->client->request('GET', $this->generateNewFormUrl());
+
+            static::assertResponseIsSuccessful();
+            $this->assertFormFieldExists('name');
+            $this->assertFormFieldHasLabel('name', 'Name');
         }
     }
+
+If the firewall that protects your backend isn't called ``main``, pass its name as
+the second argument of ``loginUser()``.
 
 URL Generation
 --------------
@@ -69,21 +95,18 @@ EasyAdmin URLs.
     * to pass the DashboardFqcn (class name) and ControllerFqcn (class name) as
       input to the URL generation functions.
 
-Here is the list of URL generation functions. All of them build URLs
-based on the provided Dashboard and Controller class names:
+The following methods generate URLs for the dashboard and CRUD controller defined in
+your test class. Use their optional ``$dashboardFqcn`` and ``$controllerFqcn``
+arguments (always the last ones) to generate the URLs of other controllers:
 
-* ``getCrudUrl()``: the main method; it generates any admin URL and accepts all
-  available options;
-* ``generateIndexUrl()``: generates the URL for the index page (based on the
-  Dashboard and Controller defined);
-* ``generateNewFormUrl()``: generates the URL for the New form page (based on
-  the Dashboard and Controller defined);
-* ``generateEditFormUrl()``: generates the URL for the Edit form page of a
-  specific entity (based on the Dashboard and Controller defined and the entity ID);
-* ``generateDetailUrl()``: generates the URL for the Detail page of a specific
-  entity (based on the Dashboard and Controller defined and the entity ID);
-* ``generateFilterRenderUrl()``: generates the URL to get the rendering of the
-  filters (based on the Dashboard and Controller defined).
+* ``getCrudUrl(string $action, string|int|null $entityId = null, array $options = [])``:
+  generates any admin URL. The options are the query parameters added to the URL;
+* ``generateIndexUrl(?string $query = null)``: the ``index`` page, optionally with a
+  search query;
+* ``generateNewFormUrl()``: the ``new`` page;
+* ``generateEditFormUrl(string|int $id)``: the ``edit`` page of the given entity;
+* ``generateDetailUrl(string|int $id)``: the ``detail`` page of the given entity;
+* ``generateFilterRenderUrl()``: the URL that renders the filters form.
 
 Actions
 -------
@@ -91,7 +114,7 @@ Actions
 Used by the ``AbstractCrudTestCase``, the ``CrudTestActions`` trait provides
 helpers to interact with the actions displayed in the backend:
 
-* ``clickOnIndexGlobalAction()``: clicks on the
+* ``clickOnIndexGlobalAction(string $globalAction)``: clicks on the
   :ref:`global action <global-actions>` with the given name in the page that the
   test client has just loaded.
 
@@ -113,36 +136,36 @@ EasyAdmin:
 
 .. note::
 
-    The trait can be used on its own but, in that case, the class that is using
-    it needs both:
+    These traits can be used on their own but, in that case, the class that is using
+    them needs a class property ``client``: instance of
+    ``Symfony\Bundle\FrameworkBundle\KernelBrowser``.
 
-    * a class property ``client``: instance of ``Symfony\Bundle\FrameworkBundle\KernelBrowser``
-    * a class property ``entityManager``: instance of ``Doctrine\ORM\EntityManagerInterface``
+All asserts accept an optional ``$message`` as their last argument, which is the text
+displayed when the assert fails.
 
 CrudTestIndexAsserts
 ~~~~~~~~~~~~~~~~~~~~
 
-As EasyAdmin uses specific layout, the goal of these asserts is to ease the way
-you're testing your EasyAdmin backend by providing specific asserts linked to
-the :ref:`index page <crud-pages>`.
+The following asserts are provided for the :ref:`index page <crud-pages>`:
 
-The following asserts are provided:
-
-* ``assertIndexFullEntityCount()``
-* ``assertIndexPageEntityCount()``
-* ``assertIndexPagesCount()``
-* ``assertIndexEntityActionExists()``
-* ``assertIndexEntityActionNotExists()``
-* ``assertIndexEntityActionTextSame()``
-* ``assertIndexEntityActionNotTextSame()``
-* ``assertGlobalActionExists()``
-* ``assertGlobalActionNotExists()``
-* ``assertGlobalActionDisplays()``
-* ``assertGlobalActionNotDisplays()``
-* ``assertIndexColumnExists()``
-* ``assertIndexColumnNotExists()``
-* ``assertIndexColumnHeaderContains()``
-* ``assertIndexColumnHeaderNotContains()``
+* ``assertIndexFullEntityCount(int $expectedIndexFullEntityCount)``: the total number
+  of entities, in all pages
+* ``assertIndexPageEntityCount(int $expectedIndexPageEntityCount)``: the number of
+  entities in the current page
+* ``assertIndexPagesCount(int $expectedIndexPagesCount)``
+* ``assertIndexEntityActionExists(string $action, string|int $entityId)``
+* ``assertIndexEntityActionNotExists(string $action, string|int $entityId)``
+* ``assertIndexEntityActionTextSame(string $action, string $actionDisplay, string|int $entityId)``
+* ``assertIndexEntityActionNotTextSame(string $action, string $actionDisplay, string|int $entityId)``
+* ``assertGlobalActionExists(string $action)``
+* ``assertGlobalActionNotExists(string $action)``
+* ``assertGlobalActionDisplays(string $action, string $actionDisplay)``
+* ``assertGlobalActionNotDisplays(string $action, string $actionDisplay)``
+* ``assertIndexColumnExists(string $columnName)``
+* ``assertIndexColumnNotExists(string $columnName)``
+* ``assertIndexColumnHeaderContains(string $columnName, string $columnHeaderValue)``:
+  despite its name, the header must be the same as the given text
+* ``assertIndexColumnHeaderNotContains(string $columnName, string $columnHeaderValue)``
 
 The ``assertGlobalAction*()`` asserts refer to the
 :ref:`global actions <global-actions>` displayed above the listing.
@@ -150,17 +173,13 @@ The ``assertGlobalAction*()`` asserts refer to the
 CrudTestFormAsserts
 ~~~~~~~~~~~~~~~~~~~
 
-As EasyAdmin uses specific layout, the goal of these asserts is to ease the way
-you're testing your EasyAdmin backend by providing specific asserts linked to
-the **form** (new or edit) page.
+The following asserts are provided for the :doc:`fields </fields>` displayed in the
+forms of the ``new`` and ``edit`` pages:
 
-The following asserts are provided for the :doc:`fields </fields>` displayed in
-those forms:
-
-* ``assertFormFieldExists()``
-* ``assertFormFieldNotExists()``
-* ``assertFormFieldHasLabel()``
-* ``assertFormFieldNotHasLabel()``
+* ``assertFormFieldExists(string $fieldName)``
+* ``assertFormFieldNotExists(string $fieldName)``
+* ``assertFormFieldHasLabel(string $fieldName, string $label)``
+* ``assertFormFieldNotHasLabel(string $fieldName, string $label)``
 
 Selector Helpers
 ----------------
@@ -174,17 +193,18 @@ a set of selector helpers tailored to EasyAdmin layout.
 
 The following helpers are provided:
 
-* ``getActionSelector()``
-* ``getGlobalActionSelector()``
-* ``getIndexEntityActionSelector()``
-* ``getIndexEntityRowSelector()``
-* ``getIndexColumnSelector()``
-* ``getIndexHeaderColumnSelector()``
+* ``getActionSelector(string $action)``
+* ``getGlobalActionSelector(string $action)``
+* ``getIndexEntityActionSelector(string $action, string|int $entityId)``
+* ``getIndexEntityRowSelector(string|int $entityId)``
+* ``getIndexColumnSelector(string $columnName, string $type = 'header')`` (the type is
+  ``header`` or ``data``)
+* ``getIndexHeaderColumnSelector(string $columnName)``
 * ``getIndexHeaderRowSelector()``
 * ``getFormEntity()``
 * ``getEntityFormSelector()``
-* ``getFormFieldIdValue()``
-* ``getFormFieldSelector()``
-* ``getFormFieldLabelSelector()``
+* ``getFormFieldIdValue(string $fieldName)``
+* ``getFormFieldSelector(string $fieldName)``
+* ``getFormFieldLabelSelector(string $fieldName)``
 
 .. _`Symfony functional testing workflow`: https://symfony.com/doc/current/testing.html#application-tests

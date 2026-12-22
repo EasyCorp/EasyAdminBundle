@@ -15,6 +15,10 @@ access its embedded form:
 .. image:: ../images/fields/field-collection-simple-expanded.png
    :alt: Default style of EasyAdmin collection field expanded
 
+In read-only pages (``index`` and ``detail``) it displays the items separated by
+commas if they are strings or define the ``__toString()`` method. Otherwise, it
+displays the number of items. The ``index`` page can't be sorted by this field.
+
 The field also supports collections of :ref:`nested associations
 <field-association-nested>` using the dot syntax
 (e.g. ``CollectionField::new('profile.attachments')``).
@@ -43,8 +47,9 @@ special methods with very specific names. Otherwise, changes won't be persisted
 when creating or updating the entity collection items in the backend.
 
 Consider a ``BlogPost`` entity that defines a one-to-many relation with a ``Comment``
-entity and a many-to-many relation with a ``Tag`` entity::
+entity::
 
+    use Doctrine\Common\Collections\ArrayCollection;
     use Doctrine\Common\Collections\Collection;
     use Doctrine\ORM\Mapping as ORM;
     // ...
@@ -56,13 +61,16 @@ entity and a many-to-many relation with a ``Tag`` entity::
         #[ORM\OneToMany(targetEntity: Comment::class, mappedBy: 'post', orphanRemoval: true, cascade: ['persist'])]
         private Collection $comments;
 
-        #[ORM\ManyToMany(targetEntity: Tag::class, cascade: ['persist'])]
-        #[ORM\JoinTable(name: 'my_app_blogpost_tag')]
-        private Collection $tags;
+        public function __construct()
+        {
+            $this->comments = new ArrayCollection();
+        }
     }
 
-In order to add/delete comments or tags, you must define "adder" and "remover"
-methods called ``add<Related Entity Singular Name>()`` and ``remove<Related Entity Singular Name>()``::
+In order to add/delete comments, you must define "adder" and "remover" methods
+named after the singular of the property (not of the related entity). In this
+example, the property is ``$comments``, so the methods must be called
+``addComment()`` and ``removeComment()``::
 
     class BlogPost
     {
@@ -70,7 +78,7 @@ methods called ``add<Related Entity Singular Name>()`` and ``remove<Related Enti
 
         public function addComment(Comment $comment): void
         {
-            $comment->setBlogPost($this);
+            $comment->setPost($this);
 
             if (!$this->comments->contains($comment)) {
                 $this->comments->add($comment);
@@ -80,20 +88,6 @@ methods called ``add<Related Entity Singular Name>()`` and ``remove<Related Enti
         public function removeComment(Comment $comment): void
         {
             $this->comments->removeElement($comment);
-        }
-
-        public function addTag(Tag ...$tags): void
-        {
-            foreach ($tags as $tag) {
-                if (!$this->tags->contains($tag)) {
-                    $this->tags->add($tag);
-                }
-            }
-        }
-
-        public function removeTag(Tag $tag): void
-        {
-            $this->tags->removeElement($tag);
         }
     }
 
@@ -137,12 +131,9 @@ When this field displays the number of items in the collection instead of the
 items themselves, that number is displayed as a badge. Use this option to
 change the visual style of that badge.
 
-By default, it uses the badge variant configured with the ``setBadgeVariant()``
-method of the :ref:`CRUD design options <crud-design-options>` (``light`` if
-you don't configure it). The other values are ``solid``, ``outline`` and ``dot``.
-
-This option only changes the badges of this field, not the badges of other
-fields::
+The values are ``light`` (default), ``solid``, ``outline`` and ``dot``. To change
+all the badges of your backend, use the same option in the
+:ref:`CRUD design options <crud-design-options>`::
 
     yield CollectionField::new('...')->setBadgeVariant('dot');
 
@@ -154,6 +145,9 @@ fields::
 
     yield CollectionField::new('...')->setEntryIsComplex();
 
+EasyAdmin enables this option automatically when you pass one of your own form
+types to the ``setEntryType()`` method.
+
 EasyAdmin does its best to display those fields correctly:
 
 .. image:: ../images/fields/field-collection-complex-expanded.png
@@ -162,11 +156,20 @@ EasyAdmin does its best to display those fields correctly:
 ``setEntryType``
 ~~~~~~~~~~~~~~~~
 
-The entries of the collection can be rendered either using a Symfony form or an
-EasyAdmin CRUD Form. The ``setEntryType()`` method defines the Symfony form type
-used to render the form of each collection entry::
+There are three ways of configuring the form of each collection entry:
+
+* **Automatic**: if the property is a Doctrine association and you don't configure
+  anything, EasyAdmin uses the form of the CRUD controller of the related entity.
+  If there is no CRUD controller for it, no form is configured, so you must use
+  one of the other options;
+* **EasyAdmin CRUD form**: use the :ref:`useEntryCrudForm() <collection-field-entry-crud-form>`
+  method to select the CRUD controller. If EasyAdmin can't find one, it throws an
+  exception;
+* **Symfony form**: use the ``setEntryType()`` method to define the Symfony form type::
 
     yield CollectionField::new('...')->setEntryType(SomeType::class);
+
+You can't use ``setEntryType()`` and ``useEntryCrudForm()`` in the same field.
 
 ``setEntryToStringMethod``
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -174,6 +177,8 @@ used to render the form of each collection entry::
 By default, items in the collection are represented by a single line showing
 their ``__toString()`` value. Use this option to define how to get the string
 representation of each collection entry::
+
+    use Symfony\Contracts\Translation\TranslatorInterface;
 
     // this calls the 'getFullName()' method in the entity (a string is always
     // the name of a method of the entity, never the name of a PHP function)
@@ -195,12 +200,13 @@ Use this option if you prefer to display that label::
 
     yield CollectionField::new('...')->showEntryLabel();
 
+.. _collection-field-entry-crud-form:
+
 ``useEntryCrudForm``
 ~~~~~~~~~~~~~~~~~~~~
 
-The entries of the collection can be rendered either using a Symfony form or an
-EasyAdmin CRUD Form. The ``useEntryCrudForm()`` method defines the EasyAdmin CRUD
-form used to render the form of each collection entry::
+Use this option to render the form of each collection entry with an EasyAdmin CRUD
+form. It's only available for Doctrine associations::
 
     yield CollectionField::new('...')->useEntryCrudForm();
 
@@ -218,13 +224,15 @@ the fully-qualified class name of the controller as the first argument::
 
 .. note::
 
-    The ``useEntryCrudForm()`` method requires Symfony 6.1 or newer.
+    If the embedded form includes association fields that use ``autocomplete()``
+    and you define custom page names, the ``framework.secret`` option of your
+    application can't be empty. This is its usual configuration:
 
-.. note::
+    .. code-block:: yaml
 
-    For Doctrine associations, you can omit the ``useEntryCrudForm()`` method.
-    When no Symfony form option ``entry_type`` is set, ``CollectionField`` for
-    association properties will use ``CrudFormType`` as the default ``entry_type``.
+        # config/packages/framework.yaml
+        framework:
+            secret: '%env(APP_SECRET)%'
 
 .. note::
 

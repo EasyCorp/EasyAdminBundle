@@ -5,7 +5,11 @@ This field displays the contents of a property whose value can only be one of
 the values included in a given set.
 
 In :ref:`form pages (edit and new) <crud-pages>` this field is rendered in many
-different ways depending on its configuration (see details later in this page).
+different ways depending on its configuration (see details later in this page). By
+default, it displays a widget that filters the choices while you type:
+
+.. image:: ../images/fields/field-choice-autocomplete.png
+   :alt: Default style of EasyAdmin choice field
 
 Basic Information
 -----------------
@@ -34,20 +38,8 @@ number of items::
 
     yield ChoiceField::new('...')->allowMultipleChoices();
 
-``autocomplete``
-~~~~~~~~~~~~~~~~
-
-By default, all possible items are loaded at once and shown in the item selector.
-If there are many items, consider using this option to filter items dynamically
-based on the user input (see :ref:`crud-autocomplete` for details about how
-autocompletion works)::
-
-    yield ChoiceField::new('...')->autocomplete();
-
-This is what the autocomplete field looks like when it's expanded:
-
-.. image:: ../images/fields/field-choice-autocomplete.png
-   :alt: Default style of EasyAdmin choice field with autocomplete
+When using this option, the entity property must store an array (e.g. using the
+``json`` or ``simple_array`` types of Doctrine).
 
 ``escapeHtml``
 ~~~~~~~~~~~~~~
@@ -77,6 +69,8 @@ value(s) as badges (e.g. the paid/unpaid status of an invoice). Badges are
 rendered with the :doc:`Badge component </components>`. This option provides many
 different ways of turning your choices into badges in read-only pages (``index``
 and ``detail``)::
+
+    use EasyCorp\Bundle\EasyAdminBundle\Dto\FieldDto;
 
     // all values are rendered with the same badge style (Bootstrap's 'secondary' style)
     yield ChoiceField::new('...')->renderAsBadges();
@@ -142,12 +136,9 @@ When you use the ``renderAsBadges`` option, the selected values are displayed
 as badges. Use this option to change the visual style of those badges (their
 color is still defined by the ``renderAsBadges`` option).
 
-By default, it uses the badge variant configured with the ``setBadgeVariant()``
-method of the :ref:`CRUD design options <crud-design-options>` (``light`` if
-you don't configure it). The other values are ``solid``, ``outline`` and ``dot``.
-
-This option only changes the badges of this field, not the badges of other
-fields::
+The values are ``light`` (default), ``solid``, ``outline`` and ``dot``. To change
+all the badges of your backend, use the same option in the
+:ref:`CRUD design options <crud-design-options>`::
 
     yield ChoiceField::new('...')->renderAsBadges([...])->setBadgeVariant('dot');
 
@@ -158,20 +149,30 @@ This is the most important option, because it sets the possible valid options
 for the field. These options are defined in the same way as Symfony Forms:
 ``['Label visible to users' => 'submitted_value', ...]``::
 
+    use EasyCorp\Bundle\EasyAdminBundle\Dto\FieldDto;
+
     yield ChoiceField::new('...')->setChoices([
         'Paid Invoice' => 'paid',
         'Invoice Sent but Unpaid' => 'pending',
         'Refunded Invoice' => 'refunded',
     ]);
 
-    // in addition to arrays, you can use PHP closures to return the list of values
-    // (the closure is given as arguments the current entity instance and the FieldDto)
-    yield ChoiceField::new('...')->setChoices(
-        static fn (?MyEntity $foo): array => $foo->someField()->getChoices()
-    );
+    // use nested arrays to display the choices in groups
+    yield ChoiceField::new('...')->setChoices([
+        'Open' => ['New' => 'new', 'In Progress' => 'in_progress'],
+        'Closed' => ['Done' => 'done', 'Rejected' => 'rejected'],
+    ]);
 
+    // in addition to arrays, you can use PHP closures to return the list of values
+    // (the closure is given as arguments the current entity instance, which is null
+    // when the field belongs to an embedded CRUD form, and the FieldDto)
     yield ChoiceField::new('...')->setChoices(
-        static fn (?MyEntity $foo, FieldDto $field): array => $field->getValue() < 10 ? $foo->getLowStockOptions() : $foo->getNormalStockOptions()
+        static fn (?Product $product): array => $product?->getAvailableSizes() ?? []
+    );
+    yield ChoiceField::new('...')->setChoices(
+        static fn (?Product $product, FieldDto $field): array => $field->getValue() < 10
+            ? ($product?->getLowStockOptions() ?? [])
+            : ($product?->getNormalStockOptions() ?? [])
     );
 
 PHP Enums Support
@@ -246,7 +247,7 @@ is not translated into any language::
     use Symfony\Contracts\Translation\TranslatableInterface;
     use Symfony\Contracts\Translation\TranslatorInterface;
 
-    enum Status: string implements TranslatableInterface
+    enum BlogPostStatus: string implements TranslatableInterface
     {
         // ...
 
@@ -266,7 +267,7 @@ is not translated into any language::
 Alternatively, you can implement any arbitrary method in your enum to generate
 the labels to display::
 
-    enum Status: string
+    enum BlogPostStatus: string
     {
         // ...
 

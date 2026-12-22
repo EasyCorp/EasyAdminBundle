@@ -55,7 +55,8 @@ These are the built-in actions included by default in each page:
 * Page ``Crud::PAGE_EDIT`` (``'edit'``):
 
   * Added by default: ``Action::SAVE_AND_RETURN``, ``Action::SAVE_AND_CONTINUE``
-  * Other available actions: ``Action::DELETE``, ``Action::DETAIL``, ``Action::INDEX``
+  * Other available actions: ``Action::SAVE_AND_ADD_ANOTHER``, ``Action::DELETE``,
+    ``Action::DETAIL``, ``Action::INDEX``
 
 * Page ``Crud::PAGE_NEW`` (``'new'``):
 
@@ -121,6 +122,9 @@ To fully disable an action, use the ``disable()`` method explained later::
         ;
     }
 
+Removing ``Action::DELETE`` from the ``index`` page also removes the
+``Action::BATCH_DELETE`` batch action.
+
 Updating an Action
 ------------------
 
@@ -153,6 +157,7 @@ for that invoice. In order to provide a better user experience, the action link
 (or button) label must display the current number of received payments
 (e.g.: ``3 payments``)::
 
+    use App\Entity\Invoice;
     use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
     use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
     use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
@@ -160,6 +165,7 @@ for that invoice. In order to provide a better user experience, the action link
     public function configureActions(Actions $actions): Actions
     {
         $viewPayments = Action::new('payments')
+            ->linkToCrudAction('viewPayments')
             ->setLabel(static fn (Invoice $invoice): string => \count($invoice->getPayments()) . ' payments');
 
         return $actions
@@ -172,6 +178,8 @@ then you can compute the label with any other service, such as a Doctrine
 repository. For example, a Doctrine repository service object can be used for
 counting the related number of payments for the administered invoice::
 
+    use App\Entity\Invoice;
+    use App\Repository\InvoicePaymentRepository;
     use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
     use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
     use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
@@ -184,6 +192,7 @@ counting the related number of payments for the administered invoice::
     public function configureActions(Actions $actions): Actions
     {
         $viewPayments = Action::new('payments')
+            ->linkToCrudAction('viewPayments')
             ->setLabel(function (Invoice $invoice) {
                 return $this->invoicePaymentRepository->countByInvoice($invoice) . ' payments';
             });
@@ -201,6 +210,7 @@ example, a "View Invoice" action may be displayed only when the order status is
 "paid". Use the ``displayIf()`` method to configure when the action should be
 visible to users::
 
+    use App\Entity\Invoice;
     use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
     use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
     use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
@@ -208,6 +218,7 @@ visible to users::
     public function configureActions(Actions $actions): Actions
     {
         $viewInvoice = Action::new('invoice', 'View Invoice', 'fas fa-file-invoice')
+            ->linkToCrudAction('viewInvoice')
             ->displayIf(static fn (Invoice $invoice): bool => $invoice->isPaid());
 
         return $actions
@@ -239,6 +250,7 @@ To enable confirmation for any action, use the ``askConfirmation()`` method::
     {
         $archiveAction = Action::new('archive', 'Archive')
             ->linkToCrudAction('archive')
+            ->renderAsForm()
             ->askConfirmation();
 
         return $actions
@@ -246,11 +258,15 @@ To enable confirmation for any action, use the ``askConfirmation()`` method::
     }
 
 This will display a confirmation modal with a generic question (e.g. "Are you
-sure you want to Archive?") before executing the action. Pass a string to show
-your own message instead::
+sure you want to Archive?") before executing the action. The confirmation
+prevents mistakes, but it's not a security measure. If the action changes data,
+render it as a form and :ref:`protect it <actions-custom-change-data>`.
+
+Pass a string to show your own message instead::
 
     $archiveAction = Action::new('archive', 'Archive')
         ->linkToCrudAction('archive')
+        ->renderAsForm()
         ->askConfirmation('Archived items are hidden from the public website.');
 
 The confirmation message supports placeholders that are replaced with actual
@@ -259,15 +275,8 @@ label in singular), and ``%entity_id%`` (the entity ID)::
 
     $archiveAction = Action::new('archive', 'Archive')
         ->linkToCrudAction('archive')
+        ->renderAsForm()
         ->askConfirmation('Visitors will not see %entity_name% #%entity_id%.');
-
-For translatable messages, pass a ``TranslatableInterface`` object::
-
-    use function Symfony\Component\Translation\t;
-
-    $archiveAction = Action::new('archive', 'Archive')
-        ->linkToCrudAction('archive')
-        ->askConfirmation(t('action.archive.confirm'));
 
 To decide the confirmation per entity, pass a closure. It receives the entity
 instance (global actions receive no argument) and returns ``true`` (to show the
@@ -278,6 +287,7 @@ string or a ``TranslatableInterface`` object::
 
     $archiveAction = Action::new('archive', 'Archive')
         ->linkToCrudAction('archive')
+        ->renderAsForm()
         ->askConfirmation(static fn (Post $post) => $post->isPublished()
             ? sprintf('Visitors will not see "%s" anymore.', $post->getTitle())
             : false
@@ -290,13 +300,17 @@ You can also customize the confirmation button label by passing a second paramet
 
     $publishAction = Action::new('publish', 'Publish')
         ->linkToCrudAction('publish')
+        ->renderAsForm()
         ->askConfirmation('Subscribers will get an email.', 'Publish now');
 
 This is useful when the default "Confirm" label doesn't match the action context.
 Both parameters support translatable messages::
 
+    use function Symfony\Component\Translation\t;
+
     $publishAction = Action::new('publish', 'Publish')
         ->linkToCrudAction('publish')
+        ->renderAsForm()
         ->askConfirmation(t('action.publish.confirm'), t('action.publish.button'));
 
 The ``delete`` action shows a confirmation message by default. Although it's
@@ -309,13 +323,6 @@ strongly recommended to keep this behavior, you can disable the confirmation dia
                 return $action->askConfirmation(false);
             });
     }
-
-.. tip::
-
-    Confirmation messages prevent most mistakes, but not all of them.
-    When someone deletes or changes something by mistake, enable
-    :doc:`Audit Log </audit-log>` (EasyAdmin Pro) to see who did it and
-    what the entity contained before the change.
 
 Disabling Actions
 -----------------
@@ -588,8 +595,11 @@ add headers and dividers to create logical groups::
         ->addDivider()
         ->addHeader('Advanced')
         ->addAction(Action::new('archive', 'Archive')->linkToCrudAction('archive'))
+        // the 'delete' action only accepts POST requests, which are sent by the
+        // confirmation modal
         ->addAction(Action::new('delete', 'Delete')->linkToCrudAction('delete')
-            ->addCssClass('text-danger'));
+            ->askConfirmation()
+            ->asDangerAction());
 
 Headers help users understand the purpose of each group, while dividers provide
 visual separation between different sections.
@@ -708,14 +718,18 @@ that will represent the action::
 
         // this method renders the action as a `<button>` element. By default it
         // uses `<button type="submit" ...>`; pass 'button' to render a
-        // `<button type="button" ...>` element instead
+        // `<button type="button" ...>` element instead.
+        // Use it for buttons that submit the form of the 'new' and 'edit' pages or
+        // that run your own JavaScript code. To open the URL of the action, use
+        // renderAsLink() or renderAsForm()
         ->renderAsButton('button')
         // also available as EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Option\ButtonType
         ->renderAsButton(ButtonType::Button)
 
         // this method renders the action as a `<form method="post" ...>` element,
         // so the action sends a POST request to the action URL. Visually, it looks
-        // exactly the same as a regular button
+        // exactly the same as a regular button. The form doesn't include a CSRF
+        // token (see "Custom Actions That Change Data" below)
         ->renderAsForm()
 
         // a key-value array of attributes to add to the HTML element
@@ -775,8 +789,9 @@ them conditionally (e.g. ``asPrimaryAction(Crud::PAGE_DETAIL === $pageName)``,
 which is how the built-in ``edit`` action is configured). Passing ``false``
 leaves the current setting unchanged; it doesn't revert a style applied earlier.
 
-Once you've configured the basics, use one of the following methods to define
-which method runs when you click the action:
+Once you've configured the basics, call one of the following methods to define
+what runs when you click the action. This is mandatory: EasyAdmin throws an
+exception if the action doesn't link to anything:
 
 * ``linkToCrudAction()``: to execute some method of the current CRUD controller;
 * ``linkToRoute()``: to execute some regular Symfony controller via its route;
@@ -839,7 +854,9 @@ The following example shows all kinds of actions in practice::
         #[AdminRoute('/{id}/invoice')]
         public function renderInvoice(Order $order): Response
         {
-            // add your custom order logic here...
+            return $this->render('admin/order/invoice.html.twig', [
+                'order' => $order,
+            ]);
         }
     }
 
@@ -858,10 +875,9 @@ example) without extra configuration.
 
 .. note::
 
-    If your application doesn't enable the ``controller_resolver.auto_mapping``
-    option of DoctrineBundle, add the ``#[MapEntity]`` attribute to the controller
-    argument (``#[MapEntity] Order $order``) to inject the entity. When using the
-    ``{entityId}`` placeholder instead of ``{id}``, you must always use the explicit
+    When using the ``{entityId}`` placeholder instead of ``{id}``, tell Symfony how
+    to find the entity: add the ``#[MapEntity(id: 'entityId')]`` attribute to the
+    controller argument or, in recent Symfony versions, use the
     `mapped route parameters`_ syntax: ``#[AdminRoute('/{entityId:order.id}/invoice')]``.
 
 .. tip::
@@ -879,6 +895,83 @@ example) without extra configuration.
     :doc:`Messenger Inspector </messenger-inspector>` (EasyAdmin Pro) to
     see each email with its subject and recipient, and retry the failed
     ones.
+
+.. _actions-custom-change-data:
+
+Custom Actions That Change Data
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+By default, custom actions are links and their routes accept both ``GET`` and
+``POST`` requests. If your action changes data, protect it as follows:
+
+* call ``renderAsForm()`` to send a ``POST`` request and only allow that method
+  in the route;
+* add a CSRF token, because ``renderAsForm()`` doesn't add any;
+* set the permission needed to run the action.
+
+The following example shows a complete action that archives an order::
+
+    namespace App\Controller\Admin;
+
+    use App\Entity\Order;
+    use Doctrine\ORM\EntityManagerInterface;
+    use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
+    use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
+    use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
+    use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
+    use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
+    use Symfony\Component\HttpFoundation\Request;
+    use Symfony\Component\HttpFoundation\Response;
+    use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
+
+    class OrderCrudController extends AbstractCrudController
+    {
+        public function __construct(
+            private CsrfTokenManagerInterface $csrfTokenManager,
+        ) {
+        }
+
+        // ...
+
+        public function configureActions(Actions $actions): Actions
+        {
+            $archive = Action::new('archive', 'Archive')
+                // link to the route of the action to add the CSRF token to its URL
+                ->linkToRoute('admin_order_archive', fn (Order $order): array => [
+                    'id' => $order->getId(),
+                    'token' => $this->csrfTokenManager->getToken('archive-order-'.$order->getId())->getValue(),
+                ])
+                ->renderAsForm();
+
+            return $actions
+                // ...
+                ->add(Crud::PAGE_INDEX, $archive)
+                ->setPermission('archive', 'ROLE_MANAGER')
+            ;
+        }
+
+        #[AdminRoute('/{id}/archive', 'archive', options: ['methods' => ['POST']])]
+        public function archive(Order $order, Request $request, EntityManagerInterface $entityManager): Response
+        {
+            if (!$this->isCsrfTokenValid('archive-order-'.$order->getId(), $request->query->get('token'))) {
+                throw $this->createAccessDeniedException('Invalid CSRF token.');
+            }
+
+            $order->archive();
+            $entityManager->flush();
+
+            $this->addFlash('success', 'The order has been archived.');
+
+            return $this->redirectToRoute('admin_order_index');
+        }
+    }
+
+EasyAdmin checks the permission both when displaying the action and when running
+it, because the route belongs to a custom action of the same CRUD controller.
+
+You can also inject the :ref:`admin context <admin-context>` in the method
+(``AdminContext $context``) and get the entity with
+``$context->getEntity()->getInstance()``.
 
 .. _global-actions:
 
@@ -953,6 +1046,8 @@ If you do that, EasyAdmin will inject a DTO with all the batch action data::
 
     namespace App\Controller\Admin;
 
+    use App\Entity\User;
+    use Doctrine\ORM\EntityManagerInterface;
     use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
     use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
     use EasyCorp\Bundle\EasyAdminBundle\Dto\BatchActionDto;
@@ -963,12 +1058,20 @@ If you do that, EasyAdmin will inject a DTO with all the batch action data::
         // ...
 
         #[AdminRoute('/batch-approve', 'batch_approve', options: ['methods' => ['POST']])]
-        public function approveUsers(BatchActionDto $batchActionDto): Response
+        public function approveUsers(BatchActionDto $batchActionDto, EntityManagerInterface $entityManager): Response
         {
-            $className = $batchActionDto->getEntityFqcn();
-            $entityManager = $this->container->get('doctrine')->getManagerForClass($className);
-            foreach ($batchActionDto->getEntityIds() as $id) {
-                $user = $entityManager->find($className, $id);
+            // the format of the token ID is: ea-batch-action-<action-name>-<entity-fqcn>
+            if (!$this->isCsrfTokenValid('ea-batch-action-approve-'.User::class, $batchActionDto->getCsrfToken())) {
+                throw $this->createAccessDeniedException('Invalid CSRF token.');
+            }
+
+            // the submitted IDs come from the user, so some of them might not exist
+            $users = $entityManager->getRepository(User::class)->findBy(['id' => $batchActionDto->getEntityIds()]);
+            foreach ($users as $user) {
+                // if the current user can't approve all users, check the permission
+                // of each one before changing it, for example with your own voter:
+                // $this->denyAccessUnlessGranted('APPROVE_USER', $user);
+
                 $user->approve();
             }
 
@@ -978,23 +1081,16 @@ If you do that, EasyAdmin will inject a DTO with all the batch action data::
         }
     }
 
+Use your own entity class instead of the value returned by ``getEntityFqcn()``,
+which comes from the submitted form and can be changed by the user. Use the
+``setPermission()`` method to define :ref:`who can run the action <security-permissions-actions>`.
+
 Instead of hardcoding the route name in ``redirectToRoute()``, you can build the
 redirect URL with the :ref:`admin URL generator <generate-admin-urls>`, which
 keeps the current dashboard, filters, and sorting.
 
-The DTO also exposes ``getName()`` (the name of the batch action being executed,
-useful when several batch actions share the same controller method) and
-``getCsrfToken()`` (the CSRF token submitted with the form). Validate that token
-before applying any change, using ``ea-batch-action-<action-name>-<entity-fqcn>``
-as the token ID::
-
-    if (!$this->isCsrfTokenValid('ea-batch-action-'.$batchActionDto->getName().'-'.$batchActionDto->getEntityFqcn(), $batchActionDto->getCsrfToken())) {
-        throw $this->createAccessDeniedException();
-    }
-
-The entity FQCN of the DTO comes from the submitted form, so it's controlled by
-the user. Compare it with your controller's ``static::getEntityFqcn()`` and
-reject the request when they differ.
+The DTO also exposes ``getName()``, the name of the batch action being executed.
+It's useful when several batch actions share the same controller method.
 
 .. note::
 
@@ -1084,48 +1180,13 @@ layout, menu, and other features.
 Imagine that your Symfony application has an action that calculates business
 statistics about your clients (average order amount, yearly number of purchases, etc.).
 All of this is calculated in a ``BusinessStatsCalculator`` service, so you can't
-create a CRUD controller to display that information. Instead, create a standard
-Symfony controller called ``BusinessStatsController``::
+create a CRUD controller to display that information. Instead, you have a regular
+Symfony controller called ``BusinessStatsController`` (it doesn't extend any
+EasyAdmin class) that renders the results in Twig templates (shown later).
 
-    // src/Controller/BusinessStatsController.php
-    namespace App\Controller;
-
-    use App\Entity\Customer;
-    use App\Stats\BusinessStatsCalculator;
-    use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-    use Symfony\Component\HttpFoundation\Response;
-    use Symfony\Component\Routing\Attribute\Route;
-    use Symfony\Component\Security\Http\Attribute\IsGranted;
-
-    #[IsGranted('ROLE_ADMIN')]
-    class BusinessStatsController extends AbstractController
-    {
-        public function __construct(
-            private BusinessStatsCalculator $businessStatsCalculator,
-        ) {
-        }
-
-        #[Route('/admin/business-stats', name: 'business_stats_index')]
-        public function index(): Response
-        {
-            return $this->render('admin/business_stats/index.html.twig', [
-                'data' => $this->businessStatsCalculator->getStatsSummary(),
-            ]);
-        }
-
-        #[Route('/admin/business-stats/{id}', name: 'business_stats_customer')]
-        public function customer(Customer $customer): Response
-        {
-            return $this->render('admin/business_stats/customer.html.twig', [
-                'data' => $this->businessStatsCalculator->getCustomerStats($customer),
-            ]);
-        }
-    }
-
-This is a regular Symfony controller (it doesn't extend any EasyAdmin class)
-with some logic that renders results in Twig templates (shown later). The first
-step to integrate this into your EasyAdmin backend is to create **admin routes**
-for the actions using the ``#[AdminRoute]`` attribute::
+The first step to integrate this controller into your EasyAdmin backend is to
+create **admin routes** for its actions. To do so, replace its ``#[Route]``
+attributes with ``#[AdminRoute]``::
 
     // src/Controller/BusinessStatsController.php
     namespace App\Controller;
@@ -1328,15 +1389,11 @@ backends. Instead of defining it repeatedly, you can create a reusable package
         // the current backend request
         public function supports(AdminContext $context): bool
         {
-            // DON'T DO THIS: requests that run an action (e.g. 'delete')
-            // have no current page, so the extension is skipped in them
-            return $context->getCrud()->getCurrentPage() === Crud::PAGE_DETAIL;
-
-            // enable it on all except some entities
+            // enable it on all except some entities (you can use any other
+            // admin context data to make the decision)
             $entityFqcn = $context->getCrud()->getEntityFqcn();
-            return null !== $entityFqcn && !\in_array($entityFqcn, ['...'], true);
 
-            // or use any other admin context data to make the decision
+            return null !== $entityFqcn && !\in_array($entityFqcn, ['...'], true);
         }
 
         public function extend(Actions $actions, AdminContext $context): void
@@ -1352,6 +1409,11 @@ backends. Instead of defining it repeatedly, you can create a reusable package
             // you can also remove or update existing actions
         }
     }
+
+The CRUD controllers must define the ``duplicate()`` method with the
+``#[AdminRoute]`` attribute (e.g. with a PHP trait). If the method doesn't exist,
+the link opens the dashboard. To avoid defining it in each CRUD controller, link
+to a route of your package with ``linkToRoute()``.
 
 Both methods receive the :ref:`admin context <admin-context>` of the current
 request, so you can decide what to do based on the dashboard, the CRUD

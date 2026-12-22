@@ -32,6 +32,12 @@ class. Run the following command to quickly generate a dashboard controller:
 
     $ php bin/console make:admin:dashboard
 
+.. caution::
+
+    The new backend is public by default. Read how to
+    :ref:`restrict the access to the entire backend <security-entire-backend>`
+    before deploying it.
+
 If you now visit the ``/admin`` URL of your application, you'll see the default
 EasyAdmin Welcome Page:
 
@@ -172,7 +178,8 @@ loader will create all the needed routes for each of them.
     several megabytes. If you have several dashboards, use the
     ``allowedControllers`` or ``deniedControllers`` options of the
     ``#[AdminDashboard]`` attribute to generate only the routes that each
-    dashboard needs (:ref:`see details <security-controllers>`).
+    dashboard needs (:ref:`see details <security-controllers>`). Read also the
+    :ref:`performance recommendations <crud-performance>` for big backends.
 
 .. _dashboard-configuration:
 
@@ -321,14 +328,13 @@ Generated dashboards display by default a "Welcome Page" with some useful links.
 In a real application you'll need to customize this page to display your own contents.
 
 Dashboards usually display widgets and charts with stats. EasyAdmin doesn't
-provide any way of creating those widgets yet. It's in our list of future features,
-but meanwhile you can use the `Symfony UX Chart.js`_ bundle to create those charts
+provide widgets or charts. Use the `Symfony UX Chart.js`_ bundle to create charts
 and render them in your own Twig template::
 
     use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
     use EasyCorp\Bundle\EasyAdminBundle\Config\Assets;
-    use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
     use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
+    use Symfony\Component\HttpFoundation\Response;
     use Symfony\UX\Chartjs\Builder\ChartBuilderInterface;
     use Symfony\UX\Chartjs\Model\Chart;
 
@@ -362,11 +368,6 @@ and render them in your own Twig template::
 See :ref:`the section about custom web assets <crud-design-custom-web-assets>` to
 learn how to load the CSS and JavaScript files needed to render those charts.
 
-.. note::
-
-    As explained earlier, ``index()`` cannot take arguments, so dependencies like
-    ``ChartBuilderInterface`` must be injected in the controller constructor.
-
 To use EasyAdmin's built-in layout on your custom dashboard (e.g. the main menu
 bar on the left - explained in the next section), make your template extend
 ``vendor/easycorp/easyadmin-bundle/templates/page/content.html.twig`` and override
@@ -390,8 +391,8 @@ to the most common task for people working on the backend. This requires
 which is explained in detail later::
 
     use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
-    use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
     use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
+    use Symfony\Component\HttpFoundation\Response;
 
     #[AdminDashboard(routePath: '/admin', routeName: 'admin')]
     class DashboardController extends AbstractDashboardController
@@ -455,8 +456,7 @@ the look and behavior of each menu item::
         }
     }
 
-The first argument of these ``MenuItem`` factory methods is the label displayed by
-the item and the second argument is the icon to display. By default, icon names are
+Menu items define a label and an optional icon. By default, icon names are
 `FontAwesome`_ CSS classes (e.g. ``fa fa-tags``). Alternatively, you can use the
 ``icon_set:icon_name`` syntax of `Symfony UX Icons`_.
 
@@ -471,20 +471,22 @@ the item and the second argument is the icon to display. By default, icon names 
 Menu Item Configuration Options
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-All menu items define the following methods to configure some options:
+Menu items define the following methods to configure some options:
 
 * ``setCssClass(string $cssClass)``, sets the CSS class or classes applied to
   the ``<li>`` parent element of the menu item;
 * ``setLinkRel(string $rel)``, sets the ``rel`` HTML attribute of the menu item
-  link (check out the `allowed values for the "rel" attribute`_);
+  link (check out the `allowed values for the "rel" attribute`_). It's not
+  available in sections and submenus;
 * ``setLinkTarget(string $target)``, sets the ``target`` HTML attribute of the
-  menu item link (``_self`` by default);
+  menu item link (``_self`` by default). It's not available in sections and submenus;
 * ``setPermission(string|Expression $permission)``, sets the `Symfony security permission`_
   that the user must have to see this menu item. Read the :ref:`menu security reference <security-menu>`
   and the section about :ref:`security expressions <security-expressions>` for more details.
 * ``setQueryParameter(string $parameterName, mixed $parameterValue)``, adds the
-  given query parameter to the URL generated for the menu item (e.g. to filter
-  the listing of the linked CRUD controller).
+  given query parameter to the URL generated for the menu item (e.g. to
+  :doc:`filter the listing </filters>` of the linked CRUD controller). It only
+  works in controller and route menu items.
 * ``setTranslationParameters(array $parameters)``, sets the parameters used when
   translating the label of the menu item (e.g. ``['%count%' => 7]``).
 * ``setBadge($content, string $style = 'secondary', array $htmlAttributes = [])``,
@@ -511,8 +513,10 @@ controllers with the ``#[AdminRoute]`` attribute (see
 :ref:`actions-integrating-symfony`).
 
 The first argument is the FQCN *(fully-qualified class name)* of the controller.
-The label and icon are optional (when linking to a CRUD controller without a
-label, EasyAdmin derives it automatically from the entity name)::
+The label and icon are optional. If you don't pass a label, EasyAdmin uses the
+class name of the controller without its suffix (e.g. ``BlogPost`` for
+``BlogPostCrudController``) or, if you enable
+:ref:`entity translations <entity-translation>`, the translated label of the entity::
 
     use App\Controller\Admin\CategoryCrudController;
     use App\Controller\Admin\LegacyCategoryCrudController;
@@ -525,7 +529,7 @@ label, EasyAdmin derives it automatically from the entity name)::
             // ...
 
             // links to the 'index' action of the Category CRUD controller
-            // the label is auto-derived from the entity name (e.g. "Categories")
+            // the label is created from the controller name (e.g. "Category")
             MenuItem::linkTo(CategoryCrudController::class),
 
             // you can pass an explicit label and icon
@@ -577,15 +581,7 @@ It links to the homepage of the current dashboard. You can achieve the same with
 a "route menu item" (explained below) but this one is simpler because you don't
 have to specify the route name (it's found automatically)::
 
-    use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
-
-    public function configureMenuItems(): iterable
-    {
-        return [
-            MenuItem::linkToDashboard('Home', 'fa fa-home'),
-            // ...
-        ];
-    }
+    MenuItem::linkToDashboard('Home', 'fa fa-home');
 
 .. tip::
 
@@ -602,16 +598,8 @@ Route Menu Item
 
 It links to any of the routes defined by your Symfony application::
 
-    use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
-
-    public function configureMenuItems(): iterable
-    {
-        return [
-            MenuItem::linkToRoute('The Label', 'fa ...', 'route_name'),
-            MenuItem::linkToRoute('The Label', 'fa ...', 'route_name', ['routeParamName' => 'routeParamValue']),
-            // ...
-        ];
-    }
+    MenuItem::linkToRoute('The Label', 'fa ...', 'route_name');
+    MenuItem::linkToRoute('The Label', 'fa ...', 'route_name', ['paramName' => 'paramValue']);
 
 .. note::
 
@@ -624,16 +612,8 @@ URL Menu Item
 
 It links to a relative or absolute URL::
 
-    use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
-
-    public function configureMenuItems(): iterable
-    {
-        return [
-            MenuItem::linkToUrl('Visit public website', null, '/'),
-            MenuItem::linkToUrl('Search in Google', 'fab fa-google', 'https://google.com'),
-            // ...
-        ];
-    }
+    MenuItem::linkToUrl('Visit public website', null, '/');
+    MenuItem::linkToUrl('Search in Google', 'fab fa-google', 'https://google.com');
 
 To avoid leaking internal backend information to external websites, EasyAdmin
 adds the ``rel="noopener"`` attribute to all URL menu items, except if the
@@ -646,23 +626,9 @@ It creates a visual separation between menu items and can optionally display a
 label which acts as the title of the menu items below. Both the label and the
 icon arguments are optional::
 
-    use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
-
-    public function configureMenuItems(): iterable
-    {
-        return [
-            // ...
-
-            MenuItem::section(),
-            // ...
-
-            MenuItem::section('Blog'),
-            // ...
-
-            MenuItem::section('Blog', 'fa fa-newspaper'),
-            // ...
-        ];
-    }
+    MenuItem::section();
+    MenuItem::section('Blog');
+    MenuItem::section('Blog', 'fa fa-newspaper');
 
 Logout Menu Item
 ................
@@ -672,40 +638,26 @@ If you know the logout route name, you can achieve the same with the
 "route menu item", but this one is more convenient because it finds the logout
 URL for the current security firewall automatically::
 
-    use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
-
-    public function configureMenuItems(): iterable
-    {
-        return [
-            // ...
-            MenuItem::linkToLogout('Logout', 'fa fa-right-from-bracket'),
-        ];
-    }
+    MenuItem::linkToLogout('Logout', 'fa fa-right-from-bracket');
 
 .. note::
 
-    The logout menu item will not work under certain authentication schemes like
-    HTTP Basic because they do not have a default logout path configured due to
-    the nature of how those authentication schemes work.
-
-    If you encounter an error like *"Unable to find the current firewall
-    LogoutListener, please provide the provider key manually."*, you'll need to
-    remove the logout menu item or add a logout provider to your authentication scheme.
+    This item needs the ``logout`` option in your firewall. Otherwise, Symfony
+    throws an exception. Remove the item if your authentication method doesn't
+    support logout (e.g. HTTP Basic).
 
 Exit Impersonation Menu Item
 ............................
 
 It links to the URL that the user must visit to stop impersonating other users::
 
-    use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
+    MenuItem::linkToExitImpersonation('Stop impersonation', 'fa fa-right-from-bracket')
+        // without this permission, the item is displayed to all users
+        ->setPermission('IS_IMPERSONATOR');
 
-    public function configureMenuItems(): iterable
-    {
-        return [
-            // ...
-            MenuItem::linkToExitImpersonation('Stop impersonation', 'fa fa-right-from-bracket'),
-        ];
-    }
+The default :ref:`user menu <dashboards-user-menu>` already includes this item when
+impersonating a user. It only works if you keep the default ``_switch_user``
+parameter in the ``switch_user`` option of your firewall.
 
 Submenus
 ~~~~~~~~
@@ -901,28 +853,19 @@ in dozens of languages).
 
 The rest of the contents (e.g. the label of the menu items, entity and field
 names, etc.) use the ``messages`` translation domain by default. You can change
-this value with the ``setTranslationDomain()`` method::
+this value with the ``setTranslationDomain()`` method of the
+:ref:`dashboard configuration <dashboard-configuration>`::
 
-    #[AdminDashboard(routePath: '/admin', routeName: 'admin')]
-    class DashboardController extends AbstractDashboardController
-    {
-        // ...
-
-        public function configureDashboard(): Dashboard
-        {
-            return Dashboard::new()
-                // ...
-
-                // the argument is the name of any valid Symfony translation domain
-                ->setTranslationDomain('admin');
-        }
-    }
+    // the argument is the name of any valid Symfony translation domain
+    return Dashboard::new()->setTranslationDomain('admin');
 
 .. tip::
 
     If you want to make the backend use a different language than the public
     website, add the ``{_locale}`` parameter to your dashboard route and use
     the ``setLocales()`` method to configure the locales available in the backend.
+
+.. _entity-translation:
 
 Entity Translation
 ~~~~~~~~~~~~~~~~~~
@@ -1115,6 +1058,12 @@ Entity translations follow these precedence rules:
 This means you can enable entity translations globally and still override specific
 labels in individual CRUD controllers when needed.
 
+.. caution::
+
+    When you enable this feature, there's no fallback to the auto-generated labels:
+    a missing translation displays its key. Translate all the entities and
+    properties or define their labels explicitly.
+
 Text Direction
 ~~~~~~~~~~~~~~
 
@@ -1122,23 +1071,10 @@ The backend uses the same language configured in the Symfony application.
 When the locale is Arabic (``ar``), Central Kurdish (``ckb``), Persian
 (``fa``) or Hebrew (``he``), the HTML text direction is set to ``rtl``
 (right-to-left) automatically. Otherwise, the text is displayed as ``ltr``
-(left-to-right), but you can configure this value explicitly::
+(left-to-right), but you can configure this value explicitly in the
+:ref:`dashboard configuration <dashboard-configuration>`::
 
-    #[AdminDashboard(routePath: '/admin', routeName: 'admin')]
-    class DashboardController extends AbstractDashboardController
-    {
-        // ...
-
-        public function configureDashboard(): Dashboard
-        {
-            return Dashboard::new()
-                // ...
-
-                // most of the times there's no need to configure this explicitly
-                // (default: 'rtl' or 'ltr' depending on the language)
-                ->setTextDirection('rtl');
-        }
-    }
+    return Dashboard::new()->setTextDirection('rtl');
 
 Page Templates
 --------------
@@ -1152,8 +1088,7 @@ Login Form Template
 Twig Template Path: ``@EasyAdmin/page/login.html.twig``
 
 It displays a simple username + password login form that matches the style of
-the rest of the backend. The template defines many configuration options, but most
-applications can rely on its default values::
+the rest of the backend. First, create a controller that renders the template::
 
     namespace App\Controller;
 
@@ -1171,82 +1106,74 @@ applications can rely on its default values::
             $lastUsername = $authenticationUtils->getLastUsername();
 
             return $this->render('@EasyAdmin/page/login.html.twig', [
-                // parameters usually defined in Symfony login forms
                 'error' => $error,
                 'last_username' => $lastUsername,
-
-                // OPTIONAL parameters to customize the login form:
-
-                // the translation_domain to use (define this option only if you are
-                // rendering the login template in a regular Symfony controller; when
-                // rendering it from an EasyAdmin Dashboard this is automatically set to
-                // the same domain as the rest of the Dashboard)
-                'translation_domain' => 'admin',
-
-                // by default EasyAdmin displays a black square as its default favicon;
-                // use this method to display a custom favicon: the given path is passed
-                // "as is" to the Twig asset() function:
-                // <link rel="shortcut icon" href="{{ asset('...') }}">
-                'favicon_path' => '/favicon-admin.svg',
-
-                // the title visible above the login form (define this option only if you are
-                // rendering the login template in a regular Symfony controller; when rendering
-                // it from an EasyAdmin Dashboard this is automatically set as the Dashboard title)
-                'page_title' => 'ACME login',
 
                 // the string used to generate the CSRF token. If you don't define
                 // this parameter, the login form won't include a CSRF token
                 'csrf_token_intention' => 'authenticate',
 
-                // the URL that the login form is submitted to (default: the current URL)
-                'action' => $this->generateUrl('login'),
-
-                // the URL users are redirected to after the login
-                // (default: the dashboard homepage)
-                'target_path' => $this->generateUrl('admin_dashboard'),
-
-                // the 'name' HTML attribute of the hidden <input> that stores the URL
-                // to redirect to after the login (default: '_target_path')
-                'target_path_parameter' => 'my_custom_target_path_field',
-
-                // the label displayed for the username form field (the |trans filter is applied to it)
-                'username_label' => 'Your username',
-
-                // the label displayed for the password form field (the |trans filter is applied to it)
-                'password_label' => 'Your password',
-
-                // the label displayed for the Sign In form button (the |trans filter is applied to it)
-                'sign_in_label' => 'Log in',
-
-                // the 'name' HTML attribute of the <input> used for the username field (default: '_username')
-                'username_parameter' => 'my_custom_username_field',
-
-                // the 'name' HTML attribute of the <input> used for the password field (default: '_password')
-                'password_parameter' => 'my_custom_password_field',
-
-                // whether to enable or not the "forgot password?" link (default: false)
-                'forgot_password_enabled' => true,
-
-                // the path (i.e. a relative or absolute URL) to visit when clicking the "forgot password?" link (default: '#')
-                'forgot_password_path' => $this->generateUrl('...', ['...' => '...']),
-
-                // the label displayed for the "forgot password?" link (the |trans filter is applied to it)
-                'forgot_password_label' => 'Forgot your password?',
-
-                // whether to enable or not the "remember me" checkbox (default: false)
-                'remember_me_enabled' => true,
-
-                // remember me name form field (default: '_remember_me')
-                'remember_me_parameter' => 'custom_remember_me_param',
-
-                // whether to check by default the "remember me" checkbox (default: false)
-                'remember_me_checked' => true,
-
-                // the label displayed for the remember me checkbox (the |trans filter is applied to it)
-                'remember_me_label' => 'Remember me',
+                // the URL users are redirected to after the login (default: '/', or
+                // the dashboard homepage when rendering this template from a dashboard)
+                'target_path' => $this->generateUrl('admin'),
             ]);
         }
     }
+
+Then, enable the `form login`_ in the firewall that protects your backend:
+
+.. code-block:: yaml
+
+    # config/packages/security.yaml
+    security:
+        firewalls:
+            main:
+                # ...
+                form_login:
+                    login_path: login
+                    check_path: login
+                    enable_csrf: true
+
+The template defines the following optional parameters to customize the login form:
+
+``action`` (default: the current URL)
+    The URL that the login form is submitted to.
+``page_title``
+    The title displayed above the login form. It can include HTML contents.
+``favicon_path``
+    The URL of the favicon. It's printed "as is" in the page, without calling the
+    Twig ``asset()`` function (e.g. ``/favicon-admin.svg``).
+``translation_domain`` (default: ``messages``)
+    The domain used to translate the contents of the page.
+``username_label``, ``password_label`` and ``sign_in_label``
+    The labels of the form fields and the submit button.
+``username_parameter`` (default: ``_username``) and ``password_parameter`` (default: ``_password``)
+    The ``name`` HTML attributes of the username and password fields.
+``target_path_parameter`` (default: ``_target_path``)
+    The ``name`` HTML attribute of the hidden field that stores the URL to redirect
+    to after the login.
+``forgot_password_enabled`` (default: ``false``)
+    If ``true``, the form displays a "forgot password?" link.
+``forgot_password_path`` (default: ``#``) and ``forgot_password_label``
+    The URL and the label of the "forgot password?" link.
+``remember_me_enabled`` (default: ``false``)
+    If ``true``, the form displays a "remember me" checkbox. You must also configure
+    the ``remember_me`` option in your firewall.
+``remember_me_checked`` (default: ``false``)
+    If ``true``, the "remember me" checkbox is checked by default.
+``remember_me_parameter`` (default: ``_remember_me``) and ``remember_me_label``
+    The ``name`` HTML attribute and the label of the "remember me" checkbox.
+
+The ``|trans`` filter is applied to all labels. If you render the template from an
+EasyAdmin dashboard, ``page_title`` and ``favicon_path`` use the values of that
+dashboard by default and ``translation_domain`` is always the one of the dashboard.
+
+.. caution::
+
+    If you change the names of the form fields, set the same names in the options
+    of ``form_login`` (``username_parameter``, ``password_parameter`` and
+    ``target_path_parameter``) and ``remember_me`` (``remember_me_parameter``).
+    Otherwise, the login doesn't work.
 
 Like all EasyAdmin templates, the login template defines several Twig blocks
 that you can use to customize its content or add new elements. For example, it
@@ -1363,14 +1290,15 @@ forms and they will look exactly like the rest of the backend forms:
         {% endblock %}
 
 .. _`Symfony controllers`: https://symfony.com/doc/current/controller.html
+.. _`form login`: https://symfony.com/doc/current/security.html#form-login
 .. _`form theme`: https://symfony.com/doc/current/form/form_themes.html
 .. _`context object`: https://wiki.c2.com/?ContextObject
 .. _`FontAwesome`: https://fontawesome.com/
 .. _`allowed values for the "rel" attribute`: https://developer.mozilla.org/en-US/docs/Web/HTML/Link_types
 .. _`Symfony security permission`: https://symfony.com/doc/current/security.html#roles
 .. _`logout feature`: https://symfony.com/doc/current/security.html#logging-out
-.. _`Symfony translation`: https://symfony.com/doc/current/components/translation.html
-.. _`translation domain`: https://symfony.com/doc/current/components/translation.html#using-message-domains
+.. _`Symfony translation`: https://symfony.com/doc/current/translation.html
+.. _`translation domain`: https://symfony.com/doc/current/translation.html#translation-domain
 .. _`Symfony UX Chart.js`: https://symfony.com/bundles/ux-chartjs/current/index.html
 .. _`custom Symfony route loader`: https://symfony.com/doc/current/routing/custom_route_loader.html
 .. _`Symfony UX Icons`: https://symfony.com/bundles/ux-icons/current/index.html

@@ -58,7 +58,7 @@ written in a different programming language, use this option::
     yield CodeEditorField::new('...')->setLanguage('php');
 
 The argument passed to this method must be one of the following values:
-``css``, ``dockerfile``, ``js``, ``markdown``, ``nginx``, ``php``, ``shell``,
+``css``, ``dockerfile``, ``javascript``, ``markdown``, ``nginx``, ``php``, ``shell``,
 ``sql``, ``twig``, ``xml``, ``yaml-frontmatter``, ``yaml``.
 
 .. tip::

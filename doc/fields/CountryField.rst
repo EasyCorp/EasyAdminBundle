@@ -14,7 +14,7 @@ Basic Information
 
 * **PHP Class**: ``EasyCorp\Bundle\EasyAdminBundle\Field\CountryField``
 * **Doctrine DBAL Type** used to store this value: ``string``
-* **Symfony Form Type** used to render the field: `CountryType`_
+* **Symfony Form Type** used to render the field: `ChoiceType`_
 * **Rendered as**:
 
   .. code-block:: html
@@ -58,26 +58,8 @@ values::
 
 If you allow choosing multiple values, you might need to change your current
 entity because EasyAdmin will try to get/set an array with the country codes
-instead of a string with only one country code. You could use a Doctrine property
-of type ``array`` or you could keep using a string property and handle the array
-to string conversion manually::
-
-    class MyEntity
-    {
-        // ...
-
-        public function getCountry(): ?array
-        {
-            return '' === $this->country ? null : explode('|', $this->country);
-        }
-
-        public function setCountry(?array $countryCodes): self
-        {
-            $this->country = null === $countryCodes ? '' : implode('|', $countryCodes);
-
-            return $this;
-        }
-    }
+instead of a string with only one country code. Use a Doctrine property of type
+``json`` or ``simple_array`` to store them.
 
 ``includeOnly``
 ~~~~~~~~~~~~~~~
@@ -103,6 +85,8 @@ By default, the country flag is displayed both in read-only pages (``index`` and
 ``detail``) and in the selector used in form pages. Use this option if you want
 to hide the flag::
 
+    use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
+
     yield CountryField::new('...')->showFlag(false);
 
     // hide it in form pages only
@@ -114,6 +98,8 @@ to hide the flag::
 By default, the country name is displayed both in read-only pages (``index`` and
 ``detail``) and in the selector used in form pages. Use this option if you want
 to hide the name::
+
+    use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 
     yield CountryField::new('...')->showName(false);
 
@@ -129,7 +115,10 @@ country code using the 3-letter value of the `ISO 3166-1 alpha-3`_ format::
 
     yield CountryField::new('...')->useAlpha3Codes();
 
-.. _`CountryType`: https://symfony.com/doc/current/reference/forms/types/country.html
+When using this option, pass 3-letter codes to the ``includeOnly()`` and
+``remove()`` options too.
+
+.. _`ChoiceType`: https://symfony.com/doc/current/reference/forms/types/choice.html
 .. _`ICU project`: https://icu.unicode.org/
 .. _`ISO 3166-1 alpha-2`: https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2
 .. _`ISO 3166-1 alpha-3`: https://en.wikipedia.org/wiki/ISO_3166-1_alpha-3

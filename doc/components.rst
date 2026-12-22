@@ -6,9 +6,8 @@ as buttons, badges, icons, modal windows and dropdown menus. These components
 are registered under the ``ea:`` prefix and you can also use them in your own
 templates (e.g. when overriding backend templates or creating custom admin pages).
 
-This appendix is a practical guide to those components. It doesn't describe
-every option of every component; instead, it shows how to accomplish the most
-common tasks with each of them.
+This page explains the most common tasks. To see each component live with all its
+props, open the :ref:`UI Kit <design-ui-kit>` of your backend.
 
 All components share the same behavior for passing options ("props"): they are
 passed as regular HTML attributes, and boolean props are enabled by adding the
@@ -19,6 +18,10 @@ attribute name without any value:
     <twig:ea:Alert variant="warning" title="{{ alert_title }}" dismissible>
         Some important message.
     </twig:ea:Alert>
+
+Props with a fixed list of values (``size``, ``color``, ``orientation``,
+``radius``, ``gap``, etc.) accept a string or a case of the enums defined in the
+``EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Option`` namespace.
 
 In addition, any other attribute added to a component (``class``, ``id``,
 ``data-*``, etc.) is merged into the attributes of its root HTML element:
@@ -109,9 +112,7 @@ By default, the menu is aligned to the start edge of its button (the left
 edge in left-to-right languages). Add ``align="end"`` to the ``Overlay`` to
 align it to the end edge, which is useful for buttons displayed at the end of
 a table row or a toolbar. In both cases, if there isn't enough room, the menu
-opens to the other side. The ``align`` prop of ``ActionList`` does the
-same, but prefer the one of ``Overlay``; when any of them is ``end``, the menu
-is aligned to the end edge:
+opens to the other side:
 
 .. code-block:: twig
 
@@ -196,21 +197,16 @@ The ``variant`` prop accepts the usual Bootstrap values (``primary``,
 
 .. code-block:: twig
 
-    <twig:ea:Alert variant="warning" icon="fa-triangle-exclamation" title="Disk space low" dismissible>
+    <twig:ea:Alert variant="warning" icon="fa-solid fa-triangle-exclamation" title="Disk space low" dismissible>
         The server is running out of disk space.
     </twig:ea:Alert>
 
 The ``dismissible`` prop adds the button that closes the alert. Its label
 for screen readers ("Close") is translated into the language of the backend.
 
-The alerts use a different ``role`` depending on their variant. The
-``danger``, ``error`` and ``warning`` alerts use ``role="alert"``, which
-asks screen readers to announce changes immediately, even if that
-interrupts the user. The other alerts use ``role="status"``, which asks
-screen readers to announce changes politely, when the user is idle. These
-announcements happen when an alert is added to the page or its contents
-change; an alert that is already in the page when it loads might be read
-as normal content. Add the ``role`` attribute to change the role:
+The ``danger``, ``error`` and ``warning`` alerts use ``role="alert"`` and the others
+use ``role="status"``, so screen readers announce them with a different priority. Add
+the ``role`` attribute to change it:
 
 .. code-block:: twig
 
@@ -253,14 +249,6 @@ Núñez*). When there is no name either, it displays a user icon. The avatar
 also displays the initials when the image can't be loaded (e.g. when the file
 was deleted), so you can always pass both props.
 
-.. note::
-
-    The initials are rendered below the image. EasyAdmin's JavaScript hides
-    the images that can't be loaded and adds a background to the images that
-    load, so the initials aren't visible through transparent areas (e.g. in
-    company logos). Without that JavaScript, transparent areas show the
-    initials, and Safari shows its broken image icon on top of them.
-
 The other attributes that you pass to the component are added to its root
 element. Add the ``image:`` prefix to add them to the ``<img>`` element
 instead (e.g. images are loaded lazily by default):
@@ -279,7 +267,7 @@ name:
 
     <twig:ea:Avatar name="Northwind Traders" initials="NWT"/>
 
-    <twig:ea:Avatar icon="fa-building"/>
+    <twig:ea:Avatar icon="fa-solid fa-building"/>
 
 Choose the size with ``size`` (``sm``, ``md`` or ``lg``) and change the shape
 with the ``radius`` prop. Avatars are round by default (``radius="full"``),
@@ -370,9 +358,9 @@ pill-shaped badges with ``radius="full"``:
 
 .. code-block:: twig
 
-    <twig:ea:Badge color="danger" icon="fa-circle-exclamation">Out of stock</twig:ea:Badge>
+    <twig:ea:Badge color="danger" icon="fa-solid fa-circle-exclamation">Out of stock</twig:ea:Badge>
 
-    <twig:ea:Badge variant="outline" endIcon="fa-arrow-right">See all</twig:ea:Badge>
+    <twig:ea:Badge variant="outline" endIcon="fa-solid fa-arrow-right">See all</twig:ea:Badge>
 
     <twig:ea:Badge color="primary" radius="full" size="sm">12</twig:ea:Badge>
 
@@ -468,6 +456,11 @@ element. Add the ``link:`` prefix to add them to the link instead:
         Products
     </twig:ea:Breadcrumb:Item>
 
+Add CSS classes to the item to hide a level and its separator together (e.g.
+``class="d-none d-md-flex"`` to hide it on small screens). Don't hide the first level
+this way: each separator belongs to the level that follows it, so the trail would
+start with a separator.
+
 You can also render the items in a loop:
 
 .. code-block:: twig
@@ -517,14 +510,6 @@ element, so screen readers can still announce the level:
         <span class="visually-hidden">Dashboard</span>
     </twig:ea:Breadcrumb:Item>
 
-The extra HTML attributes that you pass to ``Breadcrumb:Item`` and
-``Breadcrumb:Ellipsis`` are added to their ``<li>`` element, not to the
-link. This lets you hide a level and its separator together (e.g.
-``class="d-none d-md-flex"`` to hide a level on small screens).
-
-Don't hide the first level this way. Each separator belongs to the level
-that follows it, so the trail would start with a separator.
-
 Button
 ------
 
@@ -538,7 +523,11 @@ optional icons and a label:
 
     <twig:ea:Button type="button">Cancel</twig:ea:Button>
 
-    <twig:ea:Button color="primary" icon="fa-check">Save changes</twig:ea:Button>
+    <twig:ea:Button color="primary" icon="fa-solid fa-check">Save changes</twig:ea:Button>
+
+Buttons submit their form by default. Add ``type="button"`` to the buttons that only
+run JavaScript. When a form has several submit buttons, use the ``name`` and
+``value`` props to know which one was clicked.
 
 The ``color`` prop defines what the button means: ``default`` (a neutral gray,
 used when you don't set any color), ``primary`` (the primary color of your
@@ -564,19 +553,22 @@ for ``primary``, ``outline`` for ``default`` and ``light`` for the other colors:
 
     <twig:ea:Button color="danger" variant="ghost">Delete</twig:ea:Button>
 
-    <twig:ea:Button variant="ghost" icon="fa-xmark" aria-label="Close"/>
+    <twig:ea:Button variant="ghost" icon="fa-solid fa-xmark" aria-label="Close"/>
 
 Set the ``href`` prop to render a link that looks like a button, or the
-``action`` prop (and optionally ``method``) to render the button inside its
-own form:
+``action`` prop to render the button inside its own form:
 
 .. code-block:: twig
 
     <twig:ea:Button href="/invoices/new" color="primary">New invoice</twig:ea:Button>
 
-    <twig:ea:Button action="/invoices/42" method="DELETE" color="danger">
-        Delete invoice
-    </twig:ea:Button>
+    <twig:ea:Button action="/invoices/42/archive">Archive invoice</twig:ea:Button>
+
+The form is submitted with the ``POST`` method. Use the ``method`` prop to change it.
+Browsers can only submit ``GET`` and ``POST`` forms, so the other methods are sent as
+``POST`` with a ``_method`` field, which requires enabling the
+`http_method_override`_ option. This form doesn't include a CSRF token; if you need
+one, write your own ``<form>`` and put a submit button inside it.
 
 The component chooses the HTML element for you: ``<a>`` when there's a
 ``href``, ``<form>`` when there's an ``action`` and ``<button>`` otherwise.
@@ -588,9 +580,9 @@ displays an icon after it. You can use both in the same button:
 
 .. code-block:: twig
 
-    <twig:ea:Button endIcon="fa-arrow-right">Next step</twig:ea:Button>
+    <twig:ea:Button endIcon="fa-solid fa-arrow-right">Next step</twig:ea:Button>
 
-    <twig:ea:Button icon="fa-download" endIcon="fa-chevron-down">Export</twig:ea:Button>
+    <twig:ea:Button icon="fa-solid fa-download" endIcon="fa-solid fa-chevron-down">Export</twig:ea:Button>
 
 Add the ``disabled`` prop to render a button that can't be clicked. When the
 button is a link, it's rendered without its ``href`` attribute:
@@ -607,7 +599,7 @@ it can't be clicked and it gets the ``aria-busy="true"`` attribute:
 
 .. code-block:: twig
 
-    <twig:ea:Button color="primary" icon="fa-check" loading="{{ isSaving }}">
+    <twig:ea:Button color="primary" icon="fa-solid fa-check" loading="{{ isSaving }}">
         Save changes
     </twig:ea:Button>
 
@@ -637,10 +629,8 @@ with buttons rendered as links (``href`` prop) or forms (``action`` prop).
 Hidden buttons (``hidden`` attribute or ``d-none`` class) are skipped when
 rounding the corners. This doesn't work with responsive display classes (e.g.
 ``d-none d-md-inline-flex``), because the group can't detect if the button is
-visible at each screen size. Set the ``orientation`` prop to ``vertical`` (or
-to the ``Orientation::Vertical`` case of the
-``EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Option\Orientation`` enum)
-to stack the buttons from top to bottom.
+visible at each screen size. Set the ``orientation`` prop to ``vertical`` to stack
+the buttons from top to bottom.
 
 Use the ``ButtonGroup:Text`` sub-component to join a text that can't be
 clicked (e.g. the current page) to the buttons. Give it the same ``size`` as
@@ -880,10 +870,6 @@ rows:
         {# ... #}
     </twig:ea:DescriptionList>
 
-The ``orientation`` and ``size`` props also accept a case of the
-``Orientation`` and ``Size`` enums (defined in the
-``EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Option`` namespace).
-
 Field
 -----
 
@@ -1047,9 +1033,12 @@ in the backend (`FontAwesome icons`_ by default, or
 
 .. code-block:: twig
 
-    <twig:ea:Icon name="user"/>
+    <twig:ea:Icon name="fa-solid fa-user"/>
 
     <twig:ea:Icon name="fa-solid fa-file-invoice"/>
+
+With FontAwesome icons, pass the full CSS classes, including the style
+(``fa-solid``, ``fa-regular`` or ``fa-brands``). Otherwise, the icon is empty.
 
 Icons prefixed with ``internal:`` are SVG icons bundled with EasyAdmin and
 render the same regardless of the configured icon set. They are useful when
@@ -1305,9 +1294,16 @@ that modal (e.g. ``target="#delete-modal"``). Inside the modal, use the
     <twig:ea:Modal id="delete-modal" title="Delete this item?" description="This action cannot be undone.">
         <twig:block name="footer">
             <twig:ea:Modal:Close>Cancel</twig:ea:Modal:Close>
-            <twig:ea:Button color="danger" variant="solid" data-bs-dismiss="modal">Delete</twig:ea:Button>
+            <form method="post" action="{{ delete_url }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('delete-item') }}">
+                <twig:ea:Button type="submit" color="danger" variant="solid">Delete</twig:ea:Button>
+            </form>
         </twig:block>
     </twig:ea:Modal>
+
+The ``title`` and ``description`` props can contain HTML, so they are not
+escaped. Escape the values that come from users
+(e.g. ``title="Delete {{ product.name|e }}?"``).
 
 ``Modal:Trigger`` and ``Modal:Close`` wrap the ``ea:Button`` component, so
 they accept all its props (``variant``, ``icon``, ``size``, etc.).
@@ -1476,13 +1472,13 @@ are displayed in this order:
         </twig:ea:Tabs>
     </twig:ea:PageHeader>
 
-.. image:: images/components/page-header-complex.png
-   :alt: A page header that uses all the blocks: context, media, title_end, metadata and actions
-
     <div class="tab-content">
         <div class="tab-pane active" id="customer-orders">...</div>
         <div class="tab-pane" id="customer-addresses">...</div>
     </div>
+
+.. image:: images/components/page-header-complex.png
+   :alt: A page header that uses all the blocks: context, media, title_end, metadata and actions
 
 Images placed in the ``media`` block, also inside a link or a
 ``<picture>`` element, are displayed at most 56 pixels wide and high. Images
@@ -1555,8 +1551,7 @@ of items and the page size in ``totalItems`` and ``pageSize``:
 
 Choose the size of the control with ``size`` (``sm``, ``md`` or ``lg``; the
 default is ``md``) and the border radius of the page links with ``radius``
-(``none``, ``sm``, ``md``, ``lg`` or ``full``). Both props also accept the
-cases of the ``Size`` and ``Radius`` enums. When ``radius`` is not set, the
+(``none``, ``sm``, ``md``, ``lg`` or ``full``). When ``radius`` is not set, the
 page links inherit the border radius of your project. ``rangeSize`` sets
 how many page links are displayed on each side of the current page and
 ``rangeEdgeSize`` how many are displayed at the first and last pages. Their
@@ -1673,8 +1668,7 @@ any spacing around them; use a CSS class for that:
     <twig:ea:Separator class="my-3"/>
 
 Use the ``orientation`` prop to render a vertical line (e.g. between the links
-of a toolbar). It accepts the ``'horizontal'`` and ``'vertical'`` strings or a
-case of the ``Orientation`` enum. Inside a flex container, vertical separators
+of a toolbar). Inside a flex container, vertical separators
 are as tall as the container; elsewhere, they are as tall as the text around
 them:
 
@@ -1723,8 +1717,8 @@ automatically, so use them only when building a fully custom sidebar:
         <twig:ea:Sidebar:Content>
             {# pass 'label' to add a heading; a group without it renders only its items #}
             <twig:ea:Sidebar:Group label="Content">
-                <twig:ea:Sidebar:Item label="Dashboard" href="/admin" icon="fa-home" active/>
-                <twig:ea:Sidebar:Item label="Blog Posts" href="/admin/posts" icon="fa-newspaper"/>
+                <twig:ea:Sidebar:Item label="Dashboard" href="/admin" icon="fa-solid fa-home" active/>
+                <twig:ea:Sidebar:Item label="Blog Posts" href="/admin/posts" icon="fa-solid fa-newspaper"/>
             </twig:ea:Sidebar:Group>
         </twig:ea:Sidebar:Content>
     </twig:ea:Sidebar>
@@ -1734,15 +1728,19 @@ accept the ``target`` and ``rel`` props to set those attributes on the
 generated link, plus ``cssClass`` and ``htmlAttributes`` to add CSS classes and
 arbitrary HTML attributes to the ``<a>``/``<button>`` element.
 
+The labels of groups, items and submenus can contain HTML, so they are not
+escaped. Escape the values that come from users
+(e.g. ``label="{{ project.name|e }}"``).
+
 Items with a submenu are not clickable: they only expand/collapse their
 submenu (rendered inline in the normal sidebar and as a flyout panel in the
-compact icon-only sidebar). Add the ``keepOpen`` prop to render the submenu
-always expanded and not collapsible. Pass the submenu contents via the
+compact icon-only sidebar). Add both the ``expanded`` and ``keepOpen`` props to
+render the submenu always expanded and not collapsible. Pass the submenu contents via the
 ``submenu`` slot:
 
 .. code-block:: twig
 
-    <twig:ea:Sidebar:Item label="Settings" icon="fa-gear" hasSubmenu expanded>
+    <twig:ea:Sidebar:Item label="Settings" icon="fa-solid fa-gear" hasSubmenu expanded>
         <twig:block name="submenu">
             <twig:ea:Sidebar:Submenu label="Settings">
                 <twig:ea:Sidebar:Item label="General" href="/admin/settings"/>
@@ -1755,7 +1753,7 @@ Items can display a badge (e.g. a counter) using the ``badge`` slot:
 
 .. code-block:: twig
 
-    <twig:ea:Sidebar:Item label="Orders" href="/admin/orders" icon="fa-cart-shopping">
+    <twig:ea:Sidebar:Item label="Orders" href="/admin/orders" icon="fa-solid fa-cart-shopping">
         <twig:block name="badge">
             <twig:ea:Badge radius="full">7</twig:ea:Badge>
         </twig:block>
@@ -1777,16 +1775,8 @@ them short or make them scrollable yourself:
 In the default sidebar, add footer contents by overriding the ``sidebar_footer``
 block in your dashboard templates.
 
-The sidebar supports two widths: the default one and a
-:ref:`compact mode <dashboard-configuration>` that only displays the item
-icons. Users switch between them with the button displayed in the middle of
-the sidebar edge (the main content width has a similar button on the other
-side of the page), and the selected mode is persisted in the browser local
-storage, unless you configure the mode with ``renderSidebarMinimized()``. In
-compact mode,
-hovering an item shows a tooltip with its label, hovering an item with a
-submenu shows the submenu as a flyout panel, and the footer is hidden
-(arbitrary contents can't fit in the icon rail).
+In the :ref:`compact mode <dashboard-configuration>` of the sidebar, which only
+displays the item icons, the footer is hidden.
 
 Slider
 ------
@@ -1824,7 +1814,7 @@ prefix to add them to the element that wraps the whole slider instead (e.g.
 
 By default, the filled part of the track uses the primary color of the
 backend. Use the ``color`` prop (``primary``, ``success``, ``warning``,
-``danger`` or ``info``, or a case of the ``Color`` enum) to change it, the
+``danger`` or ``info``) to change it, the
 ``size`` prop (``sm``, ``md`` or ``lg``) to change its size, and the
 ``disabled`` prop to disable it:
 
@@ -1932,17 +1922,6 @@ screen readers, so they don't announce the same thing twice:
         <twig:ea:Spinner label=""/> Loading recent orders...
     </div>
 
-Screen readers usually announce only the changes made inside an element with
-``role="status"`` that is already in the page. If you add the spinner with
-JavaScript, its text might not be announced. To make this more reliable,
-render an empty element first and add the spinner (with an empty ``label``)
-and the visible text to it when the loading starts:
-
-.. code-block:: html
-
-    <!-- render this empty element when the page loads -->
-    <div id="orders-status" role="status"></div>
-
 .. note::
 
     When the user configures their system to reduce motion, the spinner
@@ -1978,11 +1957,6 @@ theme: ``none``, ``xs``, ``sm``, ``md`` (the default), ``lg`` and ``xl``:
         <twig:ea:Button href="{{ edit_url }}">Edit</twig:ea:Button>
         <twig:ea:Button href="{{ export_url }}">Export</twig:ea:Button>
     </twig:ea:Stack>
-
-The ``orientation`` and ``gap`` props also accept a case of the
-``Orientation`` and ``Spacing`` enums (defined in the
-``EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Option`` namespace),
-which is useful when you compute their values in PHP.
 
 Use ``align`` (``start``, ``center``, ``end``, ``stretch`` or ``baseline``)
 to position the contents in the other axis, ``justify`` (``start``,
@@ -2041,7 +2015,7 @@ pass it as the contents of the item:
 
 .. code-block:: twig
 
-    <twig:ea:Steps:Item label="Account" icon="fa-user"
+    <twig:ea:Steps:Item label="Account" icon="fa-solid fa-user"
         description="Your name and email"/>
 
     <twig:ea:Steps:Item label="Shipped" status="complete">
@@ -2069,11 +2043,6 @@ screens, steps are always displayed in a column. Use the ``size`` prop
     <twig:ea:Steps orientation="vertical" size="sm">
         {# ... #}
     </twig:ea:Steps>
-
-The ``orientation`` and ``size`` props also accept a case of the
-``Orientation`` and ``Size`` enums (defined in the
-``EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Option`` namespace),
-which is useful when you compute their values in PHP.
 
 .. tip::
 
@@ -2127,8 +2096,8 @@ link the switch to your own ``<label for="...">`` element. Use the
 ``required`` prop to make the switch mandatory in your form.
 
 By default, the checked state uses the primary color of the backend. Use the
-``color`` prop (``primary``, ``success``, ``warning``, ``danger`` or ``info``,
-as a string or a ``Color`` enum case) to change it, and ``size="sm"`` to
+``color`` prop (``primary``, ``success``, ``warning``, ``danger`` or ``info``) to
+change it, and ``size="sm"`` to
 render a smaller switch:
 
 .. code-block:: twig
@@ -2163,7 +2132,7 @@ selects the tabs:
 
     <twig:ea:Tabs>
         <twig:ea:Tabs:Item paneId="tab-general" label="General" active/>
-        <twig:ea:Tabs:Item paneId="tab-contact" label="Contact" icon="fa-envelope"/>
+        <twig:ea:Tabs:Item paneId="tab-contact" label="Contact" icon="fa-solid fa-envelope"/>
     </twig:ea:Tabs>
 
     <div class="tab-content">
@@ -2171,8 +2140,9 @@ selects the tabs:
         <div class="tab-pane" id="tab-contact">...</div>
     </div>
 
-Item labels are rendered as HTML and are not translated, so pass them already
-translated. Use the ``errorCount`` prop to display a badge with the number of
+Item labels are rendered as HTML, so escape the values that come from users
+(e.g. ``label="{{ category.name|e }}"``). They are not translated either, so
+pass them already translated. Use the ``errorCount`` prop to display a badge with the number of
 form validation errors of the fields in that tab:
 
 .. code-block:: twig
@@ -2397,6 +2367,7 @@ change their border radius (``none``, ``sm``, ``md``, ``lg`` or ``full``;
 
 .. _`Twig Components`: https://symfony.com/bundles/ux-twig-component/current/index.html
 .. _`shadcn/ui Sidebar`: https://ui.shadcn.com/docs/components/base/sidebar
+.. _`http_method_override`: https://symfony.com/doc/current/reference/configuration/framework.html#http-method-override
 .. _`FontAwesome icons`: https://fontawesome.com/v6/search?m=free
 .. _`ISO 3166-1 alpha-2`: https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2
 .. _`CSRF attacks`: https://symfony.com/doc/current/security/csrf.html

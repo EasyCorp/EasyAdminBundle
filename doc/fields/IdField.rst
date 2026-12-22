@@ -13,7 +13,8 @@ Basic Information
 -----------------
 
 * **PHP Class**: ``EasyCorp\Bundle\EasyAdminBundle\Field\IdField``
-* **Doctrine DBAL Type** used to store this value: ``integer``, ``bigint`` or ``string``
+* **Doctrine DBAL Type** used to store this value: ``integer``, ``bigint``,
+  ``string``, ``guid``, ``uuid`` or ``ulid``
 * **Symfony Form Type** used to render the field: `TextType`_
 * **Rendered as**:
 

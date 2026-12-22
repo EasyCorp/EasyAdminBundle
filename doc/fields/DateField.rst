@@ -27,7 +27,8 @@ Options
 By default, in form pages (``edit`` and ``new``) the field is rendered as an
 HTML5 input field. This is done because modern browsers display an advanced
 date picker for these fields, making them easier to use. The following options
-change that behavior.
+change that behavior by setting the ``widget`` and ``html5`` options of the
+underlying Symfony form type.
 
 ``renderAsChoice``
 ~~~~~~~~~~~~~~~~~~
@@ -37,24 +38,14 @@ the day, month and year separately, use this option::
 
     yield DateField::new('...')->renderAsChoice();
 
-.. note::
-
-    Setting this option is equivalent to setting ``widget = choice`` and
-    ``html5 = true`` options in the underlying ``DateType`` Symfony field.
-
 ``renderAsNativeWidget``
 ~~~~~~~~~~~~~~~~~~~~~~~~
 
-This option allows you to programmatically enable/disable this behavior (e.g.
-based on the result of some expression). Setting it to ``false`` is equivalent
-to calling ``renderAsChoice()``::
+This is the default behavior: the field is rendered as a native HTML5 input. Pass
+``false`` to disable it (e.g. based on the result of some expression), which is
+the same as calling ``renderAsChoice()``::
 
     yield DateField::new('...')->renderAsNativeWidget(false);
-
-.. note::
-
-    Setting this option is equivalent to setting ``widget = single_text`` and
-    ``html5 = true`` options in the underlying ``DateType`` Symfony field.
 
 ``renderAsText``
 ~~~~~~~~~~~~~~~~
@@ -63,11 +54,6 @@ If you prefer to display the date as a single ``<input type="text">`` element,
 use this option::
 
     yield DateField::new('...')->renderAsText();
-
-.. note::
-
-    Setting this option is equivalent to setting ``widget = single_text`` and
-    ``html5 = false`` options in the underlying ``DateType`` Symfony field.
 
 ``setFormat``
 ~~~~~~~~~~~~~

@@ -21,6 +21,14 @@ Read the :ref:`user menu reference <dashboards-user-menu>` for more details.
 Restrict Access to the Entire Backend
 -------------------------------------
 
+.. caution::
+
+    By default, EasyAdmin doesn't restrict the access to the backend: anyone
+    can visit its URLs until you protect them. Adding the ``#[IsGranted]``
+    attribute to the dashboard class is not enough, because it only protects
+    the homepage of the dashboard. The pages of the CRUD controllers would
+    still be public.
+
 All the routes belonging to a given dashboard :ref:`share a common prefix <dashboard-route>`
 (e.g. ``/admin``). This makes it straightforward to secure the backend because
 you can use the `access_control option`_ to tell Symfony to require certain
@@ -92,26 +100,11 @@ allowed to access the other controllers.
     You can also define the opposite option (``deniedControllers``) to allow all
     controllers except the ones included in that list.
 
-When EasyAdmin finds the CRUD controller of an entity automatically (e.g. to
-render the embedded form of an ``AssociationField`` or the entries of a
-``CollectionField``), it prefers the CRUD controllers available in the current
-dashboard. If the dashboard has none for that entity, EasyAdmin uses a CRUD
-controller excluded from it.
-
-If the dashboard has more than one CRUD controller for that entity, EasyAdmin
-uses the last one registered. Embedded forms are stricter, because a CRUD
-controller can share only some of its actions with a dashboard (via the
-``allowedDashboards`` and ``deniedDashboards`` options of ``#[AdminRoute]``).
-They select the CRUD controller in this order:
-
-#. The one with more form pages (``new`` and ``edit``) available in the
-   dashboard;
-#. The one with an ``index`` page available in the dashboard;
-#. The last one registered.
-
-Pass the CRUD controller explicitly (e.g.
-``renderAsEmbeddedForm(GuestUserCrudController::class)``) when this order
-doesn't select the CRUD controller that you need.
+The embedded forms of ``AssociationField`` and ``CollectionField`` prefer the CRUD
+controllers available in the current dashboard. If the dashboard has none for the
+related entity, EasyAdmin uses a CRUD controller excluded from it. To use a
+specific one, pass it explicitly
+(e.g. ``renderAsEmbeddedForm(GuestUserCrudController::class)``).
 
 .. _security-menu:
 
@@ -376,12 +369,6 @@ to the collection, and the embedded form of an empty association is removed.
 The permissions of the actions of that CRUD controller (configured with
 ``setPermission()``) don't apply to these nested forms.
 
-When these fields use a nested property path (e.g. ``customer.addresses``),
-their contents are only saved in the entity that they were read from. If another
-field of the same form replaces that entity (e.g. the user selects another
-``customer``), the addresses of the new customer, which were neither displayed
-nor checked, don't change.
-
 The entity permission also applies to the :ref:`custom actions <actions-custom>`
 that are displayed for each entity (the ones that use ``linkToCrudAction()``, or
 ``linkToRoute()`` with a custom action route of the same CRUD controller). If
@@ -472,13 +459,57 @@ include any of these variables:
 
 * ``user`` - the current user object
 * ``role_names`` - all the roles of current user as an array
-* ``subject`` or ``object`` - the current subject being checked
+* ``subject`` or ``object`` - the current subject being checked (see the
+  :ref:`list of subjects <security-permission-subjects>`)
 * ``token`` - the authentication token
 * ``trust_resolver`` - the authentication trust resolver
 * ``auth_checker`` - an instance of the authorization checker service
 
+.. _security-permission-subjects:
+
 Custom Security Voters
 ----------------------
+
+Instead of a role, you can pass to any ``setPermission()`` method the name of a
+permission checked by your own `security voter`_. The subject that the voter
+receives depends on the place where you set the permission:
+
+==================================  =======================================================
+Permission set in                   Subject
+==================================  =======================================================
+Menu item                           The ``MenuItemDto`` object of the menu item
+Field                               The ``FieldDto`` object of the field (not the entity)
+Action                              The entity instance; in actions without an entity (e.g.
+                                    ``index``), the FQCN of the entity or ``null``
+Entity (``setEntityPermission()``)  The entity instance (``null`` in the ``new`` page)
+==================================  =======================================================
+
+For example, this voter only allows users to see their own invoices::
+
+    // src/Security/Voter/InvoiceVoter.php
+    namespace App\Security\Voter;
+
+    use App\Entity\Invoice;
+    use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
+    use Symfony\Component\Security\Core\Authorization\Voter\Vote;
+    use Symfony\Component\Security\Core\Authorization\Voter\Voter;
+
+    final class InvoiceVoter extends Voter
+    {
+        protected function supports(string $attribute, mixed $subject): bool
+        {
+            return 'INVOICE_VIEW' === $attribute && $subject instanceof Invoice;
+        }
+
+        protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token, ?Vote $vote = null): bool
+        {
+            return $subject->getOwner() === $token->getUser();
+        }
+    }
+
+Then, use the permission in the CRUD controller of the entity::
+
+    $actions->setPermission(Action::DETAIL, 'INVOICE_VIEW');
 
 EasyAdmin implements a Symfony `security voter`_ to check the permissions
 defined for actions, entities, menu items, etc. The actual security permissions
@@ -493,6 +524,13 @@ class:
 * ``Permission::EA_VIEW_FIELD``: checked before displaying a field;
 * ``Permission::EA_EXIT_IMPERSONATION``: checked before displaying the link that
   stops impersonating another user.
+
+The subject of these permissions is an ``EntityDto`` object for
+``EA_ACCESS_ENTITY``, a ``MenuItemDto`` object for ``EA_VIEW_MENU_ITEM`` and a
+``FieldDto`` object for ``EA_VIEW_FIELD``. The subject of ``EA_EXECUTE_ACTION`` is
+an array with the ``action`` key (the action name or an ``ActionDto`` object) and
+these optional keys: ``entity`` (an ``EntityDto`` object or ``null``),
+``entityFqcn`` and ``crud`` (a ``CrudDto`` object).
 
 If you define a custom security voter for the backend, consider changing the
 `access decision strategy`_ used by your application. The default strategy,

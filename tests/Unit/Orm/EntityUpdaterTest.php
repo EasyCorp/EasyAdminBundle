@@ -6,6 +6,7 @@ use Doctrine\ORM\Mapping\ClassMetadata;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
 use EasyCorp\Bundle\EasyAdminBundle\Exception\InvalidEntityException;
 use EasyCorp\Bundle\EasyAdminBundle\Orm\EntityUpdater;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\PropertyAccess\PropertyAccess;
 use Symfony\Component\Validator\ConstraintViolation;
@@ -14,7 +15,7 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 final class EntityUpdaterTest extends TestCase
 {
-    private ValidatorInterface $validator;
+    private ValidatorInterface&MockObject $validator;
     private EntityUpdater $entityUpdater;
 
     protected function setUp(): void

@@ -6,13 +6,14 @@ use EasyCorp\Bundle\EasyAdminBundle\ArgumentResolver\AdminContextResolver;
 use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Context\AdminContextInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Provider\AdminContextProviderInterface;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
 
 final class AdminContextResolverTest extends TestCase
 {
-    private AdminContextProviderInterface $adminContextProvider;
+    private AdminContextProviderInterface&MockObject $adminContextProvider;
     private AdminContextResolver $resolver;
 
     protected function setUp(): void

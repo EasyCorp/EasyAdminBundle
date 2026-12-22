@@ -25,12 +25,13 @@ use EasyCorp\Bundle\EasyAdminBundle\Filter\NumericFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\TextFilter;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\IgnoreDeprecations;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 
 final class FilterFactoryTest extends TestCase
 {
-    private AdminContextProviderInterface $adminContextProvider;
+    private AdminContextProviderInterface&MockObject $adminContextProvider;
     private FilterFactory $filterFactory;
 
     protected function setUp(): void

@@ -14,6 +14,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Dto\CrudDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
 use EasyCorp\Bundle\EasyAdminBundle\Factory\FormFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGeneratorInterface;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -22,8 +23,8 @@ use Symfony\Component\HttpFoundation\Request;
 
 final class FormFactoryTest extends TestCase
 {
-    private FormFactoryInterface $symfonyFormFactory;
-    private AdminUrlGeneratorInterface $adminUrlGenerator;
+    private FormFactoryInterface&MockObject $symfonyFormFactory;
+    private AdminUrlGeneratorInterface&MockObject $adminUrlGenerator;
     private FormFactory $formFactory;
 
     protected function setUp(): void

@@ -9,6 +9,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Context\RequestContext;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Provider\AdminContextProviderInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\BatchActionDto;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\Request;
@@ -17,7 +18,7 @@ use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 final class BatchActionDtoResolverTest extends TestCase
 {
-    private AdminContextProviderInterface $adminContextProvider;
+    private AdminContextProviderInterface&MockObject $adminContextProvider;
     private BatchActionDtoResolver $resolver;
 
     protected function setUp(): void

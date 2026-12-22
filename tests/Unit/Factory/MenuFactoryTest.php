@@ -17,6 +17,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Factory\MenuFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGeneratorInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\CategoryCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\DashboardController;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
@@ -25,11 +26,11 @@ use Symfony\Contracts\Translation\TranslatableInterface;
 
 final class MenuFactoryTest extends TestCase
 {
-    private AdminContextProviderInterface $adminContextProvider;
-    private AuthorizationCheckerInterface $authChecker;
-    private LogoutUrlGenerator $logoutUrlGenerator;
-    private AdminUrlGeneratorInterface $adminUrlGenerator;
-    private MenuItemMatcherInterface $menuItemMatcher;
+    private AdminContextProviderInterface&MockObject $adminContextProvider;
+    private AuthorizationCheckerInterface&MockObject $authChecker;
+    private LogoutUrlGenerator&MockObject $logoutUrlGenerator;
+    private AdminUrlGeneratorInterface&MockObject $adminUrlGenerator;
+    private MenuItemMatcherInterface&MockObject $menuItemMatcher;
     private MenuFactory $menuFactory;
 
     protected function setUp(): void

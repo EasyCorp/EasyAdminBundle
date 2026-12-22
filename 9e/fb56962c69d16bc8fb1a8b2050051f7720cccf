@@ -1,0 +1,5 @@
+---------------------------------------------------------------------------
+
+by TomasVotruba at 2026-12-22T15:46:49Z
+
+This makes promoted properties a bit more visible to normal params. Standardized via php-cs-fixer rule :+1:

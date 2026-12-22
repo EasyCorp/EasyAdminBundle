@@ -312,7 +312,7 @@ final class FormLayoutFactoryTest extends TestCase
             }
         }
 
-        $this->assertNotNull($tabField, 'A tab field should exist in the layout');
+        $this->assertInstanceOf(FieldDto::class, $tabField, 'A tab field should exist in the layout');
         $this->assertSame($expectedTabId, $tabField->getCustomOption(FormField::OPTION_TAB_ID));
     }
 
@@ -357,11 +357,11 @@ final class FormLayoutFactoryTest extends TestCase
             }
         }
 
-        $this->assertNotNull($tabField);
+        $this->assertInstanceOf(FieldDto::class, $tabField);
         $this->assertInstanceOf(FormTabBadgeDto::class, $tabField->getCustomOption(FormField::OPTION_TAB_BADGE));
 
         // the same tab DTO (with its badge) is collected into the synthetic tab-list field
-        $this->assertNotNull($tabListField, 'A tab-list field should exist in the layout');
+        $this->assertInstanceOf(FieldDto::class, $tabListField, 'A tab-list field should exist in the layout');
         $tabs = $tabListField->getCustomOption('tabs');
         $this->assertCount(1, $tabs);
         $collectedTab = reset($tabs);

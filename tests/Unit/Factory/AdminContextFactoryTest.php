@@ -5,6 +5,8 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Factory;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Option\EA;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Option\IconSet;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\CrudDto;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\SearchDto;
 use EasyCorp\Bundle\EasyAdminBundle\Factory\AdminContextFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\CategoryCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\Dashboard\ComponentDefaultsDashboardController;
@@ -156,7 +158,7 @@ final class AdminContextFactoryTest extends KernelTestCase
 
         $result = $this->adminContextFactory->create($request, $this->dashboardController, $this->crudController, Crud::PAGE_INDEX);
 
-        $this->assertNotNull($result->getCrud());
+        $this->assertInstanceOf(CrudDto::class, $result->getCrud());
     }
 
     public function testCreateWithCrudControllerSetsEntityFqcn(): void
@@ -219,7 +221,7 @@ final class AdminContextFactoryTest extends KernelTestCase
 
         $result = $this->adminContextFactory->create($request, $this->dashboardController, $this->crudController, Crud::PAGE_INDEX);
 
-        $this->assertNotNull($result->getSearch());
+        $this->assertInstanceOf(SearchDto::class, $result->getSearch());
         $this->assertSame('test search', $result->getSearch()->getQuery());
     }
 

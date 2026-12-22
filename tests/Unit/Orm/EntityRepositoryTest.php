@@ -21,6 +21,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\Field;
 use EasyCorp\Bundle\EasyAdminBundle\Orm\EntityRepository;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Controller\ControllerResolverInterface;
@@ -29,17 +30,17 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 final class EntityRepositoryTest extends TestCase
 {
-    private AdminContextProviderInterface&MockObject $adminContextProvider;
+    private AdminContextProviderInterface&Stub $adminContextProvider;
     private ManagerRegistry&MockObject $doctrine;
-    private EventDispatcherInterface&MockObject $eventDispatcher;
+    private EventDispatcherInterface&Stub $eventDispatcher;
     private EntityRepository $entityRepository;
     private EntityFactoryInterface&MockObject $entityFactory;
 
     protected function setUp(): void
     {
-        $this->adminContextProvider = $this->createMock(AdminContextProviderInterface::class);
+        $this->adminContextProvider = $this->createStub(AdminContextProviderInterface::class);
         $this->doctrine = $this->createMock(ManagerRegistry::class);
-        $this->eventDispatcher = $this->createMock(EventDispatcherInterface::class);
+        $this->eventDispatcher = $this->createStub(EventDispatcherInterface::class);
         $this->entityFactory = $this->createMock(EntityFactoryInterface::class);
         $formFactory = $this->createFormFactoryStub();
         $authorizationChecker = $this->createStub(AuthorizationCheckerInterface::class);

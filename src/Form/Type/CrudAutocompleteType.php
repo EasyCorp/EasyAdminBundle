@@ -72,7 +72,7 @@ class CrudAutocompleteType extends AbstractType implements DataMapperInterface
         return 'ea_autocomplete';
     }
 
-    public function mapDataToForms($data, $forms): void
+    public function mapDataToForms($data, \Traversable $forms): void
     {
         $form = current(iterator_to_array($forms, false));
         if (false !== $form) {
@@ -80,7 +80,7 @@ class CrudAutocompleteType extends AbstractType implements DataMapperInterface
         }
     }
 
-    public function mapFormsToData($forms, &$data): void
+    public function mapFormsToData(\Traversable $forms, &$data): void
     {
         $form = current(iterator_to_array($forms, false));
         if (false !== $form) {

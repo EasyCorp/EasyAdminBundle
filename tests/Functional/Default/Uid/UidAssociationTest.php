@@ -114,7 +114,7 @@ final class UidAssociationTest extends AbstractCrudTestCase
         $this->assertResponseRedirects();
         $this->entityManager->clear();
         $entity = $this->entityManager->getRepository(UidRelationTestEntity::class)->findOneBy(['name' => 'Entity 4']);
-        $this->assertNotNull($entity);
+        $this->assertInstanceOf(UidRelationTestEntity::class, $entity);
         $this->assertTrue($this->relatedEntities['uuidRelation'][1]->getId()->equals($entity->getUuidRelation()?->getId()));
         $this->assertTrue($this->relatedEntities['ulidRelation'][1]->getId()->equals($entity->getUlidRelation()?->getId()));
     }

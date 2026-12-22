@@ -100,6 +100,7 @@ final class LayoutFieldPermissionTest extends AbstractCrudTestCase
 
         $this->entityManager->clear();
         $user = $this->entityManager->find(User::class, $userId);
+        $this->assertInstanceOf(User::class, $user);
         static::assertSame('email1@example.com', $user->getEmail());
         static::assertSame('City 1', $user->getAddress()->getCity());
     }

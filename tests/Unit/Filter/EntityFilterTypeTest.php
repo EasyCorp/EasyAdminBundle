@@ -62,7 +62,7 @@ final class EntityFilterTypeTest extends TypeTestCase
 
         $eventManager = new EventManager();
         $this->entityManager = new EntityManager(
-            DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true], $config, $eventManager),
+            DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true], $config),
             $config,
             $eventManager,
         );

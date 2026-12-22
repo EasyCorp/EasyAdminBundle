@@ -210,6 +210,7 @@ final class NestedCrudFormEntityPermissionTest extends AbstractCrudTestCase
 
         $this->entityManager->clear();
         $newBlogPost = $this->entityManager->getRepository(BlogPost::class)->findOneBy(['title' => 'Blog Post New']);
+        $this->assertInstanceOf(BlogPost::class, $newBlogPost);
         static::assertSame($author->getId(), $newBlogPost->getAuthor()->getId());
         static::assertSame($this->userId, $newBlogPost->getPublisher()->getId());
 
@@ -359,6 +360,7 @@ final class NestedCrudFormEntityPermissionTest extends AbstractCrudTestCase
         $this->entityManager->clear();
 
         $deniedCategory = $this->entityManager->find(Category::class, $this->deniedCategoryId);
+        $this->assertInstanceOf(Category::class, $deniedCategory);
         static::assertSame('Category Denied', $deniedCategory->getName());
 
         $blogPost = $this->entityManager->find(BlogPost::class, $this->blogPostId);

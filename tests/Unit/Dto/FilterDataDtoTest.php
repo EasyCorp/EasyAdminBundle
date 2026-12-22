@@ -32,7 +32,7 @@ final class FilterDataDtoTest extends TestCase
         $filterDto = new FilterDto();
         $filterDto->setProperty('author.name');
 
-        $authorEntityDto = new EntityDto('App\Entity\User', $this->createMock(ClassMetadata::class));
+        $authorEntityDto = new EntityDto('App\Entity\User', $this->createStub(ClassMetadata::class));
         $resolvedProperty = new ResolvedPropertyDto($authorEntityDto, 'author', 'name');
 
         $filterDataDto = FilterDataDto::new(0, $filterDto, 'entity', ['comparison' => '=', 'value' => 'foo'], $resolvedProperty);

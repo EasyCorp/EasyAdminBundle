@@ -35,7 +35,7 @@ class NumericFilterType extends AbstractType
 
         $builder->addModelTransformer(new CallbackTransformer(
             static fn ($data) => $data,
-            static function ($data) {
+            static function (array $data): array {
                 // without a comparison the filter can't be applied, so it's left as is to be ignored later
                 if (null === $data['comparison']) {
                     return $data;

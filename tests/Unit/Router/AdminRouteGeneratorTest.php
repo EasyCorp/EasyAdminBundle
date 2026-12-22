@@ -19,6 +19,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Cache\CacheItem;
 use Symfony\Component\DependencyInjection\Argument\RewindableGenerator;
+use Symfony\Component\Routing\Route;
 
 final class AdminRouteGeneratorTest extends KernelTestCase
 {
@@ -79,7 +80,7 @@ final class AdminRouteGeneratorTest extends KernelTestCase
         $adminRouteGenerator = new AdminRouteGenerator(
             [],
             [],
-            $this->createMock(CacheItemPoolInterface::class),
+            $this->createStub(CacheItemPoolInterface::class),
         );
 
         $method = new \ReflectionMethod($adminRouteGenerator, 'getEntityIdPlaceholderName');
@@ -92,7 +93,7 @@ final class AdminRouteGeneratorTest extends KernelTestCase
         $adminRouteGenerator = new AdminRouteGenerator(
             [new InvalidDetailPathDashboardController()],
             [],
-            $this->createMock(CacheItemPoolInterface::class),
+            $this->createStub(CacheItemPoolInterface::class),
         );
 
         $this->expectException(\RuntimeException::class);
@@ -106,7 +107,7 @@ final class AdminRouteGeneratorTest extends KernelTestCase
         $adminRouteGenerator = new AdminRouteGenerator(
             [new DashboardController()],
             [new InvalidDetailPathCrudController()],
-            $this->createMock(CacheItemPoolInterface::class),
+            $this->createStub(CacheItemPoolInterface::class),
         );
 
         $this->expectException(\RuntimeException::class);
@@ -194,7 +195,7 @@ final class AdminRouteGeneratorTest extends KernelTestCase
 
         $routes = $adminRouteGenerator->generateAll();
 
-        $this->assertNotNull($routes->get('admin_foo_batch_delete'));
-        $this->assertNotNull($routes->get('admin_foo_batches_delete'));
+        $this->assertInstanceOf(Route::class, $routes->get('admin_foo_batch_delete'));
+        $this->assertInstanceOf(Route::class, $routes->get('admin_foo_batches_delete'));
     }
 }

@@ -48,7 +48,7 @@ final class DefaultRowActionCrudControllerTest extends AbstractCrudTestCase
         static::assertStringContainsString(sprintf('/%d/edit', $category->getId()), $firstRow->attr('data-default-action-url'), 'URL should contain edit action');
 
         $table = $crawler->filter('table.datagrid');
-        static::assertEquals('single', $table->attr('data-default-action-trigger'), 'Click trigger should be single by default');
+        static::assertSame('single', $table->attr('data-default-action-trigger'), 'Click trigger should be single by default');
     }
 
     public function testDefaultRowActionWithDetailAction(): void
@@ -160,6 +160,6 @@ final class DefaultRowActionCrudControllerTest extends AbstractCrudTestCase
         static::assertStringContainsString(sprintf('/%d/edit', $category->getId()), $firstRow->attr('data-default-action-url'), 'URL should contain edit action');
 
         $table = $crawler->filter('table.datagrid');
-        static::assertEquals('double', $table->attr('data-default-action-trigger'), 'Click trigger should be double');
+        static::assertSame('double', $table->attr('data-default-action-trigger'), 'Click trigger should be double');
     }
 }

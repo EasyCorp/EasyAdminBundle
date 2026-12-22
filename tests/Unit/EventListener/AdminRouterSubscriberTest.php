@@ -23,14 +23,14 @@ final class AdminRouterSubscriberTest extends TestCase
 
     #[DoesNotPerformAssertions]
     #[DataProvider('controllerDataProvider')]
-    public function testFetchingControllerFromRequestAttributes($controller): void
+    public function testFetchingControllerFromRequestAttributes(string|array|object $controller): void
     {
         $request = Request::create('/');
         $request->attributes->set('_controller', $controller);
 
         $this->subscriber->onKernelRequest(
             new RequestEvent(
-                $this->createMock(HttpKernelInterface::class),
+                $this->createStub(HttpKernelInterface::class),
                 $request,
                 HttpKernelInterface::MAIN_REQUEST
             )

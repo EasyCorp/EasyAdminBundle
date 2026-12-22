@@ -101,7 +101,7 @@ final class CrudAutocompleteTypeTest extends TypeTestCase
 
         $this->assertArrayHasKey('autocomplete', $view->children);
         $this->assertEquals(
-            ['123' => new ChoiceView($category, 123, 'Category 1')],
+            ['123' => new ChoiceView($category, '123', 'Category 1')],
             $view->children['autocomplete']->vars['choices'],
         );
     }
@@ -185,7 +185,7 @@ final class CrudAutocompleteTypeTest extends TypeTestCase
         // the user-supplied callable is used to build the option label,
         // overriding the default Category::__toString() output
         $this->assertEquals(
-            ['123' => new ChoiceView($category, 123, 'Custom: Category 1')],
+            ['123' => new ChoiceView($category, '123', 'Custom: Category 1')],
             $view->children['autocomplete']->vars['choices'],
         );
     }
@@ -215,7 +215,7 @@ final class CrudAutocompleteTypeTest extends TypeTestCase
         $view = $form->createView();
 
         $this->assertEquals(
-            ['123' => new ChoiceView($category, 123, 'cb:Category 1')],
+            ['123' => new ChoiceView($category, '123', 'cb:Category 1')],
             $view->children['autocomplete']->vars['choices'],
         );
     }
@@ -258,7 +258,7 @@ final class CrudAutocompleteTypeTest extends TypeTestCase
 
         // the selected choice is rendered inside an <optgroup> named after the group
         $this->assertEquals(
-            ['Group A' => new ChoiceGroupView('Group A', ['123' => new ChoiceView($category, 123, 'Category 1')])],
+            ['Group A' => new ChoiceGroupView('Group A', ['123' => new ChoiceView($category, '123', 'Category 1')])],
             $view->children['autocomplete']->vars['choices'],
         );
     }
@@ -288,7 +288,7 @@ final class CrudAutocompleteTypeTest extends TypeTestCase
         $view = $form->createView();
 
         $this->assertEquals(
-            ['Category 1' => new ChoiceGroupView('Category 1', ['123' => new ChoiceView($category, 123, 'Category 1')])],
+            ['Category 1' => new ChoiceGroupView('Category 1', ['123' => new ChoiceView($category, '123', 'Category 1')])],
             $view->children['autocomplete']->vars['choices'],
         );
     }

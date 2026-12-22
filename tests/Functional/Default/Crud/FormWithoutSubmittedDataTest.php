@@ -56,6 +56,7 @@ final class FormWithoutSubmittedDataTest extends AbstractCrudTestCase
         static::assertResponseIsSuccessful();
         $this->entityManager->clear();
         $entity = $this->repository->find($entityId);
+        $this->assertInstanceOf(FormTestEntity::class, $entity);
         static::assertFalse($entity->getIsActive());
         static::assertSame('Entity 1', $entity->getName());
     }

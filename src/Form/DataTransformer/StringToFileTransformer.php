@@ -139,13 +139,7 @@ class StringToFileTransformer implements DataTransformerInterface
         }
 
         // reject any `..` segment anywhere in the path
-        foreach ($segments as $segment) {
-            if ('..' === $segment) {
-                return true;
-            }
-        }
-
-        return false;
+        return \in_array('..', $segments, true);
     }
 
     private static function getSafeStoredPath(string $path): string

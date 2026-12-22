@@ -765,7 +765,7 @@ final class EntityPaginatorTest extends TestCase
         $doctrine = $this->createMock(ManagerRegistry::class);
         $doctrine->method('getManagerForClass')->willReturn($objectManager);
 
-        $entityFactory = new EntityFactory($authChecker, $doctrine, $this->createMock(EventDispatcherInterface::class));
+        $entityFactory = new EntityFactory($authChecker, $doctrine, $this->createStub(EventDispatcherInterface::class));
 
         $request = new Request();
         $requestStack = new RequestStack();

@@ -17,7 +17,7 @@ final class PaginationTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('you cannot pass any of the "currentPage", "lastPage", "totalItems", "pageSize" or "urlPattern" props');
 
-        $this->createPagination()->mount(paginator: $this->createMock(EntityPaginatorInterface::class), currentPage: 1);
+        $this->createPagination()->mount(paginator: $this->createStub(EntityPaginatorInterface::class), currentPage: 1);
     }
 
     public function testRawModeRequiresCurrentPageAndUrlPattern(): void

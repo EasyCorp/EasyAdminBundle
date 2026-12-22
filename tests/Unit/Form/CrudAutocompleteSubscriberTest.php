@@ -66,7 +66,7 @@ final class CrudAutocompleteSubscriberTest extends TestCase
                 return [];
             });
 
-        $subscriber = new CrudAutocompleteSubscriber($this->createMock(Environment::class));
+        $subscriber = new CrudAutocompleteSubscriber($this->createStub(Environment::class));
         $subscriber->preSubmit(
             $this->createFormEvent($platform, $repo, $fieldType, $fieldValue)
         );
@@ -152,7 +152,7 @@ final class CrudAutocompleteSubscriberTest extends TestCase
                 return [];
             });
 
-        $subscriber = new CrudAutocompleteSubscriber($this->createMock(Environment::class));
+        $subscriber = new CrudAutocompleteSubscriber($this->createStub(Environment::class));
         $subscriber->preSubmit(
             $this->createFormEvent($platform, $repo, $fieldType, $fieldValue)
         );

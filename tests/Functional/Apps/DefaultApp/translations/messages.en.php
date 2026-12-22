@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'entities' => [
         EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\Category::class => [

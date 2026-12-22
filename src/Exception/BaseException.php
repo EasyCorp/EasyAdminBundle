@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace EasyCorp\Bundle\EasyAdminBundle\Exception;
 
 use EasyCorp\Bundle\EasyAdminBundle\Context\ExceptionContext;

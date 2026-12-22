@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 // this file is auto-generated and is for apps only. Bundles SHOULD NOT rely on its content.
 
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;

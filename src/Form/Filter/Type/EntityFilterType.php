@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace EasyCorp\Bundle\EasyAdminBundle\Form\Filter\Type;
 
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;

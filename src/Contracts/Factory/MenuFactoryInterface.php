@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace EasyCorp\Bundle\EasyAdminBundle\Contracts\Factory;
 
 use EasyCorp\Bundle\EasyAdminBundle\Config\UserMenu;

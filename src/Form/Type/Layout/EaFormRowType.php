@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace EasyCorp\Bundle\EasyAdminBundle\Form\Type\Layout;
 
 use Symfony\Component\Form\AbstractType;

@@ -3,6 +3,7 @@
 namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Fields\Choice;
 
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\AbstractFieldFunctionalTestCase;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\ChoiceLabels\BlogPostWithTranslatableChoicesCrudController;
 use Symfony\Component\DomCrawler\Crawler;
 
 final class ChoiceFieldTest extends AbstractFieldFunctionalTestCase
@@ -169,5 +170,13 @@ final class ChoiceFieldTest extends AbstractFieldFunctionalTestCase
             '' === $cellText || '-' === $cellText || !str_contains($cellText, 'Option'),
             'Null choice field should render as empty, dash, or without option labels'
         );
+    }
+
+    public function testTranslatableChoicesInForm(): void
+    {
+        $crawler = $this->client->request('GET', $this->generateNewFormUrl(null, BlogPostWithTranslatableChoicesCrudController::class));
+
+        $options = $crawler->filter('select[name="BlogPost[slug]"] option:not([value=""])');
+        static::assertSame([['slug-1', 'Slug 1'], ['slug-2', 'Slug 2']], $options->extract(['value', '_text']));
     }
 }

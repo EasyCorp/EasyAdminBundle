@@ -3,10 +3,12 @@
 namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Fields\Choice;
 
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\AbstractFieldFunctionalTestCase;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\Association\BlogPostWithUserAssociationsCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\CategoryCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\DashboardController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\Synthetic\FieldTestEntityCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\CategoryFactory;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\DomCrawler\Crawler;
 
 final class AssociationFieldTest extends AbstractFieldFunctionalTestCase
@@ -186,6 +188,18 @@ final class AssociationFieldTest extends AbstractFieldFunctionalTestCase
             $updatedEntity->getManyToOneAssociation()->getId(),
             'ManyToOne association should be updated'
         );
+    }
+
+    #[TestWith(['author', true])]
+    #[TestWith(['publisher', false])]
+    public function testToOneAssociationIsRequiredWhenItsJoinColumnIsNotNullable(string $propertyName, bool $isRequired): void
+    {
+        $crawler = $this->client->request('GET', $this->generateNewFormUrl(null, BlogPostWithUserAssociationsCrudController::class));
+
+        // the <select> of a required association has no empty option, so Symfony doesn't add the
+        // 'required' attribute to it; only the label tells that the field is required
+        static::assertCount(1, $crawler->filter(sprintf('label[for="BlogPost_%s"]', $propertyName)));
+        static::assertCount($isRequired ? 1 : 0, $crawler->filter(sprintf('label.required[for="BlogPost_%s"]', $propertyName)));
     }
 
     public function testNullManyToOneAssociationDisplaysOnIndex(): void

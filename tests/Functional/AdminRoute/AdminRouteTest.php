@@ -237,6 +237,18 @@ final class AdminRouteTest extends WebTestCase
         $this->assertNull($router->getRouteCollection()->get('admin_standalone'));
     }
 
+    public function testDeniedDashboardsOfStandaloneMethods(): void
+    {
+        $client = static::createClient();
+
+        $client->request('GET', '/admin/standalone/not-in-second');
+        $this->assertResponseIsSuccessful();
+        $this->assertSame('Standalone Not In Second', $client->getResponse()->getContent());
+
+        $client->request('GET', '/second-admin/standalone/not-in-second');
+        $this->assertResponseStatusCodeSame(404);
+    }
+
     public function testStandaloneMethodCrudRoutes(): void
     {
         $client = static::createClient();

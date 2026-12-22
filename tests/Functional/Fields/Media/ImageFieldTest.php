@@ -21,11 +21,9 @@ final class ImageFieldTest extends AbstractFieldFunctionalTestCase
         $imageFieldCell = $entityRow->filter('td[data-column="imageField"]');
         static::assertCount(1, $imageFieldCell, 'Image field cell should exist');
 
-        // image field renders as an img tag on index
-        $image = $imageFieldCell->filter('img');
-        if ($image->count() > 0) {
-            static::assertStringContainsString('test-image.jpg', $image->attr('src'));
-        }
+        $thumbnailImage = $imageFieldCell->filter('.ea-lightbox-thumbnail img');
+        static::assertCount(1, $thumbnailImage);
+        static::assertStringEndsWith('test-image.jpg', $thumbnailImage->attr('src'));
     }
 
     public function testImageFieldHasNoHeightByDefault(): void

@@ -14,8 +14,9 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\PercentField;
  */
 final readonly class PercentConfigurator implements FieldConfiguratorInterface
 {
-    public function __construct(private IntlFormatterInterface $intlFormatter)
-    {
+    public function __construct(
+        private IntlFormatterInterface $intlFormatter,
+    ) {
     }
 
     public function supports(FieldDto $field, EntityDto $entityDto): bool

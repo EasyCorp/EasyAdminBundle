@@ -18,8 +18,9 @@ final readonly class ActionGroup implements \Stringable
     // (they are available only in the INDEX page)
     public const TYPE_GLOBAL = 'global';
 
-    private function __construct(private ActionGroupDto $dto)
-    {
+    private function __construct(
+        private ActionGroupDto $dto,
+    ) {
     }
 
     public function __toString(): string

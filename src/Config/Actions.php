@@ -11,8 +11,9 @@ use function Symfony\Component\Translation\t;
  */
 final readonly class Actions
 {
-    private function __construct(private ActionConfigDto $dto)
-    {
+    private function __construct(
+        private ActionConfigDto $dto,
+    ) {
     }
 
     public static function new(): self

@@ -14,8 +14,9 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final readonly class ControllerFactory
 {
-    public function __construct(private ControllerResolverInterface $controllerResolver)
-    {
+    public function __construct(
+        private ControllerResolverInterface $controllerResolver,
+    ) {
     }
 
     public function getDashboardControllerInstance(string $controllerFqcn, Request $request): ?DashboardControllerInterface

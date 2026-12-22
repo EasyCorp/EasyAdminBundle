@@ -11,8 +11,9 @@ use EasyCorp\Bundle\EasyAdminBundle\Dto\AssetsDto;
  */
 final readonly class Assets
 {
-    private function __construct(private AssetsDto $dto)
-    {
+    private function __construct(
+        private AssetsDto $dto,
+    ) {
     }
 
     public static function new(): self

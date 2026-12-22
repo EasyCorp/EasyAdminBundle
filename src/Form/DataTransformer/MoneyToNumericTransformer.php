@@ -13,8 +13,9 @@ use Symfony\Component\Form\DataTransformerInterface;
  */
 class MoneyToNumericTransformer implements DataTransformerInterface
 {
-    public function __construct(private readonly string $currencyCode)
-    {
+    public function __construct(
+        private readonly string $currencyCode,
+    ) {
     }
 
     public function transform(mixed $value): ?int

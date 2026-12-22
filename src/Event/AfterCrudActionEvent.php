@@ -12,8 +12,10 @@ final class AfterCrudActionEvent
 {
     use StoppableEventTrait;
 
-    public function __construct(private readonly ?AdminContext $adminContext, private readonly KeyValueStore $responseParameters)
-    {
+    public function __construct(
+        private readonly ?AdminContext $adminContext,
+        private readonly KeyValueStore $responseParameters,
+    ) {
     }
 
     public function getAdminContext(): ?AdminContext

@@ -21,8 +21,9 @@ final class ColorFieldTest extends AbstractFieldTestCase
         // CommonPreConfigurator performs in the real configurator chain.
         $colorConfigurator = new ColorConfigurator();
         $this->configurator = new class($colorConfigurator) implements FieldConfiguratorInterface {
-            public function __construct(private readonly ColorConfigurator $inner)
-            {
+            public function __construct(
+                private readonly ColorConfigurator $inner,
+            ) {
             }
 
             public function supports(FieldDto $field, EntityDto $entityDto): bool

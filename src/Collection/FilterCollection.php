@@ -12,8 +12,9 @@ final class FilterCollection implements \ArrayAccess, \Countable, \IteratorAggre
     /**
      * @param array<string, FilterDto> $filters
      */
-    public function __construct(private array $filters = [])
-    {
+    public function __construct(
+        private array $filters = [],
+    ) {
     }
 
     /**

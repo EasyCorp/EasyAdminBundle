@@ -15,8 +15,9 @@ use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
  */
 final readonly class BatchActionDtoResolver implements ValueResolverInterface
 {
-    public function __construct(private AdminContextProviderInterface $adminContextProvider)
-    {
+    public function __construct(
+        private AdminContextProviderInterface $adminContextProvider,
+    ) {
     }
 
     public function resolve(Request $request, ArgumentMetadata $argument): iterable

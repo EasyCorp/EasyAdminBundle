@@ -17,8 +17,9 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TimeField;
  */
 final readonly class DateTimeConfigurator implements FieldConfiguratorInterface
 {
-    public function __construct(private IntlFormatterInterface $intlFormatter)
-    {
+    public function __construct(
+        private IntlFormatterInterface $intlFormatter,
+    ) {
     }
 
     public function supports(FieldDto $field, EntityDto $entityDto): bool

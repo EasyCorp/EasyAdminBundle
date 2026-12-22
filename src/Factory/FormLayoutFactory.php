@@ -27,8 +27,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  */
 final readonly class FormLayoutFactory
 {
-    public function __construct(private TranslatorInterface $translator)
-    {
+    public function __construct(
+        private TranslatorInterface $translator,
+    ) {
     }
 
     public function createLayout(FieldCollection $fields, string $pageName): FieldCollection

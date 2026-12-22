@@ -10,8 +10,10 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
  */
 class BaseException extends HttpException
 {
-    public function __construct(private readonly ExceptionContext $context, ?\Throwable $previous = null)
-    {
+    public function __construct(
+        private readonly ExceptionContext $context,
+        ?\Throwable $previous = null,
+    ) {
         parent::__construct($this->context->getStatusCode(), $this->context->getDebugMessage(), $previous);
     }
 

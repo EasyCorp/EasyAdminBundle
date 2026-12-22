@@ -25,8 +25,9 @@ final class AssetDto implements \Stringable
     private array $htmlAttributes = [];
     private KeyValueStore $loadedOn;
 
-    public function __construct(private readonly string $value)
-    {
+    public function __construct(
+        private readonly string $value,
+    ) {
         $this->loadedOn = KeyValueStore::new([
             Crud::PAGE_INDEX => Crud::PAGE_INDEX,
             Crud::PAGE_DETAIL => Crud::PAGE_DETAIL,

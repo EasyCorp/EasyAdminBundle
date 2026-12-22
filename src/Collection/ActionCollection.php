@@ -13,8 +13,9 @@ final class ActionCollection implements \ArrayAccess, \Countable, \IteratorAggre
     /**
      * @param array<string, ActionDto|ActionGroupDto> $actions
      */
-    public function __construct(private array $actions = [])
-    {
+    public function __construct(
+        private array $actions = [],
+    ) {
     }
 
     public function __clone()

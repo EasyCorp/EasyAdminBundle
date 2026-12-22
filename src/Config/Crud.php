@@ -41,8 +41,9 @@ final class Crud
     private bool $paginatorFetchJoinCollection = true;
     private ?bool $paginatorUseOutputWalkers = null;
 
-    private function __construct(private readonly CrudDto $dto)
-    {
+    private function __construct(
+        private readonly CrudDto $dto,
+    ) {
     }
 
     public static function new(): self

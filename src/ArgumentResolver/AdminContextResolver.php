@@ -13,8 +13,9 @@ use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
  */
 final readonly class AdminContextResolver implements ValueResolverInterface
 {
-    public function __construct(private AdminContextProviderInterface $adminContextProvider)
-    {
+    public function __construct(
+        private AdminContextProviderInterface $adminContextProvider,
+    ) {
     }
 
     public function resolve(Request $request, ArgumentMetadata $argument): iterable

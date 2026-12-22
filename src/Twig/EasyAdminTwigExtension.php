@@ -206,7 +206,7 @@ class EasyAdminTwigExtension extends AbstractExtension
 
             $callable = [$value, $toStringMethod];
             if (!\is_callable($callable) || !method_exists($value, $toStringMethod)) {
-                throw new \RuntimeException(sprintf('The method "%s()" does not exist or is not callable in the value of type "%s"', $toStringMethod, \is_object($value) ? $value::class : \gettype($value)));
+                throw new \RuntimeException(sprintf('The method "%s()" does not exist or is not callable in the value of type "%s"', $toStringMethod, get_debug_type($value)));
             }
 
             return \call_user_func($callable);

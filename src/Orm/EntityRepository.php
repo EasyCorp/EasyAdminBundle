@@ -157,12 +157,12 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
                 } elseif ($propertyConfig['is_text']) {
                     $parameterName = sprintf('query_for_text_%d', $queryTermIndex);
                     // concatenating an empty string is needed to avoid issues on PostgreSQL databases (https://github.com/EasyCorp/EasyAdminBundle/issues/6290)
-                    $queryTermConditions->add(sprintf('LOWER(CONCAT(%s.%s, \'\')) LIKE :%s ESCAPE \'!\'', $entityName, $propertyConfig['property_name'], $parameterName));
+                    $queryTermConditions->add(sprintf("LOWER(CONCAT(%s.%s, '')) LIKE :%s ESCAPE '!'", $entityName, $propertyConfig['property_name'], $parameterName));
                     $queryBuilder->setParameter($parameterName, $dqlParameters['text_query']);
                 } elseif ($propertyConfig['is_json'] && !$isPostgreSql) {
                     // neither LOWER() nor LIKE() are supported for JSON columns by all PostgreSQL installations
                     $parameterName = sprintf('query_for_text_%d', $queryTermIndex);
-                    $queryTermConditions->add(sprintf('LOWER(%s.%s) LIKE :%s ESCAPE \'!\'', $entityName, $propertyConfig['property_name'], $parameterName));
+                    $queryTermConditions->add(sprintf("LOWER(%s.%s) LIKE :%s ESCAPE '!'", $entityName, $propertyConfig['property_name'], $parameterName));
                     $queryBuilder->setParameter($parameterName, $dqlParameters['text_query']);
                 }
             }

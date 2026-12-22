@@ -76,7 +76,7 @@ class MakeCrudControllerCommand extends Command
             $fs->mkdir($absoluteDir);
 
             if (!$fs->exists($absoluteDir)) {
-                throw new \RuntimeException('The given directory does not exist and couldn\'t be created. Type in the path of an existing directory relative to your project root (e.g. src/Controller/Admin/)');
+                throw new \RuntimeException("The given directory does not exist and couldn't be created. Type in the path of an existing directory relative to your project root (e.g. src/Controller/Admin/)");
             }
 
             return $absoluteDir->after($projectDir.\DIRECTORY_SEPARATOR)->trimEnd(\DIRECTORY_SEPARATOR)->toString();

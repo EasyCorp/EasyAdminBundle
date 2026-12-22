@@ -175,7 +175,7 @@ final readonly class FormLayoutFactory
         $tabs = [];
         /** @var FieldDto $fieldDto */
         foreach ($fields as $fieldDto) {
-            if ($formUsesColumns && !(null !== $openedFormColumnDto || null !== $openedFormTabDto) && !$fieldDto->isFormLayoutField()) {
+            if ($formUsesColumns && null === $openedFormColumnDto && null === $openedFormTabDto && !$fieldDto->isFormLayoutField()) {
                 throw new \InvalidArgumentException(sprintf('When using form columns, all fields must be rendered inside a column. However, your field "%s" does not belong to any column. Move it under a form column or create a new form column before it.', $fieldDto->getProperty()));
             }
 

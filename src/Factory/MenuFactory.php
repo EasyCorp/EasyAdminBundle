@@ -99,9 +99,7 @@ final readonly class MenuFactory implements MenuFactoryInterface
             $builtItems[] = $this->buildMenuItem($menuItemDto, $subItems, $translationDomain, $adminContext->isUseEntityTranslations());
         }
 
-        $builtItems = $this->menuItemMatcher->markSelectedMenuItem($builtItems, $adminContext->getRequest());
-
-        return $builtItems;
+        return $this->menuItemMatcher->markSelectedMenuItem($builtItems, $adminContext->getRequest());
     }
 
     /**

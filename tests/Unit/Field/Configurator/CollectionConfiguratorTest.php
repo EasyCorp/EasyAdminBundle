@@ -146,7 +146,7 @@ final class CollectionConfiguratorTest extends AbstractFieldTestCase
             ->formatValue(static fn (\Traversable $items): array => iterator_to_array($items));
 
         $fieldDto = $this->configure($field);
-        static::getContainer()->get(CommonPostConfigurator::class)->configure($fieldDto, $this->getEntityDto(), $this->adminContext);
+        static::getContainer()->get(CommonPostConfigurator::class)->configure($fieldDto, $this->rootEntityDto, $this->adminContext);
 
         $this->assertSame(['First', 'Second'], $fieldDto->getFormattedValue());
     }
@@ -176,7 +176,7 @@ final class CollectionConfiguratorTest extends AbstractFieldTestCase
         $field->formatValue(static fn ($coll): int => is_countable($coll) ? \count($coll) : 0);
 
         $fieldDto = $this->configure($field);
-        static::getContainer()->get(CommonPostConfigurator::class)->configure($fieldDto, $this->getEntityDto(), $this->adminContext);
+        static::getContainer()->get(CommonPostConfigurator::class)->configure($fieldDto, $this->rootEntityDto, $this->adminContext);
 
         $this->assertSame(1, $fieldDto->getFormattedValue());
     }

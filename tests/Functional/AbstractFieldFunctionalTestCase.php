@@ -61,7 +61,7 @@ abstract class AbstractFieldFunctionalTestCase extends AbstractCrudTestCase
         foreach ($fieldValues as $fieldName => $value) {
             $setter = 'set'.ucfirst($fieldName);
             if (method_exists($entity, $setter)) {
-                $entity->$setter($value);
+                $entity->{$setter}($value);
             }
         }
 
@@ -178,7 +178,7 @@ abstract class AbstractFieldFunctionalTestCase extends AbstractCrudTestCase
 
         $getter = 'get'.ucfirst($fieldName);
         if (method_exists($entity, $getter)) {
-            $actualValue = $entity->$getter();
+            $actualValue = $entity->{$getter}();
             static::assertEquals(
                 $expectedValue,
                 $actualValue,
@@ -188,7 +188,7 @@ abstract class AbstractFieldFunctionalTestCase extends AbstractCrudTestCase
             // try with 'is' prefix for boolean fields
             $getter = 'is'.ucfirst($fieldName);
             if (method_exists($entity, $getter)) {
-                $actualValue = $entity->$getter();
+                $actualValue = $entity->{$getter}();
                 static::assertEquals(
                     $expectedValue,
                     $actualValue,

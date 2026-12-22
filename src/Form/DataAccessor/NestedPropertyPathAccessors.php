@@ -75,7 +75,7 @@ final readonly class NestedPropertyPathAccessors
                 }
 
                 $currentValue = $dataAccessor->getValue($data, $form);
-                if (null !== $currentValue && !(is_countable($currentValue) && 0 === \count($currentValue))) {
+                if (null !== $currentValue && (!is_countable($currentValue) || 0 !== \count($currentValue))) {
                     return;
                 }
             }

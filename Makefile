@@ -21,6 +21,10 @@ tests-db: ## Run the functional tests on a database server of compose.yaml (DB=p
 	EASYADMIN_TEST_DATABASE_URL='$(TEST_DATABASE_URL_$(DB))' php vendor/bin/phpunit --testsuite Functional $(ARGS)
 tests-db-down: ## Stop and remove the database servers started by tests-db
 	docker compose down
+tests-browser: ## Run the browser tests (optional ARGS, e.g. make tests-browser ARGS="tabs --project=webkit")
+	npm ci --prefix tests/Browser --no-audit --no-fund --silent
+	cd tests/Browser && npx playwright install chromium webkit
+	cd tests/Browser && npx playwright test $(ARGS)
 tests-coverage: ## Generate test coverage
 	rm -rf $(shell php -r "echo sys_get_temp_dir();")/com.github.easycorp.easyadmin/tests/var/test/cache/*
 	XDEBUG_MODE=coverage php vendor/bin/phpunit --coverage-html $(shell php -r "echo sys_get_temp_dir();")/com.github.easycorp.easyadmin/tests/var/test/coverage/

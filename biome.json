@@ -1,11 +1,12 @@
 {
     "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
     "files": {
-        "include": ["*.json", "*.md", "assets/css/**", "assets/js/**"],
+        "include": ["*.json", "*.md", "assets/css/**", "assets/js/**", "tests/Browser/**"],
         "ignore": [
             "**/composer.json",
             "**/vendor",
             "**/package.json",
+            "**/package-lock.json",
             "**/node_modules",
             "**/var",
             "**/.claude",
@@ -46,6 +47,16 @@
         }
     },
     "overrides": [
+        {
+            "include": ["tests/Browser/**"],
+            "linter": {
+                "rules": {
+                    "correctness": {
+                        "noEmptyPattern": "off"
+                    }
+                }
+            }
+        },
         {
             "include": ["*.svelte"],
             "linter": {

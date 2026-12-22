@@ -6,6 +6,7 @@ Conventions for writing and changing tests in EasyAdminBundle. The root `AGENTS.
 
 ```
 tests/
+├── Browser/      # Playwright tests of the interactions (JavaScript) in Chromium and WebKit
 ├── Unit/         # Isolated tests — extend PHPUnit\Framework\TestCase, no Symfony container and no controllers
 ├── Functional/   # Integration tests — extend WebTestCase, boot a real test app
 │   └── Apps/     # Real Symfony applications used by the functional tests
@@ -96,3 +97,22 @@ make tests-db-down                                                # stop the ser
 CI runs the same command for the three servers. To use ParaTest, pass the URL of the `TEST_DATABASE_URL_*` variables of the `Makefile` yourself: `EASYADMIN_TEST_DATABASE_URL='...' make tests-parallel ARGS="--testsuite Functional"`.
 
 Write tests that pass on every database: sort on columns whose values are unique (PostgreSQL returns rows without `ORDER BY` in any order), and don't rely on the database rules for `NULL` sorting or text case. When the result really depends on the database, use `tests/Functional/DatabasePlatformTrait.php` (`isPostgreSql()`, `sortNullsLikeTheDatabase()`).
+
+## Browser tests (`tests/Browser/`)
+
+PHPUnit doesn't run any JavaScript. These tests open DefaultApp in Chromium and WebKit with [Playwright](https://playwright.dev/) to check the interactions:
+
+```bash
+make tests-browser                                        # all the tests in both browsers
+make tests-browser ARGS="tabs"                            # the files whose name contains 'tabs'
+make tests-browser ARGS="--project=webkit -g 'submenus'"  # one browser and part of the test name
+```
+
+- When you fix a bug in `assets/`, add a browser test if the bug can be reproduced in one.
+- The tests use the compiled assets of `public/`, so run `make build-assets` after changing `assets/`.
+- Import `test` and `expect` from `fixtures.mjs`, not from Playwright. Its fixtures restore the database before each test and make every test fail on JavaScript errors, console errors and HTTP errors.
+- `setup.php` creates the data that all the tests share. Unlike in PHPUnit tests, you can use its ids and names.
+- `router.php` sends a strict `Content-Security-Policy` header. If a test fails because of it, fix the template or the script; don't relax the policy.
+- Mark a test of a bug that isn't fixed yet with `test.fail(true, 'Known bug: ...')`. It fails when the bug is fixed, so you remember to remove the mark.
+- After a failure, open the report (with a trace of each step) with `npx playwright show-report var/report` in `tests/Browser/`. CI uploads it as an artifact.
+- The server uses port 8899. Set the `BROWSER_TESTS_PORT` env var to change it.

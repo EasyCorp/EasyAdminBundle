@@ -79,7 +79,7 @@ Run the relevant target(s) for what you changed:
 | Changed          | Run                                                                               |
 |------------------|-----------------------------------------------------------------------------------|
 | PHP code         | `make linter-phpstan`, `make linter-rector`, `make linter-cs-fixer`, `make tests` |
-| JS / CSS         | `yarn ci`, then `make build-assets`                                               |
+| JS / CSS         | `yarn ci`, then `make build-assets` and `make tests-browser`                      |
 | Twig templates   | `make linter-twig`                                                                |
 | Documentation    | `make linter-docs`                                                                |
 | Translations     | keep all locales consistent; use English as placeholder if unsure                 |

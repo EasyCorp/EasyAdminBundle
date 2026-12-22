@@ -18,8 +18,12 @@ final class RouteMenuItem implements MenuItemInterface
     /**
      * @param array<string, mixed> $routeParameters
      */
-    public function __construct(TranslatableInterface|string $label, ?string $icon, string $routeName, array $routeParameters)
-    {
+    public function __construct(
+        TranslatableInterface|string $label,
+        ?string $icon,
+        string $routeName,
+        array $routeParameters,
+    ) {
         $this->dto = new MenuItemDto();
 
         $this->dto->setType(MenuItemDto::TYPE_ROUTE);

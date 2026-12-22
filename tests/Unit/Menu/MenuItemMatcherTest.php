@@ -228,7 +228,7 @@ final class MenuItemMatcherTest extends KernelTestCase
 
         $menuItems = [
             $dashboardMenuItem,
-            $this->getMenuItemDto(label: 'item2', routeName: 'item2'),
+            $this->getMenuItemDto(routeName: 'item2', label: 'item2'),
         ];
 
         $request = $this->createRequest(

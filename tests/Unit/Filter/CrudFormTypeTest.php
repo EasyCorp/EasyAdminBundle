@@ -19,6 +19,9 @@ use Symfony\Component\Uid\Ulid;
 
 final class CrudFormTypeTest extends TypeTestCase
 {
+    /**
+     * @return PreloadedExtension[]
+     */
     protected function getExtensions(?ViolationMapperInterface $violationMapper = null): array
     {
         return [

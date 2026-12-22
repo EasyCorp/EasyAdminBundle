@@ -18,6 +18,9 @@ final class NestedPropertyPathAccessorsTest extends TestCase
         $propertyAccessor = PropertyAccess::createPropertyAccessorBuilder()->enableMagicCall()->getPropertyAccessor();
 
         $publisher = new class {
+            /**
+             * @var array<string, string[]>
+             */
             private array $values = ['blogPosts' => ['first post']];
 
             /**

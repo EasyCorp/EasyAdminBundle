@@ -30,6 +30,9 @@ class EasyAdminTwigExtension extends AbstractExtension
     ) {
     }
 
+    /**
+     * @return TwigFunction[]
+     */
     public function getFunctions(): array
     {
         return [
@@ -40,6 +43,9 @@ class EasyAdminTwigExtension extends AbstractExtension
         ];
     }
 
+    /**
+     * @return TwigTest[]
+     */
     public function getTests(): array
     {
         return [
@@ -54,6 +60,9 @@ class EasyAdminTwigExtension extends AbstractExtension
         ];
     }
 
+    /**
+     * @return TwigFilter[]
+     */
     public function getFilters(): array
     {
         return [

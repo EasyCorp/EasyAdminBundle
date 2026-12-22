@@ -76,7 +76,7 @@ class User implements \Stringable
     }
 
     /**
-     * @return Collection|BlogPost[]
+     * @return Collection<int, BlogPost>
      */
     public function getBlogPosts(): Collection
     {
@@ -130,7 +130,7 @@ class User implements \Stringable
     }
 
     /**
-     * @return Collection|Category[]
+     * @return Collection<int, Category>
      */
     public function getFollowedCategories(): Collection
     {

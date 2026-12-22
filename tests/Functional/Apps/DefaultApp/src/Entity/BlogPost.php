@@ -38,7 +38,7 @@ class BlogPost
     private ?User $author = null;
 
     #[ORM\ManyToOne(targetEntity: User::class)]
-    private $publisher;
+    private ?User $publisher = null;
 
     #[ORM\Column(type: Types::INTEGER)]
     private int $views = 0;
@@ -95,7 +95,7 @@ class BlogPost
     }
 
     /**
-     * @return Collection|Category[]
+     * @return Collection<int, Category>
      */
     public function getCategories(): Collection
     {
@@ -154,7 +154,7 @@ class BlogPost
         return $this;
     }
 
-    public function getPublisher()
+    public function getPublisher(): ?User
     {
         return $this->publisher;
     }

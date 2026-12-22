@@ -48,6 +48,9 @@ final class CrudAutocompleteTypeTest extends TypeTestCase
         parent::setUp();
     }
 
+    /**
+     * @return PreloadedExtension[]
+     */
     protected function getExtensions(?ViolationMapperInterface $violationMapper = null): array
     {
         $registry = $this->createStub(Registry::class);

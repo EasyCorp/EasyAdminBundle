@@ -78,7 +78,7 @@ class Category implements \Stringable
     }
 
     /**
-     * @return Collection|BlogPost[]
+     * @return Collection<int, BlogPost>
      */
     public function getBlogPosts(): Collection
     {

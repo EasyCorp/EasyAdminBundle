@@ -33,7 +33,7 @@ final class IntlFormatterTest extends TestCase
     }
 
     #[DataProvider('provideFormatDate')]
-    public function testFormatDate(?string $expectedResult, ?\DateTimeInterface $date, ?string $dateFormat = 'medium', string $pattern = '', $timezone = null, string $calendar = 'gregorian', ?string $locale = null): void
+    public function testFormatDate(?string $expectedResult, ?\DateTimeInterface $date, ?string $dateFormat = 'medium', string $pattern = '', ?\DateTimeZone $timezone = null, string $calendar = 'gregorian', ?string $locale = null): void
     {
         $intlFormatter = new IntlFormatter();
         $formattedDate = $intlFormatter->formatDate($date, $dateFormat, $pattern, $timezone, $calendar, $locale);
@@ -45,7 +45,7 @@ final class IntlFormatterTest extends TestCase
     }
 
     #[DataProvider('provideFormatTime')]
-    public function testFormatTime(?string $expectedResult, ?\DateTimeInterface $date, ?string $timeFormat = 'medium', string $pattern = '', $timezone = null, string $calendar = 'gregorian', ?string $locale = null, string $assertMethod = 'assertSame'): void
+    public function testFormatTime(?string $expectedResult, ?\DateTimeInterface $date, ?string $timeFormat = 'medium', string $pattern = '', ?\DateTimeZone $timezone = null, string $calendar = 'gregorian', ?string $locale = null, string $assertMethod = 'assertSame'): void
     {
         $intlFormatter = new IntlFormatter();
         $formattedTime = $intlFormatter->formatTime($date, $timeFormat, $pattern, $timezone, $calendar, $locale);
@@ -57,7 +57,7 @@ final class IntlFormatterTest extends TestCase
     }
 
     #[DataProvider('provideFormatDateTime')]
-    public function testFormatDateTime(?string $expectedResult, ?\DateTimeInterface $date, ?string $dateFormat = 'medium', ?string $timeFormat = 'medium', string $pattern = '', $timezone = null, string $calendar = 'gregorian', ?string $locale = null, string $assertMethod = 'assertSame'): void
+    public function testFormatDateTime(?string $expectedResult, ?\DateTimeInterface $date, ?string $dateFormat = 'medium', ?string $timeFormat = 'medium', string $pattern = '', \DateTimeZone|bool|null $timezone = null, string $calendar = 'gregorian', ?string $locale = null, string $assertMethod = 'assertSame'): void
     {
         $intlFormatter = new IntlFormatter();
         $formattedDateTime = $intlFormatter->formatDateTime($date, $dateFormat, $timeFormat, $pattern, $timezone, $calendar, $locale);

@@ -210,7 +210,7 @@ final class IconTest extends AbstractFieldFunctionalTestCase
 
     public function testLabelWithComponentFunction(): void
     {
-        $icon = $this->renderIconElement('{{ component(\'ea:Icon\', {name: \'internal:user\', label: \'Account\'}) }}');
+        $icon = $this->renderIconElement("{{ component('ea:Icon', {name: 'internal:user', label: 'Account'}) }}");
 
         self::assertSame('img', $icon->attr('role'));
         self::assertSame('Account', $icon->attr('aria-label'));

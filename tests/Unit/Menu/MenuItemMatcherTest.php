@@ -274,7 +274,7 @@ final class MenuItemMatcherTest extends KernelTestCase
             requestPath: $blogPostNewPath,
         );
         $menuItems = $menuItemMatcher->markSelectedMenuItem($menuItems, $request);
-        $this->assertSame('item3', $this->getSelectedMenuItemLabel($menuItems), 'Approximate match: controller matches, action doesn\'t match; the item with the INDEX action is selected by default');
+        $this->assertSame('item3', $this->getSelectedMenuItemLabel($menuItems), "Approximate match: controller matches, action doesn't match; the item with the INDEX action is selected by default");
         $this->assertNull($this->getExpandedMenuItemLabel($menuItems), 'No menu item is marked as expanded');
     }
 

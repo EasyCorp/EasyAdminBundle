@@ -22,7 +22,7 @@ final class CopyButtonTest extends AbstractFieldFunctionalTestCase
         $this->assertNull($button->attr('data-ea-copy-target'));
         $this->assertSame('Copy', $button->attr('aria-label'));
         $this->assertSame('Copied', $button->attr('data-ea-copy-copied-label'));
-        $this->assertSame('Couldn\'t copy', $button->attr('data-ea-copy-failed-label'));
+        $this->assertSame("Couldn't copy", $button->attr('data-ea-copy-failed-label'));
         $this->assertCount(0, $button->filter('.ea-copy-button-label'));
     }
 
@@ -85,7 +85,7 @@ final class CopyButtonTest extends AbstractFieldFunctionalTestCase
         $button = $this->renderCopyButton('<twig:ea:CopyButton value="sk_live_123" copiedLabel="{{ t(\'action.copied\', {}, \'EasyAdminBundle\') }}" failedLabel="{{ t(\'action.copy_failed\', {}, \'EasyAdminBundle\') }}" />');
 
         $this->assertSame('Copied', $button->attr('data-ea-copy-copied-label'));
-        $this->assertSame('Couldn\'t copy', $button->attr('data-ea-copy-failed-label'));
+        $this->assertSame("Couldn't copy", $button->attr('data-ea-copy-failed-label'));
     }
 
     public function testTarget(): void

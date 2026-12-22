@@ -111,7 +111,7 @@ final class DescriptionListTest extends AbstractFieldFunctionalTestCase
     {
         self::assertStringContainsString(
             '<dd class="ea-description-list-value">&lt;b&gt;O&#039;Reilly&lt;/b&gt;</dd>',
-            $this->render('<twig:ea:DescriptionList:Item label="Author">{{ author }}</twig:ea:DescriptionList:Item>', ['author' => '<b>O\'Reilly</b>'])
+            $this->render('<twig:ea:DescriptionList:Item label="Author">{{ author }}</twig:ea:DescriptionList:Item>', ['author' => "<b>O'Reilly</b>"])
         );
     }
 

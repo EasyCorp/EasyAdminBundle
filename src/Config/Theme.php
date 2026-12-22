@@ -321,7 +321,7 @@ final class Theme
         }
 
         if (!$monospace && Font::JetBrainsMono === $font) {
-            throw new \InvalidArgumentException('The Font::JetBrainsMono font can\'t be used as the base font of the font() method because it\'s a monospace font. Use it as the monospace font instead (e.g. font(monospace: Font::JetBrainsMono)).');
+            throw new \InvalidArgumentException("The Font::JetBrainsMono font can't be used as the base font of the font() method because it's a monospace font. Use it as the monospace font instead (e.g. font(monospace: Font::JetBrainsMono)).");
         }
 
         return $font;

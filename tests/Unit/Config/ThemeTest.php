@@ -542,7 +542,7 @@ final class ThemeTest extends TestCase
     public function testMonospaceFontCantBeTheBaseFont(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('The Font::JetBrainsMono font can\'t be used as the base font');
+        $this->expectExceptionMessage("The Font::JetBrainsMono font can't be used as the base font");
 
         Theme::new()->font(base: Font::JetBrainsMono);
     }
@@ -551,7 +551,7 @@ final class ThemeTest extends TestCase
     public function testNonMonospaceFontsCantBeTheMonospaceFont(Font|string $font): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('can\'t be used as the monospace font');
+        $this->expectExceptionMessage("can't be used as the monospace font");
 
         Theme::new()->font(monospace: $font);
     }

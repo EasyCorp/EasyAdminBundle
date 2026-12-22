@@ -276,8 +276,8 @@ final readonly class SkillInstaller
         $eol = str_contains($skillFileContents, "\r\n") ? "\r\n" : "\n";
         $lines = explode("\n", rtrim(str_replace("\r\n", "\n", $frontmatter), "\n"));
         $installationMetadata = [
-            sprintf('  easyadmin-version: \'%s\'', $this->version),
-            sprintf('  installed-by: \'%s\'', self::INSTALLED_BY),
+            sprintf("  easyadmin-version: '%s'", $this->version),
+            sprintf("  installed-by: '%s'", self::INSTALLED_BY),
         ];
 
         $metadataIndex = null;

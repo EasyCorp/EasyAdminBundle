@@ -76,9 +76,9 @@ final class ArrayFilter implements FilterInterface
         $propertyType = ($filterDataDto->getEntityDto() ?? $entityDto)->getClassMetadata()->getTypeOfField($property);
         $propertyExpression = match ($propertyType) {
             // simple_array values are stored as 'a,b,c'; wrapping them in commas makes the filter match whole items
-            Types::SIMPLE_ARRAY => sprintf('CONCAT(\',\', %s.%s, \',\')', $alias, $property),
+            Types::SIMPLE_ARRAY => sprintf("CONCAT(',', %s.%s, ',')", $alias, $property),
             // PostgreSQL doesn't support LIKE on JSON columns; concatenating an empty string turns them into text
-            Types::JSON => sprintf('CONCAT(%s.%s, \'\')', $alias, $property),
+            Types::JSON => sprintf("CONCAT(%s.%s, '')", $alias, $property),
             default => sprintf('%s.%s', $alias, $property),
         };
         $platform = $queryBuilder->getEntityManager()->getConnection()->getDatabasePlatform();

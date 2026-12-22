@@ -147,7 +147,7 @@ final class SkillProvenanceTest extends TestCase
 
     private static function lastLineOf(string $text): string
     {
-        $lines = array_filter(array_map(static fn (string $line): string => rtrim($line), explode("\n", $text)), static fn (string $line): bool => '' !== $line);
+        $lines = array_filter(array_map(rtrim(...), explode("\n", $text)), static fn (string $line): bool => '' !== $line);
 
         return (string) end($lines);
     }

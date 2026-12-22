@@ -14,11 +14,12 @@ use EasyCorp\Bundle\EasyAdminBundle\Dto\FilterDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\ResolvedPropertyDto;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\Configurator\EntityConfigurator;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGeneratorInterface;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 final class EntityConfiguratorTest extends TestCase
 {
-    private NestedAssociationResolverInterface $associationResolver;
+    private NestedAssociationResolverInterface&MockObject $associationResolver;
 
     protected function setUp(): void
     {

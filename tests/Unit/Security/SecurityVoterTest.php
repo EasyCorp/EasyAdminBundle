@@ -16,6 +16,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Provider\AdminContextProvider;
 use EasyCorp\Bundle\EasyAdminBundle\Security\Permission;
 use EasyCorp\Bundle\EasyAdminBundle\Security\SecurityVoter;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -24,7 +25,7 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 final class SecurityVoterTest extends TestCase
 {
-    private AuthorizationCheckerInterface $authorizationChecker;
+    private AuthorizationCheckerInterface&MockObject $authorizationChecker;
     private RequestStack $requestStack;
     private SecurityVoter $voter;
 

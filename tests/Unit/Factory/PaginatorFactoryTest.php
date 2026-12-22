@@ -11,13 +11,14 @@ use EasyCorp\Bundle\EasyAdminBundle\Contracts\Provider\AdminContextProviderInter
 use EasyCorp\Bundle\EasyAdminBundle\Dto\CrudDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\PaginatorDto;
 use EasyCorp\Bundle\EasyAdminBundle\Factory\PaginatorFactory;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 
 final class PaginatorFactoryTest extends TestCase
 {
-    private AdminContextProviderInterface $adminContextProvider;
-    private EntityPaginatorInterface $entityPaginator;
+    private AdminContextProviderInterface&MockObject $adminContextProvider;
+    private EntityPaginatorInterface&MockObject $entityPaginator;
     private PaginatorFactory $paginatorFactory;
 
     protected function setUp(): void

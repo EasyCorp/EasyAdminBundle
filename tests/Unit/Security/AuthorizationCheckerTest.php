@@ -4,13 +4,14 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Security;
 
 use EasyCorp\Bundle\EasyAdminBundle\Security\AuthorizationChecker;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationCredentialsNotFoundException;
 
 final class AuthorizationCheckerTest extends TestCase
 {
-    private AuthorizationCheckerInterface $innerChecker;
+    private AuthorizationCheckerInterface&MockObject $innerChecker;
     private AuthorizationChecker $authorizationChecker;
 
     protected function setUp(): void

@@ -20,6 +20,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\Field;
 use EasyCorp\Bundle\EasyAdminBundle\Orm\EntityRepository;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Controller\ControllerResolverInterface;
@@ -28,11 +29,11 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 final class EntityRepositoryTest extends TestCase
 {
-    private AdminContextProviderInterface $adminContextProvider;
-    private ManagerRegistry $doctrine;
-    private EventDispatcherInterface $eventDispatcher;
+    private AdminContextProviderInterface&MockObject $adminContextProvider;
+    private ManagerRegistry&MockObject $doctrine;
+    private EventDispatcherInterface&MockObject $eventDispatcher;
     private EntityRepository $entityRepository;
-    private EntityFactoryInterface $entityFactory;
+    private EntityFactoryInterface&MockObject $entityFactory;
 
     protected function setUp(): void
     {

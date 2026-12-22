@@ -54,7 +54,7 @@ final class MenuTest extends AbstractCrudTestCase
         static::assertGreaterThan(0, $menuGroups->count());
 
         $menuLists = $crawler->filter('#main-menu ul.ea-sidebar-group-items');
-        static::assertSame($menuGroups->count(), $menuLists->count());
+        static::assertCount($menuGroups->count(), $menuLists);
     }
 
     public function testDashboardLinkIsRendered(): void

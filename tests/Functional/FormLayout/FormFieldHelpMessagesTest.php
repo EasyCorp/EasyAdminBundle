@@ -87,8 +87,8 @@ final class FormFieldHelpMessagesTest extends AbstractCrudTestCase
         static::assertSelectorTextContains('.form-column.column-2 .form-column-help', 'Column 2 Lorem Ipsum', 'The Column 2 field defines a text help message.');
         static::assertSelectorTextContains('.form-fieldset-title:contains("Fieldset 2") .form-fieldset-help', 'Fieldset 2 Lorem Ipsum', 'The Fieldset 2 field defines a text help message.');
         $descriptionLabel = $crawler->filterXPath('//div[@class="field-label"]/div[normalize-space(text())="Description"]');
-        static::assertSame(1, $descriptionLabel->count(), 'Description field should exist');
-        static::assertStringContainsString('Description Lorem Ipsum', $descriptionLabel->attr('data-bs-title'), 'The description field defines a text help message shown in a tooltip on detail pages.');
+        static::assertCount(1, $descriptionLabel, 'Description field should exist');
+        static::assertStringContainsString('Description Lorem Ipsum', (string) $descriptionLabel->attr('data-bs-title'), 'The description field defines a text help message shown in a tooltip on detail pages.');
 
         // fields with help defined as text strings with HTML contents
         static::assertSame('<a href="https://example.com">Tab 3</a> <b>Lorem</b> Ipsum', trim($crawler->filter('#tab-tab-3 .tab-help')->html()), 'The Tab 3 field defines a help message with HTML contents, which must be rendered instead of escaped.');

@@ -108,6 +108,6 @@ final class ColorSchemeTest extends AbstractCrudTestCase
         // the appearance items should exist (there are duplicates for responsive + desktop view)
         $appearanceItems = $crawler->filter('.dropdown-appearance-item');
         // there should be 6 items: 3 (light, dark, auto) x 2 (responsive + desktop)
-        static::assertSame(6, $appearanceItems->count());
+        static::assertCount(6, $appearanceItems);
     }
 }

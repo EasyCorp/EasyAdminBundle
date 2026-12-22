@@ -22,7 +22,7 @@ final class NestedCrudFormTest extends AbstractCrudTestCase
     protected function setUp(): void
     {
         // useEntryCrudForm() requires the 'prototype_options' option, added in Symfony 6.1
-        if (Kernel::MAJOR_VERSION < 6 || (6 === Kernel::MAJOR_VERSION && Kernel::MINOR_VERSION < 1)) {
+        if (6 === Kernel::MAJOR_VERSION && Kernel::MINOR_VERSION < 1) {
             $this->markTestSkipped('useEntryCrudForm() requires Symfony 6.1 or newer.');
         }
 

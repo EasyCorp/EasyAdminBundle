@@ -14,7 +14,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 final readonly class TranslatableChoiceMessage implements \Stringable, TranslatableInterface
 {
     public function __construct(
-        /** @var TranslatableMessage $message */
+        /** @var TranslatableMessage */
         private TranslatableInterface $message,
         private ?string $variant = null,
     ) {

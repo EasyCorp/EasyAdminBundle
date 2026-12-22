@@ -88,7 +88,7 @@ readonly class AdminRouterSubscriber implements EventSubscriberInterface
 
         @trigger_deprecation('easycorp/easyadmin-bundle', '5.10.0', 'Passing the services of "%s" as separate constructor arguments is deprecated and it will not be possible in EasyAdmin 6.0. Pass a service locator that contains them instead.', self::class);
 
-        if (null === $controllerFactory || null === $controllerResolver || null === $urlGenerator || null === $requestMatcher || null === $cache || null === $adminRouteGenerator) {
+        if (\in_array(null, [$controllerFactory, $controllerResolver, $urlGenerator, $requestMatcher, $cache, $adminRouteGenerator], true)) {
             throw new \InvalidArgumentException(sprintf('When the first argument of "%s::__construct()" is not a service locator, the arguments 2 to 7 are required.', self::class));
         }
 

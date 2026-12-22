@@ -64,7 +64,7 @@ final class ComparisonConfiguratorTest extends TestCase
     #[IgnoreDeprecations]
     public function testConfigureWithoutAssociationResolverOnlySupportsRootProperties(): void
     {
-        $this->expectUserDeprecationMessage('Since easycorp/easyadmin-bundle 5.7.0: Not passing an instance of "EasyCorp\\Bundle\\EasyAdminBundle\\Contracts\\Orm\\NestedAssociationResolverInterface" as the first argument of "EasyCorp\\Bundle\\EasyAdminBundle\\Filter\\Configurator\\ComparisonConfigurator::__construct()" is deprecated and it will be required in EasyAdmin 6.0.');
+        $this->expectUserDeprecationMessage('Since easycorp/easyadmin-bundle 5.7.0: Not passing an instance of "EasyCorp\\Bundle\\EasyAdminBundle\\Contracts\\Orm\\NestedAssociationResolverInterface" as the first argument of "'.ComparisonConfigurator::class.'::__construct()" is deprecated and it will be required in EasyAdmin 6.0.');
         $configurator = new ComparisonConfigurator();
         $entityDto = $this->createEntityDto('duration', Types::DATEINTERVAL);
 

@@ -115,9 +115,7 @@ final readonly class CountryConfigurator implements FieldConfiguratorInterface
             }
 
             $countryCodeAlpha2 = $usesAlpha3Codes ? Countries::getAlpha2Code($countryCode) : $countryCode;
-            $choiceKey = null === $labelTemplate
-                ? $countryName
-                : $labelTemplate->render(['countryCode' => $countryCodeAlpha2, 'countryName' => $countryName]);
+            $choiceKey = $labelTemplate?->render(['countryCode' => $countryCodeAlpha2, 'countryName' => $countryName]) ?? $countryName;
 
             $choices[$choiceKey] = $countryCode;
         }

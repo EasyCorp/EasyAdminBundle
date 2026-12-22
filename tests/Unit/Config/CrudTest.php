@@ -125,7 +125,7 @@ final class CrudTest extends TestCase
     public function testSetDateFormatWithInvalidFormat(string $dateFormat): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('The first argument of the "EasyCorp\\Bundle\\EasyAdminBundle\\Config\\Crud::setDateFormat()" method cannot be "none" or an empty string. Use either the special date formats (short, medium, long, full) or a datetime Intl pattern.');
+        $this->expectExceptionMessage('The first argument of the "'.Crud::class.'::setDateFormat()" method cannot be "none" or an empty string. Use either the special date formats (short, medium, long, full) or a datetime Intl pattern.');
 
         $crudConfig = Crud::new();
         $crudConfig->setDateFormat($dateFormat);
@@ -153,7 +153,7 @@ final class CrudTest extends TestCase
     public function testSetTimeFormatWithInvalidFormat(string $timeFormat): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('The first argument of the "EasyCorp\\Bundle\\EasyAdminBundle\\Config\\Crud::setTimeFormat()" method cannot be "none" or an empty string. Use either the special time formats (short, medium, long, full) or a datetime Intl pattern.');
+        $this->expectExceptionMessage('The first argument of the "'.Crud::class.'::setTimeFormat()" method cannot be "none" or an empty string. Use either the special time formats (short, medium, long, full) or a datetime Intl pattern.');
 
         $crudConfig = Crud::new();
         $crudConfig->setTimeFormat($timeFormat);
@@ -194,10 +194,10 @@ final class CrudTest extends TestCase
         $this->assertSame([$dateFormat, $timeFormat], $crudConfig->getAsDto()->getDateTimePattern());
     }
 
-    #[TestWith(['', 'short', 'The first argument of the "EasyCorp\\Bundle\\EasyAdminBundle\\Config\\Crud::setDateTimeFormat()" method cannot be an empty string. Use either a date format (none, short, medium, long, full) or a datetime Intl pattern.'])]
-    #[TestWith(['none', '', 'The values of the arguments of "EasyCorp\\Bundle\\EasyAdminBundle\\Config\\Crud::setDateTimeFormat()" cannot be "none" or an empty string at the same time. Change any of them (or both).'])]
-    #[TestWith(['none', 'none', 'The values of the arguments of "EasyCorp\\Bundle\\EasyAdminBundle\\Config\\Crud::setDateTimeFormat()" cannot be "none" or an empty string at the same time. Change any of them (or both).'])]
-    #[TestWith(['EEEE', 'zzzz', 'When the first argument of "EasyCorp\\Bundle\\EasyAdminBundle\\Config\\Crud::setDateTimeFormat()" is a datetime pattern, you cannot set the time format in the second argument (define the time format inside the datetime pattern).'])]
+    #[TestWith(['', 'short', 'The first argument of the "'.Crud::class.'::setDateTimeFormat()" method cannot be an empty string. Use either a date format (none, short, medium, long, full) or a datetime Intl pattern.'])]
+    #[TestWith(['none', '', 'The values of the arguments of "'.Crud::class.'::setDateTimeFormat()" cannot be "none" or an empty string at the same time. Change any of them (or both).'])]
+    #[TestWith(['none', 'none', 'The values of the arguments of "'.Crud::class.'::setDateTimeFormat()" cannot be "none" or an empty string at the same time. Change any of them (or both).'])]
+    #[TestWith(['EEEE', 'zzzz', 'When the first argument of "'.Crud::class.'::setDateTimeFormat()" is a datetime pattern, you cannot set the time format in the second argument (define the time format inside the datetime pattern).'])]
     #[TestWith(['long', 'zzz', 'When using a predefined format for the date, the time format must also be a predefined format (one of the following: none, short, medium, long, full) but "zzz" was given.'])]
     public function testSetDateTimeExceptions(string $dateFormat, string $timeFormat, string $exceptionMessage): void
     {

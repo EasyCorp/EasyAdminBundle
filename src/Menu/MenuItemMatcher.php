@@ -36,9 +36,8 @@ readonly class MenuItemMatcher implements MenuItemMatcherInterface
     public function markSelectedMenuItem(array $menuItems, Request $request): array
     {
         $menuItems = $this->doMarkSelectedMenuItem($menuItems, $request);
-        $menuItems = $this->doMarkExpandedMenuItem($menuItems);
 
-        return $menuItems;
+        return $this->doMarkExpandedMenuItem($menuItems);
     }
 
     /**

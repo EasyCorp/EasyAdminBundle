@@ -235,7 +235,7 @@ final class MenuItemDto
      */
     public function hasVisibleBadge(): bool
     {
-        $badgeContent = $this->getBadge()?->getContent();
+        $badgeContent = $this->badge?->getContent();
 
         // the number 0 is not included here because it's valid to display a badge with the value 0
         return null !== $badgeContent && false !== $badgeContent && '' !== $badgeContent;

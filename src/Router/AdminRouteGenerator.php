@@ -948,9 +948,8 @@ final readonly class AdminRouteGenerator implements AdminRouteGeneratorInterface
     private function transformCrudControllerNameToKebabCase(string $crudControllerFqcn): string
     {
         $cleanShortName = preg_replace('/(?:Crud)?Controller$/', '', (new \ReflectionClass($crudControllerFqcn))->getShortName());
-        $snakeCaseName = strtolower(preg_replace('/(?<!^)[A-Z]/', '-$0', $cleanShortName));
 
-        return $snakeCaseName;
+        return strtolower(preg_replace('/(?<!^)[A-Z]/', '-$0', $cleanShortName));
     }
 
     /**

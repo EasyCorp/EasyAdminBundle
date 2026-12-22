@@ -38,7 +38,7 @@ final class AssetDto implements \Stringable
 
     public function __toString(): string
     {
-        return $this->getValue();
+        return $this->value;
     }
 
     public function getValue(): string

@@ -107,7 +107,7 @@ final class FileUploadTest extends AbstractFieldFunctionalTestCase
         $this->entityManager->clear();
         $savedEntity = $this->fieldTestEntities->find($entityId);
         static::assertNotNull($savedEntity);
-        $value = $savedEntity->$getter();
+        $value = $savedEntity->{$getter}();
         $paths = (array) $value;
         $newFiles = array_values(array_diff($paths, [$oldPath, $keptPath]));
         $this->uploadedPaths = array_map(fn (string $path): string => $this->uploadDir.$path, $newFiles);
@@ -195,7 +195,7 @@ final class FileUploadTest extends AbstractFieldFunctionalTestCase
         $this->entityManager->clear();
         $savedEntity = $this->fieldTestEntities->find($entityId);
         static::assertNotNull($savedEntity);
-        static::assertSame($multiple ? [$oldPath] : $oldPath, $savedEntity->$getter());
+        static::assertSame($multiple ? [$oldPath] : $oldPath, $savedEntity->{$getter}());
         static::assertFileExists($this->uploadDir.$oldPath);
     }
 

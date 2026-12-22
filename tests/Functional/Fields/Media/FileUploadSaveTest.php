@@ -96,7 +96,7 @@ final class FileUploadSaveTest extends AbstractFieldFunctionalTestCase
         static::assertFileExists($this->getUploadDir($flysystem).$storedPath);
         $this->entityManager->clear();
         $getter = 'get'.ucfirst($property);
-        static::assertSame($multiple ? [$storedPath] : $storedPath, $this->fieldTestEntities->find($entity->getId())->$getter());
+        static::assertSame($multiple ? [$storedPath] : $storedPath, $this->fieldTestEntities->find($entity->getId())->{$getter}());
     }
 
     public static function failedSaveProvider(): iterable

@@ -66,7 +66,8 @@ final class ChoiceConfigurator implements FieldConfiguratorInterface
 
         // SF 6.4 and up has native support for translatable enums, we should respect that too
         if (!$enumChoicesDefineLabels && is_subclass_of($enumTypeClass, TranslatableInterface::class)) {
-            $areChoicesTranslatable = $choicesSupportTranslatableInterface = true;
+            $areChoicesTranslatable = true;
+            $choicesSupportTranslatableInterface = true;
         }
 
         // an empty list of choices on an enum property still needs EnumType, because

@@ -517,7 +517,9 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
             $rootAliases = $queryBuilder->getRootAliases();
             $parentEntityAlias = [] === $rootAliases ? 'entity' : $rootAliases[0];
         }
-        $fullPropertyName = $compoundPropertyName = $resolvedPropertyName = '';
+        $fullPropertyName = '';
+        $compoundPropertyName = '';
+        $resolvedPropertyName = '';
 
         for ($i = 0; $i < $numAssociatedProperties; ++$i) {
             $resolvedPropertyName = trim($compoundPropertyName.'.'.$associatedProperties[$i], '.');

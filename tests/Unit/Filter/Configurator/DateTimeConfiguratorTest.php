@@ -70,7 +70,7 @@ final class DateTimeConfiguratorTest extends TestCase
     #[IgnoreDeprecations]
     public function testConfigureWithoutAssociationResolverOnlySupportsRootProperties(): void
     {
-        $this->expectUserDeprecationMessage('Since easycorp/easyadmin-bundle 5.7.0: Not passing an instance of "EasyCorp\\Bundle\\EasyAdminBundle\\Contracts\\Orm\\NestedAssociationResolverInterface" as the first argument of "EasyCorp\\Bundle\\EasyAdminBundle\\Filter\\Configurator\\DateTimeConfigurator::__construct()" is deprecated and it will be required in EasyAdmin 6.0.');
+        $this->expectUserDeprecationMessage('Since easycorp/easyadmin-bundle 5.7.0: Not passing an instance of "EasyCorp\\Bundle\\EasyAdminBundle\\Contracts\\Orm\\NestedAssociationResolverInterface" as the first argument of "'.DateTimeConfigurator::class.'::__construct()" is deprecated and it will be required in EasyAdmin 6.0.');
         $configurator = new DateTimeConfigurator();
         $entityDto = $this->createEntityDto('publishedOn', Types::DATE_MUTABLE);
 

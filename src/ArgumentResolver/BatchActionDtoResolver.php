@@ -38,7 +38,7 @@ final readonly class BatchActionDtoResolver implements ValueResolverInterface
         $csrfToken = $input->getString(EA::BATCH_ACTION_CSRF_TOKEN);
 
         $nonScalarEntityIds = array_filter($entityIds, static fn (mixed $entityId): bool => !\is_scalar($entityId));
-        if ('' === $name || '' === $entityFqcn || '' === $csrfToken || [] !== $nonScalarEntityIds) {
+        if (\in_array('', [$name, $entityFqcn, $csrfToken], true) || [] !== $nonScalarEntityIds) {
             throw new BadRequestHttpException('The batch action request must include the action name, the entity FQCN, the CSRF token and a list of scalar entity IDs.');
         }
 

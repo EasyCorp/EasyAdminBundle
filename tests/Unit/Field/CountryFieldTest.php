@@ -192,7 +192,7 @@ final class CountryFieldTest extends AbstractFieldTestCase
         $formSelectChoices = $fieldDto->getFormTypeOption(ChoiceField::OPTION_CHOICES);
 
         // when showName(false), choices should be HTML with only the flag SVG (no <span> with country name)
-        $spainChoiceLabel = array_search('ES', $formSelectChoices);
+        $spainChoiceLabel = array_search('ES', $formSelectChoices, true);
 
         self::assertStringContainsString('<svg', $spainChoiceLabel);
         self::assertStringContainsString('country-flag', $spainChoiceLabel);

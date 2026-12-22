@@ -121,7 +121,7 @@ final class EntityPaginator implements EntityPaginatorInterface
      */
     public function getPageRange(?int $pagesOnEachSide = null, ?int $pagesOnEdges = null): iterable
     {
-        return PageRangeCalculator::calculate($this->getCurrentPage(), $this->getLastPage(), $pagesOnEachSide ?? $this->rangeSize, $pagesOnEdges ?? $this->rangeEdgeSize);
+        return PageRangeCalculator::calculate($this->currentPage, $this->getLastPage(), $pagesOnEachSide ?? $this->rangeSize, $pagesOnEdges ?? $this->rangeEdgeSize);
     }
 
     public function getPageSize(): int
@@ -198,7 +198,7 @@ final class EntityPaginator implements EntityPaginatorInterface
         $groupBy = $this->normalizeGroupBy($groupBy);
 
         $jsonResult = ['results' => []];
-        foreach ($this->getResults() ?? [] as $entityInstance) {
+        foreach ($this->results ?? [] as $entityInstance) {
             $entityDto = $this->entityFactory->createForEntityInstance($entityInstance);
 
             if (null !== $twigTemplate) {

@@ -36,7 +36,7 @@ final class ControllerFactoryTest extends TestCase
     public function testGetCrudControllerInstanceReturnsControllerWhenValid(): void
     {
         $request = new Request();
-        $crudController = $this->createMock(CrudControllerInterface::class);
+        $crudController = $this->createStub(CrudControllerInterface::class);
 
         $this->controllerResolver
             ->expects($this->once())
@@ -116,7 +116,7 @@ final class ControllerFactoryTest extends TestCase
     public function testGetDashboardControllerInstanceReturnsControllerWhenValid(): void
     {
         $request = new Request();
-        $dashboardController = $this->createMock(DashboardControllerInterface::class);
+        $dashboardController = $this->createStub(DashboardControllerInterface::class);
 
         $this->controllerResolver
             ->expects($this->once())

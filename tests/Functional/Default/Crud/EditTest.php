@@ -110,7 +110,7 @@ final class EditTest extends AbstractCrudTestCase
         $this->entityManager->clear();
         $updatedEntity = $this->repository->find($entityId);
 
-        $this->assertNotNull($updatedEntity);
+        $this->assertInstanceOf(Category::class, $updatedEntity);
         $this->assertSame('Updated Name', $updatedEntity->getName());
     }
 
@@ -143,7 +143,7 @@ final class EditTest extends AbstractCrudTestCase
         $this->entityManager->clear();
         $updatedEntity = $this->repository->find($entityId);
 
-        $this->assertNotNull($updatedEntity);
+        $this->assertInstanceOf(Category::class, $updatedEntity);
         $this->assertEquals('Category B', $updatedEntity->getName());
         $this->assertEquals('Updated description', $updatedEntity->getDescription());
         $this->assertTrue($updatedEntity->isActive());
@@ -297,6 +297,7 @@ final class EditTest extends AbstractCrudTestCase
         // clear entity manager and verify the toggle
         $this->entityManager->clear();
         $updatedEntity = $this->repository->find($entityId);
+        $this->assertInstanceOf(Category::class, $updatedEntity);
 
         $this->assertTrue($updatedEntity->isActive(), 'Boolean field should be toggled to true');
     }
@@ -326,6 +327,7 @@ final class EditTest extends AbstractCrudTestCase
         // clear entity manager and verify
         $this->entityManager->clear();
         $updatedEntity = $this->repository->find($entityId);
+        $this->assertInstanceOf(Category::class, $updatedEntity);
 
         $this->assertNull($updatedEntity->getDescription(), 'Nullable field should be cleared');
     }

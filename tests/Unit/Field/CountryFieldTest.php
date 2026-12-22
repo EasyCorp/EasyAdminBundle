@@ -11,11 +11,6 @@ final class CountryFieldTest extends AbstractFieldTestCase
 {
     private const NUM_COUNTRIES_AND_REGIONS = 249;
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-    }
-
     public function testDefaultFieldOptions(): void
     {
         $this->initializeConfigurator();

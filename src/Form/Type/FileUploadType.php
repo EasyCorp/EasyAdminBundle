@@ -521,7 +521,7 @@ class FileUploadType extends AbstractType implements DataMapperInterface
         $fileForm->setData($currentFiles);
     }
 
-    public function mapFormsToData($forms, &$currentFiles): void
+    public function mapFormsToData(\Traversable $forms, &$currentFiles): void
     {
         /** @var FormInterface[] $children */
         $children = iterator_to_array($forms);

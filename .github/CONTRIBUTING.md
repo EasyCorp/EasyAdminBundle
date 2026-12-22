@@ -56,12 +56,35 @@ submit a pull request via GitHub.
 Read the [Symfony contribution guide][sf-contribution] for more details and replace
 `symfony/symfony-docs` by `EasyCorp/EasyAdminBundle` in every example.
 
+Running EasyAdmin Locally
+-------------------------
+
+This repository includes a [DDEV][ddev] environment that runs EasyAdmin in a
+Symfony application with example entities and CRUD controllers. Install
+[Docker][docker] and [DDEV][ddev-install], clone the repository and run this
+command in its root directory:
+
+```bash
+ddev setup
+```
+
+EasyAdmin is then available at https://easy-admin-bundle.ddev.site
+
+Use `ddev make <target>` to run the tasks defined in the [Makefile](../Makefile):
+
+ * `ddev make build` updates the Composer and Yarn dependencies.
+ * `ddev make build-assets` rebuilds the frontend assets.
+ * `ddev make tests` runs the tests.
+
 Further information
 -------------------
 
  * [General GitHub documentation][gh-help]
  * [GitHub pull request documentation][gh-pr]
 
+[ddev]: https://ddev.com
+[ddev-install]: https://ddev.com/get-started/
+[docker]: https://www.docker.com/get-started/
 [mit-license]: https://opensource.org/licenses/MIT
 [gh-help]: https://help.github.com
 [gh-pr]: https://help.github.com/send-pull-requests

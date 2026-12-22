@@ -272,7 +272,7 @@ final readonly class ActionFactory
         // handle action confirmation modals (including DELETE action when askConfirmation is enabled)
         $confirmationMessage = $actionDto->getConfirmationMessage();
         if ($confirmationMessage instanceof \Closure) {
-            $confirmationMessage = \call_user_func_array($confirmationMessage, array_filter([$entityDto?->getInstance()], static fn ($item): bool => null !== $item));
+            $confirmationMessage = \call_user_func_array($confirmationMessage, array_filter([$entityDto?->getInstance()], static fn (?object $item): bool => null !== $item));
 
             if (!\is_bool($confirmationMessage) && !\is_string($confirmationMessage) && !$confirmationMessage instanceof TranslatableInterface) {
                 throw new \RuntimeException(sprintf('The closure used to define the confirmation of the "%s" action%s must return a boolean, a string or a %s instance but it returned a(n) "%s" value instead.', $actionDto->getName(), null !== $entityDto ? ' in the "'.$entityDto->getName().'" entity' : '', TranslatableInterface::class, get_debug_type($confirmationMessage)));
@@ -384,7 +384,7 @@ final readonly class ActionFactory
         }
 
         if (\is_callable($label) && $label instanceof \Closure) {
-            $label = \call_user_func_array($label, array_filter([$entityDto?->getInstance()], static fn ($item): bool => null !== $item));
+            $label = \call_user_func_array($label, array_filter([$entityDto?->getInstance()], static fn (?object $item): bool => null !== $item));
 
             if (!\is_string($label) && !$label instanceof TranslatableInterface) {
                 throw new \RuntimeException(sprintf('The callable used to define the label of the "%s" action label %s must return a string or a %s instance but it returned a(n) "%s" value instead.', $actionDto->getName(), null !== $entityDto ? 'in the "'.$entityDto->getName().'" entity' : '', TranslatableInterface::class, \gettype($label)));

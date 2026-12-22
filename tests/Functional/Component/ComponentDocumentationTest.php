@@ -77,6 +77,7 @@ final class ComponentDocumentationTest extends KernelTestCase
         $reader = new ComponentDocumentationReader(static::getContainer()->get('twig'));
         $documentation = $reader->read('@EasyAdmin/components/Sidebar/Item.html.twig');
         $props = array_column($documentation['props'], null, 'name');
+        $this->assertArrayHasKey('label', $props, 'Existing keys are: '.implode(', ', array_keys($props)));
 
         $this->assertSame(['name' => 'label', 'type' => 'string', 'description' => 'The item text (pass it already translated; it may contain HTML).', 'default' => null, 'required' => true], $props['label']);
         $this->assertSame(['null', false], [$props['href']['default'], $props['href']['required']]);

@@ -105,6 +105,7 @@ final class FormFactoryTest extends TestCase
             });
 
         $this->formFactory->createEditFormBuilder($entityDto, $formOptions, $context);
+        $this->assertArrayHasKey('translation_domain', $capturedOptions, 'Existing keys are: '.implode(', ', array_keys($capturedOptions)));
 
         $this->assertSame('custom_domain', $capturedOptions['translation_domain']);
     }
@@ -198,7 +199,9 @@ final class FormFactoryTest extends TestCase
         $result = $this->formFactory->createFiltersForm($filters, $request);
 
         $this->assertSame($form, $result);
+        $this->assertArrayHasKey('method', $capturedOptions, 'Existing keys are: '.implode(', ', array_keys($capturedOptions)));
         $this->assertSame('GET', $capturedOptions['method']);
+        $this->assertArrayHasKey('action', $capturedOptions, 'Existing keys are: '.implode(', ', array_keys($capturedOptions)));
         $this->assertSame('/admin?action=index', $capturedOptions['action']);
         $this->assertInstanceOf(FilterCollection::class, $capturedOptions['ea_filters']);
     }

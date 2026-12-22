@@ -96,7 +96,9 @@ final class AssociationFieldAutocompleteTest extends AbstractCrudTestCase
         static::assertCount(1, $data['results'], 'Should return only entities matching "Category 1"');
 
         $result = $data['results'][0];
+        static::assertArrayHasKey('entityId', $result, 'Existing keys are: '.implode(', ', array_keys($result)));
         static::assertSame((string) $this->categories[0]->getId(), $result['entityId']);
+        static::assertArrayHasKey('entityAsString', $result, 'Existing keys are: '.implode(', ', array_keys($result)));
         static::assertSame('Category 1', $result['entityAsString']);
     }
 
@@ -126,7 +128,9 @@ final class AssociationFieldAutocompleteTest extends AbstractCrudTestCase
         static::assertCount(3, $data['results']);
 
         $firstResult = $data['results'][0];
+        static::assertArrayHasKey('entityId', $firstResult, 'Existing keys are: '.implode(', ', array_keys($firstResult)));
         static::assertSame((string) $this->categories[0]->getId(), $firstResult['entityId']);
+        static::assertArrayHasKey('entityAsString', $firstResult, 'Existing keys are: '.implode(', ', array_keys($firstResult)));
         static::assertSame('Category 1', $firstResult['entityAsString']);
 
         static::assertArrayHasKey('next_page', $data, 'Response should include next_page field');

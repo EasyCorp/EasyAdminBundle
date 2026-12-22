@@ -139,6 +139,7 @@ final class FormFieldsTest extends WebTestCase
         $collector = $client->getProfile()->getCollector('easyadmin');
         $crud = $collector->getData()['crud'];
         $this->assertNull($crud['controller_fqcn']);
+        $this->assertArrayHasKey('page', $crud, 'Existing keys are: '.implode(', ', array_keys($crud)));
         $this->assertSame('new', $crud['page']);
     }
 

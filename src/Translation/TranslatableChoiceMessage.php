@@ -41,6 +41,6 @@ final readonly class TranslatableChoiceMessage implements \Stringable, Translata
 
     public function __toString(): string
     {
-        return $this->message->getMessage();
+        return (string) $this->message->getMessage();
     }
 }

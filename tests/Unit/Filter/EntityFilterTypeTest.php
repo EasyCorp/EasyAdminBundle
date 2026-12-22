@@ -223,7 +223,7 @@ final class EntityFilterTypeTest extends TypeTestCase
 }
 
 #[Entity]
-class SingleIntIdEntity
+class SingleIntIdEntity implements \Stringable
 {
     public function __construct(
         #[Id, Column(type: Types::INTEGER)]

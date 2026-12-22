@@ -5,7 +5,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entit
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
-class UidRelationTestEntity
+class UidRelationTestEntity implements \Stringable
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]

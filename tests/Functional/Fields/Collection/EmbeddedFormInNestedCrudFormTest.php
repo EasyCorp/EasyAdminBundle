@@ -9,6 +9,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\NestedCrudForm\BlogPostWithEmbeddedAuthorFavoriteCategoryCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\NestedCrudForm\CategoryWithNestedBlogPostsCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\BlogPost;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\Category;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\User;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\BlogPostFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\CategoryFactory;
@@ -64,7 +65,9 @@ final class EmbeddedFormInNestedCrudFormTest extends AbstractCrudTestCase
         static::assertResponseRedirects();
 
         $this->entityManager->clear();
+        $this->assertInstanceOf(User::class, $author);
         $author = $this->entityManager->find(User::class, $author->getId());
+        $this->assertInstanceOf(User::class, $author);
         static::assertSame('User 1 changed', $author->getName());
         static::assertSame('user1@example.com', $author->getEmail());
         static::assertSame('category-2', $author->getFavoriteCategory()->getSlug());
@@ -109,6 +112,7 @@ final class EmbeddedFormInNestedCrudFormTest extends AbstractCrudTestCase
 
         $this->entityManager->clear();
         $favoriteCategory = $this->entityManager->find(BlogPost::class, $blogPost->getId())->getAuthor()->getFavoriteCategory();
+        $this->assertInstanceOf(Category::class, $favoriteCategory);
         static::assertSame('Category 2 changed', $favoriteCategory->getName());
         static::assertSame('category-2', $favoriteCategory->getSlug());
     }
@@ -148,6 +152,7 @@ final class EmbeddedFormInNestedCrudFormTest extends AbstractCrudTestCase
 
         $this->entityManager->clear();
         $favoriteCategory = $this->entityManager->find(BlogPost::class, $blogPost->getId())->getAuthor()->getFavoriteCategory();
+        $this->assertInstanceOf(Category::class, $favoriteCategory);
         static::assertSame(7, $favoriteCategory->getPriority());
         static::assertSame('category-2', $favoriteCategory->getSlug());
     }
@@ -183,7 +188,9 @@ final class EmbeddedFormInNestedCrudFormTest extends AbstractCrudTestCase
         static::assertResponseRedirects();
 
         $this->entityManager->clear();
+        $this->assertInstanceOf(User::class, $author);
         $author = $this->entityManager->find(User::class, $author->getId());
+        $this->assertInstanceOf(User::class, $author);
         static::assertSame('user1@example.com', $author->getEmail());
         static::assertSame('User 1 changed', $author->getName());
     }

@@ -6,6 +6,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Mapping\FieldMapping;
+use Doctrine\ORM\Query\Parameter;
 use Doctrine\ORM\QueryBuilder;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\FilterDataDto;
@@ -35,6 +36,7 @@ final class DateTimeFilterTest extends TestCase
 
         $this->assertSame('entity.createdAt > :createdAt_0', (string) $queryBuilder->getDQLPart('where'));
         $parameter = $queryBuilder->getParameter('createdAt_0');
+        $this->assertInstanceOf(Parameter::class, $parameter);
         $this->assertSame($value, $parameter->getValue());
         $this->assertTrue($parameter->typeWasSpecified());
         $this->assertSame($expectedParameterType, $parameter->getType());

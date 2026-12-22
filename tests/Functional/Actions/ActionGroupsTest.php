@@ -57,6 +57,7 @@ final class ActionGroupsTest extends AbstractCrudTestCase
 
         // get the parent action-dropdown of the first split button
         $splitDropdown = $splitButtons->last()->closest('.action-group');
+        $this->assertInstanceOf(Crawler::class, $splitDropdown);
 
         $mainAction = $splitDropdown->filter('[data-action-group-name-main-action]');
         static::assertCount(1, $mainAction, 'Split dropdown should have a main action');

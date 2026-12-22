@@ -70,6 +70,7 @@ final class SortByNestedAssociationFieldTest extends AbstractCrudTestCase
         $expectedHrefs = [];
         foreach (array_keys(array_filter(self::PUBLISHER_CATEGORY_BY_BLOG_POST_TITLE)) as $title) {
             $blogPost = $this->entityManager->getRepository(BlogPost::class)->findOneBy(['title' => $title]);
+            $this->assertInstanceOf(BlogPost::class, $blogPost);
             $expectedHrefs[] = $this->adminUrlGenerator
                 ->setDashboard(DashboardController::class)
                 ->setController($categoryCrudControllerFqcn)

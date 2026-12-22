@@ -1,7 +1,5 @@
 <?php
 
-use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kernel;
-
 $configuration = [
     'enable_authenticator_manager' => true,
 

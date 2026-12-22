@@ -39,6 +39,7 @@ final class EasyAdminDataCollectorTest extends AbstractCrudTestCase
         $this->client->request('GET', $this->generateIndexUrl().'?'.http_build_query([EA::SORT => $sort, EA::QUERY => 'Category 1', EA::PAGE => 2]));
 
         $data = $this->getCollector()->getData();
+        $this->assertArrayHasKey('dashboard', $data, 'Existing keys are: '.implode(', ', array_keys($data)));
 
         $this->assertSame([
             'title' => 'EasyAdmin Tests',
@@ -53,6 +54,7 @@ final class EasyAdminDataCollectorTest extends AbstractCrudTestCase
         $this->assertSame('admin_category_index', $data['route']['name']);
         $this->assertSame('/admin/category', $data['route']['path']);
         $this->assertSame(CategoryCrudController::class.'::index', $data['route']['controller']->getValue());
+        $this->assertArrayHasKey('crud', $data, 'Existing keys are: '.implode(', ', array_keys($data)));
         $this->assertSame([
             'controller_fqcn' => CategoryCrudController::class,
             'entity_fqcn' => Category::class,
@@ -65,6 +67,7 @@ final class EasyAdminDataCollectorTest extends AbstractCrudTestCase
         $this->assertNull($data['list_state']['filters']->getValue(true));
         $this->assertSame('Category 1', $data['list_state']['query']->getValue());
         $this->assertSame('2', $data['list_state']['page']->getValue());
+        $this->assertArrayHasKey('ui_kit_url', $data, 'Existing keys are: '.implode(', ', array_keys($data)));
         $this->assertSame('/admin/_ea_ui_kit', $data['ui_kit_url']);
     }
 
@@ -86,6 +89,7 @@ final class EasyAdminDataCollectorTest extends AbstractCrudTestCase
         $data = $this->getCollector()->getData();
 
         $this->assertSame('admin_category_edit', $data['route']['name']);
+        $this->assertArrayHasKey('crud', $data, 'Existing keys are: '.implode(', ', array_keys($data)));
         $this->assertSame([
             'controller_fqcn' => CategoryCrudController::class,
             'entity_fqcn' => Category::class,
@@ -105,6 +109,7 @@ final class EasyAdminDataCollectorTest extends AbstractCrudTestCase
 
         $this->assertSame('admin_ea_ui_kit_index', $data['route']['name']);
         $this->assertNull($data['crud']);
+        $this->assertArrayHasKey('admin_route', $data, 'Existing keys are: '.implode(', ', array_keys($data)));
         $this->assertSame([
             'controller_fqcn' => UiKitController::class,
             'method' => 'index',

@@ -391,13 +391,18 @@ final class ButtonTest extends TestCase
         ]);
 
         $this->assertArrayNotHasKey('htmlAttributes', $data);
+        $this->assertArrayHasKey('data-foo', $data, 'Existing keys are: '.implode(', ', array_keys($data)));
         // attributes passed directly on the component win over the map ones
         $this->assertSame('direct', $data['data-foo']);
+        $this->assertArrayHasKey('data-bar', $data, 'Existing keys are: '.implode(', ', array_keys($data)));
         $this->assertSame('bar', $data['data-bar']);
+        $this->assertArrayHasKey('data-null', $data, 'Existing keys are: '.implode(', ', array_keys($data)));
         // the old template rendered null values as attr=""
         $this->assertSame('', $data['data-null']);
+        $this->assertArrayHasKey('title', $data, 'Existing keys are: '.implode(', ', array_keys($data)));
         // the old template translated TranslatableInterface values
         $this->assertSame('translated: some.title', $data['title']);
+        $this->assertArrayHasKey('variant', $data, 'Existing keys are: '.implode(', ', array_keys($data)));
         $this->assertSame('primary', $data['variant']);
     }
 

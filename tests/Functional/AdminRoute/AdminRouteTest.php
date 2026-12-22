@@ -135,11 +135,13 @@ final class AdminRouteTest extends WebTestCase
         $this->assertSame('/admin/custom-invokable', $route->getPath());
 
         $defaults = $route->getDefaults();
+        $this->assertArrayHasKey('_controller', $defaults, 'Existing keys are: '.implode(', ', array_keys($defaults)));
         $this->assertSame(
             InvokableController::class.'::__invoke',
             $defaults['_controller']
         );
 
+        $this->assertArrayHasKey('_locale', $defaults, 'Existing keys are: '.implode(', ', array_keys($defaults)));
         $this->assertSame('en', $defaults['_locale']);
 
         $route2 = $router->getRouteCollection()->get('second_admin_custom_invokable');
@@ -686,11 +688,15 @@ final class AdminRouteTest extends WebTestCase
         $this->assertSame('context.getMethod() in ["GET", "HEAD"]', $route->getCondition());
 
         $defaults = $route->getDefaults();
+        $this->assertArrayHasKey('foo', $defaults, 'Existing keys are: '.implode(', ', array_keys($defaults)));
         $this->assertSame('bar', $defaults['foo']);
+        $this->assertArrayHasKey('_locale', $defaults, 'Existing keys are: '.implode(', ', array_keys($defaults)));
         $this->assertSame('en', $defaults['_locale']);
+        $this->assertArrayHasKey('_format', $defaults, 'Existing keys are: '.implode(', ', array_keys($defaults)));
         $this->assertSame('html', $defaults['_format']);
         $this->assertTrue($defaults['_stateless']);
         $this->assertTrue($defaults['routeCreatedByEasyAdmin']);
+        $this->assertArrayHasKey('dashboardControllerFqcn', $defaults, 'Existing keys are: '.implode(', ', array_keys($defaults)));
         $this->assertSame(
             AdvancedOptionsDashboardController::class,
             $defaults['dashboardControllerFqcn']

@@ -72,7 +72,7 @@ final class ArrayFilterTest extends TestCase
 
         $filter->apply($queryBuilder, $filterDataDto, null, $this->createEntityDto());
 
-        $this->assertSame('CONCAT(\',\', author.tags, \',\') like :author_tags_0_0 ESCAPE \'!\'', (string) $queryBuilder->getDQLPart('where'));
+        $this->assertSame("CONCAT(',', author.tags, ',') like :author_tags_0_0 ESCAPE '!'", (string) $queryBuilder->getDQLPart('where'));
         $parameters = $queryBuilder->getParameters();
         $this->assertCount(1, $parameters);
         $this->assertSame('%,foo,%', $parameters->first()->getValue());

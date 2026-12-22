@@ -7,7 +7,7 @@ use Symfony\Bridge\Doctrine\Types\UlidType;
 use Symfony\Component\Uid\Ulid;
 
 #[ORM\Entity]
-class UlidTestEntity
+class UlidTestEntity implements \Stringable
 {
     #[ORM\Id]
     #[ORM\Column(type: UlidType::NAME, unique: true)]

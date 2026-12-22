@@ -46,6 +46,7 @@ final class CountryFieldTest extends AbstractFieldTestCase
             HTML;
 
         self::assertCount(self::NUM_COUNTRIES_AND_REGIONS, $formSelectChoices);
+        self::assertArrayHasKey($equatorialGuineaChoiceEntryHtml, $formSelectChoices, 'Existing keys are: '.implode(', ', array_keys($formSelectChoices)));
         self::assertSame('GQ', $formSelectChoices[$equatorialGuineaChoiceEntryHtml]);
         self::assertSame('true', $fieldDto->getFormTypeOption('attr.data-ea-autocomplete-render-items-as-html'));
     }

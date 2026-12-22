@@ -278,7 +278,7 @@ final class FieldFactoryTest extends KernelTestCase
         $classMetadata = $this->createStub(ClassMetadata::class);
         $classMetadata->method('getSingleIdentifierFieldName')->willReturn('id');
         $classMetadata->method('hasAssociation')->willReturn(false);
-        $classMetadata->method('getFieldMapping')->willReturn($fieldMapping);
+        $classMetadata->method('getTypeOfField')->willReturn($doctrineType);
         $classMetadata->fieldMappings = ['createdAt' => $fieldMapping];
 
         $fieldCollection = new FieldCollection(['createdAt']);

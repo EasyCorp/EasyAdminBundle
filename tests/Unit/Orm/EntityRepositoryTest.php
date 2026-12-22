@@ -908,9 +908,7 @@ final class EntityRepositoryTest extends TestCase
         $metadata->method('hasAssociation')->willReturnCallback(static fn (string $name): bool => isset($mappedAssociations[$name]));
         $metadata->method('isSingleValuedAssociation')->willReturnCallback(static fn (string $name): bool => isset($mappedAssociations[$name]) && !\in_array($name, $collectionAssociations, true));
         $metadata->method('getFieldNames')->willReturn(array_keys($mappedFields));
-        $metadata->method('getFieldMapping')->willReturnCallback(
-            static fn (string $name): array => $mappedFields[$name] ?? throw new \InvalidArgumentException()
-        );
+        $metadata->method('getTypeOfField')->willReturnCallback(static fn (string $name): ?string => $mappedFields[$name]['type'] ?? null);
         $metadata->method('getAssociationTargetClass')->willReturnCallback(
             static fn (string $name): string => $mappedAssociations[$name] ?? throw new \InvalidArgumentException()
         );

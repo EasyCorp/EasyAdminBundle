@@ -88,7 +88,7 @@ final class ComparisonConfiguratorTest extends TestCase
             : ['fieldName' => $propertyName, 'type' => $doctrineType, 'columnName' => $propertyName];
 
         $classMetadata = $this->createStub(ClassMetadata::class);
-        $classMetadata->method('getFieldMapping')->willReturnMap([[$propertyName, $fieldMapping]]);
+        $classMetadata->method('getTypeOfField')->willReturnMap([[$propertyName, $doctrineType]]);
         $classMetadata->fieldMappings = [$propertyName => $fieldMapping];
 
         return new EntityDto('App\Entity\User', $classMetadata);

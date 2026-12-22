@@ -39,10 +39,7 @@ final readonly class NumericConfigurator implements FilterConfiguratorInterface
             return;
         }
 
-        $fieldMapping = $resolvedProperty->getEntityDto()->getClassMetadata()->getFieldMapping($resolvedProperty->getPropertyName());
-
-        // @phpstan-ignore-next-line (backward compatibility with Doctrine ORM 2.x)
-        $fieldType = \is_array($fieldMapping) ? ($fieldMapping['type'] ?? null) : $fieldMapping->type;
+        $fieldType = $resolvedProperty->getEntityDto()->getClassMetadata()->getTypeOfField($resolvedProperty->getPropertyName());
 
         if (Types::DECIMAL === $fieldType) {
             $filterDto->setFormTypeOptionIfNotSet('value_type_options.input', 'string');

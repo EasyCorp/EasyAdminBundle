@@ -4,7 +4,6 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Field\Configurator;
 
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping\ClassMetadata;
-use Doctrine\ORM\Mapping\FieldMapping;
 use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
 use EasyCorp\Bundle\EasyAdminBundle\Context\CrudContext;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Intl\IntlFormatterInterface;
@@ -24,14 +23,8 @@ final class DateTimeConfiguratorTest extends TestCase
     #[DataProvider('doctrineTypeProvider')]
     public function testInputFormOptionDependsOnDoctrineType(string $doctrineType, ?string $expectedInput): void
     {
-        // Doctrine ORM 2.x uses arrays, Doctrine ORM 3.x uses FieldMapping objects
-        $fieldMapping = class_exists(FieldMapping::class)
-            ? new FieldMapping($doctrineType, 'createdAt', 'created_at')
-            : ['fieldName' => 'createdAt', 'type' => $doctrineType, 'columnName' => 'created_at'];
-
         $classMetadata = $this->createStub(ClassMetadata::class);
-        $classMetadata->method('getFieldMapping')->willReturn($fieldMapping);
-        $classMetadata->fieldMappings = ['createdAt' => $fieldMapping];
+        $classMetadata->method('getTypeOfField')->willReturn($doctrineType);
 
         $fieldDto = DateTimeField::new('createdAt')->getAsDto();
         $fieldDto->setFieldFqcn(DateTimeField::class);

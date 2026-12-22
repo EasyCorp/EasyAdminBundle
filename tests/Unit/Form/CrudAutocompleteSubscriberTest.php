@@ -12,7 +12,6 @@ use Doctrine\DBAL\Types\TypeRegistry;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\Mapping\ClassMetadata;
-use Doctrine\ORM\Mapping\FieldMapping;
 use EasyCorp\Bundle\EasyAdminBundle\Form\EventListener\CrudAutocompleteSubscriber;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -69,9 +68,7 @@ final class CrudAutocompleteSubscriberTest extends TestCase
 
         $subscriber = new CrudAutocompleteSubscriber($this->createMock(Environment::class));
         $subscriber->preSubmit(
-            $this->createFormEvent($platform, $repo, class_exists(FieldMapping::class)
-                ? new FieldMapping($fieldType, 'id', 'id')
-                : ['fieldName' => 'id', 'type' => $fieldType, 'columnName' => 'id'], $fieldValue)
+            $this->createFormEvent($platform, $repo, $fieldType, $fieldValue)
         );
 
         $this->assertSame($expectedValue, $capturedData, sprintf('%s fails to convert the id', $platform::class));
@@ -157,9 +154,7 @@ final class CrudAutocompleteSubscriberTest extends TestCase
 
         $subscriber = new CrudAutocompleteSubscriber($this->createMock(Environment::class));
         $subscriber->preSubmit(
-            $this->createFormEvent($platform, $repo, class_exists(FieldMapping::class)
-                ? new FieldMapping($fieldType, 'id', 'id')
-                : ['fieldName' => 'id', 'type' => $fieldType, 'columnName' => 'id'], $fieldValue)
+            $this->createFormEvent($platform, $repo, $fieldType, $fieldValue)
         );
 
         $this->assertSame($fieldValue, $capturedData, sprintf('%s must not convert the id of a non-Symfony "%s" type', $platform::class, $fieldType));
@@ -221,7 +216,7 @@ final class CrudAutocompleteSubscriberTest extends TestCase
     private function createFormEvent(
         object $platform,
         EntityRepository $repository,
-        FieldMapping|array $fieldMapping,
+        string $fieldType,
         string $idValue,
     ): FormEvent {
         $className = 'App\Entity\Dummy';
@@ -231,9 +226,9 @@ final class CrudAutocompleteSubscriberTest extends TestCase
         $idReader->method('getIdField')->willReturn('id');
 
         $classMetadata = $this->createMock(ClassMetadata::class);
-        $classMetadata->method('getFieldMapping')
+        $classMetadata->method('getTypeOfField')
             ->with('id')
-            ->willReturn($fieldMapping);
+            ->willReturn($fieldType);
 
         $connection = $this->createMock(Connection::class);
         $connection->method('getDatabasePlatform')->willReturn($platform);

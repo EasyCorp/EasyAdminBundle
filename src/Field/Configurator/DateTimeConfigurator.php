@@ -97,15 +97,8 @@ final readonly class DateTimeConfigurator implements FieldConfiguratorInterface
             $field->setFormTypeOptionIfNotSet('view_timezone', $timezone);
         }
 
-        // check if the property is immutable, but only if it's a real Doctrine entity property
-        if (!isset($entityDto->getClassMetadata()->fieldMappings[$field->getProperty()])) {
-            return;
-        }
-
-        $fieldMapping = $entityDto->getClassMetadata()->getFieldMapping($field->getProperty());
-        // Doctrine ORM 2.x returns an array and Doctrine ORM 3.x returns a FieldMapping object
-        // @phpstan-ignore function.impossibleType, nullCoalesce.offset (backward compatibility with Doctrine ORM 2.x)
-        $fieldType = \is_array($fieldMapping) ? ($fieldMapping['type'] ?? null) : $fieldMapping->type;
+        // the type is null when the property isn't mapped by Doctrine (e.g. virtual fields)
+        $fieldType = $entityDto->getClassMetadata()->getTypeOfField($field->getProperty());
 
         // don't use Types::DATETIME_UTC_IMMUTABLE because it was added in Doctrine DBAL 4.5
         $isImmutableDateTime = \in_array($fieldType, [Types::DATETIMETZ_IMMUTABLE, Types::DATETIME_IMMUTABLE, 'datetime_utc_immutable', Types::DATE_IMMUTABLE, Types::TIME_IMMUTABLE], true);

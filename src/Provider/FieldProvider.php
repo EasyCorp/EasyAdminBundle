@@ -42,25 +42,10 @@ final readonly class FieldProvider
         ];
 
         foreach ($entityDto->getClassMetadata()->getFieldNames() as $propertyName) {
-            $isFieldMapping = isset($entityDto->getClassMetadata()->fieldMappings[$propertyName]);
-
-            $fieldMappingType = null;
-            if ($isFieldMapping) {
-                // In Doctrine ORM 2.x, getFieldMapping() returns an array; in Doctrine ORM 3.x,
-                // FieldMapping implements \ArrayAccess; in 4.x it's an object with properties
-                $fieldMapping = $entityDto->getClassMetadata()->getFieldMapping($propertyName);
-                /** @phpstan-ignore-next-line function.impossibleType */
-                if (\is_array($fieldMapping)) {
-                    /** @phpstan-ignore-next-line cast.useless */
-                    $fieldMapping = (object) $fieldMapping;
-                }
-
-                /** @phpstan-ignore-next-line function.alreadyNarrowedType */
-                $fieldMappingType = property_exists($fieldMapping, 'type') ? $fieldMapping->type : $fieldMapping['type'];
-            }
+            $fieldType = $entityDto->getClassMetadata()->getTypeOfField($propertyName);
 
             if (!\in_array($propertyName, $excludedPropertyNames[$pageName] ?? [], true)
-                && (!$isFieldMapping || !\in_array($fieldMappingType, $excludedPropertyTypes[$pageName] ?? [], true))) {
+                && !\in_array($fieldType, $excludedPropertyTypes[$pageName] ?? [], true)) {
                 $defaultPropertyNames[] = $propertyName;
             }
         }

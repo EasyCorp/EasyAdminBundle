@@ -13,7 +13,7 @@ use Symfony\Component\DomCrawler\Crawler;
 
 final class BatchActionsTest extends AbstractCrudTestCase
 {
-    protected EntityRepository $repository;
+    private EntityRepository $repository;
 
     protected static function getKernelClass(): string
     {

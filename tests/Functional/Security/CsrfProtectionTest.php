@@ -21,7 +21,7 @@ use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
  */
 final class CsrfProtectionTest extends AbstractCrudTestCase
 {
-    protected EntityRepository $categories;
+    private EntityRepository $categories;
 
     protected static function getKernelClass(): string
     {

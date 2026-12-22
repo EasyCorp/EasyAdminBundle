@@ -20,7 +20,7 @@ final class CrudTestFormAssertsTraitTest extends WebTestCase
     use CrudTestUrlGeneration;
 
     protected KernelBrowser $client;
-    protected EntityManagerInterface $entityManager;
+    private EntityManagerInterface $entityManager;
     private AdminUrlGeneratorInterface $adminUrlGenerator;
 
     protected function setUp(): void

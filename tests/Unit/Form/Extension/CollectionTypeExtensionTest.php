@@ -10,6 +10,9 @@ use Symfony\Component\Form\Test\TypeTestCase;
 
 final class CollectionTypeExtensionTest extends TypeTestCase
 {
+    /**
+     * @return CollectionTypeExtension[]
+     */
     protected function getTypeExtensions(): array
     {
         return [new CollectionTypeExtension()];

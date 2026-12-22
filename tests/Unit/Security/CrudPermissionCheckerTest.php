@@ -60,7 +60,12 @@ final class CrudPermissionCheckerTest extends KernelTestCase
         $authChecker = $this->createMock(AuthorizationCheckerInterface::class);
         $authChecker->expects($this->once())->method('isGranted')
             ->with(Permission::EA_EXECUTE_ACTION, $this->callback(
-                static fn (array $subject): bool => 'action1' === $subject['action'] && CategoryCrudController::class === $subject['crud']->getControllerFqcn(),
+                static function (array $subject): bool {
+                    self::assertSame('action1', $subject['action']);
+                    self::assertSame(CategoryCrudController::class, $subject['crud']->getControllerFqcn());
+
+                    return true;
+                },
             ))
             ->willReturn(true);
 
@@ -94,7 +99,13 @@ final class CrudPermissionCheckerTest extends KernelTestCase
         $authChecker = $this->createMock(AuthorizationCheckerInterface::class);
         $authChecker->expects($this->once())->method('isGranted')
             ->with(Permission::EA_ACCESS_ENTITY, $this->callback(
-                static fn (EntityDto $subject): bool => Category::class === $subject->getFqcn() && 'ROLE_TARGET' === $subject->getPermission() && $entityInstance === $subject->getInstance(),
+                static function (EntityDto $subject) use ($entityInstance): bool {
+                    self::assertSame(Category::class, $subject->getFqcn());
+                    self::assertSame('ROLE_TARGET', $subject->getPermission());
+                    self::assertSame($entityInstance, $subject->getInstance());
+
+                    return true;
+                },
             ))
             ->willReturn($isGranted);
 

@@ -35,13 +35,11 @@ final class AssociationConfiguratorTest extends AbstractFieldTestCase
     {
         $this->rootEntityDto = $this->createEntityDto(BlogPost::class);
 
-        $adminUrlGenerator = $this->createMock(AdminUrlGeneratorInterface::class);
-
         $this->requestStack = new RequestStack();
 
         $this->configurator = new AssociationConfigurator(
             static::getContainer()->get(EntityFactory::class),
-            $adminUrlGenerator,
+            $this->createMock(AdminUrlGeneratorInterface::class),
             $this->requestStack,
             static::getContainer()->get(ControllerFactory::class),
             static::getContainer()->get(FieldFactory::class),

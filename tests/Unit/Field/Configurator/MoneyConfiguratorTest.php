@@ -87,7 +87,7 @@ final class MoneyConfiguratorTest extends TestCase
 
         // return the raw amount so tests can assert the exact value passed to the formatter
         $intlFormatter = $this->createMock(IntlFormatterInterface::class);
-        $intlFormatter->method('formatCurrency')->willReturnCallback(static fn ($amount): string => (string) $amount);
+        $intlFormatter->method('formatCurrency')->willReturnCallback(static fn (int|float $amount): string => (string) $amount);
 
         $configurator = new MoneyConfigurator($intlFormatter, PropertyAccess::createPropertyAccessor());
         $entityDto = new EntityDto(\stdClass::class, new ClassMetadata(\stdClass::class));

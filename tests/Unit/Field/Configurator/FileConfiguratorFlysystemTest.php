@@ -241,7 +241,7 @@ final class FileConfiguratorFlysystemTest extends AbstractFieldTestCase
             ->method('writeStream')
             ->with(
                 'photos/report.pdf',
-                $this->isType('resource')
+                $this->isResource()
             );
 
         $field = FileField::new('photo')

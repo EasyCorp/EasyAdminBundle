@@ -19,7 +19,7 @@ final class ActionTest extends TestCase
     }
 
     #[DataProvider('provideActionLabels')]
-    public function testAllPossibleValuesForActionLabels($label): void
+    public function testAllPossibleValuesForActionLabels(bool|string|\Closure|TranslatableMessage $label): void
     {
         $actionConfig = Action::new(Action::EDIT, $label)->linkToCrudAction('');
 

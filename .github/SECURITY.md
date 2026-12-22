@@ -7,7 +7,7 @@
 | 1.x    | ❌ No      |
 | 2.x    | ❌ No      |
 | 3.x    | ❌ No      |
-| 4.x    | ✅ Yes     |
+| 4.x    | ❌ No      |
 | 5.x    | ✅ Yes     |
 
 ## Reporting a Vulnerability

@@ -25,21 +25,23 @@
 
     <div class="login-wrapper">
         <header class="main-header">
-            <div id="header-logo">
-                {% block header_logo %}
-                    {% if page_title %}
-                        {% if null != ea %}
-                            <a class="logo {{ page_title|length > 14 ? 'logo-long' }}" title="{{ page_title|striptags }}" href="{{ path(ea.dashboardRouteName) }}">
-                                {{ page_title|raw }}
-                            </a>
-                        {% else %}
-                            <div class="logo {{ page_title|length > 14 ? 'logo-long' }}">
-                                {{ page_title|raw }}
-                            </div>
+            {% block main_header %}
+                <div id="header-logo">
+                    {% block header_logo %}
+                        {% if page_title %}
+                            {% if null != ea %}
+                                <a class="logo {{ page_title|length > 14 ? 'logo-long' }}" title="{{ page_title|striptags }}" href="{{ path(ea.dashboardRouteName) }}">
+                                    {{ page_title|raw }}
+                                </a>
+                            {% else %}
+                                <div class="logo {{ page_title|length > 14 ? 'logo-long' }}">
+                                    {{ page_title|raw }}
+                                </div>
+                            {% endif %}
                         {% endif %}
-                    {% endif %}
-                {% endblock header_logo %}
-            </div>
+                    {% endblock header_logo %}
+                </div>
+            {% endblock main_header %}
         </header>
 
         <section class="content">

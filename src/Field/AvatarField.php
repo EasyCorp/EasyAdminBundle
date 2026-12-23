@@ -71,7 +71,7 @@ final class AvatarField implements FieldInterface
 
         if (
             !\in_array($gravatarDefaultImage, self::ALLOWED_GRAVATAR_DEFAULT_IMAGES, true)
-            && !(str_starts_with($gravatarDefaultImage, 'http://') || str_starts_with($gravatarDefaultImage, 'https://'))
+            && (!str_starts_with($gravatarDefaultImage, 'http://') && !str_starts_with($gravatarDefaultImage, 'https://'))
         ) {
             throw new \InvalidArgumentException(sprintf('The argument of the "%s()" method must be an image URL or one of these values: %s ("%s" given).', __METHOD__, implode(', ', self::ALLOWED_GRAVATAR_DEFAULT_IMAGES), $gravatarDefaultImage));
         }

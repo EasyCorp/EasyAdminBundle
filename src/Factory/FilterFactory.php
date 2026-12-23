@@ -106,9 +106,7 @@ final class FilterFactory
     {
         // without a resolver, keep the previous behavior, which only supported properties of the root entity;
         // paths that end in an association (e.g. 'author.publisher') must be accepted to guess an EntityFilter
-        $resolvedProperty = null === $this->associationResolver
-            ? new ResolvedPropertyDto($entityDto, null, $propertyPath)
-            : $this->associationResolver->resolveNestedAssociations(null, $entityDto, $propertyPath, true);
+        $resolvedProperty = $this->associationResolver?->resolveNestedAssociations(null, $entityDto, $propertyPath, true) ?? new ResolvedPropertyDto($entityDto, null, $propertyPath);
         $classMetadata = $resolvedProperty->getEntityDto()->getClassMetadata();
         $propertyName = $resolvedProperty->getPropertyName();
 

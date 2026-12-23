@@ -118,7 +118,9 @@ final class LanguageConfiguratorTest extends TestCase
         $choices = $filterDto->getFormTypeOption('value_type_options.choices');
 
         $this->assertCount(2, $choices);
+        $this->assertArrayHasKey(Languages::getAlpha3Name('eng'), $choices, 'Existing keys are: '.implode(', ', array_keys($choices)));
         $this->assertSame('eng', $choices[Languages::getAlpha3Name('eng')]);
+        $this->assertArrayHasKey(Languages::getAlpha3Name('spa'), $choices, 'Existing keys are: '.implode(', ', array_keys($choices)));
         $this->assertSame('spa', $choices[Languages::getAlpha3Name('spa')]);
     }
 }

@@ -118,7 +118,9 @@ final class CountryConfiguratorTest extends TestCase
         $choices = $filterDto->getFormTypeOption('value_type_options.choices');
 
         $this->assertCount(2, $choices);
+        $this->assertArrayHasKey(Countries::getAlpha3Name('ESP'), $choices, 'Existing keys are: '.implode(', ', array_keys($choices)));
         $this->assertSame('ESP', $choices[Countries::getAlpha3Name('ESP')]);
+        $this->assertArrayHasKey(Countries::getAlpha3Name('FRA'), $choices, 'Existing keys are: '.implode(', ', array_keys($choices)));
         $this->assertSame('FRA', $choices[Countries::getAlpha3Name('FRA')]);
     }
 }

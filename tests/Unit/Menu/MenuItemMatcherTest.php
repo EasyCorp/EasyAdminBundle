@@ -278,6 +278,9 @@ final class MenuItemMatcherTest extends KernelTestCase
         $this->assertNull($this->getExpandedMenuItemLabel($menuItems), 'No menu item is marked as expanded');
     }
 
+    /**
+     * @return MenuItemDto[]
+     */
     private function getComplexMenuItemsWithPrettyUrls(AdminUrlGenerator $adminUrlGenerator): array
     {
         $item1 = $this->getMenuItemDtoWithUrl($adminUrlGenerator, CategoryCrudController::class);

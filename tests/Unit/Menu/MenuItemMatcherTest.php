@@ -330,6 +330,9 @@ final class MenuItemMatcherTest extends KernelTestCase
         return null;
     }
 
+    /**
+     * @param MenuItemDto[] $menuItems
+     */
     private function getExpandedMenuItemLabel(array $menuItems): ?string
     {
         foreach ($menuItems as $menuItemDto) {

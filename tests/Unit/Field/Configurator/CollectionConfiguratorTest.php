@@ -58,7 +58,7 @@ final class CollectionConfiguratorTest extends AbstractFieldTestCase
 
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage(
-            'The "author.blogPosts" collection field of "EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\BlogPostCrudController" wants to render its entries using an EasyAdmin CRUD form. However, no CRUD form was found related to this field. You can either create a CRUD controller for the entity "EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\BlogPost" or pass the CRUD controller to use as the first argument of the "useEntryCrudForm()" method.'
+            'The "author.blogPosts" collection field of "'.BlogPostCrudController::class.'" wants to render its entries using an EasyAdmin CRUD form. However, no CRUD form was found related to this field. You can either create a CRUD controller for the entity "'.BlogPost::class.'" or pass the CRUD controller to use as the first argument of the "useEntryCrudForm()" method.'
         );
 
         $this->configure($field, pageName: Crud::PAGE_EDIT, controllerFqcn: BlogPostCrudController::class);

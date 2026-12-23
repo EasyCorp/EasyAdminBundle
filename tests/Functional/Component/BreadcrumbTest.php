@@ -211,6 +211,9 @@ final class BreadcrumbTest extends AbstractFieldFunctionalTestCase
         return preg_replace('#<template .*</template>#s', '', $this->renderTemplate($template, $context));
     }
 
+    /**
+     * @param array<string, mixed> $context
+     */
     private function renderTemplate(string $template, array $context = []): string
     {
         return trim(static::getContainer()->get('twig')->createTemplate($template)->render($context));

@@ -899,7 +899,9 @@ final class EntityRepositoryTest extends TestCase
     }
 
     /**
-     * @param string[] $collectionAssociations
+     * @param string[]              $collectionAssociations
+     * @param array<string, string> $mappedAssociations
+     * @param array<string, mixed>  $mappedFields
      */
     private function createEntityDto(array $mappedFields = [], array $mappedAssociations = [], string $fqcn = 'App\Entity\Product', array $collectionAssociations = []): EntityDto
     {

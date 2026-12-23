@@ -66,7 +66,7 @@ final class TextConfiguratorTest extends TestCase
     #[IgnoreDeprecations]
     public function testConfigureWithoutAssociationResolverOnlySupportsRootProperties(): void
     {
-        $this->expectUserDeprecationMessage('Since easycorp/easyadmin-bundle 5.7.0: Not passing an instance of "EasyCorp\\Bundle\\EasyAdminBundle\\Contracts\\Orm\\NestedAssociationResolverInterface" as the first argument of "'.TextConfigurator::class.'::__construct()" is deprecated and it will be required in EasyAdmin 6.0.');
+        $this->expectUserDeprecationMessage('Since easycorp/easyadmin-bundle 5.7.0: Not passing an instance of "'.NestedAssociationResolverInterface::class.'" as the first argument of "'.TextConfigurator::class.'::__construct()" is deprecated and it will be required in EasyAdmin 6.0.');
         $configurator = new TextConfigurator();
         $entityDto = $this->createEntityDto('content', Types::TEXT);
 

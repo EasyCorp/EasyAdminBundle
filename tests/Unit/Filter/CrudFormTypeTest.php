@@ -32,6 +32,9 @@ final class CrudFormTypeTest extends TypeTestCase
         ];
     }
 
+    /**
+     * @param string[] $expectedFormChildrenKeys
+     */
     #[DataProvider('ulidSuffix')]
     public function testUlidSuffix(FormField $field, array $expectedFormChildrenKeys, bool $useLayout = false): void
     {

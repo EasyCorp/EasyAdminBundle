@@ -460,6 +460,9 @@ final class MenuFactoryTest extends TestCase
         return $item;
     }
 
+    /**
+     * @param MenuItemDto[] $subItems
+     */
     private function createSubmenuMenuItem(string $label, array $subItems): MenuItemDto
     {
         $item = new MenuItemDto();

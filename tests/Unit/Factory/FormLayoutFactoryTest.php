@@ -408,6 +408,9 @@ final class FormLayoutFactoryTest extends TestCase
         ];
     }
 
+    /**
+     * @param string[] $fieldDefinition
+     */
     private function createFormFieldsFromConfig(array $fieldDefinition): FieldCollection
     {
         return new FieldCollection($this->doCreateFormFields($fieldDefinition));
@@ -428,6 +431,9 @@ final class FormLayoutFactoryTest extends TestCase
         return $this->createFormFieldsFromConfig($fieldNames);
     }
 
+    /**
+     * @param string[] $fields
+     */
     private function doCreateFormFields(array $fields): iterable
     {
         $fieldNumber = 0;

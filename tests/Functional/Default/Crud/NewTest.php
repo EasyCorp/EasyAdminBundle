@@ -123,10 +123,10 @@ final class NewTest extends AbstractCrudTestCase
         // find the created entity
         $createdEntity = $this->repository->findOneBy(['name' => $uniqueName]);
         $this->assertInstanceOf(Category::class, $createdEntity, 'Entity should exist in database');
-        $this->assertEquals($uniqueName, $createdEntity->getName());
-        $this->assertEquals('Database creation test', $createdEntity->getDescription());
+        $this->assertSame($uniqueName, $createdEntity->getName());
+        $this->assertSame('Database creation test', $createdEntity->getDescription());
         $this->assertTrue($createdEntity->isActive());
-        $this->assertEquals(42, $createdEntity->getPriority());
+        $this->assertSame(42, $createdEntity->getPriority());
     }
 
     public function testRedirectAfterSuccessfulCreation(): void

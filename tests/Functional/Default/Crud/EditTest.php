@@ -144,10 +144,10 @@ final class EditTest extends AbstractCrudTestCase
         $updatedEntity = $this->repository->find($entityId);
 
         $this->assertInstanceOf(Category::class, $updatedEntity);
-        $this->assertEquals('Category B', $updatedEntity->getName());
-        $this->assertEquals('Updated description', $updatedEntity->getDescription());
+        $this->assertSame('Category B', $updatedEntity->getName());
+        $this->assertSame('Updated description', $updatedEntity->getDescription());
         $this->assertTrue($updatedEntity->isActive());
-        $this->assertEquals(99, $updatedEntity->getPriority());
+        $this->assertSame(99, $updatedEntity->getPriority());
     }
 
     public function testRedirectAfterSuccessfulUpdate(): void

@@ -32,6 +32,21 @@ final class PageRangeCalculatorTest extends TestCase
         yield 'custom pages on each side' => [[1, null, 17, 18, 19, null, 35], 18, 35, 1, 1];
         yield 'custom pages on edges' => [[1, 2, null, 15, 16, 17, 18, 19, 20, 21, null, 34, 35], 18, 35, 3, 2];
 
+        yield 'zero pages on edges, first page' => [[1, 2, 3, 4], 1, 35, 3, 0];
+        yield 'zero pages on edges, middle page' => [[15, 16, 17, 18, 19, 20, 21], 18, 35, 3, 0];
+        yield 'zero pages on edges, page near the end' => [[28, 29, 30, 31, 32, 33, 34], 31, 35, 3, 0];
+        yield 'zero pages on edges, last page' => [[32, 33, 34, 35], 35, 35, 3, 0];
+        yield 'zero pages on edges, few pages' => [[1, 2, 3, 4, 5, 6], 1, 6, 3, 0];
+
+        yield 'current page after the last one' => [[1, null, 17, 18, 19, 20], 50, 20];
+        yield 'current page right after the last one' => [[1, null, 17, 18, 19, 20], 21, 20];
+        yield 'current page after the last one with few pages' => [[1, 2, 3], 50, 3];
+        yield 'current page after the last one and zero pages on edges' => [[17, 18, 19, 20], 50, 20, 3, 0];
+
         yield 'zero pages on each side yields nothing' => [[], 18, 35, 0, 1];
+        yield 'negative pages on each side yields nothing' => [[], 18, 35, -1, 1];
+        yield 'negative pages on each side and zero pages on edges yields nothing' => [[], 1, 20, -1, 0];
+        yield 'negative pages on edges are the same as zero' => [[15, 16, 17, 18, 19, 20, 21], 18, 35, 3, -1];
+        yield 'negative pages on edges are the same as zero with few pages' => [[1, 2, 3, 4, 5, 6], 1, 6, 3, -1];
     }
 }

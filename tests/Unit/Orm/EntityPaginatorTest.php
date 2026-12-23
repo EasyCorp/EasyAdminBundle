@@ -75,6 +75,16 @@ final class EntityPaginatorTest extends TestCase
         $this->assertSame(4, $paginator->getPreviousPage());
     }
 
+    #[TestWith([11, 100, 10])]
+    #[TestWith([50, 100, 10])]
+    #[TestWith([50, 0, 1])]
+    public function testGetPreviousPageOnPageBeyondLast(int $pageNumber, int $totalResults, int $expectedPreviousPage): void
+    {
+        $paginator = $this->createPaginatedPaginator(pageNumber: $pageNumber, pageSize: 10, totalResults: $totalResults);
+
+        $this->assertSame($expectedPreviousPage, $paginator->getPreviousPage());
+    }
+
     public function testHasNextPageOnLastPage(): void
     {
         $paginator = $this->createPaginatedPaginator(pageNumber: 10, pageSize: 10, totalResults: 100);

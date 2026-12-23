@@ -47,7 +47,7 @@
                             {% endif %}
                         </li>
                     {% endfor %}
-                {% else %}
+                {% elseif current_page <= this.getLastPage %}
                     <li class="page-item active">
                         <a class="{{ page_link_css_class }}" href="{{ this.urlForPage(current_page) }}" aria-current="page">{{ current_page }}</a>
                     </li>

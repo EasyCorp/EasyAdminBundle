@@ -5,6 +5,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Component;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\AbstractFieldFunctionalTestCase;
 use EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Option\Size;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\DomCrawler\Crawler;
 
 /**
@@ -111,6 +112,41 @@ final class PaginationTest extends AbstractFieldFunctionalTestCase
         // prev + active page + next
         $this->assertCount(3, $crawler->filter('li.page-item'));
         $this->assertSame('3', $crawler->filter('li.page-item.active a')->text());
+    }
+
+    #[DataProvider('provideLinkedPages')]
+    public function testLinksOnlyPointToExistingPages(string $props, array $expectedUrls): void
+    {
+        $crawler = $this->renderPagination('<twig:ea:Pagination lastPage="20" urlPattern="?page={page}" '.$props.' />');
+
+        $this->assertSame($expectedUrls, $crawler->filter('a[href]')->each(static fn (Crawler $link): string => $link->attr('href')));
+    }
+
+    public static function provideLinkedPages(): iterable
+    {
+        yield 'no edge pages' => [
+            'currentPage="10" rangeSize="1" rangeEdgeSize="0"',
+            ['?page=9', '?page=9', '?page=10', '?page=11', '?page=11'],
+        ];
+        yield 'current page after the last one' => [
+            'currentPage="50"',
+            ['?page=20', '?page=1', '?page=17', '?page=18', '?page=19', '?page=20'],
+        ];
+        yield 'current page after the last one without page numbers' => [
+            'currentPage="50" :showPageNumbers="false"',
+            ['?page=20'],
+        ];
+    }
+
+    #[TestWith(['true'])]
+    #[TestWith(['false'])]
+    public function testNoPageIsActiveWhenTheCurrentPageIsAfterTheLastOne(string $showPageNumbers): void
+    {
+        $crawler = $this->renderPagination('<twig:ea:Pagination currentPage="50" lastPage="20" urlPattern="?page={page}" :showPageNumbers="'.$showPageNumbers.'" />');
+
+        $this->assertCount(1, $crawler->filter('nav'));
+        $this->assertCount(0, $crawler->filter('.page-item.active'));
+        $this->assertCount(0, $crawler->filter('[aria-current]'));
     }
 
     public function testFirstAndLastButtons(): void

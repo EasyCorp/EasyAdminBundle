@@ -16,18 +16,26 @@ final class PageRangeCalculator
      * E.g. a paginator with 35 pages, if current page = 1, returns [1, 2, 3, 4, null, 35]
      *      if current page = 18, returns [1, null, 15, 16, 17, 18, 19, 20, 21, null, 35]
      * NULL values mean a gap in the pagination (they can be represented as ellipsis in the templates).
+     * If current page is greater than the last page, returns the pages around the last page.
      *
      * @return list<int|null>
      */
     public static function calculate(int $currentPage, int $lastPage, int $pagesOnEachSide = 3, int $pagesOnEdges = 1): array
     {
-        if (0 === $pagesOnEachSide) {
+        if ($pagesOnEachSide <= 0) {
             return [];
         }
+
+        $currentPage = min($currentPage, $lastPage);
+        $pagesOnEdges = max(0, $pagesOnEdges);
 
         // when there are few enough pages, render all of them without gaps
         if ($lastPage <= ($pagesOnEachSide + $pagesOnEdges) * 2) {
             return range(1, $lastPage);
+        }
+
+        if (0 === $pagesOnEdges) {
+            return range(max(1, $currentPage - $pagesOnEachSide), min($lastPage, $currentPage + $pagesOnEachSide));
         }
 
         // leading section: the first edge page(s) + a gap when the current page is far

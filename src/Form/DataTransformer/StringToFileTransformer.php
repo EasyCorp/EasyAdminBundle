@@ -11,6 +11,8 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 /**
  * @author Yonel Ceruto <yonelceruto@gmail.com>
+ *
+ * @implements DataTransformerInterface<array<string|null>|string, array<File|FlysystemFile|null>|File|FlysystemFile>
  */
 class StringToFileTransformer implements DataTransformerInterface
 {

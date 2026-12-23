@@ -587,6 +587,8 @@ final readonly class ActionFactory
     /**
      * Builds the complete actions configuration in this order:
      * Dashboard action config / Default action config > CRUD controller action config > Action Extensions.
+     *
+     * @param CrudControllerInterface<object>|null $crudController
      */
     public function buildActionsConfig(DashboardControllerInterface $dashboardController, ?CrudControllerInterface $crudController, AdminContext $context, ?string $pageName): ActionConfigDto
     {

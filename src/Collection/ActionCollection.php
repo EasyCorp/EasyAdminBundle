@@ -7,6 +7,9 @@ use EasyCorp\Bundle\EasyAdminBundle\Dto\ActionGroupDto;
 
 /**
  * @author Javier Eguiluz <javier.eguiluz@gmail.com>
+ *
+ * @implements \ArrayAccess<string, ActionDto|ActionGroupDto>
+ * @implements \IteratorAggregate<string, ActionDto|ActionGroupDto>
  */
 final class ActionCollection implements \ArrayAccess, \Countable, \IteratorAggregate
 {

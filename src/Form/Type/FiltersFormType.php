@@ -11,6 +11,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
  * @author Yonel Ceruto <yonelceruto@gmail.com>
+ *
+ * @extends AbstractType<array<string, mixed>>
  */
 class FiltersFormType extends AbstractType
 {

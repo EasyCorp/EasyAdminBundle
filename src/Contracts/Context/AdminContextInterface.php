@@ -17,7 +17,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
- * @template TEntity of object
+ * @template TEntity of object = object
  *
  * @method ComponentDefaultsDto getDashboardComponentDefaults()
  */

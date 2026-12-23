@@ -358,6 +358,8 @@ final class AssociationConfigurator implements FieldConfiguratorInterface
     /**
      * Recursive check if a string is a Doctrine association (e.g. "foo") or a nested Doctrine
      * association (e.g. "foo.bar").
+     *
+     * @param ClassMetadata<object> $entityClassMetadata
      */
     private function isAssociation(ClassMetadata $entityClassMetadata, string $property): bool
     {

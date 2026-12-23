@@ -107,24 +107,32 @@ interface CrudControllerInterface
     /**
      * @param EntityDto<TEntity>    $entityDto
      * @param AdminContext<TEntity> $context
+     *
+     * @return FormBuilderInterface<mixed>
      */
     public function createEditFormBuilder(EntityDto $entityDto, KeyValueStore $formOptions, AdminContext $context): FormBuilderInterface;
 
     /**
      * @param EntityDto<TEntity>    $entityDto
      * @param AdminContext<TEntity> $context
+     *
+     * @return FormInterface<mixed>
      */
     public function createEditForm(EntityDto $entityDto, KeyValueStore $formOptions, AdminContext $context): FormInterface;
 
     /**
      * @param EntityDto<TEntity>    $entityDto
      * @param AdminContext<TEntity> $context
+     *
+     * @return FormBuilderInterface<mixed>
      */
     public function createNewFormBuilder(EntityDto $entityDto, KeyValueStore $formOptions, AdminContext $context): FormBuilderInterface;
 
     /**
      * @param EntityDto<TEntity>    $entityDto
      * @param AdminContext<TEntity> $context
+     *
+     * @return FormInterface<mixed>
      */
     public function createNewForm(EntityDto $entityDto, KeyValueStore $formOptions, AdminContext $context): FormInterface;
 }

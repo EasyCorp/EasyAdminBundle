@@ -107,7 +107,6 @@ final class FieldFactory
                     continue;
                 }
 
-                // @phpstan-ignore-next-line argument.type
                 $configurator->configure($fieldDto, $entityDto, $context);
             }
 

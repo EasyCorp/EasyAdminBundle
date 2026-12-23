@@ -29,7 +29,7 @@ use Symfony\Component\Security\Core\User\UserInterface;
  *
  * @author Javier Eguiluz <javier.eguiluz@gmail.com>
  *
- * @template TEntity of object
+ * @template TEntity of object = object
  *
  * @implements AdminContextInterface<TEntity>
  */

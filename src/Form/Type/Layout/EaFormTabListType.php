@@ -11,6 +11,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  * @author Javier Eguiluz <javier.eguiluz@gmail.com>
  *
  * @internal don't use this type in your applications
+ *
+ * @extends AbstractType<array{}|null>
  */
 class EaFormTabListType extends AbstractType
 {

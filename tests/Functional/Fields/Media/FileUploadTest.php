@@ -349,6 +349,9 @@ final class FileUploadTest extends AbstractFieldFunctionalTestCase
         static::assertFileDoesNotExist($guessedPath);
     }
 
+    /**
+     * @param array<string, string> $query
+     */
     private function assertUploadIsRejected(string $property, array $query, string $uploadedFileName, string $expectedError): void
     {
         $uploadedPath = $this->uploadDir.$this->caseDirectory.'/'.$uploadedFileName;

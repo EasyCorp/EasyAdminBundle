@@ -10,8 +10,5 @@ parameters:
         analyse:
             - src/ArgumentResolver
             - src/Test/Trait/CrudTestFormAsserts.php
-    ignoreErrors:
-        -
-            identifier: missingType.generics
     treatPhpDocTypesAsCertain: false
     reportUnmatchedIgnoredErrors: true

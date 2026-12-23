@@ -40,7 +40,7 @@ final readonly class NestedPropertyPathAccessors
         $dataAccessor = new PropertyPathAccessor($propertyAccessor);
         // the same field is used by many forms (e.g. one per collection entry), so the entity
         // that each of them read its value from is stored by form
-        /** @var \WeakMap<FormInterface, object|null> $owners */
+        /** @var \WeakMap<FormInterface<covariant mixed>, object|null> $owners */
         $owners = new \WeakMap();
 
         $getOwner = static function (object|array $data, FormInterface $form) use ($propertyAccessor): ?object {

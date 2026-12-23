@@ -6,6 +6,9 @@ use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
 
 /**
  * @author Javier Eguiluz <javier.eguiluz@gmail.com>
+ *
+ * @implements \ArrayAccess<string, EntityDto>
+ * @implements \IteratorAggregate<string, EntityDto>
  */
 final class EntityCollection implements \ArrayAccess, \Countable, \IteratorAggregate
 {

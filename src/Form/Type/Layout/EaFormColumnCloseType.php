@@ -10,6 +10,8 @@ use Symfony\Component\Form\AbstractType;
  * @author Javier Eguiluz <javier.eguiluz@gmail.com>
  *
  * @internal don't use this type in your applications
+ *
+ * @extends AbstractType<array{}|null>
  */
 class EaFormColumnCloseType extends AbstractType
 {

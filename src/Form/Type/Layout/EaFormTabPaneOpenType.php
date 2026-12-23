@@ -14,6 +14,8 @@ use Symfony\Contracts\Translation\TranslatableInterface;
  * @author Javier Eguiluz <javier.eguiluz@gmail.com>
  *
  * @internal don't use this type in your applications
+ *
+ * @extends AbstractType<array{}|null>
  */
 class EaFormTabPaneOpenType extends AbstractType
 {

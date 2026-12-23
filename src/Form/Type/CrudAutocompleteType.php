@@ -14,6 +14,8 @@ use Twig\Environment;
 
 /**
  * @author Yonel Ceruto <yonelceruto@gmail.com>
+ *
+ * @extends AbstractType<mixed>
  */
 class CrudAutocompleteType extends AbstractType implements DataMapperInterface
 {
@@ -72,14 +74,21 @@ class CrudAutocompleteType extends AbstractType implements DataMapperInterface
         return 'ea_autocomplete';
     }
 
+    /**
+     * @param \Traversable<mixed, FormInterface<covariant mixed>> $forms
+     */
     public function mapDataToForms($data, \Traversable $forms): void
     {
+        /** @var FormInterface<mixed>|false $form */
         $form = current(iterator_to_array($forms, false));
         if (false !== $form) {
             $form->setData($data);
         }
     }
 
+    /**
+     * @param \Traversable<mixed, FormInterface<covariant mixed>> $forms
+     */
     public function mapFormsToData(\Traversable $forms, &$data): void
     {
         $form = current(iterator_to_array($forms, false));

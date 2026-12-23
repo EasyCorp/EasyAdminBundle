@@ -36,6 +36,8 @@ use Symfony\Component\Validator\Constraints\GroupSequence;
 
 /**
  * @author Yonel Ceruto <yonelceruto@gmail.com>
+ *
+ * @extends AbstractType<mixed>
  */
 class FileUploadType extends AbstractType implements DataMapperInterface
 {
@@ -48,7 +50,7 @@ class FileUploadType extends AbstractType implements DataMapperInterface
      * root form so that all the fields of a form share them, but no state is shared
      * between different forms (or requests, in long-running PHP runtimes).
      *
-     * @var \WeakMap<FormInterface, \ArrayObject<string, true>>
+     * @var \WeakMap<FormInterface<covariant mixed>, \ArrayObject<string, true>>
      */
     private \WeakMap $submittedPaths;
 
@@ -56,7 +58,7 @@ class FileUploadType extends AbstractType implements DataMapperInterface
         private readonly string $projectDir,
         private readonly Filesystem $filesystem,
     ) {
-        /** @var \WeakMap<FormInterface, \ArrayObject<string, true>> $submittedPaths */
+        /** @var \WeakMap<FormInterface<covariant mixed>, \ArrayObject<string, true>> $submittedPaths */
         $submittedPaths = new \WeakMap();
         $this->submittedPaths = $submittedPaths;
     }
@@ -167,6 +169,8 @@ class FileUploadType extends AbstractType implements DataMapperInterface
     /**
      * Returns the groups that the form inherits from its parents (as Symfony does when
      * the 'validation_groups' option is not set) plus the 'Default' group.
+     *
+     * @param FormInterface<mixed> $form
      *
      * @return list<string>
      */
@@ -514,16 +518,22 @@ class FileUploadType extends AbstractType implements DataMapperInterface
         return 'ea_fileupload';
     }
 
+    /**
+     * @param \Traversable<mixed, FormInterface<covariant mixed>> $forms
+     */
     public function mapDataToForms(mixed $currentFiles, \Traversable $forms): void
     {
-        /** @var FormInterface $fileForm */
+        /** @var FormInterface<mixed> $fileForm */
         $fileForm = current(iterator_to_array($forms));
         $fileForm->setData($currentFiles);
     }
 
+    /**
+     * @param \Traversable<mixed, FormInterface<covariant mixed>> $forms
+     */
     public function mapFormsToData(\Traversable $forms, &$currentFiles): void
     {
-        /** @var FormInterface[] $children */
+        /** @var FormInterface<mixed>[] $children */
         $children = iterator_to_array($forms);
         $uploadedFiles = $children['file']->getData();
 

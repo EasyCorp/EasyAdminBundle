@@ -84,16 +84,7 @@ class CrudAutocompleteSubscriber implements EventSubscriberInterface
                 }
 
                 // for performance reasons: resolve the Doctrine field type once before mapping values
-                // In Doctrine ORM 3.x, FieldMapping implements \ArrayAccess; in 4.x it's an object with properties
-                $idFieldMapping = $options['em']->getClassMetadata($options['class'])->getFieldMapping($options['id_reader']->getIdField());
-                // In Doctrine ORM 2.x, getFieldMapping() returns an array
-                /** @phpstan-ignore-next-line function.impossibleType */
-                if (\is_array($idFieldMapping)) {
-                    /** @phpstan-ignore-next-line cast.useless */
-                    $idFieldMapping = (object) $idFieldMapping;
-                }
-                /** @phpstan-ignore-next-line function.alreadyNarrowedType */
-                $idFieldType = property_exists($idFieldMapping, 'type') ? $idFieldMapping->type : $idFieldMapping['type'];
+                $idFieldType = $options['em']->getClassMetadata($options['class'])->getTypeOfField($options['id_reader']->getIdField());
 
                 // the 'uuid' and 'ulid' Doctrine type names can be claimed by third-party types which use
                 // a different storage format (e.g. ramsey/uuid-doctrine stores UUIDs as CHAR(36) strings),

@@ -68,13 +68,7 @@ final class DateTimeFilter implements FilterInterface
         // for nested properties (e.g. 'author.createdAt'), the column type is defined
         // in the metadata of the entity that holds the property instead of the root entity
         $classMetadata = ($filterDataDto->getEntityDto() ?? $entityDto)->getClassMetadata();
-        $fieldMapping = $classMetadata->fieldMappings[$filterDataDto->getProperty()] ?? null;
-        if (null === $fieldMapping) {
-            return null;
-        }
-
-        // @phpstan-ignore-next-line (backward compatibility with Doctrine ORM 2.x)
-        $fieldType = \is_array($fieldMapping) ? ($fieldMapping['type'] ?? null) : $fieldMapping->type;
+        $fieldType = $classMetadata->getTypeOfField($filterDataDto->getProperty());
         // don't use Types::DATETIME_UTC_* because they were added in Doctrine DBAL 4.5
         if (!\in_array($fieldType, ['datetime_utc', 'datetime_utc_immutable'], true)) {
             return null;

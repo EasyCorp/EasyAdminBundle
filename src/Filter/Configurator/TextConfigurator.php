@@ -39,16 +39,7 @@ final readonly class TextConfigurator implements FilterConfiguratorInterface
             return;
         }
 
-        // In Doctrine ORM 3.x, FieldMapping implements \ArrayAccess; in 4.x it's an object with properties
-        $fieldMapping = $resolvedProperty->getEntityDto()->getClassMetadata()->getFieldMapping($resolvedProperty->getPropertyName());
-        // In Doctrine ORM 2.x, getFieldMapping() returns an array
-        /** @phpstan-ignore-next-line function.impossibleType */
-        if (\is_array($fieldMapping)) {
-            /** @phpstan-ignore-next-line cast.useless */
-            $fieldMapping = (object) $fieldMapping;
-        }
-        /** @phpstan-ignore-next-line function.alreadyNarrowedType */
-        $fieldType = property_exists($fieldMapping, 'type') ? $fieldMapping->type : $fieldMapping['type'];
+        $fieldType = $resolvedProperty->getEntityDto()->getClassMetadata()->getTypeOfField($resolvedProperty->getPropertyName());
 
         if (Types::JSON === $fieldType) {
             $filterDto->setFormTypeOption('value_type', TextareaType::class);

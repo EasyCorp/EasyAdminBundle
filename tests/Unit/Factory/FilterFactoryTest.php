@@ -5,6 +5,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Factory;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Mapping\FieldMapping;
+use Doctrine\ORM\Mapping\MappingException;
 use Doctrine\ORM\QueryBuilder;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FieldCollection;
 use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
@@ -184,6 +185,17 @@ final class FilterFactoryTest extends TestCase
         $this->filterFactory->create($filterConfig, $fields, $entityDto);
     }
 
+    public function testCreateFailsForUnknownProperty(): void
+    {
+        $filterConfig = new FilterConfigDto();
+        $filterConfig->addFilter('unknownProperty');
+
+        $this->expectException(MappingException::class);
+        $this->expectExceptionMessage("No mapping found for field 'unknownProperty' on class 'App\\Entity\\Product'.");
+
+        $this->createFilterFactory([])->create($filterConfig, new FieldCollection([]), $this->createEntityDto(['title' => Types::STRING]));
+    }
+
     public function testCreateReturnsEmptyCollectionWhenNoFilters(): void
     {
         $this->filterFactory = $this->createFilterFactory();
@@ -323,9 +335,8 @@ final class FilterFactoryTest extends TestCase
         }
         $metadata->fieldMappings = $fieldMappings;
 
-        $metadata->method('getFieldMapping')->willReturnCallback(static function (string $fieldName) use ($fieldMappings): FieldMapping|array {
-            return $fieldMappings[$fieldName] ?? throw new \InvalidArgumentException("Unknown field: $fieldName");
-        });
+        $metadata->method('getName')->willReturn('App\Entity\Product');
+        $metadata->method('getTypeOfField')->willReturnCallback(static fn (string $fieldName): ?string => $fieldTypes[$fieldName] ?? null);
 
         return new EntityDto('App\Entity\Product', $metadata);
     }

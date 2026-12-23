@@ -5,7 +5,6 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Filter;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
-use Doctrine\ORM\Mapping\FieldMapping;
 use Doctrine\ORM\QueryBuilder;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\FilterDataDto;
@@ -125,13 +124,7 @@ final class DateTimeFilterTest extends TestCase
     private function createEntityDto(array $fieldTypes): EntityDto
     {
         $classMetadata = $this->createStub(ClassMetadata::class);
-        $classMetadata->fieldMappings = [];
-        foreach ($fieldTypes as $fieldName => $fieldType) {
-            // Doctrine ORM 2.x uses arrays, Doctrine ORM 3.x uses FieldMapping objects
-            $classMetadata->fieldMappings[$fieldName] = class_exists(FieldMapping::class)
-                ? new FieldMapping($fieldType, $fieldName, $fieldName)
-                : ['fieldName' => $fieldName, 'type' => $fieldType, 'columnName' => $fieldName];
-        }
+        $classMetadata->method('getTypeOfField')->willReturnCallback(static fn (string $fieldName): ?string => $fieldTypes[$fieldName] ?? null);
 
         return new EntityDto(\stdClass::class, $classMetadata);
     }

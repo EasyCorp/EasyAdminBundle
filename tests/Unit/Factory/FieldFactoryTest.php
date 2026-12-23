@@ -95,7 +95,7 @@ final class FieldFactoryTest extends KernelTestCase
 
         // remove layout fields
         foreach ($fieldCollection as $field) {
-            if (\in_array($field->getProperty(), ['ea_form_fieldset', 'ea_form_fieldset_close'])) {
+            if (\in_array($field->getProperty(), ['ea_form_fieldset', 'ea_form_fieldset_close'], true)) {
                 $fieldCollection->unset($field);
             }
         }

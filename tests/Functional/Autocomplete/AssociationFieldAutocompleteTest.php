@@ -6,8 +6,12 @@ use EasyCorp\Bundle\EasyAdminBundle\Test\AbstractCrudTestCase;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\CategoryCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\DashboardController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\Synthetic\FilterTestEntityCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\Synthetic\UidRelationTestEntityCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\Category;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\Synthetic\UidRelationTestEntity;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\CategoryFactory;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\UidRelationTestEntityFactory;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\UuidTestEntityFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Autocomplete\Fixtures\ConstructorSpy;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\Response;
@@ -113,6 +117,21 @@ final class AssociationFieldAutocompleteTest extends AbstractCrudTestCase
         static::assertTrue($response->isSuccessful());
         static::assertArrayHasKey('results', $data);
         static::assertCount(0, $data['results'], 'Should return no results for non-matching query');
+    }
+
+    public function testSelectedEntityIsKeptWhenSubmittingTheUntouchedEditForm(): void
+    {
+        $relatedEntity = UuidTestEntityFactory::createOne();
+        $entity = UidRelationTestEntityFactory::createOne(['uuidRelation' => $relatedEntity]);
+
+        $crawler = $this->client->request('GET', $this->generateEditFormUrl($entity->getId(), null, UidRelationTestEntityCrudController::class));
+        $this->client->followRedirects(false);
+        $this->client->submit($crawler->filter('form.ea-edit-form')->form());
+        static::assertResponseRedirects();
+
+        $this->entityManager->clear();
+        $updatedEntity = $this->entityManager->find(UidRelationTestEntity::class, $entity->getId());
+        static::assertEquals($relatedEntity->getId(), $updatedEntity->getUuidRelation()?->getId());
     }
 
     public function testAutocompleteResultStructure(): void

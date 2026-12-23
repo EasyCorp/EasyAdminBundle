@@ -29,4 +29,14 @@ class StandaloneMethodsController extends AbstractController
     {
         return new Response('Standalone Action 2');
     }
+
+    #[AdminRoute(
+        path: '/standalone/not-in-second',
+        name: 'standalone_not_in_second',
+        deniedDashboards: [SecondDashboardController::class]
+    )]
+    public function notInSecond(): Response
+    {
+        return new Response('Standalone Not In Second');
+    }
 }

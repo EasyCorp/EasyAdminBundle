@@ -26,6 +26,9 @@ final class ThemeTest extends TestCase
         yield ['#15803d'];
         yield ['rgb(21, 128, 61)'];
         yield ['rgb(21 128 61)'];
+        yield ['rgb(255, 0, 0)'];
+        yield ['rgb(0, 255, 0)'];
+        yield ['rgb(0, 0, 255)'];
         yield ['hsl(146, 72%, 29%)'];
         yield ['hsl(146 72% 29%)'];
         yield ['hsl(146deg 72% 29%)'];

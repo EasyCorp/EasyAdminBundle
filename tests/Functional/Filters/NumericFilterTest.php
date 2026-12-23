@@ -4,6 +4,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Filters;
 
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\ComparisonType;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\FilterTestEntityFactory;
+use PHPUnit\Framework\Attributes\TestWith;
 
 final class NumericFilterTest extends FilterFunctionalTestCase
 {
@@ -148,6 +149,23 @@ final class NumericFilterTest extends FilterFunctionalTestCase
 
         $this->assertFilteredCount(2);
         $this->assertVisibleEntities([150, 175]);
+    }
+
+    #[TestWith(['', '150'])]
+    #[TestWith(['150', ''])]
+    public function testFilterBetweenIsIgnoredWhenAValueIsMissing(string $value, string $value2): void
+    {
+        $url = $this->generateFilteredIndexUrl([
+            'numericFilter' => [
+                'comparison' => ComparisonType::BETWEEN,
+                'value' => $value,
+                'value2' => $value2,
+            ],
+        ]);
+
+        $this->client->request('GET', $url);
+
+        $this->assertFilteredCount(6);
     }
 
     public function testFilterNoResults(): void

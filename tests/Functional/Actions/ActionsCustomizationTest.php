@@ -61,6 +61,24 @@ final class ActionsCustomizationTest extends AbstractCrudTestCase
         static::assertSame('POST', $crawler->filter('.global-actions form.action-action9')->attr('method'));
     }
 
+    public function testHtmlAttributesAreKeptWhenUpdatingTheAction(): void
+    {
+        CategoryFactory::createOne();
+
+        $crawler = $this->client->request('GET', $this->generateIndexUrl());
+        $action = $crawler->filter('a.dropdown-item[data-action-name="action14"]');
+
+        static::assertSame('Updated Action 14', $action->text());
+        static::assertSame('bar', $action->attr('data-foo'));
+    }
+
+    public function testRenderAsLinkReplacesThePreviousHtmlElement(): void
+    {
+        $crawler = $this->client->request('GET', $this->generateIndexUrl());
+
+        static::assertSame('a', $crawler->filter('.global-actions [data-action-name="action15"]')->nodeName());
+    }
+
     public function testConfirmationWithoutCustomMessage(): void
     {
         CategoryFactory::createOne();

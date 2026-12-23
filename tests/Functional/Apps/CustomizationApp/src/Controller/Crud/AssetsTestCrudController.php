@@ -53,6 +53,7 @@ class AssetsTestCrudController extends AbstractCrudController
             ->addJsFile(Asset::new('js11.js')->preload()->nopush()->defer()->async())
             ->addJsFile(Asset::new('js12.js')->htmlAttr('foo', 'bar'))
             ->addJsFile(Asset::new('js13.js')->htmlAttrs(['foo' => 'bar', 'baz' => 'qux']))
+            ->addJsFile(Asset::new('js-index.js')->onlyOnIndex())
 
             ->addHtmlContentToHead('<link rel="stylesheet" href="https://cdn.example.com/css11.css">')
             ->addHtmlContentToBody('<script src="https://cdn.example.com/js14.js"></script>')

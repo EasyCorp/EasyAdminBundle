@@ -74,4 +74,14 @@ final class AssetsControllerTest extends AbstractCrudTestCase
         static::assertStringContainsString('<link rel="stylesheet" href="https://cdn.example.com/css11.css">', $headHtmlContents);
         static::assertStringContainsString('<script src="https://cdn.example.com/js14.js"></script>', $bodyHtmlContents);
     }
+
+    public function testAssetsLoadedOnlyOnIndex(): void
+    {
+        $crawler = $this->client->request('GET', $this->generateIndexUrl());
+        static::assertCount(1, $crawler->filter('head script[src="/js-index.js"]'));
+
+        $crawler = $this->client->request('GET', $this->generateNewFormUrl());
+        static::assertCount(1, $crawler->filter('head script[src="/js2.js"]'));
+        static::assertCount(0, $crawler->filter('script[src="/js-index.js"]'));
+    }
 }

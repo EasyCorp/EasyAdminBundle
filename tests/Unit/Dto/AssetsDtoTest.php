@@ -49,6 +49,20 @@ final class AssetsDtoTest extends TestCase
         $this->assertArrayNotHasKey('detail-entry', $filtered->getRepriseAssets());
     }
 
+    public function testLoadedOnFiltersAssetMapperAssetsByPage(): void
+    {
+        $assetsDto = new AssetsDto();
+        $indexOnly = new AssetDto('index-entry');
+        $indexOnly->setLoadedOn(KeyValueStore::new([Crud::PAGE_INDEX => Crud::PAGE_INDEX]));
+        $assetsDto->addAssetMapperAsset($indexOnly);
+
+        $detailOnly = new AssetDto('detail-entry');
+        $detailOnly->setLoadedOn(KeyValueStore::new([Crud::PAGE_DETAIL => Crud::PAGE_DETAIL]));
+        $assetsDto->addAssetMapperAsset($detailOnly);
+
+        $this->assertSame(['index-entry' => $indexOnly], $assetsDto->loadedOn(Crud::PAGE_INDEX)->getAssetMapperAssets());
+    }
+
     public function testMergeWithMergesRepriseAssets(): void
     {
         $a = new AssetsDto();

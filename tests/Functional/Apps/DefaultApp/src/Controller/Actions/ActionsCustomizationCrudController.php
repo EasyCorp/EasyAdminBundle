@@ -57,6 +57,9 @@ class ActionsCustomizationCrudController extends AbstractCrudController
         });
         $action13 = Action::new('action13')->linkToCrudAction(Action::INDEX)->createAsGlobalAction()->askConfirmation(static fn (...$arguments): string => sprintf('The closure received %d arguments.', \count($arguments)));
 
+        $action14 = Action::new('action14')->linkToCrudAction(Action::DETAIL)->setHtmlAttributes(['data-foo' => 'bar']);
+        $action15 = Action::new('action15')->linkToCrudAction(Action::INDEX)->createAsGlobalAction()->renderAsButton()->renderAsLink();
+
         return $actions
             ->add(Crud::PAGE_INDEX, $action1)
             ->add(Crud::PAGE_INDEX, $action2)
@@ -71,6 +74,11 @@ class ActionsCustomizationCrudController extends AbstractCrudController
             ->add(Crud::PAGE_INDEX, $action11)
             ->add(Crud::PAGE_INDEX, $action12)
             ->add(Crud::PAGE_INDEX, $action13)
+            ->add(Crud::PAGE_INDEX, $action14)
+            ->add(Crud::PAGE_INDEX, $action15)
+            ->update(Crud::PAGE_INDEX, 'action14', static function (Action $action): Action {
+                return $action->setLabel('Updated Action 14');
+            })
             ->update(Crud::PAGE_DETAIL, Action::DELETE, static function (Action $action): Action {
                 return $action->askConfirmation('All the comments of this item will be deleted too.');
             })

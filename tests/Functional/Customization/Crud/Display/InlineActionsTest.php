@@ -4,6 +4,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Customization\Crud\Di
 
 use EasyCorp\Bundle\EasyAdminBundle\Test\AbstractCrudTestCase;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Controller\Crud\Display\InlineActionsTestCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Controller\DashboardController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Factory\CategoryFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kernel;
 
@@ -24,7 +25,7 @@ final class InlineActionsTest extends AbstractCrudTestCase
 
     protected function getDashboardFqcn(): string
     {
-        return \EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Controller\DashboardController::class;
+        return DashboardController::class;
     }
 
     protected function setUp(): void
@@ -59,6 +60,6 @@ final class InlineActionsTest extends AbstractCrudTestCase
 
         // verify NO dropdown toggle exists (actions are inlined, not in dropdown)
         $dropdown = $firstRow->filter('.dropdown-toggle');
-        static::assertSame(0, $dropdown->count(), 'Actions should be inlined, not in dropdown');
+        static::assertCount(0, $dropdown, 'Actions should be inlined, not in dropdown');
     }
 }

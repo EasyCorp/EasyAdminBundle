@@ -11,6 +11,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Twig\Environment;
@@ -32,7 +33,7 @@ final class ExceptionListenerTest extends TestCase
         $listener = new ExceptionListener(
             $kernelDebug,
             $contextProvider,
-            $this->createMock(Environment::class),
+            $this->createStub(Environment::class),
         );
 
         $expectedMessage = $exception->getMessage();
@@ -81,7 +82,7 @@ final class ExceptionListenerTest extends TestCase
     {
         $listener = new ExceptionListener(
             false,
-            $this->createMock(AdminContextProviderInterface::class),
+            $this->createStub(AdminContextProviderInterface::class),
             new Environment(new ArrayLoader(['@EasyAdmin/exception_standalone.html.twig' => '{{ exception.publicMessage }}'])),
         );
 
@@ -111,8 +112,8 @@ final class ExceptionListenerTest extends TestCase
 
         $listener->onKernelException($exceptionEvent = $this->createExceptionEvent($exception));
 
-        $this->assertNotNull($exceptionEvent->getResponse());
-        $this->assertSame(500, $exceptionEvent->getResponse()->getStatusCode());
+        $this->assertInstanceOf(Response::class, $exceptionEvent->getResponse());
+        $this->assertSame(Response::HTTP_INTERNAL_SERVER_ERROR, $exceptionEvent->getResponse()->getStatusCode(), (string) $exceptionEvent->getResponse()->getContent());
         $this->assertSame('exception.general_500', $exceptionEvent->getResponse()->getContent());
     }
 

@@ -35,7 +35,7 @@ final class EntityConfiguratorTest extends TestCase
         $filterDto = new FilterDto();
         $filterDto->setProperty('parent.category');
 
-        $rootEntityDto = new EntityDto('App\Entity\Parent', $this->createMock(ClassMetadata::class));
+        $rootEntityDto = new EntityDto('App\Entity\Parent', $this->createStub(ClassMetadata::class));
 
         $parentCategoryClassMetadata = $this->createMock(ClassMetadata::class);
         $parentCategoryClassMetadata->method('hasAssociation')

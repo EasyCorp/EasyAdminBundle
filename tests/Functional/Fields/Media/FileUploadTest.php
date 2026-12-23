@@ -48,6 +48,7 @@ final class FileUploadTest extends AbstractFieldFunctionalTestCase
 
         $widget = $crawler->filter('#FieldTestEntity_fileField_file')->closest('[data-ea-fileupload-field]');
         static::assertCount(1, $widget);
+        $this->assertInstanceOf(Crawler::class, $widget);
 
         $iconHtml = $widget->attr('data-icon-generic');
         static::assertNotNull($iconHtml);
@@ -154,6 +155,7 @@ final class FileUploadTest extends AbstractFieldFunctionalTestCase
 
         $crawler = $this->client->request('GET', $this->getCrudUrl(Action::EDIT, $entity->getId()));
         $widget = $crawler->filter('#FieldTestEntity_multipleImageField_file')->closest('[data-ea-fileupload-field]');
+        $this->assertInstanceOf(Crawler::class, $widget);
 
         // the JavaScript code reads this label to name the buttons of the files added in the browser
         static::assertSame('Remove the item', $widget->attr('data-label-delete'));

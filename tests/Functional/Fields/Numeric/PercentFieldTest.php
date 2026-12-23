@@ -81,7 +81,7 @@ final class PercentFieldTest extends AbstractFieldFunctionalTestCase
         $entity = $this->fieldTestEntities->findOneBy(['slugField' => 'percent-test']);
         static::assertNotNull($entity, 'Entity should be created');
         // stored as decimal: 50% = 0.5
-        static::assertEquals(0.5, $entity->getPercentField(), '', 0.01);
+        static::assertEquals(0.5, $entity->getPercentField(), '');
     }
 
     public function testPercentFieldEdit(): void
@@ -106,7 +106,7 @@ final class PercentFieldTest extends AbstractFieldFunctionalTestCase
 
         $this->entityManager->clear();
         $updatedEntity = $this->fieldTestEntities->find($entity->getId());
-        static::assertEquals(0.8, $updatedEntity->getPercentField(), '', 0.01);
+        static::assertEquals(0.8, $updatedEntity->getPercentField(), '');
     }
 
     public function testPercentFieldWithNullValue(): void

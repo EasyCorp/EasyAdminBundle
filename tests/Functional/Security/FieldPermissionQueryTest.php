@@ -202,7 +202,7 @@ final class FieldPermissionQueryTest extends AbstractCrudTestCase
 
         $crawler = $this->requestAs($username, $this->generateIndexUrl(controllerFqcn: FieldPermissionSeveralFieldsUserCrudController::class), ['sort' => $sort]);
 
-        static::assertSame(0, $crawler->filter('thead th[data-column="email"] a')->count());
+        static::assertCount(0, $crawler->filter('thead th[data-column="email"] a'));
         static::assertSame($expectedNames, $this->getNamesOfRows($crawler));
     }
 

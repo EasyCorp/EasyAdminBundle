@@ -172,9 +172,9 @@ final class IndexTest extends AbstractCrudTestCase
 
         $rows = $crawler->filter('tbody tr[data-id]');
         $this->assertCount(2, $rows, 'Table should have entity rows');
-        $this->assertSame(0, $crawler->filter('td.actions')->count(), 'Actions cells should not be rendered when no row has actions');
-        $this->assertSame(1, $crawler->filter('thead th')->count(), 'Only the configured field should have a header cell');
-        $this->assertSame(1, $rows->first()->filter('td')->count(), 'Rows should only contain the configured field cell');
+        $this->assertCount(0, $crawler->filter('td.actions'), 'Actions cells should not be rendered when no row has actions');
+        $this->assertCount(1, $crawler->filter('thead th'), 'Only the configured field should have a header cell');
+        $this->assertCount(1, $rows->first()->filter('td'), 'Rows should only contain the configured field cell');
         $this->assertSelectorExists('td[data-column="name"]');
     }
 
@@ -190,7 +190,7 @@ final class IndexTest extends AbstractCrudTestCase
 
         $rows = $crawler->filter('tbody tr[data-id]');
         $this->assertCount(2, $rows, 'Table should have entity rows');
-        $this->assertSame(2, $crawler->filter('thead th')->count(), 'The actions header cell should be rendered next to the field header');
+        $this->assertCount(2, $crawler->filter('thead th'), 'The actions header cell should be rendered next to the field header');
         $this->assertCount(2, $crawler->filter('td.actions'), 'Every row should have an actions cell, even the rows without actions');
 
         $this->assertCount(1, $crawler->filter('td.actions .action-edit'), 'Only one row should display the edit action');

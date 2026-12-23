@@ -129,7 +129,7 @@ final class ButtonTest extends TestCase
     public function testAColorInTheVariantPropDoesNotOverrideTheColorProp(): void
     {
         $button = $this->createButton();
-        $button->mount(color: 'primary', variant: 'danger');
+        $button->mount(variant: 'danger', color: 'primary');
 
         $this->assertSame(ButtonColor::Primary, $button->color);
         $this->assertSame('btn btn-primary btn-solid', $button->getDefaultCssClass());
@@ -260,7 +260,7 @@ final class ButtonTest extends TestCase
     public function testGetDefaultCssClass(string|ButtonColor|null $color, ?string $variant, string|Size $size, bool $isBlock, bool $disabled, string $expected): void
     {
         $button = $this->createButton();
-        $button->mount(color: $color, variant: $variant, size: $size);
+        $button->mount(variant: $variant, size: $size, color: $color);
         $button->isBlock = $isBlock;
         $button->disabled = $disabled;
 

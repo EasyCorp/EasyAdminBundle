@@ -21,7 +21,7 @@ class ChoiceFilterType extends AbstractType
 
         $builder->addModelTransformer(new CallbackTransformer(
             static fn ($data) => $data,
-            static function ($data) use ($multiple) {
+            static function (array $data) use ($multiple): array {
                 switch ($data['comparison']) {
                     case ComparisonType::EQ:
                         if (null === $data['value'] || ($multiple && 0 === \count($data['value']))) {
@@ -56,7 +56,7 @@ class ChoiceFilterType extends AbstractType
                 ],
             ],
         ]);
-        $resolver->setNormalizer('value_type_options', static function (Options $options, $value) {
+        $resolver->setNormalizer('value_type_options', static function (Options $options, array $value): array {
             // if the filter shows the values as checkboxes or radio buttons, remove the
             // attribute that turns the <select> into an autocomplete widget
             if (true === ($value['expanded'] ?? false)) {

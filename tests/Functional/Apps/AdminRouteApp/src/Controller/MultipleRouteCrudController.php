@@ -74,7 +74,7 @@ class MultipleRouteCrudController extends AbstractCrudController
     #[AdminRoute('/detail-by-id/{id}', 'detail_by_id', options: ['methods' => ['GET']])]
     public function detailById(AdminContext $context): Response
     {
-        $instance = $context->getEntity()?->getInstance();
+        $instance = $context->getEntity()->getInstance();
 
         return new Response(sprintf(
             'Detail by id: %s',

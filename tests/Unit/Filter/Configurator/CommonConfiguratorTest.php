@@ -144,7 +144,7 @@ final class CommonConfiguratorTest extends TestCase
 
     private function createConfigurator(): CommonConfigurator
     {
-        return new CommonConfigurator($this->createMock(EntityTranslationIdGeneratorInterface::class));
+        return new CommonConfigurator($this->createStub(EntityTranslationIdGeneratorInterface::class));
     }
 
     private function createAdminContext(bool $useEntityTranslations = false, string $translationDomain = 'messages'): AdminContext

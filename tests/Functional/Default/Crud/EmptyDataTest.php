@@ -68,6 +68,7 @@ final class EmptyDataTest extends AbstractCrudTestCase
 
         $this->entityManager->clear();
         $entity = $this->repository->findOneBy(['name' => 'Entity with an empty description']);
+        $this->assertInstanceOf(Category::class, $entity);
 
         // 'description' is mapped to a nullable column, so EasyAdmin doesn't change its 'empty_data'
         $this->assertNull($entity->getDescription());

@@ -46,7 +46,7 @@ final class AdminContextResolverTest extends TestCase
     {
         $request = new Request();
         $argument = new ArgumentMetadata('context', AdminContext::class, false, false, null);
-        $adminContext = $this->createMock(AdminContextInterface::class);
+        $adminContext = $this->createStub(AdminContextInterface::class);
 
         $this->adminContextProvider
             ->expects($this->once())

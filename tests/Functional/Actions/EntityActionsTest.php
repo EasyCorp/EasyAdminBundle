@@ -8,6 +8,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\Category;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\BlogPostFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\CategoryFactory;
+use Symfony\Component\DomCrawler\Crawler;
 
 /**
  * Tests for entity action features including displayIf(), custom actions,
@@ -150,6 +151,7 @@ final class EntityActionsTest extends AbstractCrudTestCase
         // Verify the entity was activated
         $this->entityManager->clear();
         $updatedEntity = $this->entityManager->getRepository(Category::class)->find($entityId);
+        $this->assertInstanceOf(Category::class, $updatedEntity);
         static::assertTrue($updatedEntity->isActive(), 'Entity should be active after clicking activate action');
 
         // verify flash message is shown; this action uses the structured flash message
@@ -180,6 +182,7 @@ final class EntityActionsTest extends AbstractCrudTestCase
         // Verify the entity was deactivated
         $this->entityManager->clear();
         $updatedEntity = $this->entityManager->getRepository(Category::class)->find($entityId);
+        $this->assertInstanceOf(Category::class, $updatedEntity);
         static::assertFalse($updatedEntity->isActive(), 'Entity should be inactive after clicking deactivate action');
 
         // Verify flash message is shown
@@ -205,6 +208,7 @@ final class EntityActionsTest extends AbstractCrudTestCase
         // Verify the entity was activated
         $this->entityManager->clear();
         $updatedEntity = $this->entityManager->getRepository(Category::class)->find($entityId);
+        $this->assertInstanceOf(Category::class, $updatedEntity);
         static::assertTrue($updatedEntity->isActive(), 'Entity should be active after clicking activate action from detail page');
 
         // Verify flash message
@@ -230,6 +234,7 @@ final class EntityActionsTest extends AbstractCrudTestCase
         // Verify the entity was deactivated
         $this->entityManager->clear();
         $updatedEntity = $this->entityManager->getRepository(Category::class)->find($entityId);
+        $this->assertInstanceOf(Category::class, $updatedEntity);
         static::assertFalse($updatedEntity->isActive(), 'Entity should be inactive after clicking deactivate action from detail page');
 
         // Verify flash message
@@ -287,6 +292,7 @@ final class EntityActionsTest extends AbstractCrudTestCase
         // For renderAsForm() in dropdowns, a hidden form is created alongside the link
         // The form is inside the same <li> element
         $parentLi = $dropdownItem->closest('li');
+        $this->assertInstanceOf(Crawler::class, $parentLi);
         $hiddenForm = $parentLi->filter('form');
         static::assertCount(1, $hiddenForm, 'Hidden form should exist for dropdown action with renderAsForm()');
         static::assertSame('POST', $hiddenForm->attr('method'), 'Hidden form should use POST method');

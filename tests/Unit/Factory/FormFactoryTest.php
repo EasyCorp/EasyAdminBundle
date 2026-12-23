@@ -117,7 +117,7 @@ final class FormFactoryTest extends TestCase
         $formOptions = KeyValueStore::new();
         $context = $this->createAdminContext('edit');
 
-        $form = $this->createMock(FormInterface::class);
+        $form = $this->createStub(FormInterface::class);
         $formBuilder = $this->createMock(FormBuilderInterface::class);
         $formBuilder->method('getForm')->willReturn($form);
 
@@ -163,7 +163,7 @@ final class FormFactoryTest extends TestCase
         $formOptions = KeyValueStore::new();
         $context = $this->createAdminContext('new');
 
-        $form = $this->createMock(FormInterface::class);
+        $form = $this->createStub(FormInterface::class);
         $formBuilder = $this->createMock(FormBuilderInterface::class);
         $formBuilder->method('getForm')->willReturn($form);
 

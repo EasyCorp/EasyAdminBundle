@@ -17,7 +17,7 @@ abstract class AiTestCase extends TestCase
     /**
      * @var string|false
      */
-    private $originalTerminalWidth;
+    private string|bool $originalTerminalWidth;
 
     protected function setUp(): void
     {

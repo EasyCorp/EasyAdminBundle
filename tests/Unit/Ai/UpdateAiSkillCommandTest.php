@@ -14,7 +14,7 @@ final class UpdateAiSkillCommandTest extends AiTestCase
     /**
      * @var string|false
      */
-    private $originalComposerDevMode;
+    private string|bool $originalComposerDevMode;
 
     protected function setUp(): void
     {

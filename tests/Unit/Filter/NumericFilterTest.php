@@ -53,7 +53,7 @@ final class NumericFilterTest extends TestCase
 
     private function createQueryBuilder(): QueryBuilder
     {
-        return new QueryBuilder($this->createMock(EntityManagerInterface::class));
+        return new QueryBuilder($this->createStub(EntityManagerInterface::class));
     }
 
     private function createFilterDataDto(string $comparison, mixed $value): FilterDataDto

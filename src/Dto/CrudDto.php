@@ -93,7 +93,7 @@ final class CrudDto
     /**
      * @var array<string, string>
      */
-    private array $overriddenTemplates;
+    private array $overriddenTemplates = [];
     /**
      * @var array<string>
      */
@@ -123,7 +123,6 @@ final class CrudDto
         $this->fieldAssetsDto = new AssetsDto();
         $this->newFormOptions = KeyValueStore::new();
         $this->editFormOptions = KeyValueStore::new();
-        $this->overriddenTemplates = [];
         $this->componentDefaults = new ComponentDefaultsDto();
     }
 

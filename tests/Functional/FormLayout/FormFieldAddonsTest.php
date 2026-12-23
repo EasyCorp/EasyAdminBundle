@@ -5,6 +5,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\FormLayout;
 use EasyCorp\Bundle\EasyAdminBundle\Test\AbstractCrudTestCase;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\DashboardController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\Synthetic\FormFieldAddonsSyntheticCrudController;
+use Symfony\Component\DomCrawler\Crawler;
 
 /**
  * Tests for the ->prepend() and ->append() methods of fields and how
@@ -41,6 +42,7 @@ final class FormFieldAddonsTest extends AbstractCrudTestCase
 
         $group = $crawler->filter('#FormTestEntity_name')->closest('.ea-input-group');
         static::assertCount(1, $group, 'The name field input is rendered inside the addon group.');
+        $this->assertInstanceOf(Crawler::class, $group);
         static::assertSame('https://', trim($group->filter('.ea-input-addon-prepend')->text()));
         static::assertCount(0, $group->filter('.ea-input-addon-append'));
     }
@@ -85,6 +87,7 @@ final class FormFieldAddonsTest extends AbstractCrudTestCase
 
         $group = $crawler->filter('#FormTestEntity_country')->closest('.ea-input-group');
         static::assertCount(1, $group, 'The country field input is rendered inside a single addon group.');
+        $this->assertInstanceOf(Crawler::class, $group);
         static::assertSame('https://', trim($group->filter('.ea-input-addon-prepend')->text()));
         static::assertSame('.com', trim($group->filter('.ea-input-addon-append')->text()));
     }
@@ -95,6 +98,7 @@ final class FormFieldAddonsTest extends AbstractCrudTestCase
 
         $group = $crawler->filter('#FormTestEntity_priceInCents')->closest('.ea-input-group');
         static::assertCount(1, $group, 'The money input is rendered inside a single addon group.');
+        $this->assertInstanceOf(Crawler::class, $group);
         static::assertCount(0, $group->filter('.input-group'), 'The money widget does not render its legacy Bootstrap input-group.');
 
         $prependAddons = $group->filter('.ea-input-addon-prepend');
@@ -109,6 +113,7 @@ final class FormFieldAddonsTest extends AbstractCrudTestCase
 
         $group = $crawler->filter('#FormTestEntity_score')->closest('.ea-input-group');
         static::assertCount(1, $group);
+        $this->assertInstanceOf(Crawler::class, $group);
         static::assertCount(0, $group->filter('.input-group'));
         static::assertSame('%', trim($group->filter('.ea-input-addon-append')->text()));
     }

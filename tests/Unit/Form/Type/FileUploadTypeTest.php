@@ -160,7 +160,7 @@ final class FileUploadTypeTest extends TypeTestCase
         yield 'extension with an empty list of MIME types' => [[new File(extensions: ['ofx' => []])], 'statement.ofx', 'statement.ofx'];
         yield 'extension in another constraint' => [[new File(maxSize: '1M'), new File(extensions: ['ofx'])], 'statement.ofx', 'statement.ofx'];
         yield 'extension with explicit MIME types' => [[new File(extensions: ['ofx' => ['text/*']])], 'statement.ofx', 'statement.ofx'];
-        yield 'extension and MIME types options' => [[new File(extensions: ['pdf', 'csv'], mimeTypes: ['application/pdf', 'text/*'])], 'statement.csv', 'statement.csv'];
+        yield 'extension and MIME types options' => [[new File(mimeTypes: ['application/pdf', 'text/*'], extensions: ['pdf', 'csv'])], 'statement.csv', 'statement.csv'];
         yield 'extension with known MIME types' => [[new File(extensions: ['pdf', 'ofx'])], 'statement.pdf', 'statement.pdf'];
 
         yield 'no constraints' => [[], 'statement.ofx', 'statement.html'];
@@ -359,7 +359,7 @@ final class FileUploadTypeTest extends TypeTestCase
             ['document' => 'contract.txt', 'signedCopy' => 'contract.txt', 'attachments' => ['contract.txt', 'contract.txt'], 'other' => 'contract.txt'],
         ];
         yield 'custom callable that returns relative paths' => [
-            ['upload_validate' => static fn (string $path): string => basename($path)],
+            ['upload_validate' => basename(...)],
             [],
             ['document' => 'contract.txt', 'signedCopy' => 'contract_1.txt', 'attachments' => ['contract_2.txt', 'contract_3.txt'], 'other' => 'contract.txt'],
         ];

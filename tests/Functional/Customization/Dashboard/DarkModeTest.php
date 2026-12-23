@@ -52,6 +52,6 @@ final class DarkModeTest extends AbstractCrudTestCase
 
         // when dark mode is disabled, the appearance dropdown should not be present
         $appearanceLabel = $crawler->filter('.dropdown-appearance-label');
-        static::assertSame(0, $appearanceLabel->count());
+        static::assertCount(0, $appearanceLabel);
     }
 }

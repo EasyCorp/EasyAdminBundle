@@ -42,7 +42,7 @@ final class CrudTestUrlGenerationTraitTest extends KernelTestCase
             ->generateUrl()
         ;
 
-        self::assertEquals($expectedUrl, $testClass->test());
+        self::assertSame($expectedUrl, $testClass->test());
     }
 
     #[DataProvider('specificDashboardAndControllerFqcn')]
@@ -64,7 +64,7 @@ final class CrudTestUrlGenerationTraitTest extends KernelTestCase
             ->generateUrl()
         ;
 
-        self::assertEquals($expectedUrl, $testClass->test($dashboardFqcn, $controllerFqcn));
+        self::assertSame($expectedUrl, $testClass->test($dashboardFqcn, $controllerFqcn));
     }
 
     public function testUrlDetailGeneration(): void
@@ -85,7 +85,7 @@ final class CrudTestUrlGenerationTraitTest extends KernelTestCase
             ->generateUrl()
         ;
 
-        self::assertEquals($expectedUrl, $testClass->test($entityId));
+        self::assertSame($expectedUrl, $testClass->test($entityId));
     }
 
     #[DataProvider('specificDashboardAndControllerFqcn')]
@@ -109,7 +109,7 @@ final class CrudTestUrlGenerationTraitTest extends KernelTestCase
             ->generateUrl()
         ;
 
-        self::assertEquals($expectedUrl, $testClass->test($entityId, $dashboardFqcn, $controllerFqcn));
+        self::assertSame($expectedUrl, $testClass->test($entityId, $dashboardFqcn, $controllerFqcn));
     }
 
     public function testUrlNewFormGeneration(): void
@@ -128,7 +128,7 @@ final class CrudTestUrlGenerationTraitTest extends KernelTestCase
             ->generateUrl()
         ;
 
-        self::assertEquals($expectedUrl, $testClass->test());
+        self::assertSame($expectedUrl, $testClass->test());
     }
 
     #[DataProvider('specificDashboardAndControllerFqcn')]
@@ -150,7 +150,7 @@ final class CrudTestUrlGenerationTraitTest extends KernelTestCase
             ->generateUrl()
         ;
 
-        self::assertEquals($expectedUrl, $testClass->test($dashboardFqcn, $controllerFqcn));
+        self::assertSame($expectedUrl, $testClass->test($dashboardFqcn, $controllerFqcn));
     }
 
     public function testUrlEditFormGeneration(): void
@@ -171,7 +171,7 @@ final class CrudTestUrlGenerationTraitTest extends KernelTestCase
             ->generateUrl()
         ;
 
-        self::assertEquals($expectedUrl, $testClass->test($entityId));
+        self::assertSame($expectedUrl, $testClass->test($entityId));
     }
 
     #[DataProvider('specificDashboardAndControllerFqcn')]
@@ -195,7 +195,7 @@ final class CrudTestUrlGenerationTraitTest extends KernelTestCase
             ->generateUrl()
         ;
 
-        self::assertEquals($expectedUrl, $testClass->test($entityId, $dashboardFqcn, $controllerFqcn));
+        self::assertSame($expectedUrl, $testClass->test($entityId, $dashboardFqcn, $controllerFqcn));
     }
 
     public function testUrlRenderFiltersGeneration(): void
@@ -215,7 +215,7 @@ final class CrudTestUrlGenerationTraitTest extends KernelTestCase
             ->generateUrl()
         ;
 
-        self::assertEquals($expectedUrl, $testClass->test());
+        self::assertSame($expectedUrl, $testClass->test());
     }
 
     #[DataProvider('specificDashboardAndControllerFqcn')]
@@ -238,7 +238,7 @@ final class CrudTestUrlGenerationTraitTest extends KernelTestCase
             ->generateUrl()
         ;
 
-        self::assertEquals($expectedUrl, $testClass->test($dashboardFqcn, $controllerFqcn));
+        self::assertSame($expectedUrl, $testClass->test($dashboardFqcn, $controllerFqcn));
     }
 
     /**
@@ -268,7 +268,7 @@ final class CrudTestUrlGenerationTraitTest extends KernelTestCase
             $expectedUrl->set($key, $value);
         }
 
-        self::assertEquals($expectedUrl->generateUrl(), $testClass->test($action, $entityId, $options));
+        self::assertSame($expectedUrl->generateUrl(), $testClass->test($action, $entityId, $options));
     }
 
     public static function genericDataProvider(): \Generator

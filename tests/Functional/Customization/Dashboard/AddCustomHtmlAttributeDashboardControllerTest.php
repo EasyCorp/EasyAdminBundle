@@ -2,11 +2,9 @@
 
 namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Customization\Dashboard;
 
-use Doctrine\ORM\EntityRepository;
 use EasyCorp\Bundle\EasyAdminBundle\Test\AbstractCrudTestCase;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Controller\Crud\CategoryCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Controller\Dashboard\CustomHtmlAttributeTestDashboardController;
-use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Entity\Category;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kernel;
 
 final class AddCustomHtmlAttributeDashboardControllerTest extends AbstractCrudTestCase
@@ -15,8 +13,6 @@ final class AddCustomHtmlAttributeDashboardControllerTest extends AbstractCrudTe
     {
         return Kernel::class;
     }
-
-    private EntityRepository $categories;
 
     protected function getControllerFqcn(): string
     {
@@ -32,8 +28,6 @@ final class AddCustomHtmlAttributeDashboardControllerTest extends AbstractCrudTe
     {
         parent::setUp();
         $this->client->followRedirects();
-
-        $this->categories = $this->entityManager->getRepository(Category::class);
     }
 
     public function testSingleCustomAttribute(): void

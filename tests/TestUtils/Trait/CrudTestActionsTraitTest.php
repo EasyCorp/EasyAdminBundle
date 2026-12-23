@@ -20,7 +20,6 @@ final class CrudTestActionsTraitTest extends WebTestCase
 
     protected KernelBrowser $client;
     protected AdminUrlGenerator $adminUrlGenerator;
-    private EntityManagerInterface $entityManager;
 
     protected function setUp(): void
     {
@@ -29,7 +28,7 @@ final class CrudTestActionsTraitTest extends WebTestCase
         $this->client->setServerParameters(['PHP_AUTH_USER' => 'admin', 'PHP_AUTH_PW' => '1234']);
 
         $container = static::getContainer();
-        $this->entityManager = $container->get(EntityManagerInterface::class);
+        $container->get(EntityManagerInterface::class);
         $this->adminUrlGenerator = $container->get(AdminUrlGenerator::class);
     }
 

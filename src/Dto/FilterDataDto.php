@@ -9,7 +9,7 @@ final class FilterDataDto
 {
     private int $index;
     private string $entityAlias;
-    private ?ResolvedPropertyDto $resolvedProperty;
+    private ?ResolvedPropertyDto $resolvedProperty = null;
     private FilterDto $filterDto;
     private string $comparison;
     private mixed $value;

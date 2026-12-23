@@ -14,11 +14,6 @@ use Symfony\Component\Validator\Constraints\Url;
 
 final class UrlFieldTest extends AbstractFieldTestCase
 {
-    protected function setUp(): void
-    {
-        parent::setUp();
-    }
-
     public function testDefaultFieldOptions(): void
     {
         $this->initializeConfigurator();

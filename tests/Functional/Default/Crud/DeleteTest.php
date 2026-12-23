@@ -150,7 +150,7 @@ final class DeleteTest extends AbstractCrudTestCase
         // clear entity manager and verify entity still exists
         $this->entityManager->clear();
         $this->assertSame(1, $this->repository->count([]), 'Entity should not be deleted with invalid CSRF token');
-        $this->assertNotNull($this->repository->find($entityId), 'Entity should still exist after failed delete');
+        $this->assertInstanceOf(Category::class, $this->repository->find($entityId), 'Entity should still exist after failed delete');
     }
 
     public function testDeleteNonExistentEntityReturns404(): void
@@ -200,7 +200,7 @@ final class DeleteTest extends AbstractCrudTestCase
         $this->entityManager->clear();
 
         $this->assertNull($this->repository->find($entity1Id), 'Deleted entity should not exist');
-        $this->assertNotNull($this->repository->find($entity2Id), 'Other entity should still exist');
+        $this->assertInstanceOf(Category::class, $this->repository->find($entity2Id), 'Other entity should still exist');
         $this->assertSame(1, $this->repository->count([]), 'Only one entity should be deleted');
     }
 

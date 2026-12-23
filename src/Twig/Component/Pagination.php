@@ -153,7 +153,7 @@ final class Pagination
 
     public function getPreviousPage(): int
     {
-        return $this->paginator?->getPreviousPage() ?? max(1, $this->getCurrentPage() - 1);
+        return $this->paginator?->getPreviousPage() ?? max(1, min($this->getLastPage(), $this->getCurrentPage() - 1));
     }
 
     public function hasNextPage(): bool

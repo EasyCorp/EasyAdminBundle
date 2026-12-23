@@ -35,6 +35,7 @@ class UserWithNestedBlogPostsCrudController extends AbstractCrudController
         // BlogPostNestedCrudController accesses $context->getEntity() in its
         // configureFields(), which tests the bug fix
         yield CollectionField::new('blogPosts', 'Blog Posts')
+            ->setRequired(false)
             ->renderExpanded(true)
             ->useEntryCrudForm(BlogPostNestedCrudController::class);
     }

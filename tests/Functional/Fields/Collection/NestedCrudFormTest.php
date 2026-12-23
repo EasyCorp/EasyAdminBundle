@@ -11,6 +11,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\Blog
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\User;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\BlogPostFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\UserFactory;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpKernel\Kernel;
 
 /**
@@ -77,6 +78,22 @@ final class NestedCrudFormTest extends AbstractCrudTestCase
         $html = $crawler->html();
         static::assertStringContainsString('Blog post 1', $html, 'First blog post should be visible');
         static::assertStringContainsString('Blog post 2', $html, 'Second blog post should be visible');
+    }
+
+    public function testOptionalCollectionKeepsRequiredEntryFields(): void
+    {
+        $user = $this->createUserWithBlogPosts();
+        $entryCount = $user->getBlogPosts()->count();
+        $crawler = $this->client->request('GET', $this->generateEditFormUrl($user->getId()));
+
+        static::assertResponseIsSuccessful();
+        static::assertCount($entryCount, $crawler->filter('input[name$="[title]"][required]'));
+        static::assertCount($entryCount, $crawler->filter('label.required[for$="_title"]'));
+        static::assertCount($entryCount, $crawler->filter('input[name$="[publishedAt]"]:not([required])'));
+        static::assertCount(1, $crawler->filter('.field-collection > legend:not(.required)'));
+
+        $prototype = new Crawler($crawler->filter('[data-prototype]')->attr('data-prototype'));
+        static::assertCount(1, $prototype->filter('input[name$="[title]"][required]'));
     }
 
     /**

@@ -4,6 +4,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Contr
 
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\BlogPost;
 
@@ -49,7 +50,8 @@ class BlogPostNestedCrudController extends AbstractCrudController
             }
         }
 
-        yield TextField::new('title', 'Blog Post Title');
+        yield TextField::new('title', 'Blog Post Title')->setRequired(true);
+        yield DateTimeField::new('publishedAt')->setRequired(false);
     }
 
     public function createEntity(string $entityFqcn): object
@@ -60,7 +62,7 @@ class BlogPostNestedCrudController extends AbstractCrudController
         // (submit) reach this method.
         ++self::$createEntityCallCount;
 
-        // the form only shows the title, so the other required properties get defaults here
+        // the other required properties get defaults here
         return (new BlogPost())
             ->setTitle(self::DEFAULT_ENTRY_TITLE)
             ->setSlug('new-blog-post')

@@ -14,10 +14,13 @@ use EasyCorp\Bundle\EasyAdminBundle\Form\Type\Layout\EaFormTabPaneCloseType;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\Layout\EaFormTabPaneOpenType;
 use Symfony\Bridge\Doctrine\Form\DoctrineOrmTypeGuesser;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\CollectionType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Component\Form\FormInterface;
+use Symfony\Component\Form\FormView;
 use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
@@ -89,6 +92,21 @@ class CrudFormType extends AbstractType
         });
 
         $builder->addEventSubscriber(new FormLayoutSubscriber());
+    }
+
+    public function finishView(FormView $view, FormInterface $form, array $options): void
+    {
+        $parent = $form->getParent();
+        if (!$parent?->getConfig()->getType()->getInnerType() instanceof CollectionType || $parent->isRequired()) {
+            return;
+        }
+
+        // An optional collection can be empty, but each entry still has its own required fields.
+        foreach ($view->children as $name => $child) {
+            if ($form->has($name) && $form->get($name)->getConfig()->getRequired()) {
+                $child->vars['required'] = true;
+            }
+        }
     }
 
     public function configureOptions(OptionsResolver $resolver): void

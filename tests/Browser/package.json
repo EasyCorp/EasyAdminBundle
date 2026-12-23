@@ -1,0 +1,9 @@
+{
+    "name": "easyadmin-browser-tests",
+    "private": true,
+    "type": "module",
+    "description": "Tests the interactions of the EasyAdmin backends in real browsers",
+    "devDependencies": {
+        "@playwright/test": "1.66.1"
+    }
+}

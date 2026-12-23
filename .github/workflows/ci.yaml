@@ -359,6 +359,58 @@ jobs:
             - name: Run tests
               run: make tests-db DB=${{ matrix.db }}
 
+    browser-tests:
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        steps:
+            - uses: actions/checkout@v7
+
+            - name: Setup PHP, with composer and extensions
+              uses: shivammathur/setup-php@v2
+              with:
+                  php-version: 8.4
+                  coverage: none
+                  extensions: mbstring, intl, pdo, pdo_sqlite, sqlite3, fileinfo
+                  ini-values: date.timezone=UTC
+                  tools: composer:2.9.8
+
+            - name: Get Composer cache directory
+              id: composer-cache
+              run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
+
+            - name: Cache Composer dependencies
+              uses: actions/cache@v6
+              with:
+                  path: ${{ steps.composer-cache.outputs.dir }}
+                  key: browser-tests-${{ runner.os }}-php84-${{ hashFiles('composer.json') }}
+                  restore-keys: browser-tests-${{ runner.os }}-php84-
+
+            - name: Install dependencies
+              run: |
+                  composer install --no-interaction --no-progress --prefer-dist
+
+            - uses: actions/setup-node@v7
+              with:
+                  cache: 'npm'
+                  cache-dependency-path: 'tests/Browser/package-lock.json'
+
+            - name: Install the system libraries that the browsers need
+              working-directory: tests/Browser
+              run: |
+                  npm ci
+                  npx playwright install-deps chromium webkit
+
+            - name: Run tests
+              run: make tests-browser
+
+            - name: Upload the report
+              if: ${{ failure() }}
+              uses: actions/upload-artifact@v7
+              with:
+                  name: browser-tests-report
+                  path: tests/Browser/var/report/
+                  retention-days: 7
+
     php-linter:
         runs-on: ubuntu-latest
         timeout-minutes: 10

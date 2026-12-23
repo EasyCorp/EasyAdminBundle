@@ -176,6 +176,16 @@ jobs:
                       symfony_version: "8.1.*"
                       stability: "stable"
                       allow_failure: false
+                    - os: ubuntu-latest
+                      php_version: "8.5"
+                      symfony_version: "8.2.*"
+                      stability: "stable"
+                      allow_failure: false
+                    - os: ubuntu-latest
+                      php_version: "8.6"
+                      symfony_version: "8.2.*"
+                      stability: "stable"
+                      allow_failure: false
                     # Upcoming Twig version. Only Twig and its extra packages come from a beta release;
                     # the rest of the dependencies are stable. Twig 4 needs symfony/ux-twig-component 3.5+,
                     # which requires Symfony 7.4+, so this job can't run on Symfony 6.4
@@ -190,24 +200,15 @@ jobs:
                     # between themselves that EasyAdmin can't fix
                     - os: ubuntu-latest
                       php_version: "8.5"
-                      symfony_version: "8.2.*@dev"
+                      symfony_version: "8.3.*@dev"
                       composer_args: "--prefer-stable"
                       stability: "dev"
-                      allow_failure: false
-                    # Upcoming PHP versions (nightly builds) on the latest stable Symfony. Some packages
-                    # don't allow PHP versions that aren't released yet, so ignore that requirement.
-                    # The new PHP versions trigger deprecations in third-party packages, so the
-                    # blocking job doesn't fail on them; the one allowed to fail reports them
-                    - os: ubuntu-latest
-                      php_version: "8.6"
-                      symfony_version: "8.1.*"
-                      composer_args: "--ignore-platform-req=php+"
-                      stability: "stable"
-                      phpunit_args: "--do-not-fail-on-deprecation"
-                      allow_failure: false
+                      allow_failure: true
+                    # Upcoming PHP version (nightly builds) on the latest stable Symfony. Some packages
+                    # don't allow PHP versions that aren't released yet, so ignore that requirement
                     - os: ubuntu-latest
                       php_version: "8.7"
-                      symfony_version: "8.1.*"
+                      symfony_version: "8.2.*"
                       composer_args: "--ignore-platform-req=php+"
                       stability: "stable"
                       allow_failure: true

@@ -275,7 +275,7 @@ final class FilterFactoryTest extends TestCase
     #[IgnoreDeprecations]
     public function testCreateWithoutAssociationResolverGuessesRootProperties(): void
     {
-        $this->expectUserDeprecationMessage('Since easycorp/easyadmin-bundle 5.7.0: Not passing an instance of "EasyCorp\\Bundle\\EasyAdminBundle\\Contracts\\Orm\\NestedAssociationResolverInterface" as the third argument of "'.FilterFactory::class.'::__construct()" is deprecated and it will be required in EasyAdmin 6.0.');
+        $this->expectUserDeprecationMessage('Since easycorp/easyadmin-bundle 5.7.0: Not passing an instance of "'.NestedAssociationResolverInterface::class.'" as the third argument of "'.FilterFactory::class.'::__construct()" is deprecated and it will be required in EasyAdmin 6.0.');
         $filterFactory = new FilterFactory($this->adminContextProvider, []);
 
         $filterConfig = new FilterConfigDto();

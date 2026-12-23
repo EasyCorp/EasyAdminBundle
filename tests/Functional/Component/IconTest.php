@@ -233,6 +233,9 @@ final class IconTest extends AbstractFieldFunctionalTestCase
         }
     }
 
+    /**
+     * @param array<string, mixed> $context
+     */
     private function renderIcon(string $template, array $context = []): string
     {
         return static::getContainer()->get('twig')->createTemplate($template)->render($context);

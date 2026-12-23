@@ -11,6 +11,9 @@ use PHPUnit\Framework\Attributes\IgnoreDeprecations;
  */
 final class BadgeTest extends AbstractFieldFunctionalTestCase
 {
+    /**
+     * @param array<string, mixed> $context
+     */
     private function renderBadge(string $template, array $context = []): string
     {
         return static::getContainer()->get('twig')->createTemplate($template)->render($context);

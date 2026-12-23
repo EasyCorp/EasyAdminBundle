@@ -178,6 +178,9 @@ final class SeparatorTest extends AbstractFieldFunctionalTestCase
         );
     }
 
+    /**
+     * @param array<string, mixed> $context
+     */
     private function renderSeparator(string $template, array $context = []): string
     {
         return trim(static::getContainer()->get('twig')->createTemplate($template)->render($context));

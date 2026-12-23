@@ -141,6 +141,9 @@ final class SpinnerTest extends AbstractFieldFunctionalTestCase
         );
     }
 
+    /**
+     * @param array<string, mixed> $context
+     */
     private function renderSpinner(string $template, array $context = []): string
     {
         return trim(static::getContainer()->get('twig')->createTemplate($template)->render($context));

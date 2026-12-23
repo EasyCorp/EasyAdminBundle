@@ -147,9 +147,10 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
                     $queryTermConditions->add(sprintf('%s.%s = :%s', $entityName, $propertyConfig['property_name'], $parameterName));
                     $queryBuilder->setParameter($parameterName, $dqlParameters['numeric_query']);
                 } elseif ($propertyConfig['is_guid'] && $isUuidQueryTerm) {
-                    $parameterName = sprintf('query_for_uuids_%d', $queryTermIndex);
+                    $isUuid = 'uuid' === $propertyConfig['property_data_type'];
+                    $parameterName = sprintf($isUuid ? 'query_for_uuids_%d' : 'query_for_guids_%d', $queryTermIndex);
                     $queryTermConditions->add(sprintf('%s.%s = :%s', $entityName, $propertyConfig['property_name'], $parameterName));
-                    $queryBuilder->setParameter($parameterName, $dqlParameters['uuid_query'], 'uuid' === $propertyConfig['property_data_type'] ? 'uuid' : null);
+                    $queryBuilder->setParameter($parameterName, $dqlParameters['uuid_query'], $isUuid ? 'uuid' : null);
                 } elseif ($propertyConfig['is_ulid'] && $isUlidQueryTerm) {
                     $parameterName = sprintf('query_for_ulids_%d', $queryTermIndex);
                     $queryTermConditions->add(sprintf('%s.%s = :%s', $entityName, $propertyConfig['property_name'], $parameterName));

@@ -13,6 +13,9 @@ class UuidTestEntity implements \Stringable
     #[ORM\Column(type: UuidType::NAME, unique: true)]
     private Uuid $id;
 
+    #[ORM\Column(type: 'guid', nullable: true)]
+    private ?string $externalId = null;
+
     #[ORM\Column(length: 255)]
     private ?string $name = null;
 
@@ -24,6 +27,18 @@ class UuidTestEntity implements \Stringable
     public function getId(): Uuid
     {
         return $this->id;
+    }
+
+    public function getExternalId(): ?string
+    {
+        return $this->externalId;
+    }
+
+    public function setExternalId(?string $externalId): self
+    {
+        $this->externalId = $externalId;
+
+        return $this;
     }
 
     public function getName(): ?string

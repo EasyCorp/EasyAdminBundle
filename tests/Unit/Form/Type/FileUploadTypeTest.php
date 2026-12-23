@@ -291,6 +291,9 @@ final class FileUploadTypeTest extends TypeTestCase
         yield 'new file in a subdirectory, backslash as separator' => ['other\\pricing.txt', 'other/pricing.txt'];
     }
 
+    /**
+     * @param array<string, mixed> $options
+     */
     #[DataProvider('provideParentValidationGroups')]
     public function testFileConstraintsRunWithTheValidationGroupsOfTheParentForm(mixed $parentValidationGroups, array $options, bool $expectedIsValid): void
     {

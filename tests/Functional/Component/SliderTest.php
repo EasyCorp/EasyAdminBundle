@@ -259,6 +259,8 @@ final class SliderTest extends AbstractFieldFunctionalTestCase
     /**
      * TwigComponent 2.x renders boolean attributes as 'disabled' and 3.x as 'disabled=""',
      * so the output is normalized to the first form.
+     *
+     * @param array<string, mixed> $context
      */
     private function renderSlider(string $template, array $context = []): string
     {

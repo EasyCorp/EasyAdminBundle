@@ -13,6 +13,9 @@ use Symfony\Component\DomCrawler\Crawler;
  */
 final class PaginationTest extends AbstractFieldFunctionalTestCase
 {
+    /**
+     * @param array<string, mixed> $context
+     */
     private function renderPagination(string $template, array $context = []): Crawler
     {
         return new Crawler(static::getContainer()->get('twig')->createTemplate($template)->render($context));

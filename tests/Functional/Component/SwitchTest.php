@@ -347,6 +347,9 @@ final class SwitchTest extends AbstractFieldFunctionalTestCase
         return $this->renderSwitch($template, ['form' => $form->createView()]);
     }
 
+    /**
+     * @param array<string, mixed> $context
+     */
     private function renderSwitch(string $template, array $context = []): string
     {
         return static::getContainer()->get('twig')->createTemplate($template)->render($context);

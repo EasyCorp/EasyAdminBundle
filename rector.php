@@ -4,10 +4,6 @@ use Rector\CodeQuality\Rector\Catch_\ThrowWithPreviousExceptionRector;
 use Rector\CodeQuality\Rector\Class_\ConvertStaticToSelfRector;
 use Rector\CodeQuality\Rector\Concat\DirnameDirConcatStringToDirectStringPathRector;
 use Rector\CodeQuality\Rector\If_\ExplicitNullableObjectInstanceRector;
-use Rector\CodingStyle\Rector\Assign\SplitDoubleAssignRector;
-use Rector\CodingStyle\Rector\FuncCall\StrictArraySearchRector;
-use Rector\CodingStyle\Rector\String_\SimplifyQuoteEscapeRector;
-use Rector\CodingStyle\Rector\String_\UseClassKeywordForClassNameResolutionRector;
 use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\Assign\RemoveUnusedVariableAssignRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveEmptyClassMethodRector;
@@ -16,10 +12,7 @@ use Rector\DeadCode\Rector\ClassMethod\RemoveUselessParamTagRector;
 use Rector\DeadCode\Rector\If_\RemoveAlwaysTrueIfConditionRector;
 use Rector\DeadCode\Rector\Property\RemoveUnusedPrivatePropertyRector;
 use Rector\Doctrine\Set\DoctrineSetList;
-use Rector\Php55\Rector\String_\StringClassNameToClassConstantRector;
-use Rector\Php80\Rector\Class_\ClassPropertyAssignToConstructorPromotionRector;
 use Rector\PHPUnit\CodeQuality\Rector\Class_\PreferPHPUnitThisCallRector;
-use Rector\PHPUnit\CodeQuality\Rector\ClassMethod\AddKeysExistsAssertForKeyUseRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\StringCastAssertStringContainsStringRector;
 use Rector\PHPUnit\CodeQuality\Rector\StmtsAwareInterface\DeclareStrictTypesTestsRector;
 use Rector\PHPUnit\PHPUnit60\Rector\ClassMethod\AddDoesNotPerformAssertionToNonAssertingTestRector;
@@ -29,10 +22,6 @@ use Rector\Symfony\Symfony73\Rector\Class_\AuthorizationCheckerToAccessDecisionM
 use Rector\TypeDeclaration\Rector\ArrowFunction\AddArrowFunctionReturnTypeRector;
 use Rector\TypeDeclaration\Rector\Closure\ClosureReturnTypeRector;
 use Rector\TypeDeclaration\Rector\StmtsAwareInterface\SafeDeclareStrictTypesRector;
-use Rector\TypeDeclarationDocblocks\Rector\Class_\DocblockVarArrayFromPropertyDefaultsRector;
-use Rector\TypeDeclarationDocblocks\Rector\ClassMethod\AddReturnDocblockForCommonObjectDenominatorRector;
-use Rector\TypeDeclarationDocblocks\Rector\ClassMethod\NarrowArrayCollectionUnionReturnDocblockRector;
-use Rector\TypeDeclarationDocblocks\Rector\Property\MergePhpstanDocTagIntoNativeRector;
 
 return RectorConfig::configure()
     ->withPaths([
@@ -47,26 +36,15 @@ return RectorConfig::configure()
     ->withPreparedSets(
         deadCode: true,
         codeQuality: true,
+        codingStyle: true,
         typeDeclarations: true,
+        typeDeclarationDocblocks: true,
         privatization: true,
         phpunitCodeQuality: true,
         phpunitMockToStub: true,
         doctrineCodeQuality: true,
         symfonyCodeQuality: true,
     )
-    ->withRules([
-        AddKeysExistsAssertForKeyUseRector::class,
-        AddReturnDocblockForCommonObjectDenominatorRector::class,
-        ClassPropertyAssignToConstructorPromotionRector::class,
-        DocblockVarArrayFromPropertyDefaultsRector::class,
-        MergePhpstanDocTagIntoNativeRector::class,
-        NarrowArrayCollectionUnionReturnDocblockRector::class,
-        SimplifyQuoteEscapeRector::class,
-        SplitDoubleAssignRector::class,
-        StrictArraySearchRector::class,
-        StringClassNameToClassConstantRector::class,
-        UseClassKeywordForClassNameResolutionRector::class,
-    ])
     ->withSets([DoctrineSetList::TYPED_COLLECTIONS])
     ->withSkip([
         // AGENTS.md: no declare(strict_types=1)

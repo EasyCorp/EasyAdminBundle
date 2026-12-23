@@ -21,6 +21,7 @@ use Rector\Symfony\Symfony73\Rector\Class_\AuthorizationCheckerToAccessDecisionM
 use Rector\TypeDeclaration\Rector\ArrowFunction\AddArrowFunctionReturnTypeRector;
 use Rector\TypeDeclaration\Rector\Closure\ClosureReturnTypeRector;
 use Rector\TypeDeclaration\Rector\StmtsAwareInterface\SafeDeclareStrictTypesRector;
+use Rector\TypeDeclarationDocblocks\Rector\Class_\ClassMethodArrayDocblockParamFromLocalCallsRector;
 
 return RectorConfig::configure()
     ->withPaths([
@@ -43,6 +44,9 @@ return RectorConfig::configure()
         symfonyCodeQuality: true,
     )
     ->withSkip([
+        // adds wide unions of every value passed in the tests
+        ClassMethodArrayDocblockParamFromLocalCallsRector::class,
+
         // AGENTS.md: no declare(strict_types=1)
         DeclareStrictTypesTestsRector::class,
         SafeDeclareStrictTypesRector::class,

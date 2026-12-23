@@ -25,7 +25,7 @@ class CollectionTypeExtension extends AbstractTypeExtension
     /**
      * The names of the entries that each submitted collection had before the submit.
      *
-     * @var \WeakMap<FormInterface, array<array-key, true>>|null
+     * @var \WeakMap<FormInterface<covariant mixed>, array<array-key, true>>|null
      */
     private ?\WeakMap $entryNamesBeforeSubmit = null;
 
@@ -53,7 +53,7 @@ class CollectionTypeExtension extends AbstractTypeExtension
 
         $prefixOffset = -2;
         // check if the entry type also defines a block prefix
-        /** @var FormInterface $entry */
+        /** @var FormInterface<mixed> $entry */
         foreach ($form as $entry) {
             $blockPrefix = $entry->getConfig()->getOption('block_prefix');
             if (null !== $blockPrefix && '' !== $blockPrefix) {
@@ -74,7 +74,7 @@ class CollectionTypeExtension extends AbstractTypeExtension
             array_splice($entryView->vars['block_prefixes'], $prefixOffset, 0, 'collection_entry');
         }
 
-        /** @var FormInterface|null $prototype */
+        /** @var FormInterface<mixed>|null $prototype */
         $prototype = $form->getConfig()->getAttribute('prototype');
         if (null !== $prototype) {
             $view->vars['prototype']->vars['ea_is_unsaved_entry'] = true;

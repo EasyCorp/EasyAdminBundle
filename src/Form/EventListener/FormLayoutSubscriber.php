@@ -37,7 +37,7 @@ class FormLayoutSubscriber implements EventSubscriberInterface
     private function handleTabErrors(FormEvent $event): void
     {
         $formTabs = [];
-        /** @var FormInterface $child */
+        /** @var FormInterface<mixed> $child */
         foreach ($event->getForm() as $child) {
             /** @var FieldDto $fieldDto */
             if (null === $fieldDto = $child->getConfig()->getAttribute('ea_field')) {

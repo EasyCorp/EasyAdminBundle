@@ -42,7 +42,6 @@ class EasyAdminBundle extends AbstractBundle
     public function loadExtension(array $config, ContainerConfigurator $configurator, ContainerBuilder $container): void
     {
         $container->registerAttributeForAutoconfiguration(AdminRoute::class,
-            // @phpstan-ignore-next-line argument.type The reflection subtypes specify where the attribute can be used
             static function (Definition $definition, AdminRoute $attribute, \ReflectionClass|\ReflectionMethod $reflection): void {
                 $definition->addTag(self::TAG_ADMIN_ROUTE_CONTROLLER);
             });

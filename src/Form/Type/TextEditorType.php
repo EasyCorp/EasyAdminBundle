@@ -7,6 +7,8 @@ use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 
 /**
  * @author Javier Eguiluz <javier.eguiluz@gmail.com>
+ *
+ * @extends AbstractType<string>
  */
 class TextEditorType extends AbstractType
 {

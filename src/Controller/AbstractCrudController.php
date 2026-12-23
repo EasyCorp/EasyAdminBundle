@@ -732,7 +732,7 @@ abstract class AbstractCrudController extends AbstractController implements Crud
         $this->container->get(FieldFactory::class)->processFields($context->getEntity(), $fields, Crud::PAGE_INDEX);
         $filters = $this->container->get(FilterFactory::class)->create($context->getCrud()->getFiltersConfig(), $context->getEntity()->getFields(), $context->getEntity());
 
-        /** @var FormInterface&FiltersFormType $filtersForm */
+        /** @var FormInterface<mixed>&FiltersFormType $filtersForm */
         $filtersForm = $this->container->get(FormFactory::class)->createFiltersForm($filters, $context->getRequest());
         $formActionParts = parse_url($filtersForm->getConfig()->getAction());
         $queryString = $formActionParts[EA::QUERY] ?? '';
@@ -788,6 +788,8 @@ abstract class AbstractCrudController extends AbstractController implements Crud
     /**
      * @param EntityDto<TEntity>    $entityDto
      * @param AdminContext<TEntity> $context
+     *
+     * @return FormInterface<mixed>
      */
     public function createEditForm(EntityDto $entityDto, KeyValueStore $formOptions, AdminContext $context): FormInterface
     {
@@ -797,6 +799,8 @@ abstract class AbstractCrudController extends AbstractController implements Crud
     /**
      * @param EntityDto<TEntity>    $entityDto
      * @param AdminContext<TEntity> $context
+     *
+     * @return FormBuilderInterface<mixed>
      */
     public function createEditFormBuilder(EntityDto $entityDto, KeyValueStore $formOptions, AdminContext $context): FormBuilderInterface
     {
@@ -806,6 +810,8 @@ abstract class AbstractCrudController extends AbstractController implements Crud
     /**
      * @param EntityDto<TEntity>    $entityDto
      * @param AdminContext<TEntity> $context
+     *
+     * @return FormInterface<mixed>
      */
     public function createNewForm(EntityDto $entityDto, KeyValueStore $formOptions, AdminContext $context): FormInterface
     {
@@ -815,6 +821,8 @@ abstract class AbstractCrudController extends AbstractController implements Crud
     /**
      * @param EntityDto<TEntity>    $entityDto
      * @param AdminContext<TEntity> $context
+     *
+     * @return FormBuilderInterface<mixed>
      */
     public function createNewFormBuilder(EntityDto $entityDto, KeyValueStore $formOptions, AdminContext $context): FormBuilderInterface
     {
@@ -872,9 +880,12 @@ abstract class AbstractCrudController extends AbstractController implements Crud
         return $event;
     }
 
+    /**
+     * @param FormInterface<mixed> $form
+     */
     protected function processUploadedFiles(FormInterface $form): void
     {
-        /** @var FormInterface $child */
+        /** @var FormInterface<mixed> $child */
         foreach ($form as $child) {
             $config = $child->getConfig();
 
@@ -993,7 +1004,7 @@ abstract class AbstractCrudController extends AbstractController implements Crud
         $context = $this->getContext();
         $editForm = $this->createEditForm($entityDto, $context->getCrud()->getEditFormOptions(), $context);
 
-        /** @var FormInterface $formField */
+        /** @var FormInterface<mixed> $formField */
         foreach ($editForm as $formField) {
             // compare properties instead of objects because, when a property is configured more than once, the form keeps the last field;
             // forms built without the EasyAdmin form type have no 'ea_field' attribute
@@ -1006,6 +1017,9 @@ abstract class AbstractCrudController extends AbstractController implements Crud
         return true;
     }
 
+    /**
+     * @param FormInterface<mixed> $form
+     */
     private function handleFormRequest(FormInterface $form, Request $request): void
     {
         // Symfony marks disabled forms as submitted and valid without checking the CSRF token

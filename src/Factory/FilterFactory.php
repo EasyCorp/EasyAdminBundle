@@ -88,12 +88,10 @@ final class FilterFactory
 
             $context = $this->adminContextProvider->getContext();
             foreach ($this->filterConfigurators as $configurator) {
-                // @phpstan-ignore-next-line argument.type
                 if (!$configurator->supports($filterDto, $fields->getByProperty($property), $entityDto, $context)) {
                     continue;
                 }
 
-                // @phpstan-ignore-next-line argument.type
                 $configurator->configure($filterDto, $fields->getByProperty($property), $entityDto, $context);
             }
 

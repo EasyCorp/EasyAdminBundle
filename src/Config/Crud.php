@@ -448,7 +448,6 @@ final class Crud
 
         if (\is_array($actionName)) {
             foreach ($actionName as $action) {
-                /** @phpstan-ignore function.alreadyNarrowedType */
                 if (!\is_string($action) || '' === trim($action)) {
                     throw new \InvalidArgumentException('All actions in the fallback chain must be non-empty strings.');
                 }

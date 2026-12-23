@@ -26,6 +26,9 @@ final readonly class FormFactory
     ) {
     }
 
+    /**
+     * @return FormBuilderInterface<mixed>
+     */
     public function createEditFormBuilder(EntityDto $entityDto, KeyValueStore $formOptions, AdminContext $context): FormBuilderInterface
     {
         $cssClass = sprintf('ea-%s-form', $context->getCrud()->getCurrentAction());
@@ -37,11 +40,17 @@ final readonly class FormFactory
         return $this->symfonyFormFactory->createNamedBuilder($entityDto->getName(), CrudFormType::class, $entityDto->getInstance(), $formOptions->all());
     }
 
+    /**
+     * @return FormInterface<mixed>
+     */
     public function createEditForm(EntityDto $entityDto, KeyValueStore $formOptions, AdminContext $context): FormInterface
     {
         return $this->createEditFormBuilder($entityDto, $formOptions, $context)->getForm();
     }
 
+    /**
+     * @return FormBuilderInterface<mixed>
+     */
     public function createNewFormBuilder(EntityDto $entityDto, KeyValueStore $formOptions, AdminContext $context): FormBuilderInterface
     {
         $cssClass = sprintf('ea-%s-form', $context->getCrud()->getCurrentAction());
@@ -53,11 +62,17 @@ final readonly class FormFactory
         return $this->symfonyFormFactory->createNamedBuilder($entityDto->getName(), CrudFormType::class, $entityDto->getInstance(), $formOptions->all());
     }
 
+    /**
+     * @return FormInterface<mixed>
+     */
     public function createNewForm(EntityDto $entityDto, KeyValueStore $formOptions, AdminContext $context): FormInterface
     {
         return $this->createNewFormBuilder($entityDto, $formOptions, $context)->getForm();
     }
 
+    /**
+     * @return FormInterface<mixed>
+     */
     public function createFiltersForm(FilterCollection $filters, Request $request): FormInterface
     {
         // filtering always returns to the index page of the same CRUD entity and with the same query parameters

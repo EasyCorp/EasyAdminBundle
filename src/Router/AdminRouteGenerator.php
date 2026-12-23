@@ -75,9 +75,9 @@ final readonly class AdminRouteGenerator implements AdminRouteGeneratorInterface
     ];
 
     /**
-     * @param iterable<DashboardControllerInterface> $dashboardControllers
-     * @param iterable<CrudControllerInterface<object>>      $crudControllers
-     * @param iterable<object>                       $adminRouteControllers Controllers with the #[AdminRoute] attribute
+     * @param iterable<DashboardControllerInterface>    $dashboardControllers
+     * @param iterable<CrudControllerInterface<object>> $crudControllers
+     * @param iterable<object>                          $adminRouteControllers Controllers with the #[AdminRoute] attribute
      */
     public function __construct(
         private iterable $dashboardControllers,

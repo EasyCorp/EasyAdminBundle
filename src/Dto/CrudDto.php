@@ -20,7 +20,7 @@ use function Symfony\Component\Translation\t;
 final class CrudDto
 {
     /**
-     * @var class-string<CrudControllerInterface>|null
+     * @var class-string<CrudControllerInterface<object>>|null
      */
     private ?string $controllerFqcn = null;
     private AssetsDto $fieldAssetsDto;
@@ -127,7 +127,7 @@ final class CrudDto
     }
 
     /**
-     * @return class-string<CrudControllerInterface>|null
+     * @return class-string<CrudControllerInterface<object>>|null
      */
     public function getControllerFqcn(): ?string
     {
@@ -135,7 +135,7 @@ final class CrudDto
     }
 
     /**
-     * @param class-string<CrudControllerInterface> $fqcn
+     * @param class-string<CrudControllerInterface<object>> $fqcn
      */
     public function setControllerFqcn(string $fqcn): void
     {

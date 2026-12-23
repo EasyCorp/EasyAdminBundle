@@ -55,6 +55,9 @@ final readonly class AdminContextFactory
     ) {
     }
 
+    /**
+     * @param CrudControllerInterface<object>|null $crudController
+     */
     public function create(Request $request, DashboardControllerInterface $dashboardController, ?CrudControllerInterface $crudController, ?string $actionName = null): AdminContext
     {
         $crudAction = $actionName ?? $request->query->get(EA::CRUD_ACTION);
@@ -125,6 +128,9 @@ final readonly class AdminContextFactory
         return $dashboardDto;
     }
 
+    /**
+     * @param CrudControllerInterface<object>|null $crudController
+     */
     private function getAssetDto(DashboardControllerInterface $dashboardController, ?CrudControllerInterface $crudController, ?string $pageName): AssetsDto
     {
         $defaultAssets = $dashboardController->configureAssets();
@@ -136,6 +142,9 @@ final readonly class AdminContextFactory
         return $crudController->configureAssets($defaultAssets)->getAsDto()->loadedOn($pageName);
     }
 
+    /**
+     * @param CrudControllerInterface<object>|null $crudController
+     */
     private function getCrudDto(AdminControllerRegistryInterface $adminControllers, DashboardControllerInterface $dashboardController, ?CrudControllerInterface $crudController, ActionConfigDto $actionConfigDto, FilterConfigDto $filters, ?string $crudAction, ?string $pageName): ?CrudDto
     {
         if (null === $crudController) {
@@ -157,6 +166,9 @@ final readonly class AdminContextFactory
         return $crudDto;
     }
 
+    /**
+     * @param CrudControllerInterface<object>|null $crudController
+     */
     private function getFilters(DashboardControllerInterface $dashboardController, ?CrudControllerInterface $crudController): FilterConfigDto
     {
         if (null === $crudController) {

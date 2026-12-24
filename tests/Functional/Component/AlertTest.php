@@ -158,6 +158,68 @@ final class AlertTest extends AbstractFieldFunctionalTestCase
         self::assertStringContainsString('<div class="alert-title">&lt;script&gt;alert(1)&lt;/script&gt;</div>', $html);
     }
 
+    #[DataProvider('provideBlocks')]
+    public function testBlocksAreRenderedOnce(string $template, string $expectedHtml): void
+    {
+        $words = (static function (): iterable {
+            yield 'Disk';
+            yield 'space';
+        })();
+
+        self::assertStringContainsString($expectedHtml, $this->renderAlert($template, ['words' => $words]));
+    }
+
+    public static function provideBlocks(): iterable
+    {
+        $loop = '{% for word in words %}<b>{{ word }}</b>{% endfor %}';
+
+        yield 'title' => [
+            sprintf('<twig:ea:Alert><twig:block name="title">%s</twig:block>Message</twig:ea:Alert>', $loop),
+            '<div class="alert-title"><b>Disk</b><b>space</b></div>',
+        ];
+        yield 'actions' => [
+            sprintf('<twig:ea:Alert>Message<twig:block name="actions">%s</twig:block></twig:ea:Alert>', $loop),
+            '<div class="alert-actions"><b>Disk</b><b>space</b></div>',
+        ];
+        yield 'content' => [
+            sprintf('<twig:ea:Alert>%s</twig:ea:Alert>', $loop),
+            '<b>Disk</b><b>space</b>',
+        ];
+        yield 'content with title' => [
+            sprintf('<twig:ea:Alert title="Warning">%s</twig:ea:Alert>', $loop),
+            '<div class="alert-description"><b>Disk</b><b>space</b></div>',
+        ];
+    }
+
+    public function testBlocksCanUseTheVariablesOfTheCaller(): void
+    {
+        $html = $this->renderAlert(
+            '<twig:ea:Alert>{{ title_html }}, {{ actions_html }}<twig:block name="title">Title</twig:block><twig:block name="actions">{{ title_html }}</twig:block></twig:ea:Alert>',
+            ['title_html' => 'Text 1', 'actions_html' => 'Text 2']
+        );
+
+        self::assertStringContainsString('<div class="alert-description">Text 1, Text 2</div>', $html);
+        self::assertStringContainsString('<div class="alert-actions">Text 1</div>', $html);
+    }
+
+    public function testBlocksWithOnlyWhiteSpaceAreNotRendered(): void
+    {
+        $html = $this->renderAlert(<<<'TWIG'
+            <twig:ea:Alert title="Disk space low">
+                <twig:block name="title">
+                    {% if false %}Title{% endif %}
+                </twig:block>
+                Message
+                <twig:block name="actions">
+                    {% if false %}Action{% endif %}
+                </twig:block>
+            </twig:ea:Alert>
+            TWIG);
+
+        self::assertStringContainsString('<div class="alert-title">Disk space low</div>', $html);
+        self::assertStringNotContainsString('alert-actions', $html);
+    }
+
     /**
      * @param array<string, string> $expectedAttributes
      */

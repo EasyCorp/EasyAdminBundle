@@ -163,6 +163,7 @@ renderAsButton(ButtonType|string $buttonType = ButtonType::Submit): self
 renderAsForm(bool $renderAsForm = true): self
 renderAsLink(bool $renderAsLink = true): self
 setCssClass(string $cssClass): self
+setHtmlAttribute(string $name, TranslatableInterface|string $value): self
 setHtmlAttributes(array $attributes): self
 setIcon(?string $icon): self
 setLabel(TranslatableInterface|bool|callable|string|null $label): self
@@ -194,6 +195,7 @@ displayIf(callable $callable): self
 getAsDto(): ActionGroupDto
 removeAction(string $actionName): self
 setCssClass(string $cssClass): self
+setHtmlAttribute(string $name, string $value): self
 setHtmlAttributes(array $attributes): self
 setIcon(?string $icon): self
 setLabel(TranslatableInterface|false|string|null $label): self

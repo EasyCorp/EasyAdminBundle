@@ -175,6 +175,13 @@ final readonly class Action implements \Stringable
         return $this;
     }
 
+    public function setHtmlAttribute(string $name, string|TranslatableInterface $value): self
+    {
+        $this->dto->setHtmlAttribute($name, $value);
+
+        return $this;
+    }
+
     public function setTemplatePath(string $templatePath): self
     {
         $this->dto->setTemplatePath($templatePath);

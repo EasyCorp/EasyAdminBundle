@@ -34,6 +34,14 @@
         border-color: var(--form-input-error-border-color);
         box-shadow: 0 0 0 var(--ea-focus-ring-width) var(--form-input-error-ring-color);
     }
+    textarea[data-ea-code-editor-field]:disabled + .CodeMirror {
+        background-color: var(--form-control-disabled-bg);
+        opacity: var(--form-control-disabled-opacity);
+    }
+    textarea[data-ea-code-editor-field]:disabled + .CodeMirror,
+    textarea[data-ea-code-editor-field]:disabled + .CodeMirror .CodeMirror-lines {
+        cursor: not-allowed;
+    }
     .CodeMirror-gutters {
         background: var(--form-input-group-text-bg);
         border-color: var(--form-input-border-color);

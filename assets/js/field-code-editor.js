@@ -37,7 +37,7 @@ function initializeCodeEditors(container) {
             tabSize: codeBlock.dataset.tabSize,
             theme: 'default',
             autoRefresh: true,
-            readOnly: codeBlock.readOnly,
+            readOnly: codeBlock.disabled ? 'nocursor' : codeBlock.readOnly,
         });
 
         if (codeBlock.required) {

@@ -30,12 +30,22 @@ final class AvatarConfigurator implements FieldConfiguratorInterface
             $field->setCustomOption(AvatarField::OPTION_GRAVATAR_DEFAULT_IMAGE, 'mp');
         }
 
-        if (false !== $field->getCustomOption(AvatarField::OPTION_IS_GRAVATAR_EMAIL)) {
-            $field->setFormattedValue(sprintf('https://www.gravatar.com/avatar/%s?s=%d&d=%s',
-                md5($field->getValue()),
-                $field->getCustomOption(AvatarField::OPTION_HEIGHT),
-                $field->getCustomOption(AvatarField::OPTION_GRAVATAR_DEFAULT_IMAGE)
-            ));
+        if (false === $field->getCustomOption(AvatarField::OPTION_IS_GRAVATAR_EMAIL)) {
+            return;
         }
+
+        $normalizedEmail = strtolower(trim((string) $field->getValue()));
+        if ('' === $normalizedEmail) {
+            // a null formatted value makes EasyAdmin render the 'Null' label instead of the avatar
+            $field->setFormattedValue(null);
+
+            return;
+        }
+
+        $field->setFormattedValue(sprintf('https://www.gravatar.com/avatar/%s?s=%d&d=%s',
+            md5($normalizedEmail),
+            $field->getCustomOption(AvatarField::OPTION_HEIGHT),
+            rawurlencode($field->getCustomOption(AvatarField::OPTION_GRAVATAR_DEFAULT_IMAGE))
+        ));
     }
 }

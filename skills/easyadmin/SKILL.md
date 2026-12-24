@@ -119,7 +119,7 @@ The same pages are online at `https://symfony.com/bundles/EasyAdminBundle/curren
   `#[AdminDashboard(routePath: '/admin', routeName: 'admin')]` and both
   arguments are required. Without it, route generation throws and no admin
   route exists. Do not add a Symfony `#[Route]` to `index()`: no other way of
-  configuring the dashboard route works. <!-- src/Router/AdminRouteGenerator.php:665-677; src/Attribute/AdminDashboard.php::__construct; doc/dashboards.rst:102-103 -->
+  configuring the dashboard route works. <!-- src/Router/AdminRouteGenerator.php:710-724; src/Attribute/AdminDashboard.php::__construct; doc/dashboards.rst:102-103 -->
 - The project needs `config/routes/easyadmin.yaml` with `resource: .` and
   `type: easyadmin.routes`. Symfony Flex creates it; without Flex, create it
   by hand. <!-- src/Router/AdminRouteLoader.php::ROUTE_LOADER_TYPE; doc/dashboards.rst:61-70 -->
@@ -233,7 +233,7 @@ The same pages are online at `https://symfony.com/bundles/EasyAdminBundle/curren
 - `#[AdminRoute]` accepts only `path`, `name`, `options`, `allowedDashboards`
   and `deniedDashboards`. There is no `methods` argument: HTTP methods,
   requirements and defaults go inside `options`. Allowed methods are GET,
-  POST, PUT, PATCH, DELETE and HEAD; the default is GET and POST. <!-- src/Attribute/AdminRoute.php::__construct; src/Router/AdminRouteGenerator.php:800-804 -->
+  POST, PUT, PATCH, DELETE and HEAD; the default is GET and POST. <!-- src/Attribute/AdminRoute.php::__construct; src/Router/AdminRouteGenerator.php:827-846 -->
 - `{id}` (or `{entityId}`) in the path is what makes a custom action an
   entity action: the route carries the entity id and Symfony injects the typed
   entity (`public function publish(Product $product)`). Without the
@@ -241,7 +241,7 @@ The same pages are online at `https://symfony.com/bundles/EasyAdminBundle/curren
   `#[MapEntity(id: 'entityId')]` to the argument or use the mapped form
   `{entityId:product.id}`. Only when a typed
   argument is impossible, inject `AdminContext $context` and read
-  `$context->getEntity()->getInstance()`, which is nullable and untyped. <!-- src/Router/AdminRouteGenerator.php:761-764; src/Router/AdminRouteGenerator.php::getEntityIdPlaceholderName; doc/actions.rst:869-881; src/Dto/EntityDto.php::getInstance -->
+  `$context->getEntity()->getInstance()`, which is nullable and untyped. <!-- src/Router/AdminRouteGenerator.php:807-810; src/Router/AdminRouteGenerator.php::getEntityIdPlaceholderName; doc/actions.rst:869-881; src/Dto/EntityDto.php::getInstance -->
 - Batch actions also need `#[AdminRoute('/approve', name: 'approve', options: ['methods' => ['POST']])]`
   on the method, receive `BatchActionDto $batchActionDto`
   (`getEntityIds()`, `getEntityFqcn()`, `getCsrfToken()`), are created with

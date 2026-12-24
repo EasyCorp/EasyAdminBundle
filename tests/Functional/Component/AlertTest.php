@@ -143,6 +143,16 @@ final class AlertTest extends AbstractFieldFunctionalTestCase
         self::assertStringContainsString('<div class="alert-actions"><a href="/settings">Settings</a></div>', $html);
     }
 
+    public function testZeroStringTitleIsRendered(): void
+    {
+        self::assertStringContainsString('<div class="alert-title">0</div>', $this->renderAlert('<twig:ea:Alert title="0">Message</twig:ea:Alert>'));
+    }
+
+    public function testEmptyTitleIsNotRendered(): void
+    {
+        self::assertStringNotContainsString('alert-title', $this->renderAlert('<twig:ea:Alert title="">Message</twig:ea:Alert>'));
+    }
+
     public function testExtraAttributesAreMerged(): void
     {
         $html = $this->renderAlert('<twig:ea:Alert class="my-alert" id="stock-alert" data-product="24">Message</twig:ea:Alert>');

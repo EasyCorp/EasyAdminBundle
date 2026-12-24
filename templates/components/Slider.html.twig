@@ -1,5 +1,5 @@
 {% set input_attributes = {type: 'range', class: 'ea-slider-input'}
-    |merge(this.name ? {name: this.name} : {})
+    |merge(this.name is not empty ? {name: this.name} : {})
     |merge(this.value is not null ? {value: this.value} : {})
     |merge({min: this.min, max: this.max, step: this.step})
     |merge(this.disabled ? {disabled: true} : {})

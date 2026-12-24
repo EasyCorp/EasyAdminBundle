@@ -62,8 +62,8 @@ Usage examples:
             <div class="modal-body {{ bodyClass }} {{ modalIcon ? (topIcon ? 'modal-body--top-icon' : 'modal-body--icon') }}">
                 {% if modalIcon %}<span class="modal-icon {{ topIcon ? 'modal-icon--top' }}"><twig:ea:Icon name="{{ modalIcon }}" /></span>{% endif %}
                 <div class="modal-body-content">
-                    {% if title %}<h4>{{ title|raw }}</h4>{% endif %}
-                    {% if description %}<p>{{ description|raw }}</p>{% endif %}
+                    {% if title is not empty %}<h4>{{ title|raw }}</h4>{% endif %}
+                    {% if description is not empty %}<p>{{ description|raw }}</p>{% endif %}
                     {## Custom contents displayed below the title and the description. -#}
                     {% block body %}{% endblock %}
                 </div>

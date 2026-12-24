@@ -180,7 +180,17 @@ export default class Autocomplete {
             config = this.#mergeObjects(config, { options: options, optgroups: optgroups });
         }
 
-        return this.#initializeTomSelect(element, config);
+        const tomSelect = this.#initializeTomSelect(element, config);
+        // TomSelect debounces all loads, but the one triggered on focus doesn't need to wait
+        const debouncedLoad = tomSelect.settings.load;
+        tomSelect.hook('before', 'preload', () => {
+            tomSelect.settings.load = config.load;
+        });
+        tomSelect.hook('after', 'preload', () => {
+            tomSelect.settings.load = debouncedLoad;
+        });
+
+        return tomSelect;
     }
 
     #initializeTomSelect(element, config) {

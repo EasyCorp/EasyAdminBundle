@@ -3,17 +3,28 @@
         <twig:ea:Icon name="{{ this.icon }}" class="alert-icon" />
     {% endif %}
 
-    {% set has_title_block = block('title') is defined and block('title') is not empty %}
-    {% set has_actions_block = block('actions') is defined and block('actions') is not empty %}
+    {# blocks are captured to check if they are empty without running their contents twice;
+       the variables are prefixed because the next blocks can see them, and a generic name
+       would hide the variable of the same name defined in the template that uses the component #}
+    {% set ea_alert_title_html -%}
+        {##- The title of the alert, for rich contents (it replaces the `title` prop). -#}
+        {%- block title %}{% endblock -%}
+    {% endset %}
+    {% set ea_alert_actions_html -%}
+        {##- The actions displayed below the message (e.g. links or buttons). -#}
+        {%- block actions %}{% endblock -%}
+    {% endset %}
+    {% set has_title_block = ea_alert_title_html|trim is not empty %}
+    {% set has_actions_block = ea_alert_actions_html|trim is not empty %}
 
     {% if this.title or has_title_block or has_actions_block %}
         <div class="alert-content">
             {% if this.title or has_title_block %}
-                <div class="alert-title">{{ has_title_block ? block('title') : this.title }}</div>
+                <div class="alert-title">{{ has_title_block ? ea_alert_title_html : this.title }}</div>
             {% endif %}
             <div class="alert-description">{## The message of the alert. ##}<twig:block name="content"></twig:block></div>
             {% if has_actions_block %}
-                <div class="alert-actions">{{ block('actions') }}</div>
+                <div class="alert-actions">{{ ea_alert_actions_html }}</div>
             {% endif %}
         </div>
     {% else %}

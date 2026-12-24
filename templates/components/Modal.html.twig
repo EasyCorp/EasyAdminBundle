@@ -56,8 +56,15 @@ Usage examples:
 <div {{ attributes.defaults({class: 'modal fade', tabindex: '-1'}) }}>
     <div class="modal-dialog {{ size ? 'modal-dialog-' ~ size }}">
         <div class="modal-content">
-            {% if block('header') is not empty %}
-                <div class="modal-header {{ headerClass }}">{## The contents of the modal header; the header is not rendered when this block is empty. ##}{% block header %}{% endblock %}</div>
+            {# blocks are captured to check if they are empty without running their contents twice;
+               the variables are prefixed because the next blocks can see them, and a generic name
+               would hide the variable of the same name defined in the template that uses the component #}
+            {% set ea_modal_header_html -%}
+                {##- The contents of the modal header; the header is not rendered when this block is empty. -#}
+                {%- block header %}{% endblock -%}
+            {% endset %}
+            {% if ea_modal_header_html|trim is not empty %}
+                <div class="modal-header {{ headerClass }}">{{ ea_modal_header_html }}</div>
             {% endif %}
             <div class="modal-body {{ bodyClass }} {{ modalIcon ? (topIcon ? 'modal-body--top-icon' : 'modal-body--icon') }}">
                 {% if modalIcon %}<span class="modal-icon {{ topIcon ? 'modal-icon--top' }}"><twig:ea:Icon name="{{ modalIcon }}" /></span>{% endif %}
@@ -68,8 +75,12 @@ Usage examples:
                     {% block body %}{% endblock %}
                 </div>
             </div>
-            {% if block('footer') is not empty %}
-                <div class="modal-footer {{ footerClass }}">{## The contents of the modal footer (usually its buttons); the footer is not rendered when this block is empty. ##}{% block footer %}{% endblock %}</div>
+            {% set ea_modal_footer_html -%}
+                {##- The contents of the modal footer (usually its buttons); the footer is not rendered when this block is empty. -#}
+                {%- block footer %}{% endblock -%}
+            {% endset %}
+            {% if ea_modal_footer_html|trim is not empty %}
+                <div class="modal-footer {{ footerClass }}">{{ ea_modal_footer_html }}</div>
             {% endif %}
         </div>
     </div>

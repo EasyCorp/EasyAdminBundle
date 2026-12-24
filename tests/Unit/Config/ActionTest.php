@@ -156,6 +156,17 @@ final class ActionTest extends TestCase
         $this->assertSame('edit', $restoredDto->getCrudActionName());
     }
 
+    public function testSetHtmlAttributeKeepsTheOtherAttributes(): void
+    {
+        $translatableValue = new TranslatableMessage('Value 2');
+        $actionConfig = Action::new('action1')
+            ->linkToCrudAction('')
+            ->setHtmlAttributes(['data-first' => 'Value 1'])
+            ->setHtmlAttribute('data-second', $translatableValue);
+
+        $this->assertSame(['data-first' => 'Value 1', 'data-second' => $translatableValue], $actionConfig->getAsDto()->getHtmlAttributes());
+    }
+
     public function testAskConfirmationDefaultDisabled(): void
     {
         $actionConfig = Action::new('archive')->linkToCrudAction('archive');

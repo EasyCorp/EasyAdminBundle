@@ -77,6 +77,29 @@ final class UrlFieldTest extends AbstractFieldTestCase
         self::assertSame($expectedRenderedUrl, $fieldDto->getFormattedValue());
     }
 
+    #[TestWith(['https://web.archive.org/web/2020/https://example.com/', 'web.archive.org/web/2020/https://example.com'])]
+    #[TestWith(['https://example.com/?url=http://www.example.org', 'example.com/?url=http://www.example.org'])]
+    #[TestWith(['ftp://example.com/https://example.org', 'ftp://example.com/https://example.org'])]
+    public function testOnlyTheLeadingProtocolIsRemovedFromFormattedValue(string $url, string $expectedRenderedUrl): void
+    {
+        $this->initializeConfigurator();
+
+        $field = UrlField::new('foo')->setValue($url);
+        $fieldDto = $this->configure($field, pageName: Crud::PAGE_DETAIL, actionName: Action::DETAIL);
+
+        self::assertSame($expectedRenderedUrl, $fieldDto->getFormattedValue());
+    }
+
+    public function testNullValueIsNotFormatted(): void
+    {
+        $this->initializeConfigurator();
+
+        $fieldDto = $this->configure(UrlField::new('foo')->setValue(null));
+
+        self::assertNull($fieldDto->getFormattedValue());
+        self::assertFalse($fieldDto->getCustomOption(UrlField::OPTION_IS_UNSAFE));
+    }
+
     #[TestWith(['javascript:alert(1)'])]
     #[TestWith(['JavaScript:alert(1)'])]
     #[TestWith(['JaVaScRiPt:alert(1)'])]

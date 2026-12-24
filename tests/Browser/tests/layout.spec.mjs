@@ -10,6 +10,28 @@ test('the color scheme is applied and remembered', async ({ page }) => {
     await expect(page.locator('body')).toHaveClass(/ea-dark-scheme/);
 });
 
+test('the logo shows a tooltip only when the sidebar is collapsed', async ({ page }) => {
+    await page.goto('/admin/category');
+    const logo = page.locator('.ea-sidebar').getByRole('link', { name: 'EasyAdmin Tests', exact: true });
+    const tooltip = logo.locator('.ea-sidebar-item-tooltip');
+    await logo.hover();
+    await expect(tooltip).toBeHidden();
+
+    await page.locator('.ea-layout-toggle-sidebar').click();
+    await expect(page.locator('body')).toHaveClass(/ea-sidebar-width-compact/);
+    await expect(tooltip).toHaveCSS('opacity', '0');
+    await logo.hover();
+    await expect(tooltip).toHaveText('EasyAdmin Tests');
+    await expect(tooltip).toHaveCSS('opacity', '1');
+    // it's displayed outside the logo, which hides its overflow in the expanded sidebar
+    await expect(tooltip).toBeInViewport({ ratio: 1 });
+
+    await page.mouse.move(600, 600);
+    await expect(tooltip).toHaveCSS('opacity', '0');
+    await logo.focus();
+    await expect(tooltip).toHaveCSS('opacity', '1');
+});
+
 test.describe('on a mobile phone', () => {
     test.use({ viewport: { width: 390, height: 800 } });
 

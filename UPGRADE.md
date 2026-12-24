@@ -29,6 +29,13 @@ $queryBuilder->andWhere(sprintf('%s.%s %s :%s%s', $alias, $property, $comparison
 If you use `TextFilter` with your own form type and that type builds the `LIKE`
 pattern itself, escape the `!`, `%` and `_` characters of the value with `!`.
 
+### The `Crud::setFilters()` Method Is Deprecated
+
+This method has no effect, because the filters returned by the
+`configureFilters()` method always replace the ones passed to it. Remove the
+calls to `setFilters()` and define your filters in the `configureFilters()`
+method of your dashboard or CRUD controller.
+
 ## EasyAdmin 5.12.0
 
 ### The Close Button of Alerts Is Added With the `dismissible` Prop

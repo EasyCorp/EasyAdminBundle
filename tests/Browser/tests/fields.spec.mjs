@@ -62,3 +62,24 @@ test('the text editor keeps the custom errors of other fields', async ({ page })
     await expect(page.locator('trix-editor').first()).toHaveText('abc');
     expect(await otherField.evaluate((el) => el.validationMessage)).toBe('custom');
 });
+
+for (const [locale, message] of [
+    ['es', 'Completa este campo'],
+    ['pt-BR', 'Preencha este campo'],
+    ['sr-RS', 'Попуните ово поље'],
+    ['zh-CN', '请填写此字段'],
+]) {
+    test(`the required error of the text editor is translated to ${locale}`, async ({ page }) => {
+        await page.goto('/admin/field-test-entity/new');
+        const field = page.locator('.form-widget', { has: page.locator('trix-editor') }).first();
+        await expect(field.locator('trix-editor')).toBeVisible();
+        await field.locator('textarea.ea-text-editor-content').evaluate((textarea, lang) => {
+            document.documentElement.lang = lang;
+            textarea.setAttribute('data-ea-trix-is-required', 'true');
+            document.dispatchEvent(
+                new CustomEvent('ea.form.submit', { cancelable: true, detail: { form: textarea.form } })
+            );
+        }, locale);
+        await expect(field.locator('.form-error-message')).toHaveText(message);
+    });
+}

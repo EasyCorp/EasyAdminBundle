@@ -100,6 +100,14 @@ final class AvatarFieldTest extends AbstractFieldTestCase
         AvatarField::new('avatar')->setHeight(0);
     }
 
+    public function testSetHeightThrowsExceptionForInvalidSemanticSize(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('one of these string values: sm, md, lg, xl ("huge" given)');
+
+        AvatarField::new('avatar')->setHeight('huge');
+    }
+
     public function testSetIsGravatarEmail(): void
     {
         $field = AvatarField::new('avatar');

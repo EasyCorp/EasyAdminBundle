@@ -115,6 +115,7 @@ class TextEditorField {
 
     #getLocalizedErrorMessage() {
         // copied from https://github.com/chromium/chromium/search?p=1&q=2507943997699731163
+        // (the keys must use the format of the 'lang' HTML attribute: 'pt-BR' instead of 'pt_BR')
         const requiredFieldMessage = {
             ar: 'يُرجى ملء هذا الحقل.',
             bg: 'Моля, попълнете това поле',
@@ -138,15 +139,15 @@ class TextEditorField {
             no: 'Vennligst fyll ut dette feltet',
             pl: 'Wypełnij to pole',
             pt: 'Preencha este campo',
-            pt_BR: 'Preencha este campo',
+            'pt-BR': 'Preencha este campo',
             ro: 'Completează acest câmp',
             ru: 'Заполните это поле',
             sl: 'Izpolnite to polje',
-            sr_RS: 'Попуните ово поље',
+            'sr-RS': 'Попуните ово поље',
             sv: 'Fyll i det här fältet',
             tr: 'Lütfen bu alanı doldurun',
             uk: 'Заповніть це поле',
-            zh_CN: '请填写此字段',
+            'zh-CN': '请填写此字段',
         };
 
         return requiredFieldMessage[document.querySelector('html').getAttribute('lang')] || 'Please fill in this field';

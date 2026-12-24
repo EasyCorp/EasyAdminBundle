@@ -3,6 +3,15 @@ Upgrade Guide
 
 This guide is for humans. If you are an AI agent, read [UPGRADE-AI.md](UPGRADE-AI.md) instead.
 
+## EasyAdmin 5.13.0
+
+### The `Crud::setFilters()` Method Is Deprecated
+
+This method has no effect, because the filters returned by the
+`configureFilters()` method always replace the ones passed to it. Remove the
+calls to `setFilters()` and define your filters in the `configureFilters()`
+method of your dashboard or CRUD controller.
+
 ## EasyAdmin 5.12.0
 
 ### The Close Button of Alerts Is Added With the `dismissible` Prop

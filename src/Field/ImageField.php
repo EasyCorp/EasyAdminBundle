@@ -89,7 +89,7 @@ final class ImageField implements FieldInterface
     }
 
     /**
-     * @param string|\Closure(UploadedFile, object): string $patternOrCallable
+     * @param string|\Closure(UploadedFile): string $patternOrCallable
      *
      * If it's a string, image files will be renamed according to the given pattern.
      * The pattern can include the following special values:
@@ -103,13 +103,11 @@ final class ImageField implements FieldInterface
      * Note: [day], [month] and [year] are deprecated since 5.1 (use [DD], [MM], [YYYY] instead).
      * They will be removed in 6.0.
      *
-     * If it's a callable, you will be passed the UploadedFile instance and the
-     * current entity instance, and you must return a string with the new filename
-     * (which can include subdirectories). On the NEW page, the entity is a fresh
-     * instance (possibly without an ID). On the EDIT page, it has its current DB values.
-     * Example:
+     * If it's a callable, you will be passed the UploadedFile instance (but not the
+     * entity instance, unlike in FileField) and you must return a string with the new
+     * filename (which can include subdirectories). Example:
      *
-     *     fn (UploadedFile $image, MyEntity $entity) => sprintf('%s/%s.%s', $entity->getSlug(), $image->getFilename(), $image->guessExtension())
+     *     fn (UploadedFile $image) => sprintf('upload_%d_%s.%s', random_int(1, 999), $image->getFilename(), $image->guessExtension())
      */
     public function setUploadedFileNamePattern(string|\Closure $patternOrCallable): self
     {

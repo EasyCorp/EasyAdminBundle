@@ -111,6 +111,7 @@ final class CodeEditorFieldTest extends AbstractFieldTestCase
     public function testSetLanguageThrowsExceptionForInvalidLanguage(): void
     {
         $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('The "invalid_language" language is not available');
 
         CodeEditorField::new('code')->setLanguage('invalid_language');
     }

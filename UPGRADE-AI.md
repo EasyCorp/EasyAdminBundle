@@ -3,6 +3,44 @@ AI Upgrade Guide
 
 This guide is for AI agents. If you are a human, read [UPGRADE.md](UPGRADE.md) instead.
 
+## EasyAdmin 5.13.0
+
+Use this prompt to upgrade backends for the changes made in EasyAdmin 5.13.0.
+
+<upgrade-prompt version="5.13.0">
+
+EasyAdmin 5.13.0 makes this change:
+
+- the `setFilters()` method of `EasyCorp\Bundle\EasyAdminBundle\Config\Crud` is
+  deprecated. It has no effect: the filters returned by `configureFilters()`
+  always replace the ones passed to it.
+
+Search the project (PHP) and apply what's relevant. Skip what doesn't apply.
+
+## Required changes
+
+None.
+
+## Optional changes
+
+1. Find the `->setFilters(` calls made on `Crud` objects (usually in
+   `configureCrud()` methods of dashboards and CRUD controllers) and remove them:
+
+   ```php
+   // before
+   return $crud
+       ->setFilters($filterConfig)
+       ->setPaginatorPageSize(30);
+   // after
+   return $crud
+       ->setPaginatorPageSize(30);
+   ```
+
+   Also remove the code that is only used to build the removed argument. Don't
+   move those filters to `configureFilters()`; list them in your answer instead.
+
+</upgrade-prompt>
+
 ## EasyAdmin 5.12.0
 
 Use this prompt to upgrade backends for the changes made in EasyAdmin 5.12.0.

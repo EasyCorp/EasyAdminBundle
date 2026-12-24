@@ -292,9 +292,14 @@
                         {% block header_navbar %}
                             <div id="header-logo" class="ea-sidebar-logo">
                                 {% block header_logo %}
-                                    <a class="logo" title="{{ ea.dashboardTitle|striptags }}" href="{{ path(ea.dashboardRouteName) }}">
-                                        <span class="logo-custom">{{ ea.dashboardTitle|raw }}</span>
-                                        <span class="logo-compact"><twig:ea:Icon name="internal:home" /></span>
+                                    {% set logo_text = ea.dashboardTitle|striptags|trim %}
+                                    <a class="logo" href="{{ path(ea.dashboardRouteName) }}">
+                                        <span class="logo-custom" title="{{ logo_text }}">{{ ea.dashboardTitle|raw }}</span>
+                                        <span class="logo-compact">
+                                            <twig:ea:Icon name="internal:home" />
+                                            {# this is also the accessible name of the link in compact mode #}
+                                            {% if logo_text is not empty %}<span class="ea-sidebar-item-tooltip">{{ logo_text }}</span>{% endif %}
+                                        </span>
                                     </a>
                                 {% endblock header_logo %}
                             </div>

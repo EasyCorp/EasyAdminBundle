@@ -144,6 +144,16 @@ final class ActionGroupTest extends TestCase
         ], $dto->getHtmlAttributes());
     }
 
+    public function testSetHtmlAttributeKeepsTheOtherAttributes(): void
+    {
+        $group = ActionGroup::new('group_name', 'Action Group 1')
+            ->setHtmlAttributes(['data-first' => 'Value 1'])
+            ->setHtmlAttribute('data-second', 'Value 2')
+            ->addAction(Action::new('action1')->linkToCrudAction(''));
+
+        $this->assertSame(['data-first' => 'Value 1', 'data-second' => 'Value 2'], $group->getAsDto()->getHtmlAttributes());
+    }
+
     public function testAddAction(): void
     {
         $group = ActionGroup::new('group_name', 'Action Group 1');

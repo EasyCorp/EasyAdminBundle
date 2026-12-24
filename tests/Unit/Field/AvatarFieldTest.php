@@ -7,6 +7,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Option\Size;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AvatarField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\Configurator\AvatarConfigurator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 
 final class AvatarFieldTest extends AbstractFieldTestCase
@@ -169,5 +170,50 @@ final class AvatarFieldTest extends AbstractFieldTestCase
         // default gravatar image is 'mp'
         $formattedValue = $fieldDto->getFormattedValue();
         self::assertStringContainsString('d=mp', $formattedValue);
+    }
+
+    #[DataProvider('provideEmailsToNormalize')]
+    public function testGravatarEmailIsNormalized(string $email): void
+    {
+        $field = AvatarField::new('avatar')->setIsGravatarEmail();
+        $field->setValue($email);
+        $fieldDto = $this->configure($field);
+
+        self::assertSame(sprintf('https://www.gravatar.com/avatar/%s?s=28&d=mp', md5('john@example.com')), $fieldDto->getFormattedValue());
+    }
+
+    public static function provideEmailsToNormalize(): iterable
+    {
+        yield 'uppercase letters' => ['John@Example.com'];
+        yield 'surrounding spaces' => [' john@example.com '];
+    }
+
+    #[DataProvider('provideEmptyEmails')]
+    public function testGravatarUrlIsNotGeneratedForEmptyEmails(?string $email): void
+    {
+        $field = AvatarField::new('avatar')->setIsGravatarEmail();
+        $field->setValue($email);
+        $field->setFormattedValue($email);
+        $fieldDto = $this->configure($field);
+
+        self::assertNull($fieldDto->getFormattedValue());
+    }
+
+    public static function provideEmptyEmails(): iterable
+    {
+        yield 'null' => [null];
+        yield 'empty string' => [''];
+        yield 'only spaces' => ['  '];
+    }
+
+    public function testGravatarDefaultImageUrlIsEncoded(): void
+    {
+        $defaultImageUrl = 'https://example.com/default.png?size=100&s=200';
+        $field = AvatarField::new('avatar')->setIsGravatarEmail()->setGravatarDefaultImage($defaultImageUrl);
+        $field->setValue('john@example.com');
+        $fieldDto = $this->configure($field);
+
+        parse_str(parse_url($fieldDto->getFormattedValue(), \PHP_URL_QUERY), $queryParameters);
+        self::assertSame(['s' => '28', 'd' => $defaultImageUrl], $queryParameters);
     }
 }

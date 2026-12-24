@@ -7,6 +7,7 @@ use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Mapping\FieldMapping;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FieldCollection;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
+use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Field\FieldInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Provider\AdminContextProviderInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
@@ -20,6 +21,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\Synt
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\User;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Translation\IdentityTranslator;
 
@@ -187,6 +189,75 @@ final class FieldFactoryTest extends KernelTestCase
     }
 
     /**
+     * @param \Closure(FieldDto): mixed $getOption
+     */
+    #[DataProvider('customizedGenericFields')]
+    public function testGenericFieldsKeepTheirOptions(FieldInterface $genericField, \Closure $getOption, mixed $expectedValue): void
+    {
+        $this->assertSame($expectedValue, $getOption($this->processNameField($genericField)));
+    }
+
+    /**
+     * The keys are the names of the FieldDto properties that store each option.
+     */
+    public static function customizedGenericFields(): \Generator
+    {
+        $callable = static fn (): string => 'Value 1';
+
+        yield 'propertyNameSuffix' => [Field\Field::new('name')->setPropertySuffix('suffix1'), static fn (FieldDto $dto): ?string => $dto->getPropertyNameSuffix(), 'suffix1'];
+        yield 'value' => [Field\Field::new('name')->setValue('Value 1'), static fn (FieldDto $dto): mixed => $dto->getValue(), 'Value 1'];
+        yield 'formattedValue' => [Field\Field::new('name')->setFormattedValue('Value 1'), static fn (FieldDto $dto): mixed => $dto->getFormattedValue(), 'Value 1'];
+        yield 'formatValueCallable' => [Field\Field::new('name')->formatValue($callable), static fn (FieldDto $dto): ?callable => $dto->getFormatValueCallable(), $callable];
+        yield 'label' => [Field\Field::new('name')->setLabel('Label 1'), static fn (FieldDto $dto): mixed => $dto->getLabel(), 'Label 1'];
+        yield 'formType' => [Field\Field::new('name')->setFormType(TextareaType::class), static fn (FieldDto $dto): ?string => $dto->getFormType(), TextareaType::class];
+        yield 'formTypeOptions' => [Field\Field::new('name')->setFormTypeOption('attr.class', 'class1'), static fn (FieldDto $dto): mixed => $dto->getFormTypeOption('attr.class'), 'class1'];
+        yield 'sortable' => [Field\Field::new('name')->setSortable(false), static fn (FieldDto $dto): ?bool => $dto->isSortable(), false];
+        yield 'virtual' => [Field\Field::new('name')->setVirtual(true), static fn (FieldDto $dto): ?bool => $dto->isVirtual(), true];
+        yield 'permission' => [Field\Field::new('name')->setPermission('ROLE_ADMIN'), static fn (FieldDto $dto): mixed => $dto->getPermission(), 'ROLE_ADMIN'];
+        yield 'textAlign' => [Field\Field::new('name')->setTextAlign('right'), static fn (FieldDto $dto): ?string => $dto->getTextAlign(), 'right'];
+        yield 'help' => [Field\Field::new('name')->setHelp('Help 1'), static fn (FieldDto $dto): mixed => $dto->getHelp(), 'Help 1'];
+        yield 'cssClass' => [Field\Field::new('name')->addCssClass('class1'), static fn (FieldDto $dto): string => $dto->getCssClass(), 'field-text class1'];
+        yield 'columns' => [Field\Field::new('name')->setColumns(3), static fn (FieldDto $dto): ?string => $dto->getColumns(), 'col-md-3'];
+        yield 'translationParameters' => [Field\Field::new('name')->setTranslationParameters(['%param%' => 'Param 1']), static fn (FieldDto $dto): array => $dto->getTranslationParameters(), ['%param%' => 'Param 1']];
+        yield 'templateName' => [Field\Field::new('name')->setTemplateName('crud/field/email'), static fn (FieldDto $dto): ?string => $dto->getTemplateName(), 'crud/field/email'];
+        yield 'templatePath' => [Field\Field::new('name')->setTemplatePath('admin/field1.html.twig'), static fn (FieldDto $dto): ?string => $dto->getTemplatePath(), 'admin/field1.html.twig'];
+        yield 'formThemePaths' => [Field\Field::new('name')->addFormTheme('admin/theme1.html.twig'), static fn (FieldDto $dto): array => $dto->getFormThemes(), ['admin/theme1.html.twig']];
+        yield 'assets' => [Field\Field::new('name')->addHtmlContentsToHead('<meta name="meta1">'), static fn (FieldDto $dto): array => $dto->getAssets()->getHeadContents(), ['<meta name="meta1">']];
+        yield 'customOptions' => [Field\Field::new('name')->setCustomOption('option1', 'Value 1'), static fn (FieldDto $dto): mixed => $dto->getCustomOption('option1'), 'Value 1'];
+        yield 'displayedOn' => [Field\Field::new('name')->onlyOnIndex(), static fn (FieldDto $dto): array => $dto->getDisplayedOn()->all(), [Crud::PAGE_INDEX => Crud::PAGE_INDEX]];
+        yield 'htmlAttributes' => [Field\Field::new('name')->setHtmlAttribute('data-foo', 'bar'), static fn (FieldDto $dto): array => $dto->getHtmlAttributes(), ['data-foo' => 'bar']];
+    }
+
+    /**
+     * If this test fails after adding a property to FieldDto, copy it in
+     * FieldFactory::createSpecificFieldFromGenericField() and add it to customizedGenericFields().
+     */
+    public function testAllOptionsOfGenericFieldsAreChecked(): void
+    {
+        $propertiesThatAreNotFieldOptions = [
+            'fieldFqcn', // it's the class of the specific field
+            'propertyName', // it's passed to the constructor of the specific field
+            'defaultColumns', // each specific field defines its own value
+            'doctrineMetadata', // it's set later by a field configurator
+            'uniqueId', // it's an internal identifier
+        ];
+
+        $this->assertEqualsCanonicalizing(
+            array_map(static fn (\ReflectionProperty $property): string => $property->getName(), (new \ReflectionClass(FieldDto::class))->getProperties()),
+            [...$propertiesThatAreNotFieldOptions, ...array_keys(iterator_to_array(self::customizedGenericFields()))],
+        );
+    }
+
+    public function testGenericFieldsWithoutTemplateNameUseTheTemplateOfTheSpecificField(): void
+    {
+        $fieldCollection = new FieldCollection(['id']);
+
+        $this->fieldFactory->processFields($this->categoryDto, $fieldCollection, Crud::PAGE_INDEX);
+
+        $this->assertSame('crud/field/id', $fieldCollection->getByProperty('id')?->getTemplateName());
+    }
+
+    /**
      * @param array<FieldInterface> $fields
      * @param array<string>         $expectedProperties
      */
@@ -296,6 +367,23 @@ final class FieldFactoryTest extends KernelTestCase
     {
         yield ['datetime_utc'];
         yield ['datetime_utc_immutable'];
+    }
+
+    private function processNameField(FieldInterface $field): FieldDto
+    {
+        $adminContextProvider = $this->createStub(AdminContextProviderInterface::class);
+        $adminContextProvider->method('getContext')->willReturn(AdminContext::forTesting());
+        $authorizationChecker = $this->createStub(AuthorizationCheckerInterface::class);
+        $authorizationChecker->method('isGranted')->willReturn(true);
+        $fieldFactory = new FieldFactory($adminContextProvider, $authorizationChecker, [], new FormLayoutFactory(new IdentityTranslator()));
+        $fieldCollection = new FieldCollection([$field]);
+
+        $fieldFactory->processFields($this->categoryDto, $fieldCollection, Crud::PAGE_INDEX);
+
+        $fieldDto = $fieldCollection->getByProperty('name');
+        $this->assertSame(Field\TextField::class, $fieldDto?->getFieldFqcn());
+
+        return $fieldDto;
     }
 
     /**

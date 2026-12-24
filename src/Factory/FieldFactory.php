@@ -237,11 +237,13 @@ final class FieldFactory
         $newField->setUniqueId($fieldDto->getUniqueId());
 
         $newField->setFieldFqcn($newFieldFqcn);
+        $newField->setPropertyNameSuffix($fieldDto->getPropertyNameSuffix());
         $newField->setDisplayedOn($fieldDto->getDisplayedOn());
         $newField->setValue($fieldDto->getValue());
         $newField->setFormattedValue($fieldDto->getFormattedValue());
         $newField->setFormatValueCallable($fieldDto->getFormatValueCallable());
         $newField->setCssClass(trim($newField->getCssClass().' '.$fieldDto->getCssClass()));
+        $newField->setHtmlAttributes(array_merge($newField->getHtmlAttributes(), $fieldDto->getHtmlAttributes()));
         $newField->setColumns($fieldDto->getColumns());
         $newField->setTranslationParameters($fieldDto->getTranslationParameters());
         $newField->setAssets($newField->getAssets()->mergeWith($fieldDto->getAssets()));
@@ -284,6 +286,12 @@ final class FieldFactory
 
         if (null !== $fieldDto->getFormType()) {
             $newField->setFormType($fieldDto->getFormType());
+        }
+
+        // 'crud/field/text' is the default value of FieldDto and generic fields don't change it, so it doesn't
+        // mean that the user set it and it must not replace the template defined by the specific field
+        if (!\in_array($fieldDto->getTemplateName(), [null, 'crud/field/text'], true)) {
+            $newField->setTemplateName($fieldDto->getTemplateName());
         }
 
         // copy the template path of the original Field class if it was customized

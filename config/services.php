@@ -145,6 +145,9 @@ return static function (ContainerConfigurator $container): void {
         ->set(MakeAdminDashboardCommand::class)->public()
             ->arg(0, service(ClassMaker::class))
             ->arg(1, param('kernel.project_dir'))
+            ->arg(2, null)
+            ->arg(3, tagged_iterator(EasyAdminExtension::TAG_DASHBOARD_CONTROLLER))
+            ->arg(4, service('router'))
             ->tag('console.command')
 
         ->set(MakeCrudControllerCommand::class)->public()

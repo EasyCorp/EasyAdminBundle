@@ -20,6 +20,10 @@ class FilterTestEntity
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $textareaFilter = null;
+    #[ORM\Column(type: Types::JSON, nullable: true)]
+    private ?array $jsonFilter = null;
+    #[ORM\Column(type: Types::GUID, nullable: true)]
+    private ?string $guidFilter = null;
 
     // numeric filters
     #[ORM\Column(nullable: true)]
@@ -106,6 +110,30 @@ class FilterTestEntity
     public function setTextareaFilter(?string $textareaFilter): self
     {
         $this->textareaFilter = $textareaFilter;
+
+        return $this;
+    }
+
+    public function getJsonFilter(): ?array
+    {
+        return $this->jsonFilter;
+    }
+
+    public function setJsonFilter(?array $jsonFilter): self
+    {
+        $this->jsonFilter = $jsonFilter;
+
+        return $this;
+    }
+
+    public function getGuidFilter(): ?string
+    {
+        return $this->guidFilter;
+    }
+
+    public function setGuidFilter(?string $guidFilter): self
+    {
+        $this->guidFilter = $guidFilter;
 
         return $this;
     }

@@ -114,8 +114,9 @@ class FileUploadType extends AbstractType implements DataMapperInterface
         $builder->add('deleted_files', HiddenType::class, ['required' => false, 'mapped' => false]);
 
         $builder->setDataMapper($this);
-        $builder->setAttribute('state', new FileUploadState($allowAdd));
-        $builder->addModelTransformer(new StringToFileTransformer($uploadDir, $uploadFilename, $uploadValidate, $options['multiple'], $flysystemStorage));
+        $state = new FileUploadState($allowAdd);
+        $builder->setAttribute('state', $state);
+        $builder->addModelTransformer(new StringToFileTransformer($uploadDir, $uploadFilename, $uploadValidate, $options['multiple'], $flysystemStorage, $state));
     }
 
     public function buildView(FormView $view, FormInterface $form, array $options): void
@@ -136,6 +137,9 @@ class FileUploadType extends AbstractType implements DataMapperInterface
                 }
             }
         }
+
+        // the files that were not found are NULL
+        $currentFiles = array_filter($currentFiles, static fn (File|FlysystemFile|null $file): bool => null !== $file);
 
         $flysystemStorage = $options['flysystem_storage'];
         $flysystemUrlPrefix = $options['flysystem_url_prefix'];

@@ -904,7 +904,10 @@ abstract class AbstractCrudController extends AbstractController implements Crud
             if ($state->hasCurrentFiles() && ($state->isDelete() || (!$state->isAddAllowed() && $state->hasUploadedFiles()))) {
                 if ($state->isDelete() || ReplacedFileBehavior::DELETE === $replacedFileBehavior) {
                     foreach ($state->getCurrentFiles() as $file) {
-                        $this->deleteFile($uploadDelete, $file);
+                        // the files that were not found are NULL
+                        if (null !== $file) {
+                            $this->deleteFile($uploadDelete, $file);
+                        }
                     }
                 }
                 $state->setCurrentFiles([]);

@@ -17,7 +17,7 @@ use PHPUnit\Framework\Attributes\TestWith;
  * it (e.g. users who can edit their own profile but not list all users) are sent to the
  * first page of the saved entity they can access instead.
  */
-class RedirectAfterSaveTest extends AbstractCrudTestCase
+final class RedirectAfterSaveTest extends AbstractCrudTestCase
 {
     protected static function getKernelClass(): string
     {

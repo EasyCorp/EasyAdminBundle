@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 class FileUploadState
 {
     /**
-     * @var array<File|FlysystemFile>
+     * @var array<File|FlysystemFile|null>
      */
     private array $currentFiles = [];
 
@@ -38,7 +38,7 @@ class FileUploadState
     }
 
     /**
-     * @return array<File|FlysystemFile>
+     * @return array<File|FlysystemFile|null> the stored files that were not found are NULL
      */
     public function getCurrentFiles(): array
     {
@@ -46,7 +46,7 @@ class FileUploadState
     }
 
     /**
-     * @param File|FlysystemFile|array<File|FlysystemFile>|null $currentFiles
+     * @param File|FlysystemFile|array<File|FlysystemFile|null>|null $currentFiles
      */
     public function setCurrentFiles(File|FlysystemFile|array|null $currentFiles): void
     {
@@ -152,7 +152,7 @@ class FileUploadState
     }
 
     /**
-     * @return array<File|FlysystemFile>
+     * @return array<File|FlysystemFile|null>
      */
     public function getRemainingFiles(): array
     {

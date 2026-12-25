@@ -71,6 +71,8 @@ class FilterTestEntityCrudController extends AbstractCrudController
             // text filters
             ->add(TextFilter::new('textFilter'))
             ->add(TextFilter::new('textareaFilter'))
+            ->add('jsonFilter')
+            ->add('guidFilter')
 
             // numeric filters
             ->add(NumericFilter::new('numericFilter'))

@@ -2,6 +2,7 @@
 
 namespace EasyCorp\Bundle\EasyAdminBundle\Filter;
 
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\QueryBuilder;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Filter\FilterInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
@@ -55,6 +56,13 @@ final class NumericFilter implements FilterInterface
             $value *= $divisor;
             if (null !== $value2) {
                 $value2 *= $divisor;
+            }
+
+            // the result can be a number like 1998.9999999999998 (19.99 * 100) or 1999.5 (19.995 * 100)
+            $fieldType = ($filterDataDto->getEntityDto() ?? $entityDto)->getClassMetadata()->getTypeOfField($property);
+            if (\in_array($fieldType, [Types::BIGINT, Types::INTEGER, Types::SMALLINT], true)) {
+                $value = round($value);
+                $value2 = null === $value2 ? null : round($value2);
             }
         }
 

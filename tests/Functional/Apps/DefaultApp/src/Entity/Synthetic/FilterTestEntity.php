@@ -27,6 +27,8 @@ class FilterTestEntity
 
     #[ORM\Column(type: Types::FLOAT, nullable: true)]
     private ?float $decimalFilter = null;
+    #[ORM\Column(nullable: true)]
+    private ?int $moneyFilter = null;
 
     // dateTime filters
     #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
@@ -130,6 +132,18 @@ class FilterTestEntity
     public function setDecimalFilter(?float $decimalFilter): self
     {
         $this->decimalFilter = $decimalFilter;
+
+        return $this;
+    }
+
+    public function getMoneyFilter(): ?int
+    {
+        return $this->moneyFilter;
+    }
+
+    public function setMoneyFilter(?int $moneyFilter): self
+    {
+        $this->moneyFilter = $moneyFilter;
 
         return $this;
     }

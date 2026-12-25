@@ -6,6 +6,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Form\Type\ComparisonType;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\FilterTestEntityFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\DatabasePlatformTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 
 final class TextFilterTest extends FilterFunctionalTestCase
 {
@@ -236,5 +237,29 @@ final class TextFilterTest extends FilterFunctionalTestCase
 
         $this->assertFilteredCount(6 + 1);
         $this->assertVisibleEntities(['alpha test string', 'beta sample text', 'gamma record', 'alphabetical order', 'delta entry', 'this ends with test', 'sale 500 off']);
+    }
+
+    /**
+     * Properties of these types use a text filter by default.
+     *
+     * @param list<string> $expectedEntities
+     */
+    #[TestWith(['jsonFilter', ComparisonType::CONTAINS, 'admin', ['first']])]
+    #[TestWith(['jsonFilter', ComparisonType::EQ, 'admin', []])]
+    #[TestWith(['guidFilter', ComparisonType::CONTAINS, '8000-000000000001', ['first']])]
+    #[TestWith(['guidFilter', ComparisonType::STARTS_WITH, '0191f1a0', ['first', 'second']])]
+    #[TestWith(['guidFilter', ComparisonType::EQ, '0191f1a0-0000-7000-8000-000000000002', ['second']])]
+    #[TestWith(['guidFilter', ComparisonType::EQ, '0191f1a0', []])]
+    public function testFilterNonTextColumns(string $filter, string $comparison, string $value, array $expectedEntities): void
+    {
+        $this->entities['first'] = FilterTestEntityFactory::createOne(['jsonFilter' => ['admin', 'editor'], 'guidFilter' => '0191f1a0-0000-7000-8000-000000000001']);
+        $this->entities['second'] = FilterTestEntityFactory::createOne(['jsonFilter' => ['editor'], 'guidFilter' => '0191f1a0-0000-7000-8000-000000000002']);
+
+        $this->client->request('GET', $this->generateFilteredIndexUrl([
+            $filter => ['comparison' => $comparison, 'value' => $value],
+        ]));
+
+        $this->assertFilteredCount(\count($expectedEntities));
+        $this->assertVisibleEntities($expectedEntities);
     }
 }

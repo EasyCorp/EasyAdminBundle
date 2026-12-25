@@ -13,6 +13,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\DateField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IntegerField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\MoneyField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\NumberField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
@@ -51,6 +52,7 @@ class FilterTestEntityCrudController extends AbstractCrudController
         yield TextareaField::new('textareaFilter');
         yield IntegerField::new('numericFilter');
         yield NumberField::new('decimalFilter');
+        yield MoneyField::new('moneyFilter')->setCurrency('USD')->setStoredAsCents();
         yield DateField::new('dateFilter');
         yield DateTimeField::new('dateTimeFilter');
         yield BooleanField::new('booleanFilter');
@@ -76,6 +78,7 @@ class FilterTestEntityCrudController extends AbstractCrudController
             // numeric filters
             ->add(NumericFilter::new('numericFilter'))
             ->add(NumericFilter::new('decimalFilter'))
+            ->add(NumericFilter::new('moneyFilter'))
 
             // dateTime filters
             ->add(DateTimeFilter::new('dateFilter'))

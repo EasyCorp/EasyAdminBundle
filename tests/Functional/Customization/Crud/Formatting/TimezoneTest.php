@@ -87,6 +87,17 @@ final class TimezoneTest extends AbstractCrudTestCase
         $entity = BlogPostFactory::createOne(['title' => 'Entity 1', 'publishDate' => new \DateTime('2024-01-02'), 'publishTime' => new \DateTime('10:00:00')]);
         BlogPostFactory::createOne(['title' => 'Entity 2', 'publishDate' => new \DateTime('2024-01-03'), 'publishTime' => new \DateTime('11:00:00')]);
 
+        $crawler = $this->client->request('GET', $this->generateIndexUrl());
+
+        $row = $crawler->filter($this->getIndexEntityRowSelector($entity->getId()));
+        static::assertSame('Jan 2, 2024', trim($row->filter('td[data-column="publishDate"]')->text()));
+        static::assertMatchesRegularExpression('/^10:00:00\h?AM$/u', trim($row->filter('td[data-column="publishTime"]')->text()));
+
+        $crawler = $this->client->request('GET', $this->generateDetailUrl($entity->getId()));
+
+        static::assertStringContainsString('Jan 2, 2024', $crawler->filter('.field-date')->text());
+        static::assertMatchesRegularExpression('/10:00:00\h?AM/u', $crawler->filter('.field-time')->text());
+
         $crawler = $this->client->request('GET', $this->generateEditFormUrl($entity->getId()));
 
         static::assertSame('2024-01-02', $crawler->filter('#BlogPost_publishDate')->attr('value'));

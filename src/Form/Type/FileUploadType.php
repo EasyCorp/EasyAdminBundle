@@ -116,8 +116,9 @@ class FileUploadType extends AbstractType implements DataMapperInterface
         $builder->add('deleted_files', HiddenType::class, ['required' => false, 'mapped' => false]);
 
         $builder->setDataMapper($this);
-        $builder->setAttribute('state', new FileUploadState($allowAdd));
-        $builder->addModelTransformer(new StringToFileTransformer($uploadDir, $uploadFilename, $uploadValidate, $options['multiple'], $flysystemStorage));
+        $state = new FileUploadState($allowAdd);
+        $builder->setAttribute('state', $state);
+        $builder->addModelTransformer(new StringToFileTransformer($uploadDir, $uploadFilename, $uploadValidate, $options['multiple'], $flysystemStorage, $state));
     }
 
     public function buildView(FormView $view, FormInterface $form, array $options): void
@@ -138,6 +139,9 @@ class FileUploadType extends AbstractType implements DataMapperInterface
                 }
             }
         }
+
+        // the files that were not found are NULL
+        $currentFiles = array_filter($currentFiles, static fn (File|FlysystemFile|null $file): bool => null !== $file);
 
         $flysystemStorage = $options['flysystem_storage'];
         $flysystemUrlPrefix = $options['flysystem_url_prefix'];
@@ -330,7 +334,7 @@ class FileUploadType extends AbstractType implements DataMapperInterface
         //
         // values that violate this contract are rejected on upload with a form
         // error, before the file is written (see StringToFileTransformer::doReverseTransform),
-        // and on read, where the form behaves as if no file were stored (see
+        // and on read, where the form shows no file but keeps the stored value (see
         // StringToFileTransformer::doTransform). Overrides must preserve this contract.
         $uploadFilename = static fn (UploadedFile $file): string => basename(str_replace('\\', '/', $file->getClientOriginalName()));
 

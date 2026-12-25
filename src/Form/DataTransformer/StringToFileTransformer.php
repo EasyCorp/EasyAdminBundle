@@ -2,6 +2,7 @@
 
 namespace EasyCorp\Bundle\EasyAdminBundle\Form\DataTransformer;
 
+use EasyCorp\Bundle\EasyAdminBundle\Form\Type\Model\FileUploadState;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\Model\FlysystemFile;
 use League\Flysystem\FilesystemOperator;
 use Symfony\Component\Form\DataTransformerInterface;
@@ -24,6 +25,12 @@ class StringToFileTransformer implements DataTransformerInterface
      * @var callable
      */
     private $uploadValidate;
+    /**
+     * Stored values whose file wasn't found, in the same order as the NULL values that replace them.
+     *
+     * @var list<string|null>
+     */
+    private array $valuesWithoutFile = [];
 
     public function __construct(
         private readonly string $uploadDir,
@@ -31,6 +38,7 @@ class StringToFileTransformer implements DataTransformerInterface
         callable $uploadValidate,
         private readonly bool $multiple,
         private readonly ?FilesystemOperator $flysystemStorage = null,
+        private readonly ?FileUploadState $state = null,
     ) {
         $this->uploadFilename = $uploadFilename;
         $this->uploadValidate = $uploadValidate;
@@ -41,19 +49,21 @@ class StringToFileTransformer implements DataTransformerInterface
      */
     public function transform(mixed $value): array|File|FlysystemFile|null
     {
+        $this->valuesWithoutFile = [];
+
         if (null === $value || [] === $value) {
             return null;
         }
 
         if (!$this->multiple) {
-            return $this->doTransform($value);
+            return $this->transformStoredValue($value);
         }
 
         if (!\is_array($value)) {
             throw new TransformationFailedException('Expected an array or null.');
         }
 
-        return array_map($this->doTransform(...), $value);
+        return array_map($this->transformStoredValue(...), $value);
     }
 
     /**
@@ -61,8 +71,20 @@ class StringToFileTransformer implements DataTransformerInterface
      */
     public function reverseTransform(mixed $value): array|string|null
     {
+        // the form can't show a stored value when its file is not found (e.g. the file is missing, the
+        // storage is not available or the value is a URL), so keep it unless the user deleted the files
+        $valuesWithoutFile = true === $this->state?->isDelete() ? [] : $this->valuesWithoutFile;
+
         if (null === $value || [] === $value) {
-            return $this->multiple ? [] : null;
+            if ($this->multiple) {
+                return [];
+            }
+
+            $storedValue = $valuesWithoutFile[0] ?? null;
+
+            // the file could be found when the form was displayed but not when it's submitted,
+            // so the user was able to delete it
+            return \in_array($storedValue, $this->state?->getDeletedFiles() ?? [], true) ? null : $storedValue;
         }
 
         if (!$this->multiple) {
@@ -73,7 +95,21 @@ class StringToFileTransformer implements DataTransformerInterface
             throw new TransformationFailedException('Expected an array or null.');
         }
 
-        return array_map($this->doReverseTransform(...), $value);
+        $paths = [];
+        foreach ($value as $key => $file) {
+            $paths[$key] = null === $file ? array_shift($valuesWithoutFile) : $this->doReverseTransform($file);
+        }
+
+        return $paths;
+    }
+
+    private function transformStoredValue(mixed $value): File|FlysystemFile|null
+    {
+        if (null === $file = $this->doTransform($value)) {
+            $this->valuesWithoutFile[] = $value;
+        }
+
+        return $file;
     }
 
     private function doTransform(mixed $value): File|FlysystemFile|null

@@ -9,6 +9,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Contracts\Orm\NestedAssociationResolverInter
 use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\FieldDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\FilterDto;
+use EasyCorp\Bundle\EasyAdminBundle\Field\MoneyField;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\NumericFilter;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 
@@ -45,7 +46,9 @@ final readonly class NumericConfigurator implements FilterConfiguratorInterface
             $filterDto->setFormTypeOptionIfNotSet('value_type_options.input', 'string');
         }
 
-        if (\in_array($fieldType, [Types::BIGINT, Types::INTEGER, Types::SMALLINT], true)) {
+        // amounts stored as cents are integers, but users type them with decimals (e.g. 19.99)
+        $isStoredAsCents = true === $fieldDto?->getCustomOption(MoneyField::OPTION_STORED_AS_CENTS);
+        if (!$isStoredAsCents && \in_array($fieldType, [Types::BIGINT, Types::INTEGER, Types::SMALLINT], true)) {
             $filterDto->setFormTypeOptionIfNotSet('value_type', IntegerType::class);
         }
     }

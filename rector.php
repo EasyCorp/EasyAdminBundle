@@ -39,6 +39,7 @@ return RectorConfig::configure()
         __DIR__.'/src',
         __DIR__.'/tests',
     ])
+    ->withImportNames(importShortClasses: false)
     ->withPhpSets()
     ->withAttributesSets()
     ->withComposerBased(twig: true, doctrine: true, phpunit: true, symfony: true)
@@ -48,6 +49,7 @@ return RectorConfig::configure()
         typeDeclarations: true,
         privatization: true,
         phpunitCodeQuality: true,
+        phpunitMockToStub: true,
         doctrineCodeQuality: true,
         symfonyCodeQuality: true,
     )
@@ -127,4 +129,5 @@ return RectorConfig::configure()
             __DIR__.'/tests/Unit/Dto/CrudDtoTest.php',
         ],
     ])
+    ->reportUnusedSkips()
 ;

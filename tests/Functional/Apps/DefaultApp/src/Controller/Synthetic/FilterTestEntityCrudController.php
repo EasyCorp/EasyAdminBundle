@@ -26,6 +26,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Filter\NullFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\NumericFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\TextFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\Synthetic\FilterTestEntity;
+use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 
 /**
  * @extends AbstractCrudController<FilterTestEntity>
@@ -114,7 +115,7 @@ class FilterTestEntityCrudController extends AbstractCrudController
 
             // comparison filter (generic comparison operators)
             ->add(ComparisonFilter::new('comparisonFilter')
-                ->setFormTypeOption('value_type', \Symfony\Component\Form\Extension\Core\Type\IntegerType::class)
+                ->setFormTypeOption('value_type', IntegerType::class)
             )
         ;
     }

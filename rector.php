@@ -49,6 +49,7 @@ return RectorConfig::configure()
         typeDeclarations: true,
         privatization: true,
         phpunitCodeQuality: true,
+        phpunitMockToStub: true,
         doctrineCodeQuality: true,
         symfonyCodeQuality: true,
     )

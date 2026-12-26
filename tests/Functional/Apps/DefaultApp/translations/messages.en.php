@@ -1,8 +1,10 @@
 <?php
 
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\Category;
+
 return [
     'entities' => [
-        EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\Category::class => [
+        Category::class => [
             'singular' => 'Category (singular from file)',
             'plural' => 'Categories (plural from file)',
             'properties' => [

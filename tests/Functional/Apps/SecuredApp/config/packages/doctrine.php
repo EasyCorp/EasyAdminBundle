@@ -1,5 +1,7 @@
 <?php
 
+use Composer\InstalledVersions;
+
 $config = [
     'dbal' => (require \dirname(__DIR__, 3).'/test_database.php')('secured'),
 
@@ -17,15 +19,15 @@ $config = [
     ],
 ];
 
-if (class_exists(Composer\InstalledVersions::class)) {
+if (class_exists(InstalledVersions::class)) {
     // DAMADoctrineTestBundle needs savepoints, which DBAL 4 always enables
-    $doctrineDbalVersion = Composer\InstalledVersions::getVersion('doctrine/dbal');
+    $doctrineDbalVersion = InstalledVersions::getVersion('doctrine/dbal');
     if (null !== $doctrineDbalVersion && version_compare($doctrineDbalVersion, '4.0.0', '<')) {
         $config['dbal']['use_savepoints'] = true;
     }
 
-    $doctrineBundleVersion = Composer\InstalledVersions::getVersion('doctrine/doctrine-bundle');
-    $doctrineOrmVersion = Composer\InstalledVersions::getVersion('doctrine/orm');
+    $doctrineBundleVersion = InstalledVersions::getVersion('doctrine/doctrine-bundle');
+    $doctrineOrmVersion = InstalledVersions::getVersion('doctrine/orm');
 
     // ORM 3.8 deprecates not opting into the schema editor API, which needs DBAL 4.5
     if (null !== $doctrineBundleVersion && version_compare($doctrineBundleVersion, '3.4.0', '>=')

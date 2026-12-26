@@ -1,5 +1,10 @@
 <?php
 
+use Doctrine\Deprecations\Deprecation;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Kernel;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\ConsensusStrategyKernel;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\PriorityStrategyKernel;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\UnanimousStrategyKernel;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\ConsoleOutput;
@@ -57,21 +62,21 @@ function createTestAppDatabase(KernelInterface $kernel): void
 $filesystem = new Filesystem();
 
 $testAppKernels = [
-    EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Kernel::class,
+    Kernel::class,
     EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\Kernel::class,
-    EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\UnanimousStrategyKernel::class,
-    EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\ConsensusStrategyKernel::class,
-    EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\PriorityStrategyKernel::class,
+    UnanimousStrategyKernel::class,
+    ConsensusStrategyKernel::class,
+    PriorityStrategyKernel::class,
     EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kernel::class,
 ];
 
 // symfony/phpunit-bridge used to enable these; keep reporting Doctrine deprecations
 // every time they happen instead of only the first time
-Doctrine\Deprecations\Deprecation::withoutDeduplication();
-Doctrine\Deprecations\Deprecation::enableWithTriggerError();
+Deprecation::withoutDeduplication();
+Deprecation::enableWithTriggerError();
 // DBAL 4.6 deprecates the mutable date/time types, but the test entities keep using them
 // because EasyAdmin supports those types in all the DBAL versions that include them
-Doctrine\Deprecations\Deprecation::ignoreDeprecations('https://github.com/doctrine/dbal/pull/7575');
+Deprecation::ignoreDeprecations('https://github.com/doctrine/dbal/pull/7575');
 
 // PHPUnit only reports the deprecations triggered inside tests, but the containers of the
 // test apps are compiled here (and reused by the tests), so collect them while doing that

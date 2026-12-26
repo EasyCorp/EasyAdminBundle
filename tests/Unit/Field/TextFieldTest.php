@@ -6,6 +6,8 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Field\Configurator\TextConfigurator;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Field\Fixtures\ChoiceField\IntegerStatus;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Field\Fixtures\ChoiceField\StatusBackedEnum;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 
 final class TextFieldTest extends AbstractFieldTestCase
@@ -40,7 +42,7 @@ final class TextFieldTest extends AbstractFieldTestCase
 
     public function testIntegerBackedEnumValue(): void
     {
-        $field = TextField::new('status')->setValue(Fixtures\ChoiceField\IntegerStatus::Draft);
+        $field = TextField::new('status')->setValue(IntegerStatus::Draft);
 
         self::assertSame('0', $this->configure($field)->getFormattedValue());
     }
@@ -168,7 +170,7 @@ final class TextFieldTest extends AbstractFieldTestCase
     public function testBackedEnumValue(): void
     {
         // create a backed enum for testing
-        $enumValue = Fixtures\ChoiceField\StatusBackedEnum::Draft;
+        $enumValue = StatusBackedEnum::Draft;
         $field = TextField::new('foo');
         $field->setValue($enumValue);
         $fieldDto = $this->configure($field);

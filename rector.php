@@ -39,6 +39,7 @@ return RectorConfig::configure()
         __DIR__.'/src',
         __DIR__.'/tests',
     ])
+    ->withImportNames(importShortClasses: false)
     ->withPhpSets()
     ->withAttributesSets()
     ->withComposerBased(twig: true, doctrine: true, phpunit: true, symfony: true)

@@ -1,5 +1,7 @@
 <?php
 
+use Symfony\Component\HttpKernel\Kernel;
+
 $configuration = [
     'secret' => 'F00',
     'csrf_protection' => true,
@@ -31,11 +33,11 @@ $configuration = [
     ],
 ];
 
-if (Symfony\Component\HttpKernel\Kernel::VERSION_ID < 80100) {
+if (Kernel::VERSION_ID < 80100) {
     $configuration['profiler']['collect_serializer_data'] = true;
 }
 
-if (Symfony\Component\HttpKernel\Kernel::VERSION_ID >= 70300) {
+if (Kernel::VERSION_ID >= 70300) {
     $configuration['property_info'] = [
         'with_constructor_extractor' => true,
     ];

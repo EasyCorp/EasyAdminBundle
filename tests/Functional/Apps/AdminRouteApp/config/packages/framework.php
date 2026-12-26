@@ -1,5 +1,7 @@
 <?php
 
+use Symfony\Component\HttpKernel\Kernel;
+
 $configuration = [
     'secret' => 'test_admin_route_secret',
     'http_method_override' => true,
@@ -34,7 +36,7 @@ $configuration = [
     ],
 ];
 
-if (Symfony\Component\HttpKernel\Kernel::VERSION_ID >= 70300) {
+if (Kernel::VERSION_ID >= 70300) {
     $configuration['property_info'] = [
         'with_constructor_extractor' => true,
     ];

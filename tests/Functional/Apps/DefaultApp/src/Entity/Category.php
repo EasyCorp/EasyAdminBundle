@@ -23,6 +23,9 @@ class Category implements \Stringable
     #[ORM\Column(type: Types::STRING, length: 255)]
     private ?string $slug = null;
 
+    /**
+     * @var Collection<int, BlogPost>
+     */
     #[ORM\ManyToMany(targetEntity: BlogPost::class, mappedBy: 'categories')]
     private Collection $blogPosts;
 
@@ -88,7 +91,7 @@ class Category implements \Stringable
     public function addBlogPost(BlogPost $blogPost): self
     {
         if (!$this->blogPosts->contains($blogPost)) {
-            $this->blogPosts[] = $blogPost;
+            $this->blogPosts->add($blogPost);
             $blogPost->addCategory($this);
         }
 

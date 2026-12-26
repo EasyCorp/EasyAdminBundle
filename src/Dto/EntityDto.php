@@ -145,6 +145,9 @@ final class EntityDto implements \Stringable
         $this->defaultActionUrl = $url;
     }
 
+    /**
+     * @return ClassMetadata<TEntity>
+     */
     public function getClassMetadata(): ClassMetadata
     {
         return $this->metadata;

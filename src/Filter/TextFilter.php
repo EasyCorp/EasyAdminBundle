@@ -8,6 +8,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\FieldDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\FilterDataDto;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Filter\Type\TextFilterType;
+use EasyCorp\Bundle\EasyAdminBundle\Form\Type\ComparisonType;
 use Symfony\Contracts\Translation\TranslatableInterface;
 
 /**
@@ -39,7 +40,10 @@ final class TextFilter implements FilterInterface
         $parameterName = $filterDataDto->getParameterName();
         $value = $filterDataDto->getValue();
 
-        $queryBuilder->andWhere(sprintf('%s.%s %s :%s', $alias, $property, $comparison, $parameterName))
+        // the value of these comparisons is a LIKE pattern whose literal '!', '%' and '_' are escaped by TextFilterType
+        $escapeClause = \in_array($comparison, [ComparisonType::CONTAINS, ComparisonType::NOT_CONTAINS], true) ? " ESCAPE '!'" : '';
+
+        $queryBuilder->andWhere(sprintf('%s.%s %s :%s%s', $alias, $property, $comparison, $parameterName, $escapeClause))
             ->setParameter($parameterName, $value);
     }
 }

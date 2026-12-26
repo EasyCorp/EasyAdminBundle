@@ -24,6 +24,9 @@ class BlogPost
     #[ORM\Column(type: Types::TEXT)]
     private ?string $content = null;
 
+    /**
+     * @var Collection<int, Category>
+     */
     #[ORM\ManyToMany(targetEntity: Category::class, inversedBy: 'blogPosts')]
     private Collection $categories;
 
@@ -105,7 +108,7 @@ class BlogPost
     public function addCategory(Category $category): self
     {
         if (!$this->categories->contains($category)) {
-            $this->categories[] = $category;
+            $this->categories->add($category);
         }
 
         return $this;

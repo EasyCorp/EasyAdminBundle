@@ -9,6 +9,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\FieldDto;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ImageField;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\FileUploadType;
+use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Constraints\Image;
 use Symfony\Component\Validator\Constraints\NotNull;
 
@@ -174,7 +175,7 @@ final class ImageFieldTest extends AbstractFieldTestCase
         $field = ImageField::new('image');
 
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('expects a "Symfony\Component\Validator\Constraint" instance or an array of them');
+        $this->expectExceptionMessage('expects a "'.Constraint::class.'" instance or an array of them');
 
         $field->setFileConstraints([new Image(), 'not-a-constraint']);
     }

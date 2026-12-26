@@ -941,7 +941,7 @@ abstract class AbstractCrudController extends AbstractController implements Crud
                 ->setAction(Action::EDIT)
                 ->setEntityId($context->getEntity()->getPrimaryKeyValue())
                 ->generateUrl(),
-            Action::SAVE_AND_RETURN => $this->container->get(AdminUrlGeneratorInterface::class)->setAction(Action::INDEX)->generateUrl(),
+            Action::SAVE_AND_RETURN => $this->getSaveAndReturnUrl($context),
             Action::SAVE_AND_ADD_ANOTHER => $this->container->get(AdminUrlGeneratorInterface::class)->setAction(Action::NEW)->generateUrl(),
             default => $this->generateUrl($context->getDashboardRouteName()),
         };
@@ -958,6 +958,30 @@ abstract class AbstractCrudController extends AbstractController implements Crud
         }
 
         return $fieldAssetsDto;
+    }
+
+    /**
+     * Returns to the index page or, when users can't access it (e.g. they can edit their own
+     * profile but not list all users), to the first page of the saved entity they can access.
+     *
+     * @param AdminContext<TEntity> $context
+     */
+    private function getSaveAndReturnUrl(AdminContext $context): string
+    {
+        $entityDto = $context->getEntity();
+        $adminUrlGenerator = $this->container->get(AdminUrlGeneratorInterface::class);
+
+        if ($this->isGranted(Permission::EA_EXECUTE_ACTION, ['action' => Action::INDEX, 'entity' => null, 'entityFqcn' => $entityDto->getFqcn()])) {
+            return $adminUrlGenerator->setAction(Action::INDEX)->generateUrl();
+        }
+
+        foreach ([Action::DETAIL, Action::EDIT] as $actionName) {
+            if ($this->isGranted(Permission::EA_EXECUTE_ACTION, ['action' => $actionName, 'entity' => $entityDto, 'entityFqcn' => $entityDto->getFqcn()])) {
+                return $adminUrlGenerator->setAction($actionName)->setEntityId($entityDto->getPrimaryKeyValue())->generateUrl();
+            }
+        }
+
+        return $this->generateUrl($context->getDashboardRouteName());
     }
 
     /**

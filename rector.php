@@ -129,4 +129,5 @@ return RectorConfig::configure()
             __DIR__.'/tests/Unit/Dto/CrudDtoTest.php',
         ],
     ])
+    ->reportUnusedSkips()
 ;

@@ -70,8 +70,11 @@ final readonly class UrlConfigurator implements FieldConfiguratorInterface
             && \in_array(strtolower($matches[1]), self::DANGEROUS_SCHEMES, true);
         $field->setCustomOption(UrlField::OPTION_IS_UNSAFE, $isUnsafe);
 
-        $prettyUrl = str_replace(['http://www.', 'https://www.', 'http://', 'https://'], '', $url);
-        $prettyUrl = rtrim($prettyUrl, '/');
+        if (null === $field->getValue()) {
+            return;
+        }
+
+        $prettyUrl = rtrim(preg_replace('#^https?://(www\.)?#', '', $url), '/');
 
         if (Action::INDEX === $context->getCrud()->getCurrentAction()) {
             $prettyUrl = u($prettyUrl)->truncate(32, '…')->toString();

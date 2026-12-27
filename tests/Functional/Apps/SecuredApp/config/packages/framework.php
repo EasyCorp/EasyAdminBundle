@@ -1,5 +1,7 @@
 <?php
 
+use Symfony\Component\HttpKernel\Kernel;
+
 $configuration = [
     'secret' => 'test_secret',
     'test' => true,
@@ -27,7 +29,7 @@ $configuration = [
     'profiler' => false,
 ];
 
-if (Symfony\Component\HttpKernel\Kernel::VERSION_ID >= 70300) {
+if (Kernel::VERSION_ID >= 70300) {
     $configuration['property_info'] = [
         'with_constructor_extractor' => true,
     ];

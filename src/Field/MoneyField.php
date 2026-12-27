@@ -4,6 +4,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Field;
 
 use EasyCorp\Bundle\EasyAdminBundle\Config\Option\TextAlign;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Field\FieldInterface;
+use Money\Money;
 use Symfony\Component\Form\Extension\Core\Type\MoneyType;
 use Symfony\Component\Intl\Currencies;
 use Symfony\Contracts\Translation\TranslatableInterface;
@@ -80,7 +81,7 @@ final class MoneyField implements FieldInterface
      */
     public function useMoneyObject(bool $use = true): self
     {
-        if ($use && !class_exists(\Money\Money::class)) {
+        if ($use && !class_exists(Money::class)) {
             throw new \LogicException('You must install the "moneyphp/money" package to use MoneyField with Money objects.');
         }
 

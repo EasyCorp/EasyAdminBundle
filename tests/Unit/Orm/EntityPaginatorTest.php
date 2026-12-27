@@ -16,6 +16,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Twig\Environment;
+use Twig\Error\RuntimeError;
 
 final class EntityPaginatorTest extends TestCase
 {
@@ -571,7 +572,7 @@ final class EntityPaginatorTest extends TestCase
 
         $twig = $this->createMock(Environment::class);
         $twig->method('render')
-            ->willThrowException(new \Twig\Error\RuntimeError('Template error'));
+            ->willThrowException(new RuntimeError('Template error'));
 
         $paginator = $this->createPaginatorWithResults([$entity], $twig);
 

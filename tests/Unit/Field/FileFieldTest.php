@@ -9,6 +9,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\FieldDto;
 use EasyCorp\Bundle\EasyAdminBundle\Field\FileField;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\FileUploadType;
+use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Constraints\File;
 use Symfony\Component\Validator\Constraints\NotNull;
 
@@ -139,7 +140,7 @@ final class FileFieldTest extends AbstractFieldTestCase
         $field = FileField::new('document');
 
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('expects a "Symfony\Component\Validator\Constraint" instance or an array of them');
+        $this->expectExceptionMessage('expects a "'.Constraint::class.'" instance or an array of them');
 
         $field->setFileConstraints([new File(maxSize: '10M'), 'not-a-constraint']);
     }

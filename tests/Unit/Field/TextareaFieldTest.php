@@ -6,6 +6,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Field\Configurator\TextConfigurator;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Field\Fixtures\ChoiceField\IntegerStatus;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 
@@ -54,7 +55,7 @@ final class TextareaFieldTest extends AbstractFieldTestCase
 
     public function testIntegerBackedEnumValue(): void
     {
-        $field = TextareaField::new('status')->setValue(Fixtures\ChoiceField\IntegerStatus::Published);
+        $field = TextareaField::new('status')->setValue(IntegerStatus::Published);
 
         self::assertSame('1', $this->configure($field)->getFormattedValue());
     }

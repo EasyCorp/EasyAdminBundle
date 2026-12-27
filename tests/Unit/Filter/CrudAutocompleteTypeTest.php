@@ -15,6 +15,7 @@ use Symfony\Component\Form\ChoiceList\View\ChoiceView;
 use Symfony\Component\Form\Extension\Validator\ViolationMapper\ViolationMapperInterface;
 use Symfony\Component\Form\PreloadedExtension;
 use Symfony\Component\Form\Test\TypeTestCase;
+use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Twig\Environment;
 
 final class CrudAutocompleteTypeTest extends TypeTestCase
@@ -222,7 +223,7 @@ final class CrudAutocompleteTypeTest extends TypeTestCase
 
     public function testChoiceLabelOptionRejectsInvalidType(): void
     {
-        $this->expectException(\Symfony\Component\OptionsResolver\Exception\InvalidOptionsException::class);
+        $this->expectException(InvalidOptionsException::class);
 
         $this->factory->create(CrudAutocompleteType::class, null, [
             'class' => Category::class,
@@ -295,7 +296,7 @@ final class CrudAutocompleteTypeTest extends TypeTestCase
 
     public function testGroupByOptionRejectsInvalidType(): void
     {
-        $this->expectException(\Symfony\Component\OptionsResolver\Exception\InvalidOptionsException::class);
+        $this->expectException(InvalidOptionsException::class);
 
         $this->factory->create(CrudAutocompleteType::class, null, [
             'class' => Category::class,

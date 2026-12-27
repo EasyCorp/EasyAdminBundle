@@ -75,9 +75,9 @@ final readonly class AdminRouteGenerator implements AdminRouteGeneratorInterface
     ];
 
     /**
-     * @param iterable<DashboardControllerInterface> $dashboardControllers
-     * @param iterable<CrudControllerInterface>      $crudControllers
-     * @param iterable<object>                       $adminRouteControllers Controllers with the #[AdminRoute] attribute
+     * @param iterable<DashboardControllerInterface>    $dashboardControllers
+     * @param iterable<CrudControllerInterface<object>> $crudControllers
+     * @param iterable<object>                          $adminRouteControllers Controllers with the #[AdminRoute] attribute
      */
     public function __construct(
         private iterable $dashboardControllers,
@@ -734,7 +734,7 @@ final readonly class AdminRouteGenerator implements AdminRouteGeneratorInterface
     }
 
     /**
-     * @param class-string<CrudControllerInterface> $crudControllerFqcn
+     * @param class-string<CrudControllerInterface<object>> $crudControllerFqcn
      *
      * @return array{routeName: string, routePath: string, routeOptions: array<string, mixed>, allowedDashboards: class-string[]|false|null, deniedDashboards: class-string[]|false|null}
      */
@@ -782,7 +782,7 @@ final readonly class AdminRouteGenerator implements AdminRouteGeneratorInterface
     }
 
     /**
-     * @param class-string<CrudControllerInterface> $crudControllerFqcn
+     * @param class-string<CrudControllerInterface<object>> $crudControllerFqcn
      *
      * @return array<string, array{routeName?: string, routePath?: string, methods?: array<string>, routeOptions?: array<string, mixed>, allowedDashboards?: class-string[]|false|null, deniedDashboards?: class-string[]|false|null}>
      */
@@ -952,7 +952,7 @@ final readonly class AdminRouteGenerator implements AdminRouteGeneratorInterface
     /**
      * Transforms 'App\Controller\Admin\FooBarBazCrudController' into 'foo-bar-baz'.
      *
-     * @param class-string<CrudControllerInterface> $crudControllerFqcn
+     * @param class-string<CrudControllerInterface<object>> $crudControllerFqcn
      */
     private function transformCrudControllerNameToKebabCase(string $crudControllerFqcn): string
     {
@@ -964,7 +964,7 @@ final readonly class AdminRouteGenerator implements AdminRouteGeneratorInterface
     /**
      * Transforms 'App\Controller\Admin\FooBarBazCrudController' into 'foo_bar_baz'.
      *
-     * @param class-string<CrudControllerInterface> $crudControllerFqcn
+     * @param class-string<CrudControllerInterface<object>> $crudControllerFqcn
      */
     private function transformCrudControllerNameToSnakeCase(string $crudControllerFqcn): string
     {
@@ -1038,7 +1038,7 @@ final readonly class AdminRouteGenerator implements AdminRouteGeneratorInterface
     //   $cache['crud_controller_fqcn'] => 'entity_fqcn'
     // (AdminControllerRegistry derives the reverse entity-to-controller map from it)
     /**
-     * @param iterable<CrudControllerInterface> $crudControllers
+     * @param iterable<CrudControllerInterface<object>> $crudControllers
      */
     private function saveCrudControllerToEntityFqcnMapInCache(iterable $crudControllers): void
     {

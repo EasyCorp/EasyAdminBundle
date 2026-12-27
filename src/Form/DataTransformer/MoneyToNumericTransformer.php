@@ -10,6 +10,8 @@ use Symfony\Component\Form\DataTransformerInterface;
  * Transforms between Money\Money objects and numeric (int) values.
  *
  * @author Javier Eguiluz <javier.eguiluz@gmail.com>
+ *
+ * @implements DataTransformerInterface<Money, int>
  */
 class MoneyToNumericTransformer implements DataTransformerInterface
 {

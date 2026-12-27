@@ -301,6 +301,8 @@ final readonly class UiKitController
 
     /**
      * Returns the same data that the browser would submit for the given form as it's rendered.
+     *
+     * @param FormInterface<mixed> $form
      */
     private static function getSubmittedViewData(FormInterface $form): mixed
     {
@@ -318,6 +320,9 @@ final readonly class UiKitController
         return $data;
     }
 
+    /**
+     * @param FormInterface<mixed> $form
+     */
     private static function isChoiceForm(FormInterface $form): bool
     {
         for ($type = $form->getConfig()->getType(); null !== $type; $type = $type->getParent()) {

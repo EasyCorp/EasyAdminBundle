@@ -10,6 +10,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
  * @author Jonathan Scheiber <contact@jmsche.fr>
+ *
+ * @extends AbstractType<string>
  */
 final class SlugType extends AbstractType
 {

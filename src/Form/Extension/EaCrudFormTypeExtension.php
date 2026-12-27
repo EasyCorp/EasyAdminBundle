@@ -80,6 +80,7 @@ class EaCrudFormTypeExtension extends AbstractTypeExtension
      * written by the developer, so they are only escaped when the field asks for it
      * explicitly with escapeHtml() (e.g. because its labels come from stored data).
      *
+     * @param FormInterface<mixed> $form
      * @param array<string, mixed> $options
      */
     private function mustEscapeChoiceLabels(FormInterface $form, ?FieldDto $fieldDto, array $options): bool

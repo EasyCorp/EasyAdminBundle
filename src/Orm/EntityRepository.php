@@ -51,6 +51,10 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
      * @var \WeakMap<QueryBuilder, array<string, string>>
      */
     private \WeakMap $joinedAssociations;
+
+    /**
+     * @var \WeakMap<FieldCollection, array<string, true>>
+     */
     private \WeakMap $propertiesDeniedOnOtherPages;
 
     public function __construct(

@@ -131,6 +131,7 @@ final class AssociationFieldAutocompleteTest extends AbstractCrudTestCase
 
         $this->entityManager->clear();
         $updatedEntity = $this->entityManager->find(UidRelationTestEntity::class, $entity->getId());
+        static::assertInstanceOf(UidRelationTestEntity::class, $updatedEntity);
         static::assertEquals($relatedEntity->getId(), $updatedEntity->getUuidRelation()?->getId());
     }
 

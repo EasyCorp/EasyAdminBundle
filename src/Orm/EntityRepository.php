@@ -448,7 +448,6 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
             ) {
                 $entityFqcn = $resolvedProperty->getEntityDto()->getFqcn();
 
-                /** @var \ReflectionNamedType|\ReflectionUnionType|null $idClassType */
                 $idClassType = null;
                 $reflectionClass = new \ReflectionClass($entityFqcn);
 
@@ -462,8 +461,7 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
                     $reflectionClass = $reflectionClass->getParentClass();
                 }
 
-                if (null !== $idClassType) {
-                    /** @var \ReflectionNamedType|\ReflectionUnionType $idClassType */
+                if ($idClassType instanceof \ReflectionNamedType) {
                     $idClassName = $idClassType->getName();
 
                     if (class_exists($idClassName)) {

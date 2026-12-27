@@ -77,7 +77,10 @@ readonly class MenuItemMatcher implements MenuItemMatcherInterface
             }
 
             // remove host part from the menu item link URL
-            $urlParts = parse_url($linkUrl);
+            // (some valid relative URLs can't be parsed; e.g. '/admin/x:1/edit?foo=bar')
+            if (false === $urlParts = parse_url($linkUrl)) {
+                continue;
+            }
             $menuItemUrlWithoutHost = $urlParts['path'] ?? '';
             if (\array_key_exists('query', $urlParts)) {
                 $menuItemUrlWithoutHost .= '?'.$urlParts['query'];

@@ -20,6 +20,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Dto\UserMenuDto;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGeneratorInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Security\Permission;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Symfony\Component\Security\Http\Impersonate\ImpersonateUrlGenerator;
 use Symfony\Component\Security\Http\Logout\LogoutUrlGenerator;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use function Symfony\Component\Translation\t;
@@ -36,6 +37,7 @@ final readonly class MenuFactory implements MenuFactoryInterface
         private AdminUrlGeneratorInterface $adminUrlGenerator,
         private MenuItemMatcherInterface $menuItemMatcher,
         private ?EntityTranslationIdGeneratorInterface $entityTranslationIdGenerator = null,
+        private ?ImpersonateUrlGenerator $impersonateUrlGenerator = null,
     ) {
     }
 
@@ -244,11 +246,31 @@ final readonly class MenuFactory implements MenuFactoryInterface
         }
 
         if (MenuItemDto::TYPE_EXIT_IMPERSONATION === $menuItemType) {
-            // the switch parameter name can be changed, but this code assumes it's always
-            // the default one because Symfony doesn't provide a generic exitImpersonationUrlGenerator
-            return '?_switch_user=_exit';
+            return $this->generateExitImpersonationUrl();
         }
 
         return '';
+    }
+
+    private function generateExitImpersonationUrl(): string
+    {
+        $defaultUrl = '?_switch_user=_exit';
+
+        try {
+            $url = $this->impersonateUrlGenerator?->generateExitPath() ?? '';
+        } catch (\LogicException|\Error $e) {
+            // the subclasses (e.g. \TypeError or the exceptions of the router) are real errors
+            if (!\in_array($e::class, [\LogicException::class, \Error::class], true)) {
+                throw $e;
+            }
+
+            // the current firewall doesn't define the 'switch_user' option or, in some subrequests,
+            // there's no current firewall (Symfony < 8.2 throws an \Error in that case); don't break
+            // the entire page because this menu item can be added without checking any permission
+            return $defaultUrl;
+        }
+
+        // the generated URL is empty when the current user is not impersonating anyone
+        return '' === $url ? $defaultUrl : $url;
     }
 }

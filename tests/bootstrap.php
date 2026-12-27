@@ -65,6 +65,10 @@ $testAppKernels = [
     EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp\Kernel::class,
 ];
 
+if (EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\ImpersonationPathKernel::isSupported()) {
+    $testAppKernels[] = EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\SecuredApp\ImpersonationPathKernel::class;
+}
+
 // symfony/phpunit-bridge used to enable these; keep reporting Doctrine deprecations
 // every time they happen instead of only the first time
 Doctrine\Deprecations\Deprecation::withoutDeduplication();

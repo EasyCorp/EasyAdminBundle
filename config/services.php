@@ -304,6 +304,7 @@ return static function (ContainerConfigurator $container): void {
             ->arg(3, service(AdminUrlGenerator::class))
             ->arg(4, service(MenuItemMatcherInterface::class))
             ->arg(5, service(EntityTranslationIdGeneratorInterface::class))
+            ->arg(6, service('security.impersonate_url_generator')->nullOnInvalid())
 
         ->set(MenuItemMatcher::class)
             ->arg(0, service(AdminUrlGenerator::class))

@@ -17,10 +17,20 @@ use EasyCorp\Bundle\EasyAdminBundle\Factory\MenuFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGeneratorInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\CategoryCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\DashboardController;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Symfony\Bundle\SecurityBundle\Security\FirewallConfig;
+use Symfony\Bundle\SecurityBundle\Security\FirewallMap;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
+use Symfony\Component\Security\Core\Authentication\Token\SwitchUserToken;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Symfony\Component\Security\Core\User\InMemoryUser;
+use Symfony\Component\Security\Http\Impersonate\ImpersonateUrlGenerator;
 use Symfony\Component\Security\Http\Logout\LogoutUrlGenerator;
 use Symfony\Contracts\Translation\TranslatableInterface;
 
@@ -210,6 +220,70 @@ final class MenuFactoryTest extends TestCase
 
         $items = $result->getItems();
         $this->assertSame('?_switch_user=_exit', $items[0]->getLinkUrl());
+    }
+
+    /**
+     * @param array{parameter: string}|null $switchUserConfig
+     */
+    #[TestWith([true, ['parameter' => '_custom'], '/admin/category?page=2&_custom=_exit'], 'impersonating')]
+    #[TestWith([false, ['parameter' => '_custom'], '?_switch_user=_exit'], 'not impersonating')]
+    #[TestWith([true, null, '?_switch_user=_exit'], 'firewall without switch_user')]
+    #[TestWith([true, null, '?_switch_user=_exit', false], 'request not covered by any firewall')]
+    public function testExitImpersonationUrlUsesTheFirewallConfig(bool $isImpersonating, ?array $switchUserConfig, string $expectedUrl, bool $hasFirewall = true): void
+    {
+        $this->setupAdminContext();
+        $this->authChecker->method('isGranted')->willReturn(true);
+        $this->menuItemMatcher->method('markSelectedMenuItem')->willReturnArgument(0);
+
+        $requestStack = new RequestStack();
+        $requestStack->push(Request::create('/admin/category?page=2'));
+
+        $firewallMap = $this->createStub(FirewallMap::class);
+        $firewallMap->method('getFirewallConfig')->willReturn($hasFirewall ? new FirewallConfig('main', 'user_checker', switchUser: $switchUserConfig) : null);
+
+        $token = new UsernamePasswordToken(new InMemoryUser('admin', null), 'main');
+        $tokenStorage = new TokenStorage();
+        $tokenStorage->setToken($isImpersonating ? new SwitchUserToken(new InMemoryUser('user', null), 'main', [], $token) : $token);
+
+        $menuFactory = new MenuFactory(
+            $this->adminContextProvider,
+            $this->authChecker,
+            $this->logoutUrlGenerator,
+            $this->adminUrlGenerator,
+            $this->menuItemMatcher,
+            $this->createStub(EntityTranslationIdGeneratorInterface::class),
+            new ImpersonateUrlGenerator($requestStack, $firewallMap, $tokenStorage),
+        );
+
+        $result = $menuFactory->createMainMenu([$this->createExitImpersonationMenuItem('Exit')]);
+
+        $this->assertSame($expectedUrl, $result->getItems()[0]->getLinkUrl());
+    }
+
+    #[TestWith([new \TypeError('Wrong type.')])]
+    #[TestWith([new RouteNotFoundException('Unknown route.')])]
+    public function testExitImpersonationUrlDoesNotHideOtherErrors(\Throwable $error): void
+    {
+        $this->setupAdminContext();
+        $this->authChecker->method('isGranted')->willReturn(true);
+
+        $impersonateUrlGenerator = $this->createStub(ImpersonateUrlGenerator::class);
+        $impersonateUrlGenerator->method('generateExitPath')->willThrowException($error);
+
+        $menuFactory = new MenuFactory(
+            $this->adminContextProvider,
+            $this->authChecker,
+            $this->logoutUrlGenerator,
+            $this->adminUrlGenerator,
+            $this->menuItemMatcher,
+            $this->createStub(EntityTranslationIdGeneratorInterface::class),
+            $impersonateUrlGenerator,
+        );
+
+        $this->expectException($error::class);
+        $this->expectExceptionMessage($error->getMessage());
+
+        $menuFactory->createMainMenu([$this->createExitImpersonationMenuItem('Exit')]);
     }
 
     public function testCreateMainMenuGeneratesUrlsForRouteType(): void

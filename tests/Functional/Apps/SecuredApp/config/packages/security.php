@@ -38,6 +38,8 @@ $configuration = [
             'provider' => 'test_users',
             'http_basic' => null,
             'logout' => null,
+            // use a custom parameter name to check that nothing relies on the default '_switch_user'
+            'switch_user' => ['parameter' => '_want_to_be_this_user', 'role' => 'ROLE_SUPER_ADMIN'],
         ],
     ],
 

@@ -30,6 +30,16 @@ final class SliderTest extends AbstractFieldFunctionalTestCase
         );
     }
 
+    public function testZeroStringNameIsRendered(): void
+    {
+        self::assertStringContainsString(' name="0"', $this->renderSlider('<twig:ea:Slider name="0" />'));
+    }
+
+    public function testEmptyNameIsNotRendered(): void
+    {
+        self::assertStringNotContainsString(' name=', $this->renderSlider('<twig:ea:Slider name="" />'));
+    }
+
     public function testZeroValueIsRendered(): void
     {
         self::assertStringContainsString(' value="0" ', $this->renderSlider('<twig:ea:Slider value="{{ 0 }}" />'));

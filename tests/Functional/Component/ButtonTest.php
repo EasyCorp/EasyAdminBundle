@@ -103,6 +103,18 @@ final class ButtonTest extends AbstractFieldFunctionalTestCase
         self::assertStringNotContainsString('<form', $html);
     }
 
+    public function testZeroStringPropsAreRendered(): void
+    {
+        self::assertStringContainsString(' href="0"', $this->renderButton('<twig:ea:Button href="0">Button 1</twig:ea:Button>'));
+        self::assertStringContainsString(' name="0"', $this->renderButton('<twig:ea:Button name="0">Button 1</twig:ea:Button>'));
+    }
+
+    public function testEmptyPropsAreNotRendered(): void
+    {
+        self::assertStringNotContainsString(' href=', $this->renderButton('<twig:ea:Button htmlElement="a" href="">Button 1</twig:ea:Button>'));
+        self::assertStringNotContainsString(' name=', $this->renderButton('<twig:ea:Button name="">Button 1</twig:ea:Button>'));
+    }
+
     public function testLinkWithoutHrefOmitsTheAttribute(): void
     {
         $html = $this->renderButton('<twig:ea:Button htmlElement="a">Go</twig:ea:Button>');

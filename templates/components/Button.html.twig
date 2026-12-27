@@ -23,14 +23,14 @@
     {% set link_defaults = {class: this.defaultCssClass(), role: 'button'} %}
     {% if not is_interactive %}
         {% set link_defaults = link_defaults|merge(busy_attributes)|merge({'aria-disabled': 'true', tabindex: '-1'}) %}
-    {% elseif this.href %}
+    {% elseif this.href is not empty %}
         {% set link_defaults = link_defaults|merge({href: this.href}) %}
     {% endif %}
 
     <a {{- attributes.defaults(link_defaults) }}>{{ button_content }}</a>
 {% else %}
     {% set button_defaults = {class: this.defaultCssClass(), type: this.type.value} %}
-    {% if this.name %}{% set button_defaults = button_defaults|merge({name: this.name}) %}{% endif %}
+    {% if this.name is not empty %}{% set button_defaults = button_defaults|merge({name: this.name}) %}{% endif %}
     {% if this.value is not null %}{% set button_defaults = button_defaults|merge({value: this.value}) %}{% endif %}
     {% if not is_interactive %}{% set button_defaults = button_defaults|merge(busy_attributes)|merge({disabled: true}) %}{% endif %}
 

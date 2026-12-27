@@ -42,7 +42,7 @@ final class AvatarField implements FieldInterface
         $semanticHeights = [Size::SM => 18, Size::MD => 24, Size::LG => 48, Size::XL => 96];
 
         if (!\is_int($heightInPixels) && !\array_key_exists($heightInPixels, $semanticHeights)) {
-            throw new \InvalidArgumentException(sprintf('The argument of the "%s()" method must be either an integer (the height in pixels) or one of these string values: %s (%d given).', __METHOD__, implode(', ', $semanticHeights), $heightInPixels));
+            throw new \InvalidArgumentException(sprintf('The argument of the "%s()" method must be either an integer (the height in pixels) or one of these string values: %s ("%s" given).', __METHOD__, implode(', ', array_keys($semanticHeights)), $heightInPixels));
         }
 
         if (\is_string($heightInPixels)) {

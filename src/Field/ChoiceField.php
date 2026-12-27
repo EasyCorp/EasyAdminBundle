@@ -109,8 +109,8 @@ final class ChoiceField implements FieldInterface
      *   * true: all values are displayed as 'secondary' badges
      *   * false: no badges are displayed; values are displayed as regular text
      *   * array: [$fieldValue => $badgeType, ...] (e.g. ['foo' => 'primary', 7 => 'warning', 'cancelled' => 'danger'])
-     *   * callable: function(FieldDto $field): string { return '...' }
-     *     (e.g. function(FieldDto $field) { return $field->getValue() < 10 ? 'warning' : 'primary'; }).
+     *   * callable: function(mixed $value, FieldDto $field): string { return '...' }
+     *     (e.g. function(mixed $value, FieldDto $field) { return $value < 10 ? 'warning' : 'primary'; }).
      *
      * Possible badge types: 'success', 'warning', 'danger', 'info', 'primary', 'secondary', 'light', 'dark'
      *

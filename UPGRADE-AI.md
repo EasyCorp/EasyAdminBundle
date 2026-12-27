@@ -14,6 +14,9 @@ EasyAdmin 5.13.0 makes these changes:
 - `EasyCorp\Bundle\EasyAdminBundle\Form\Filter\Type\TextFilterType` escapes the
   `!`, `%` and `_` characters of the submitted value with `!` when the comparison
   is `like` or `not like`, and `TextFilter` adds `ESCAPE '!'` to those conditions.
+- the `setFilters()` method of `EasyCorp\Bundle\EasyAdminBundle\Config\Crud` is
+  deprecated. It has no effect: the filters returned by `configureFilters()`
+  always replace the ones passed to it.
 
 Search the project (PHP) and apply what's relevant. Skip what doesn't apply.
 
@@ -50,7 +53,21 @@ Search the project (PHP) and apply what's relevant. Skip what doesn't apply.
 
 ## Optional changes
 
-None.
+1. Find the `->setFilters(` calls made on `Crud` objects (usually in
+   `configureCrud()` methods of dashboards and CRUD controllers) and remove them:
+
+   ```php
+   // before
+   return $crud
+       ->setFilters($filterConfig)
+       ->setPaginatorPageSize(30);
+   // after
+   return $crud
+       ->setPaginatorPageSize(30);
+   ```
+
+   Also remove the code that is only used to build the removed argument. Don't
+   move those filters to `configureFilters()`; list them in your answer instead.
 
 </upgrade-prompt>
 

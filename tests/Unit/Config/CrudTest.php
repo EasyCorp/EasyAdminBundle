@@ -7,6 +7,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Option\ClickTrigger;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\FilterConfigDto;
 use EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Option\BadgeVariant;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\TranslatableMessage;
@@ -286,8 +287,11 @@ final class CrudTest extends TestCase
         $crudConfig->setDefaultRowActionTrigger($clickTrigger);
     }
 
+    #[IgnoreDeprecations]
     public function testSetFiltersAcceptsNull(): void
     {
+        $this->expectUserDeprecationMessageMatches('/".*setFilters\(\)" method is deprecated/');
+
         $crudConfig = Crud::new();
         $crudConfig->setFilters(null);
 

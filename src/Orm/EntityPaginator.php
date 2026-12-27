@@ -136,7 +136,7 @@ final class EntityPaginator implements EntityPaginatorInterface
 
     public function getPreviousPage(): int
     {
-        return max(1, $this->currentPage - 1);
+        return max(1, min($this->getLastPage(), $this->currentPage - 1));
     }
 
     public function hasNextPage(): bool

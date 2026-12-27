@@ -3,6 +3,7 @@
 namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Command;
 
 use EasyCorp\Bundle\EasyAdminBundle\Command\MakeAdminDashboardCommand;
+use EasyCorp\Bundle\EasyAdminBundle\Contracts\Controller\DashboardControllerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Maker\ClassMaker;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Router\Fixtures\SameRouteNameFirstDashboardController;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -118,6 +119,9 @@ final class MakeAdminDashboardCommandTest extends KernelTestCase
         $this->assertStringContainsString(sprintf('namespace %s;', $expectedNamespace), $this->getGeneratedCode(str_replace('\\', '/', $dir).'/DashboardController.php'));
     }
 
+    /**
+     * @param DashboardControllerInterface[] $dashboardControllers
+     */
     private function createCommandTester(array $dashboardControllers): CommandTester
     {
         $classMaker = new ClassMaker(self::bootKernel(), $this->projectDir);

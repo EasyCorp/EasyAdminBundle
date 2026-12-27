@@ -121,6 +121,9 @@ final class ModalTest extends AbstractFieldFunctionalTestCase
         self::assertSame('Text 1', $crawler->filter('.modal-footer')->text());
     }
 
+    /**
+     * @param array<string, mixed> $context
+     */
     private function renderModal(string $template, array $context = []): string
     {
         return static::getContainer()->get('twig')->createTemplate($template)->render($context);

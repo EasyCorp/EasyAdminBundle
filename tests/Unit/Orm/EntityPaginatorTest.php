@@ -743,6 +743,9 @@ final class EntityPaginatorTest extends TestCase
         };
     }
 
+    /**
+     * @param object[] $entities
+     */
     private function createPaginatorWithResults(array $entities, ?Environment $twig = null): EntityPaginator
     {
         $adminUrlGenerator = $this->createMock(AdminUrlGeneratorInterface::class);

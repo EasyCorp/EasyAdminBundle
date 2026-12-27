@@ -27,6 +27,9 @@ final class TranslatableComponentAttributesListenerTest extends TestCase
         self::assertSame(['aria-label' => $label], $this->dispatch('ProductCard', ['aria-label' => $label])->getData());
     }
 
+    /**
+     * @param array<string, mixed> $props
+     */
     private function dispatch(string $componentName, array $props): PreMountEvent
     {
         $event = new PreMountEvent(new AnonymousComponent(), $props, new ComponentMetadata(['key' => $componentName, 'template' => 'component.html.twig']));

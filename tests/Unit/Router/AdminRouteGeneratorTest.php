@@ -8,12 +8,17 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controll
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controller\DashboardController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controller\FooController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\Controller\SecondDashboardController;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Router\Fixtures\CrudRouteNameDashboardController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Router\Fixtures\FooBatchCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Router\Fixtures\FooBatchResolvedCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Router\Fixtures\FooCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Router\Fixtures\InvalidDetailPathCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Router\Fixtures\InvalidDetailPathDashboardController;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Router\Fixtures\OtherHostDashboardController;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Router\Fixtures\SameRouteNameFirstDashboardController;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Router\Fixtures\SameRouteNameSecondDashboardController;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
@@ -197,5 +202,49 @@ final class AdminRouteGeneratorTest extends KernelTestCase
 
         $this->assertInstanceOf(Route::class, $routes->get('admin_foo_batch_delete'));
         $this->assertInstanceOf(Route::class, $routes->get('admin_foo_batches_delete'));
+    }
+
+    #[TestWith([[]])]
+    #[TestWith([[new FooCrudController()]])]
+    public function testDashboardsWithTheSameRouteNameThrow(array $crudControllers): void
+    {
+        $adminRouteGenerator = new AdminRouteGenerator(
+            [new SameRouteNameFirstDashboardController(), new SameRouteNameSecondDashboardController()],
+            $crudControllers,
+            new ArrayAdapter(),
+        );
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessageMatches('/SameRouteNameFirstDashboardController" and ".*SameRouteNameSecondDashboardController" dashboard controllers use the same route name "admin"/');
+
+        $adminRouteGenerator->generateAll();
+    }
+
+    public function testDashboardWithTheRouteNameOfACrudActionThrows(): void
+    {
+        $adminRouteGenerator = new AdminRouteGenerator(
+            [new SameRouteNameFirstDashboardController(), new CrudRouteNameDashboardController()],
+            [new FooCrudController()],
+            new ArrayAdapter(),
+        );
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessageMatches('/CrudRouteNameDashboardController" dashboard controller uses the route name "admin_foo_index", which is already used by the ".*FooCrudController::index\(\)" CRUD action/');
+
+        $adminRouteGenerator->generateAll();
+    }
+
+    public function testDashboardsCanShareTheRoutePathIfTheirHostsAreDifferent(): void
+    {
+        $adminRouteGenerator = new AdminRouteGenerator(
+            [new SameRouteNameFirstDashboardController(), new OtherHostDashboardController()],
+            [],
+            new ArrayAdapter(),
+        );
+
+        $routes = $adminRouteGenerator->generateAll();
+
+        $this->assertSame($routes->get('admin')->getPath(), $routes->get('support')->getPath());
+        $this->assertSame('support.example.com', $routes->get('support')->getHost());
     }
 }

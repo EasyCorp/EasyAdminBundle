@@ -159,6 +159,15 @@ final readonly class AdminRouteGenerator implements AdminRouteGeneratorInterface
             $dashboardRouteName = $dashboardRouteConfig['routeName'];
             $dashboardRoutePath = $dashboardRouteConfig['routePath'];
             $dashboardRouteOptions = $dashboardRouteConfig['routeOptions'];
+
+            if (null !== $existingRoute = $addedRouteNames[$dashboardRouteName] ?? null) {
+                if ('dashboard' === $existingRoute['type']) {
+                    throw new \RuntimeException(sprintf('The "%s" and "%s" dashboard controllers use the same route name "%s", but each dashboard needs a unique route name. Change the "routeName" argument (and the "routePath" argument if it\'s also the same) of the #[AdminDashboard] attribute in one of them.', $existingRoute['controllerFqcn'], $dashboardFqcn, $dashboardRouteName));
+                }
+
+                throw new \RuntimeException(sprintf('The "%s" dashboard controller uses the route name "%s", which is already used by the "%s::%s()" CRUD action. Change the "routeName" argument of the #[AdminDashboard] attribute in the dashboard.', $dashboardFqcn, $dashboardRouteName, $existingRoute['controllerFqcn'], $existingRoute['actionName']));
+            }
+
             $adminRoute = $this->createDashboardRoute($dashboardRoutePath, $dashboardRouteOptions, $dashboardFqcn);
             $adminRoutes[$dashboardRouteName] = $adminRoute;
             $dashboardRoutes[$dashboardFqcn] = $adminRoute;

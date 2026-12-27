@@ -288,6 +288,12 @@ final readonly class ActionFactory
             $actionDto->setConfirmationMessage($confirmationMessage);
         }
 
+        // the DELETE route only accepts POST requests, so the action needs the hidden form of the page even without
+        // modal; custom actions named 'delete' that link to other URLs are regular links and must keep working as such
+        if (false === $confirmationMessage && Action::DELETE === $actionDto->getName() && Action::DELETE === $actionDto->getCrudActionName() && null === $actionDto->getUrl() && null === $actionDto->getRouteName()) {
+            $actionDto->setHtmlAttribute('data-action-no-confirm', 'true');
+        }
+
         if (false !== $confirmationMessage) {
             $actionDto->addHtmlAttributes([
                 'data-bs-toggle' => 'modal',

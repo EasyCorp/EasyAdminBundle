@@ -621,6 +621,12 @@ class App {
         });
     }
 
+    #submitActionForm(url) {
+        const form = document.querySelector('#action-confirmation-form');
+        form.setAttribute('action', url);
+        form.submit();
+    }
+
     #createActionConfirmationModals() {
         const modalTitle = document.querySelector('#action-confirmation-title');
         const modalMessage = document.querySelector('#action-confirmation-message');
@@ -685,9 +691,7 @@ class App {
                 // Case 1: POST action with formaction (like DELETE with CSRF token)
                 const formAction = actionElement.getAttribute('formaction');
                 if (formAction) {
-                    const form = document.querySelector('#action-confirmation-form');
-                    form.setAttribute('action', formAction);
-                    form.submit();
+                    this.#submitActionForm(formAction);
                     return;
                 }
 
@@ -1010,6 +1014,14 @@ class App {
     #createActionHandlers() {
         const onActionClick = (event) => {
             if (event.defaultPrevented) {
+                return;
+            }
+
+            // the action can also match the selectors below (e.g. when it's rendered as a form)
+            const noConfirmActionElement = event.target.closest('[data-action-no-confirm="true"]');
+            if (null !== noConfirmActionElement) {
+                event.preventDefault();
+                this.#submitActionForm(noConfirmActionElement.getAttribute('formaction'));
                 return;
             }
 

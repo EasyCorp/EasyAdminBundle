@@ -15,6 +15,7 @@ use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedPublicMethodParameterRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUselessParamTagRector;
 use Rector\DeadCode\Rector\If_\RemoveAlwaysTrueIfConditionRector;
 use Rector\DeadCode\Rector\Property\RemoveUnusedPrivatePropertyRector;
+use Rector\Doctrine\Set\DoctrineSetList;
 use Rector\Php55\Rector\String_\StringClassNameToClassConstantRector;
 use Rector\Php80\Rector\Class_\ClassPropertyAssignToConstructorPromotionRector;
 use Rector\PHPUnit\CodeQuality\Rector\Class_\PreferPHPUnitThisCallRector;
@@ -64,6 +65,7 @@ return RectorConfig::configure()
         StringClassNameToClassConstantRector::class,
         UseClassKeywordForClassNameResolutionRector::class,
     ])
+    ->withSets([DoctrineSetList::TYPED_COLLECTIONS])
     ->withSkip([
         // AGENTS.md: no declare(strict_types=1)
         DeclareStrictTypesTestsRector::class,

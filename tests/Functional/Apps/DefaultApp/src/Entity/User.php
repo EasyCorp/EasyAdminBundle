@@ -22,6 +22,9 @@ class User implements \Stringable
     #[ORM\Column(type: Types::STRING, length: 255)]
     private ?string $email = null;
 
+    /**
+     * @var Collection<int, BlogPost>
+     */
     #[ORM\OneToMany(targetEntity: BlogPost::class, mappedBy: 'author', cascade: ['persist'], orphanRemoval: true)]
     private Collection $blogPosts;
 
@@ -31,6 +34,9 @@ class User implements \Stringable
     #[ORM\ManyToOne(targetEntity: Category::class)]
     private ?Category $favoriteCategory = null;
 
+    /**
+     * @var Collection<int, Category>
+     */
     #[ORM\ManyToMany(targetEntity: Category::class)]
     private Collection $followedCategories;
 
@@ -86,7 +92,7 @@ class User implements \Stringable
     public function addBlogPost(BlogPost $blogPost): self
     {
         if (!$this->blogPosts->contains($blogPost)) {
-            $this->blogPosts[] = $blogPost;
+            $this->blogPosts->add($blogPost);
             $blogPost->setAuthor($this);
         }
 
@@ -140,7 +146,7 @@ class User implements \Stringable
     public function addFollowedCategory(Category $category): self
     {
         if (!$this->followedCategories->contains($category)) {
-            $this->followedCategories[] = $category;
+            $this->followedCategories->add($category);
         }
 
         return $this;

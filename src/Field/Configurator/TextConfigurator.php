@@ -41,14 +41,16 @@ final class TextConfigurator implements FieldConfiguratorInterface
             throw new \RuntimeException(sprintf('The value of the "%s" field of the entity with ID = "%s" can\'t be converted into a string, so it cannot be represented by a TextField or a TextareaField.', $field->getProperty(), $entityDto->getPrimaryKeyValue()));
         }
 
+        $value = (string) $value;
         $renderAsHtml = true === $field->getCustomOption(TextField::OPTION_RENDER_AS_HTML);
         $stripTags = true === $field->getCustomOption(TextField::OPTION_STRIP_TAGS);
         if ($renderAsHtml) {
-            $formattedValue = (string) $value;
+            $formattedValue = $value;
         } elseif ($stripTags) {
-            $formattedValue = strip_tags((string) $value);
+            $formattedValue = strip_tags($value);
         } else {
-            $formattedValue = htmlspecialchars((string) $value, \ENT_NOQUOTES, null, false);
+            // the String component throws an exception for invalid UTF-8 contents; display them as an empty text
+            $formattedValue = mb_check_encoding($value, 'UTF-8') ? $value : '';
         }
 
         $configuredMaxLength = $field->getCustomOption(TextField::OPTION_MAX_LENGTH);
@@ -58,6 +60,11 @@ final class TextConfigurator implements FieldConfiguratorInterface
             $isDetailAction = Action::DETAIL === $context->getCrud()->getCurrentAction();
             $defaultMaxLength = $isDetailAction ? \PHP_INT_MAX : 64;
             $formattedValue = u($formattedValue)->truncate($configuredMaxLength ?? $defaultMaxLength, '…')->toString();
+        }
+
+        // escape after truncating; otherwise, HTML entities count as several characters and can be cut in half
+        if (!$renderAsHtml && !$stripTags) {
+            $formattedValue = htmlspecialchars($formattedValue, \ENT_NOQUOTES, null, false);
         }
 
         $field->setFormattedValue($formattedValue);

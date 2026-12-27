@@ -5,14 +5,19 @@
 {% set trailing_icon = this.endIcon ?: (this.withTrailingIcon ? this.icon : null) %}
 {% set is_interactive = not (this.disabled or this.inactive or this.loading) %}
 {% set busy_attributes = this.loading ? {'aria-busy': 'true'} : {} %}
+{# the block is captured to check if it's empty without running its contents twice #}
+{% set label_html -%}
+    {##- The label of the button. -#}
+    {%- block content %}{% endblock -%}
+{% endset %}
 {% set button_content %}
     {%- if this.loading -%}
         <span class="btn-icon btn-spinner" aria-hidden="true"></span>
     {%- elseif leading_icon -%}
         <twig:ea:Icon name="{{ leading_icon }}" class="btn-icon" />
     {%- endif -%}
-    {%- if block('content') is defined and block('content') is not empty -%}
-        <span {{- attributes.nested('label').defaults({class: 'btn-label'}) }}>{{ block('content') }}</span>
+    {%- if label_html|trim is not empty -%}
+        <span {{- attributes.nested('label').defaults({class: 'btn-label'}) }}>{{ label_html }}</span>
     {%- endif -%}
     {%- if trailing_icon -%}
         <twig:ea:Icon name="{{ trailing_icon }}" class="btn-icon btn-icon-trailing" />

@@ -2,7 +2,10 @@
 
 namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Field;
 
+use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\FieldDto;
 use EasyCorp\Bundle\EasyAdminBundle\Field\Configurator\MoneyConfigurator;
 use EasyCorp\Bundle\EasyAdminBundle\Field\CurrencyField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\MoneyField;
@@ -24,6 +27,7 @@ final class MoneyFieldTest extends AbstractFieldTestCase
     public function testFieldWithoutCurrency(): void
     {
         $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Crud::setCurrency()');
 
         $field = MoneyField::new('foo')->setValue(100);
         $this->configure($field);
@@ -84,6 +88,7 @@ final class MoneyFieldTest extends AbstractFieldTestCase
         $instanceProperty->setValue($entityDto, new class {
             public int $id = 1;
             public string $bar = 'USD';
+            public ?string $nullCurrency = null;
         });
 
         return $this->entityDto = $entityDto;
@@ -195,5 +200,103 @@ final class MoneyFieldTest extends AbstractFieldTestCase
         self::assertSame('€7.50', $fieldDto->getFormattedValue());
         self::assertSame(1000, $fieldDto->getFormTypeOption('divisor'));
         self::assertSame(EaMoneyType::class, $fieldDto->getFormType());
+    }
+
+    #[TestWith([100])]
+    #[TestWith([null])]
+    public function testDefaultCurrency(?int $value): void
+    {
+        $fieldDto = $this->configureWithDefaultCurrency(MoneyField::new('foo')->setValue($value));
+
+        self::assertSame('GBP', $fieldDto->getFormTypeOption('currency'));
+        self::assertSame(null === $value ? null : '£1.00', $fieldDto->getFormattedValue());
+    }
+
+    public function testFieldCurrencyOverridesDefaultCurrency(): void
+    {
+        $fieldDto = $this->configureWithDefaultCurrency(MoneyField::new('foo')->setValue(100)->setCurrency('EUR'));
+
+        self::assertSame('EUR', $fieldDto->getFormTypeOption('currency'));
+    }
+
+    public function testPropertyPathCurrencyOverridesDefaultCurrency(): void
+    {
+        $fieldDto = $this->configureWithDefaultCurrency(MoneyField::new('foo')->setValue(100)->setCurrencyPropertyPath('bar'));
+
+        self::assertSame('USD', $fieldDto->getFormTypeOption('currency'));
+    }
+
+    #[TestWith([100])]
+    #[TestWith([null])]
+    public function testDefaultCurrencyIsUsedWhenPropertyPathIsNull(?int $value): void
+    {
+        $fieldDto = $this->configureWithDefaultCurrency(MoneyField::new('foo')->setValue($value)->setCurrencyPropertyPath('nullCurrency'));
+
+        self::assertSame('GBP', $fieldDto->getFormTypeOption('currency'));
+    }
+
+    public function testNullPropertyPathWithoutDefaultCurrency(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('cannot be null');
+
+        $this->configure(MoneyField::new('foo')->setValue(100)->setCurrencyPropertyPath('nullCurrency'));
+    }
+
+    public function testDefaultCurrencyDoesNotHideUnreadablePropertyPath(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('is not readable');
+
+        $this->configureWithDefaultCurrency(MoneyField::new('foo')->setValue(100)->setCurrencyPropertyPath('thisDoesNotExist'));
+    }
+
+    public function testMoneyObjectCurrencyOverridesDefaultCurrency(): void
+    {
+        $fieldDto = $this->configureWithDefaultCurrency(MoneyField::new('foo')->setValue(new Money('500', new Currency('EUR'))));
+
+        self::assertSame('EUR', $fieldDto->getFormTypeOption('currency'));
+        self::assertSame('€5.00', $fieldDto->getFormattedValue());
+    }
+
+    #[TestWith(['bar', 'USD'])]
+    #[TestWith(['nullCurrency', 'EUR'])]
+    #[TestWith(['thisDoesNotExist', 'EUR'])]
+    public function testCurrencyPriorityWithPropertyPathMoneyObjectAndDefault(string $propertyPath, string $expectedCurrencyCode): void
+    {
+        $field = MoneyField::new('foo')->setValue(new Money('500', new Currency('EUR')))->setCurrencyPropertyPath($propertyPath);
+        $fieldDto = $this->configureWithDefaultCurrency($field);
+
+        self::assertSame($expectedCurrencyCode, $fieldDto->getFormTypeOption('currency'));
+    }
+
+    #[TestWith(['bar', 'USD'])]
+    #[TestWith(['nullCurrency', 'GBP'])]
+    #[TestWith(['thisDoesNotExist', 'GBP'])]
+    public function testCurrencyPriorityWithPropertyPathAndNullMoneyObject(string $propertyPath, string $expectedCurrencyCode): void
+    {
+        $field = MoneyField::new('foo')->setValue(null)->useMoneyObject()->setCurrencyPropertyPath($propertyPath);
+        $fieldDto = $this->configureWithDefaultCurrency($field);
+
+        self::assertSame($expectedCurrencyCode, $fieldDto->getFormTypeOption('currency'));
+    }
+
+    public function testDefaultCurrencyIsUsedWhenMoneyObjectIsNull(): void
+    {
+        $fieldDto = $this->configureWithDefaultCurrency(MoneyField::new('foo')->setValue(null)->useMoneyObject(), 'JPY');
+
+        self::assertSame('JPY', $fieldDto->getFormTypeOption('currency'));
+        self::assertSame(1, $fieldDto->getFormTypeOption('divisor'));
+    }
+
+    private function configureWithDefaultCurrency(MoneyField $field, string $currencyCode = 'GBP'): FieldDto
+    {
+        $adminContext = $this->getAdminContext(Crud::PAGE_INDEX, 'en', Action::INDEX);
+        $adminContext->getCrud()->setCurrency($currencyCode);
+
+        $fieldDto = $field->getAsDto();
+        $this->configurator->configure($fieldDto, $this->getEntityDto(), $adminContext);
+
+        return $fieldDto;
     }
 }

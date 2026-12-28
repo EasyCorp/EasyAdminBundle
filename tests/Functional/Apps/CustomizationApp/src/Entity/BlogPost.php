@@ -4,6 +4,8 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\CustomizationApp
 
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Money\Currency;
+use Money\Money;
 
 #[ORM\Entity]
 class BlogPost
@@ -30,6 +32,12 @@ class BlogPost
 
     #[ORM\Column(type: Types::INTEGER, nullable: true)]
     private ?int $views = null;
+
+    #[ORM\Column(type: Types::INTEGER, nullable: true)]
+    private ?int $priceAmount = null;
+
+    #[ORM\Column(type: Types::STRING, length: 3, nullable: true)]
+    private ?string $priceCurrency = null;
 
     public function getId(): ?int
     {
@@ -104,6 +112,23 @@ class BlogPost
     public function setViews(?int $views): self
     {
         $this->views = $views;
+
+        return $this;
+    }
+
+    public function getPrice(): ?Money
+    {
+        if (null === $this->priceAmount || null === $this->priceCurrency) {
+            return null;
+        }
+
+        return new Money($this->priceAmount, new Currency($this->priceCurrency));
+    }
+
+    public function setPrice(?Money $price): self
+    {
+        $this->priceAmount = null === $price ? null : (int) $price->getAmount();
+        $this->priceCurrency = $price?->getCurrency()->getCode();
 
         return $this;
     }

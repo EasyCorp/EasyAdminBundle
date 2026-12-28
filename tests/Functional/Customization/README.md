@@ -59,6 +59,7 @@ tests/Functional/Customization/
 11. ✅ `setTimezone(string)` - Timezone for date/time display
 12. ✅ `setNumberFormat(string)` - Number formatting pattern
 13. ✅ `setThousandsSeparator(string)` + `setDecimalSeparator(string)` - Number separators
+    - ✅ `setCurrency(string)` - Default currency of money fields
 
 ### Search & Sorting (5)
 14. ✅ `setSearchFields(?array)` - Fields to search

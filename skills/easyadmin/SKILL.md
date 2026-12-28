@@ -157,14 +157,14 @@ The same pages are online at `https://symfony.com/bundles/EasyAdminBundle/curren
   `createIndexQueryBuilder(SearchDto $searchDto, EntityDto $entityDto, FieldCollection $fields, FilterCollection $filters): QueryBuilder`. <!-- src/Contracts/Controller/CrudControllerInterface.php::createEntity; src/Contracts/Controller/CrudControllerInterface.php::createIndexQueryBuilder -->
 - In `createIndexQueryBuilder()`, call `parent::createIndexQueryBuilder(...)`
   and use the literal root alias `entity` (`->andWhere('entity.owner = :user')`).
-  Global Doctrine filters hide rows silently. <!-- src/Orm/EntityRepository.php::createQueryBuilder; doc/fields.rst:206-214; doc/crud.rst:630-634 -->
+  Global Doctrine filters hide rows silently. <!-- src/Orm/EntityRepository.php::createQueryBuilder; doc/fields.rst:206-214; doc/crud.rst:638-642 -->
 - Link to admin pages like to any other Symfony route: `$this->redirectToRoute('admin_product_detail', ['entityId' => $id])`
   in PHP, `path('admin_product_edit', {entityId: post.id})` in Twig. Reserve
   `AdminUrlGeneratorInterface` (`$this->container->get(AdminUrlGeneratorInterface::class)`
   inside controllers) for URLs built dynamically:
   `->setController(ProductCrudController::class)->setAction(Action::DETAIL)->setEntityId($id)->generateUrl()`.
   `setId()` is not on the interface; use `setEntityId()`. With a controller and
-  no action, the URL points to `index`. <!-- doc/crud.rst:1164-1180; src/Controller/AbstractCrudController.php::getSubscribedServices; src/Router/AdminUrlGeneratorInterface.php::setEntityId; src/Router/AdminUrlGenerator.php::generateUrl; doc/crud.rst:1286-1288 -->
+  no action, the URL points to `index`. <!-- doc/crud.rst:1172-1188; src/Controller/AbstractCrudController.php::getSubscribedServices; src/Router/AdminUrlGeneratorInterface.php::setEntityId; src/Router/AdminUrlGenerator.php::generateUrl; doc/crud.rst:1294-1296 -->
 - Route names join controller and action names with underscores, so an entity
   whose name is a prefix of another can produce duplicate route names; the
   exception names both controllers. <!-- src/Router/AdminRouteGenerator.php::getDuplicatedRouteNameErrorMessage; doc/crud.rst:93-99 -->
@@ -189,8 +189,9 @@ The same pages are online at `https://symfony.com/bundles/EasyAdminBundle/curren
 - `MoneyField::new('price')` has no `currency` argument: call
   `->setCurrency('EUR')` or `->setCurrencyPropertyPath('currency')`, and
   `->setStoredAsCents()` when the database stores integers (it has no effect
-  with `->useMoneyObject()`). Without a currency the page throws; with a
-  property path, that property cannot be null on the `new` page. <!-- src/Field/MoneyField.php::setCurrency; src/Field/MoneyField.php::setStoredAsCents; src/Field/Configurator/MoneyConfigurator.php::getCurrency; doc/fields/MoneyField.rst:119-122 -->
+  with `->useMoneyObject()`). `Crud::setCurrency('EUR')` in the dashboard sets
+  the default for all money fields. Without any currency the page throws; without
+  that default, the property of the path cannot be null on the `new` page. <!-- src/Config/Crud.php::setCurrency; src/Field/MoneyField.php::setCurrency; src/Field/MoneyField.php::setStoredAsCents; src/Field/Configurator/MoneyConfigurator.php::getCurrency; doc/fields/MoneyField.rst:55-63; doc/fields/MoneyField.rst:165-166 -->
 - Form layout uses the static methods `FormField::addTab('Details')`,
   `FormField::addFieldset('Pricing')`, `FormField::addColumn(6)` and
   `FormField::addRow()`. `FormField::addPanel()` was removed in 5.0. The first
@@ -368,6 +369,7 @@ must_exist: EasyCorp\Bundle\EasyAdminBundle\Config\Action::renderAsForm
 must_exist: EasyCorp\Bundle\EasyAdminBundle\Config\Action::linkToCrudAction
 must_exist: EasyCorp\Bundle\EasyAdminBundle\Config\Action::linkToUrl
 must_exist: EasyCorp\Bundle\EasyAdminBundle\Config\Crud::setEntityPermission
+must_exist: EasyCorp\Bundle\EasyAdminBundle\Config\Crud::setCurrency
 must_exist: EasyCorp\Bundle\EasyAdminBundle\Field\FormField::addFieldset
 must_exist: EasyCorp\Bundle\EasyAdminBundle\Field\FormField::addColumn
 must_exist: EasyCorp\Bundle\EasyAdminBundle\Field\TextField::hideOnForm
@@ -425,6 +427,7 @@ source_contains: src/Router/AdminRouteGenerator.php | cannot define both "allowe
 source_contains: src/Router/AdminRouteGenerator.php | 'autocomplete', 'renderFilters'
 source_contains: src/Router/AdminUrlGenerator.php | $this->set(EA::CRUD_ACTION, Action::INDEX);
 source_contains: src/Field/Configurator/MoneyConfigurator.php | You must define the currency for the
+source_contains: src/Field/Configurator/MoneyConfigurator.php | $currencyCode ??= $defaultCurrencyCode;
 source_contains: src/Controller/AbstractCrudController.php | throw new InsufficientEntityPermissionException($context);
 source_contains: src/Controller/AbstractCrudController.php | isCsrfTokenValid('ea-delete-'
 source_contains: src/Controller/AbstractCrudController.php | isCsrfTokenValid(BooleanField::CSRF_TOKEN_NAME

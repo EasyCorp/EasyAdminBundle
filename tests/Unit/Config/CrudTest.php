@@ -87,6 +87,32 @@ final class CrudTest extends TestCase
         $this->assertSame($separator, $crudConfig->getAsDto()->getThousandsSeparator());
     }
 
+    public function testDefaultCurrency(): void
+    {
+        $this->assertNull(Crud::new()->getAsDto()->getCurrency());
+    }
+
+    #[TestWith(['EUR'])]
+    #[TestWith(['XXX'])]
+    public function testSetCurrency(string $currencyCode): void
+    {
+        $crudConfig = Crud::new();
+        $crudConfig->setCurrency($currencyCode);
+
+        $this->assertSame($currencyCode, $crudConfig->getAsDto()->getCurrency());
+    }
+
+    #[TestWith([''])]
+    #[TestWith(['eur'])]
+    #[TestWith(['THIS_DOES_NOT_EXIST'])]
+    public function testSetInvalidCurrency(string $currencyCode): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('must be a valid currency code');
+
+        Crud::new()->setCurrency($currencyCode);
+    }
+
     public function testDefaultDecimalSeparator(): void
     {
         $crudConfig = Crud::new();

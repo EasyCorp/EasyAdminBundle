@@ -41,12 +41,29 @@ same codes used by :doc:`CurrencyField </fields/CurrencyField>`)::
     // e.g. 'INR' = 'Indian Rupee'
     yield MoneyField::new('...')->setCurrency('INR');
 
-Every money field must define its currency with either this option or
-``setCurrencyPropertyPath()``; otherwise EasyAdmin throws an
-``\InvalidArgumentException``. This method also throws that exception when
-the given code is not known to ICU. Use the ``CurrencyField::CURRENCY_NONE``
-constant (the ISO 4217 ``'XXX'`` code) for amounts that don't belong to any
-currency.
+If most of your money fields use the same currency, set it once with the
+:ref:`setCurrency() CRUD option <crud-date-time-number-format-options>` in your
+dashboard::
+
+    use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
+
+    public function configureCrud(): Crud
+    {
+        return Crud::new()->setCurrency('EUR');
+    }
+
+EasyAdmin uses the first currency that it finds in this order:
+
+#. The currency set with the ``setCurrency()`` method of the field;
+#. The value of the property set with ``setCurrencyPropertyPath()``;
+#. The currency of the ``Money\Money`` object, if the field uses them;
+#. The default currency set with ``Crud::setCurrency()``.
+
+If a field that doesn't use ``Money\Money`` objects has no currency, EasyAdmin
+throws an ``\InvalidArgumentException``. Both ``setCurrency()`` methods also
+throw that exception when the given code is not known to ICU. Use the
+``CurrencyField::CURRENCY_NONE`` constant (the ISO 4217 ``'XXX'`` code) for
+amounts that don't belong to any currency.
 
 .. note::
 
@@ -69,6 +86,10 @@ code. The method argument is any valid `Symfony PropertyAccess`_ expression::
     yield MoneyField::new('...')->setCurrencyPropertyPath('currency');
     yield MoneyField::new('...')->setCurrencyPropertyPath('currencyCode');
     yield MoneyField::new('...')->setCurrencyPropertyPath('currency.code');
+
+If the value of that property is ``null``, EasyAdmin uses the currency of the
+``Money\Money`` object, if there is one, or the default currency set with
+``Crud::setCurrency()``.
 
 If the stored currency code is not known to ICU (for example, because some
 other part of your application saved it without validating it), EasyAdmin
@@ -134,6 +155,10 @@ The currency is read from the ``Money`` object by default, but you can override
 it with ``setCurrency()`` or ``setCurrencyPropertyPath()``::
 
     yield MoneyField::new('price')->useMoneyObject()->setCurrency('EUR');
+
+The default currency set with ``Crud::setCurrency()`` never overrides the
+currency of the ``Money`` object. It's used when there is no object yet (e.g.
+on ``new`` pages).
 
 .. note::
 

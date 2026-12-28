@@ -502,12 +502,20 @@ Date, Time and Number Formatting Options
             // by default, NumberField uses the separator of the current locale
             // (this option doesn't apply to IntegerField)
             ->setDecimalSeparator('.')
+
+            // the default currency of the MoneyField fields that don't define their own
+            // (any valid ISO 4217 currency code)
+            ->setCurrency('EUR')
         ;
     }
 
 The number options only change ``IntegerField`` and ``NumberField``, which define
 methods with the same name to override the value for that field. Fields such as
 ``MoneyField`` and ``PercentField`` format their values with their own options.
+
+The currency only changes ``MoneyField``. Set it in the ``configureCrud()``
+method of your dashboard to use it in all your CRUD controllers. Read the
+:doc:`MoneyField docs </fields/MoneyField>` to learn how to override it.
 
 .. _crud-search-sort-pagination:
 

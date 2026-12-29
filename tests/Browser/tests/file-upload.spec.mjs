@@ -60,7 +60,6 @@ test('multiple files are accumulated and can be removed', async ({ page }) => {
 });
 
 test('after removing several files, the other ones are submitted', async ({ page }) => {
-    test.fail(true, 'Known bug: after removing a file, removing another one keeps it and can discard a different one');
     await page.goto('/admin/field-test-entity/new');
     const field = fieldOf(page, 'multipleFileField');
     await field.input.setInputFiles([textFile('file1.txt'), textFile('file2.txt'), textFile('file3.txt')]);
@@ -68,6 +67,16 @@ test('after removing several files, the other ones are submitted', async ({ page
     await field.deleteButtons.first().click();
     await expect(field.names).toHaveText(['file3.txt']);
     expect(await field.selectedFiles()).toEqual(['file3.txt']);
+});
+
+test('after removing the first and the last files, the middle one is submitted', async ({ page }) => {
+    await page.goto('/admin/field-test-entity/new');
+    const field = fieldOf(page, 'multipleFileField');
+    await field.input.setInputFiles([textFile('file1.txt'), textFile('file2.txt'), textFile('file3.txt')]);
+    await field.deleteButtons.first().click();
+    await field.deleteButtons.last().click();
+    await expect(field.names).toHaveText(['file2.txt']);
+    expect(await field.selectedFiles()).toEqual(['file2.txt']);
 });
 
 test('the selected images are previewed', async ({ page }) => {

@@ -558,9 +558,12 @@
    forms. Their last three selectors match: a component (unless it's also a
    prose container), the contents of a component that isn't inside a prose
    container and the contents of a component placed inside a prose container.
-   When adding an EasyAdmin component, add its root CSS class to these lists */
-:where(.ea-prose, body.page-content .content-body)
-    :where(
+   When adding an EasyAdmin component, add its root CSS class to these lists.
+
+   The scope is in the same compound selector as the list, and before it, for
+   performance: with ':where(scope) :where(list)' browsers check the long list
+   against every element of every page before looking for the prose container */
+:where(.ea-prose *, body.page-content .content-body *):where(
         .ea-not-prose,
         .ea-not-prose *,
         [data-ea-not-prose],
@@ -759,8 +762,7 @@
     /* 'all' doesn't include 'direction', which prose sets on <pre> */
     direction: revert-layer;
 }
-:where(.ea-prose, body.page-content .content-body)
-    :where(
+:where(.ea-prose *, body.page-content .content-body *):where(
         .ea-not-prose,
         .ea-not-prose *,
         [data-ea-not-prose],

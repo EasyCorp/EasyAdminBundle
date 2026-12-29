@@ -19,6 +19,9 @@ class ToggleSwitch {
 
         fetch(toggleUrl, {
             method: 'PATCH',
+            // the body is empty, but it must be defined so browsers send a 'Content-Length: 0'
+            // header; some CDNs and proxies reject content-bearing requests without it
+            body: '',
             // the XMLHttpRequest header is needed to keep compatibility with the previous code, which didn't use the Fetch API
             headers: { 'X-Requested-With': 'XMLHttpRequest' },
         })

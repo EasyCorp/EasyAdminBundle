@@ -1,5 +1,25 @@
 import { expect, row, test } from './fixtures.mjs';
 
+test('nested collection headers only round the corners at their own edges', async ({ page }) => {
+    await page.goto('/admin/user-with-nested-collections/2/edit');
+    const collections = page.locator('[data-ea-collection-field] [data-ea-collection-field]');
+    for (const categories of [collections.first(), collections.last()]) {
+        const addButton = categories.locator('.field-collection-add-button');
+        await addButton.click();
+        await addButton.click();
+
+        const headers = categories.locator('.accordion-header');
+        await expect(headers).toHaveCount(3);
+        await headers.nth(1).hover();
+        await expect(headers.nth(1)).toHaveCSS('border-radius', '0px');
+        await expect(categories.locator('.accordion-item').nth(1)).not.toHaveCSS('box-shadow', 'none');
+        await expect(headers.first()).not.toHaveCSS('border-top-left-radius', '0px');
+        await expect(headers.first()).toHaveCSS('border-bottom-left-radius', '0px');
+        await expect(headers.last()).toHaveCSS('border-top-left-radius', '0px');
+        await expect(headers.last()).not.toHaveCSS('border-bottom-left-radius', '0px');
+    }
+});
+
 test('array items can be added and removed', async ({ page }) => {
     await page.goto('/admin/form-layout-tabs/1/edit');
     await page.getByRole('tab', { name: 'Settings' }).click();

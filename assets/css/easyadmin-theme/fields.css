@@ -75,18 +75,18 @@
     box-shadow: inset 0 -1px 0 var(--form-input-border-color);
 }
 
-.form-group.field-collection .field-collection-item-first .accordion-item,
-.form-group.field-collection .field-collection-item-first .accordion-header {
+.form-group.field-collection .field-collection-item-first > .accordion-item,
+.form-group.field-collection .field-collection-item-first > .accordion-item > .accordion-header {
     border-start-start-radius: var(--form-control-border-radius);
     border-start-end-radius: var(--form-control-border-radius);
 }
-.form-group.field-collection .field-collection-item-last .accordion-item,
-.form-group.field-collection .field-collection-item-last .accordion-header {
+.form-group.field-collection .field-collection-item-last > .accordion-item,
+.form-group.field-collection .field-collection-item-last > .accordion-item > .accordion-header {
     border-end-start-radius: var(--form-control-border-radius);
     border-end-end-radius: var(--form-control-border-radius);
 }
 
-.form-group.field-collection .field-collection-item.field-collection-item-last .accordion-item {
+.form-group.field-collection .field-collection-item.field-collection-item-last > .accordion-item {
     box-shadow: none;
 }
 .form-group.field-collection .field-collection-item.field-collection-item-complex.is-invalid > .accordion-item {

@@ -51,6 +51,10 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
      * @var \WeakMap<QueryBuilder, array<string, string>>
      */
     private \WeakMap $joinedAssociations;
+
+    /**
+     * @var \WeakMap<FieldCollection, array<string, true>>
+     */
     private \WeakMap $propertiesDeniedOnOtherPages;
 
     public function __construct(
@@ -448,7 +452,6 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
             ) {
                 $entityFqcn = $resolvedProperty->getEntityDto()->getFqcn();
 
-                /** @var \ReflectionNamedType|\ReflectionUnionType|null $idClassType */
                 $idClassType = null;
                 $reflectionClass = new \ReflectionClass($entityFqcn);
 
@@ -462,8 +465,7 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
                     $reflectionClass = $reflectionClass->getParentClass();
                 }
 
-                if (null !== $idClassType) {
-                    /** @var \ReflectionNamedType|\ReflectionUnionType $idClassType */
+                if ($idClassType instanceof \ReflectionNamedType) {
                     $idClassName = $idClassType->getName();
 
                     if (class_exists($idClassName)) {

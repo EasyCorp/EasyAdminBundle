@@ -62,3 +62,46 @@ test('the text editor keeps the custom errors of other fields', async ({ page })
     await expect(page.locator('trix-editor').first()).toHaveText('abc');
     expect(await otherField.evaluate((el) => el.validationMessage)).toBe('custom');
 });
+
+test('a disabled code editor looks disabled and ignores the keyboard', async ({ page }) => {
+    await page.goto('/admin/field-test-entity/new?disabledCodeEditor=1');
+    const editor = page.locator('.CodeMirror');
+    await editor.click();
+    await page.keyboard.type('New content');
+    expect(await editor.evaluate((el) => el.CodeMirror.getValue())).toBe('');
+    await expect(editor).toHaveCSS('opacity', '0.5');
+    await expect(editor.locator('.CodeMirror-lines')).toHaveCSS('cursor', 'not-allowed');
+});
+
+test('a disabled code editor with a fixed height can be scrolled', async ({ page }) => {
+    await page.goto('/admin/field-test-entity/new?disabledCodeEditor=1');
+    const editor = page.locator('.CodeMirror');
+    await editor.evaluate((el) => {
+        el.style.setProperty('height', '100px', 'important');
+        el.CodeMirror.setValue('Line\n'.repeat(50));
+    });
+    await editor.hover();
+    await page.mouse.wheel(0, 60);
+    await expect.poll(() => editor.evaluate((el) => el.CodeMirror.getScrollInfo().top)).toBeGreaterThan(0);
+});
+
+for (const [locale, message] of [
+    ['es', 'Completa este campo'],
+    ['pt-BR', 'Preencha este campo'],
+    ['sr-RS', 'Попуните ово поље'],
+    ['zh-CN', '请填写此字段'],
+]) {
+    test(`the required error of the text editor is translated to ${locale}`, async ({ page }) => {
+        await page.goto('/admin/field-test-entity/new');
+        const field = page.locator('.form-widget', { has: page.locator('trix-editor') }).first();
+        await expect(field.locator('trix-editor')).toBeVisible();
+        await field.locator('textarea.ea-text-editor-content').evaluate((textarea, lang) => {
+            document.documentElement.lang = lang;
+            textarea.setAttribute('data-ea-trix-is-required', 'true');
+            document.dispatchEvent(
+                new CustomEvent('ea.form.submit', { cancelable: true, detail: { form: textarea.form } })
+            );
+        }, locale);
+        await expect(field.locator('.form-error-message')).toHaveText(message);
+    });
+}

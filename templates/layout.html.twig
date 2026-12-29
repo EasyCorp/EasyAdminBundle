@@ -151,7 +151,12 @@
             {% endif %}
         {% endset %}
 
-        {% set user_menu_button_label = ea.user is null ? 'user.anonymous'|trans(domain: 'EasyAdminBundle') : (ea.userMenu.name is ea_is_not_empty ? ea.userMenu.name : 'user.unnamed'|trans(domain: 'EasyAdminBundle')) %}
+        {% set user_menu_generic_icon %}
+            <twig:ea:Icon class="user-avatar" name="{{ ea.user is not null ? 'internal:user' : 'internal:user-xmark' }}" />
+        {% endset %}
+
+        {% set user_has_name = (ea.userMenu.name ?? '')|trim is not empty %}
+        {% set user_menu_button_label = ea.user is null ? 'user.anonymous'|trans(domain: 'EasyAdminBundle') : (user_has_name ? ea.userMenu.name : 'user.unnamed'|trans(domain: 'EasyAdminBundle')) %}
 
         {% set user_menu %}
             {% block user_menu %}
@@ -186,7 +191,9 @@
         {% set user_menu_dropdown %}
             <twig:ea:ActionMenu:ActionList align="end">
                 <twig:ea:ActionMenu:ActionList:Content class="dropdown-user-details">
-                    <div>{{ user_menu_avatar }}</div>
+                    {% if ea.userMenu.avatarDisplayed %}
+                        <div>{{ user_menu_avatar }}</div>
+                    {% endif %}
                     <div>
                         <span class="user-label">{{ 'user.logged_in_as'|trans(domain: 'EasyAdminBundle') }}</span>
                         <span class="user-name">{{ ea.user is null ? 'user.anonymous'|trans(domain: 'EasyAdminBundle') : ea.userMenu.name }}</span>
@@ -266,13 +273,9 @@
                         <div class="responsive-header-actions">
                             <twig:ea:ActionMenu class="user-menu-wrapper {{ is_granted(impersonator_permission) ? 'user-is-impersonated' }}">
                                 <twig:ea:ActionMenu:Button class="user-details" data-bs-offset="0,5" withoutDropdownToggleMarker aria-label="{{ user_menu_button_label }}">
-                                    {# to make the site design consistent, always display the user avatar in responsive header
-                                       and hide the user name (because there's no space left) regardless of the user config #}
-                                    {% if ea.userMenu.avatarDisplayed %}
-                                        {{ user_menu_avatar }}
-                                    {% else %}
-                                        <twig:ea:Icon class="user-avatar" name="{{ ea.user is not null ? 'internal:user' : 'internal:user-xmark' }}" />
-                                    {% endif %}
+                                    {# the responsive header has no space for the user name, so it always
+                                       displays something: the user avatar or a generic icon #}
+                                    {{ ea.userMenu.avatarDisplayed ? user_menu_avatar : user_menu_generic_icon }}
                                 </twig:ea:ActionMenu:Button>
                                 <twig:ea:ActionMenu:Overlay>
                                     {{ user_menu_dropdown }}
@@ -417,7 +420,12 @@
                                 {% block header_custom_menu %}
                                     <twig:ea:ActionMenu class="user-menu-wrapper {{ is_granted(impersonator_permission) ? 'user-is-impersonated' }}">
                                         <twig:ea:ActionMenu:Button class="user-details" withoutDropdownToggleMarker aria-label="{{ user_menu_button_label }}">
-                                            {{ user_menu_avatar }}
+                                            {% if ea.userMenu.avatarDisplayed %}
+                                                {{ user_menu_avatar }}
+                                            {% elseif not ea.userMenu.isNameDisplayed or not user_has_name %}
+                                                {# without the avatar and the name, the button would be empty #}
+                                                {{ user_menu_generic_icon }}
+                                            {% endif %}
                                             {% if ea.userMenu.isNameDisplayed %}
                                                 <span class="user-name">{{ ea.userMenu.name }}</span>
                                             {% endif %}

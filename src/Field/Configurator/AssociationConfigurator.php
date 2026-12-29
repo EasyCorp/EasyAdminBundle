@@ -4,7 +4,6 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Field\Configurator;
 
 use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\Mapping\ClassMetadata;
-use Doctrine\ORM\PersistentCollection;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FieldCollection;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
@@ -358,6 +357,8 @@ final class AssociationConfigurator implements FieldConfiguratorInterface
     /**
      * Recursive check if a string is a Doctrine association (e.g. "foo") or a nested Doctrine
      * association (e.g. "foo.bar").
+     *
+     * @param ClassMetadata<object> $entityClassMetadata
      */
     private function isAssociation(ClassMetadata $entityClassMetadata, string $property): bool
     {
@@ -413,7 +414,6 @@ final class AssociationConfigurator implements FieldConfiguratorInterface
 
         $field->setFormTypeOptionIfNotSet('multiple', true);
 
-        /* @var PersistentCollection $collection */
         $field->setFormTypeOptionIfNotSet('class', $entityDto->getClassMetadata()->getAssociationTargetClass($field->getProperty()));
 
         $this->configurePreferredChoices($field);

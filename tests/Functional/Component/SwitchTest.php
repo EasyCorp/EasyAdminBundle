@@ -206,6 +206,24 @@ final class SwitchTest extends AbstractFieldFunctionalTestCase
         yield 'block with only white space' => ["<twig:ea:Switch>\n    <twig:block name=\"label\">\n        {% if false %}Switch 1{% endif %}\n    </twig:block>\n</twig:ea:Switch>", []];
     }
 
+    public function testZeroStringPropsAreRendered(): void
+    {
+        $html = $this->renderSwitch('<twig:ea:Switch id="0" name="0" ariaLabel="0" />');
+
+        self::assertStringContainsString(' id="0"', $html);
+        self::assertStringContainsString(' name="0"', $html);
+        self::assertStringContainsString(' aria-label="0"', $html);
+    }
+
+    public function testEmptyPropsAreNotRendered(): void
+    {
+        $html = $this->renderSwitch('<twig:ea:Switch id="" name="" ariaLabel="" />');
+
+        self::assertStringNotContainsString(' id=', $html);
+        self::assertStringNotContainsString(' name=', $html);
+        self::assertStringNotContainsString(' aria-label=', $html);
+    }
+
     public function testLabelBlockAllowsRichContents(): void
     {
         $html = $this->renderSwitch(<<<'TWIG'
@@ -347,6 +365,9 @@ final class SwitchTest extends AbstractFieldFunctionalTestCase
         return $this->renderSwitch($template, ['form' => $form->createView()]);
     }
 
+    /**
+     * @param array<string, mixed> $context
+     */
     private function renderSwitch(string $template, array $context = []): string
     {
         return static::getContainer()->get('twig')->createTemplate($template)->render($context);

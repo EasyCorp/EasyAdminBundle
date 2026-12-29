@@ -5,6 +5,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Default\Search;
 use EasyCorp\Bundle\EasyAdminBundle\Test\AbstractCrudTestCase;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\DashboardController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\Search\SearchAllTermsCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\BlogPost;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\BlogPostFactory;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -37,6 +38,21 @@ final class SearchAllTermsTest extends AbstractCrudTestCase
 
         $this->client->request('GET', $this->generateIndexUrl('-12'));
 
+        static::assertIndexFullEntityCount(1);
+        static::assertSelectorTextContains('tbody', 'First');
+    }
+
+    public function testSearchWhenSomePropertyHasUnionType(): void
+    {
+        $updatedAtType = (new \ReflectionProperty(BlogPost::class, 'updatedAt'))->getType();
+        $this->assertInstanceOf(\ReflectionUnionType::class, $updatedAtType);
+
+        BlogPostFactory::createOne(['title' => 'First', 'updatedAt' => new \DateTimeImmutable('2020-01-01 00:00:00')]);
+        BlogPostFactory::createOne(['title' => 'Second']);
+
+        $this->client->request('GET', $this->generateIndexUrl('First'));
+
+        static::assertResponseIsSuccessful();
         static::assertIndexFullEntityCount(1);
         static::assertSelectorTextContains('tbody', 'First');
     }

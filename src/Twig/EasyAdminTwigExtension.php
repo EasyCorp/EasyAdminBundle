@@ -23,6 +23,9 @@ use Twig\TwigTest;
  */
 class EasyAdminTwigExtension extends AbstractExtension
 {
+    /**
+     * @param ServiceLocator<AdminUrlGeneratorInterface> $serviceLocator
+     */
     public function __construct(
         private readonly ServiceLocator $serviceLocator,
         private readonly AdminContextProviderInterface $adminContextProvider,

@@ -52,11 +52,11 @@
 {%- if has_label %}<label class="ea-switch-field">{% endif -%}
 <span class="{{ css_class }}">
     <input type="checkbox" role="switch" class="{{ html_classes('ea-switch-input', attributes.render('class')|default('')) }}"
-        {% if id %}id="{{ id }}"{% endif %}
-        {% if name %}name="{{ name }}"{% endif %}
+        {% if id is not empty %}id="{{ id }}"{% endif %}
+        {% if name is not empty %}name="{{ name }}"{% endif %}
         value="{{ value }}"
         {{ checked ? 'checked' }} {{ disabled ? 'disabled' }} {{ required ? 'required' }}
-        {% if ariaLabel %}aria-label="{{ ariaLabel }}"{% endif %}
+        {% if ariaLabel is not empty %}aria-label="{{ ariaLabel }}"{% endif %}
         autocomplete="off"
         {{ attributes }}>
     <span class="ea-switch-track" aria-hidden="true"><span class="ea-switch-thumb"></span></span>

@@ -16,6 +16,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Twig\Environment;
+use Twig\Error\RuntimeError;
 
 final class EntityPaginatorTest extends TestCase
 {
@@ -73,6 +74,16 @@ final class EntityPaginatorTest extends TestCase
         $paginator = $this->createPaginatedPaginator(pageNumber: 5, pageSize: 10, totalResults: 100);
 
         $this->assertSame(4, $paginator->getPreviousPage());
+    }
+
+    #[TestWith([11, 100, 10])]
+    #[TestWith([50, 100, 10])]
+    #[TestWith([50, 0, 1])]
+    public function testGetPreviousPageOnPageBeyondLast(int $pageNumber, int $totalResults, int $expectedPreviousPage): void
+    {
+        $paginator = $this->createPaginatedPaginator(pageNumber: $pageNumber, pageSize: 10, totalResults: $totalResults);
+
+        $this->assertSame($expectedPreviousPage, $paginator->getPreviousPage());
     }
 
     public function testHasNextPageOnLastPage(): void
@@ -571,7 +582,7 @@ final class EntityPaginatorTest extends TestCase
 
         $twig = $this->createMock(Environment::class);
         $twig->method('render')
-            ->willThrowException(new \Twig\Error\RuntimeError('Template error'));
+            ->willThrowException(new RuntimeError('Template error'));
 
         $paginator = $this->createPaginatorWithResults([$entity], $twig);
 
@@ -742,6 +753,9 @@ final class EntityPaginatorTest extends TestCase
         };
     }
 
+    /**
+     * @param object[] $entities
+     */
     private function createPaginatorWithResults(array $entities, ?Environment $twig = null): EntityPaginator
     {
         $adminUrlGenerator = $this->createMock(AdminUrlGeneratorInterface::class);

@@ -9,7 +9,9 @@ on:
     workflow_dispatch:
 
 concurrency:
-    group: ${{ github.workflow }}-${{ github.ref }}
+    # the event name is needed because the ref of a merged pull request is its base branch,
+    # so its build would cancel the build of the push to that branch
+    group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
     cancel-in-progress: true
 
 permissions:

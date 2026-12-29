@@ -657,7 +657,9 @@ styling and HTML attributes::
         // add custom CSS classes
         ->addCssClass('my-custom-dropdown')
 
-        // add HTML attributes
+        // add an HTML attribute and keep the existing ones
+        ->setHtmlAttribute('data-foo', 'bar')
+        // replace all the HTML attributes with the given ones
         ->setHtmlAttributes(['data-foo' => 'bar'])
 
         // render the action group with your own Twig template instead of the
@@ -732,7 +734,10 @@ that will represent the action::
         // token (see "Custom Actions That Change Data" below)
         ->renderAsForm()
 
-        // a key-value array of attributes to add to the HTML element
+        // adds an attribute to the HTML element and keeps the existing ones
+        ->setHtmlAttribute('data-foo', 'bar')
+        // replaces all the attributes of the HTML element with the given
+        // key-value array
         ->setHtmlAttributes(['data-foo' => 'bar', 'target' => '_blank'])
 
         // these methods set the color of the action, which also changes its

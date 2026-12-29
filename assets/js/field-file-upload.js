@@ -82,6 +82,9 @@ class FileUploadField {
             return;
         }
 
+        // removed before anything else because #reindexNewCards() counts the cards of the page
+        cardElement.remove();
+
         const fileName = cardElement.getAttribute('data-filename');
 
         if (fileName) {
@@ -100,7 +103,6 @@ class FileUploadField {
             URL.revokeObjectURL(thumbnail.src);
         }
 
-        cardElement.remove();
         this.#updateToolbarVisibility();
     }
 

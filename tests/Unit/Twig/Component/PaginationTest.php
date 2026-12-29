@@ -111,6 +111,13 @@ final class PaginationTest extends TestCase
         $this->assertSame(10, $pagination->getNextPage());
         $this->assertFalse($pagination->hasNextPage());
         $this->assertSame(9, $pagination->getPreviousPage());
+
+        $pagination = $this->createPagination();
+        $pagination->mount(currentPage: 50, lastPage: 10, urlPattern: '?page={page}');
+
+        $this->assertSame(50, $pagination->getCurrentPage());
+        $this->assertSame(10, $pagination->getPreviousPage());
+        $this->assertFalse($pagination->hasNextPage());
     }
 
     public function testRawModePageRangeUsesDefaultRangeSizes(): void

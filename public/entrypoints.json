@@ -30,10 +30,10 @@
     },
     "field-code-editor": {
       "css": [
-        "/field-code-editor.629ebf7b.css"
+        "/field-code-editor.c02d87f1.css"
       ],
       "js": [
-        "/field-code-editor.a35e1b47.js"
+        "/field-code-editor.dd7eb0ce.js"
       ]
     },
     "field-collection": {
@@ -43,7 +43,7 @@
     },
     "field-file-upload": {
       "js": [
-        "/field-file-upload.19b31080.js"
+        "/field-file-upload.68413120.js"
       ]
     },
     "field-image": {
@@ -66,7 +66,7 @@
         "/field-text-editor.0a39cb2f.css"
       ],
       "js": [
-        "/field-text-editor.8ff52005.js"
+        "/field-text-editor.47911cea.js"
       ]
     },
     "login": {

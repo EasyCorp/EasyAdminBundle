@@ -288,8 +288,13 @@ final class Crud
         return $this;
     }
 
+    /**
+     * @deprecated since EasyAdmin 5.13.0, it has no effect; use the configureFilters() method of the dashboard or CRUD controller instead
+     */
     public function setFilters(?FilterConfigDto $filters): self
     {
+        @trigger_deprecation('easycorp/easyadmin-bundle', '5.13.0', 'The "%s()" method is deprecated and it will be removed in EasyAdmin 6.0. It has no effect; define the filters in the "configureFilters()" method of your dashboard or CRUD controller instead.', __METHOD__);
+
         // 'null' means "no filters", which is represented by an empty filter config
         // (CrudDto::setFiltersConfig() doesn't accept null values)
         $this->dto->setFiltersConfig($filters ?? new FilterConfigDto());
@@ -448,7 +453,6 @@ final class Crud
 
         if (\is_array($actionName)) {
             foreach ($actionName as $action) {
-                /** @phpstan-ignore function.alreadyNarrowedType */
                 if (!\is_string($action) || '' === trim($action)) {
                     throw new \InvalidArgumentException('All actions in the fallback chain must be non-empty strings.');
                 }

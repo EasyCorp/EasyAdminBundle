@@ -56,7 +56,8 @@ class FieldTestEntityCrudController extends AbstractCrudController
         yield TextField::new('textField');
         yield TextareaField::new('textareaField');
         yield TextEditorField::new('textEditorField');
-        yield CodeEditorField::new('codeEditorField');
+        yield CodeEditorField::new('codeEditorField')
+            ->setDisabled($this->getContext()?->getRequest()->query->getBoolean('disabledCodeEditor') ?? false);
         yield EmailField::new('emailField');
         yield TelephoneField::new('telephoneField');
         yield UrlField::new('urlField');

@@ -26,6 +26,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  * forms used to create and edit EasyAdmin entities.
  *
  * @author Maxime Steinhausser <maxime.steinhausser@gmail.com>
+ *
+ * @extends AbstractType<object>
  */
 class CrudFormType extends AbstractType
 {
@@ -111,7 +113,7 @@ class CrudFormType extends AbstractType
     }
 
     /**
-     * @return list<FormBuilderInterface>
+     * @return list<FormBuilderInterface<mixed>>
      */
     private function createFormFields(FormFactoryInterface $formFactory, EntityDto $entityDto): array
     {

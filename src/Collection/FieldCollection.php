@@ -8,6 +8,9 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\Field;
 
 /**
  * @author Javier Eguiluz <javier.eguiluz@gmail.com>
+ *
+ * @implements \ArrayAccess<string, FieldDto>
+ * @implements \IteratorAggregate<string, FieldDto>
  */
 final class FieldCollection implements \ArrayAccess, \Countable, \IteratorAggregate
 {

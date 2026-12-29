@@ -27,7 +27,7 @@ use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
  */
 class EasyAdminBundle extends AbstractBundle
 {
-    public const VERSION = '5.12.1-DEV';
+    public const VERSION = '5.13.1-DEV';
     public const TAG_CRUD_CONTROLLER = 'ea.crud_controller';
     public const TAG_DASHBOARD_CONTROLLER = 'ea.dashboard_controller';
     public const TAG_ADMIN_ROUTE_CONTROLLER = 'ea.admin_route_controller';
@@ -42,7 +42,6 @@ class EasyAdminBundle extends AbstractBundle
     public function loadExtension(array $config, ContainerConfigurator $configurator, ContainerBuilder $container): void
     {
         $container->registerAttributeForAutoconfiguration(AdminRoute::class,
-            // @phpstan-ignore-next-line argument.type The reflection subtypes specify where the attribute can be used
             static function (Definition $definition, AdminRoute $attribute, \ReflectionClass|\ReflectionMethod $reflection): void {
                 $definition->addTag(self::TAG_ADMIN_ROUTE_CONTROLLER);
             });

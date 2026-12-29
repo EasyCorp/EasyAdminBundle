@@ -3,6 +3,39 @@ Upgrade Guide
 
 This guide is for humans. If you are an AI agent, read [UPGRADE-AI.md](UPGRADE-AI.md) instead.
 
+## EasyAdmin 5.13.0
+
+### The Text Filter No Longer Treats `%` and `_` as Wildcards
+
+The `%` and `_` characters typed in a text filter now match only themselves. To do
+that, `TextFilterType` escapes the `!`, `%` and `_` characters with `!` in the
+values of the `like` and `not like` comparisons, and `TextFilter` adds
+`ESCAPE '!'` to the query.
+
+If you have a custom filter that uses `TextFilterType` (or a form type based on
+it), add `ESCAPE '!'` to its `LIKE` conditions:
+
+```php
+// before
+$queryBuilder->andWhere(sprintf('%s.%s %s :%s', $alias, $property, $comparison, $parameterName))
+    ->setParameter($parameterName, $value);
+
+// after
+$escapeClause = \in_array($comparison, [ComparisonType::CONTAINS, ComparisonType::NOT_CONTAINS], true) ? " ESCAPE '!'" : '';
+$queryBuilder->andWhere(sprintf('%s.%s %s :%s%s', $alias, $property, $comparison, $parameterName, $escapeClause))
+    ->setParameter($parameterName, $value);
+```
+
+If you use `TextFilter` with your own form type and that type builds the `LIKE`
+pattern itself, escape the `!`, `%` and `_` characters of the value with `!`.
+
+### The `Crud::setFilters()` Method Is Deprecated
+
+This method has no effect, because the filters returned by the
+`configureFilters()` method always replace the ones passed to it. Remove the
+calls to `setFilters()` and define your filters in the `configureFilters()`
+method of your dashboard or CRUD controller.
+
 ## EasyAdmin 5.12.0
 
 ### The Close Button of Alerts Is Added With the `dismissible` Prop

@@ -86,11 +86,11 @@ jobs:
                   expect eof
                   EOD
                   
-                  # Add MenuItem::linkToCrud() entry if missing
+                  # Add a menu item for the CRUD controller if missing
                   file="src/Controller/Admin/DashboardController.php"
-                  if ! grep -q "linkToCrud" "$file"; then
+                  if ! grep -q "ProductCrudController" "$file"; then
                     sed -i '/yield MenuItem::linkToDashboard/a\
-                        yield MenuItem::linkToCrud("Products", "fa fa-box", App\\Entity\\Product::class);' "$file"
+                        yield MenuItem::linkTo(ProductCrudController::class, "Products", "fa fa-box");' "$file"
                   fi
 
             # this step is guarded because the workflow installs EasyAdmin from Packagist,
@@ -158,9 +158,14 @@ jobs:
                   status=$(curl -sS -o /tmp/page.html -w "%{http_code}" http://127.0.0.1:8000/admin)
                   echo "HTTP_STATUS=$status" >> $GITHUB_OUTPUT
                   test "$status" = "200"
-                  grep -q "Products" /tmp/page.html
                   grep -qi "Dashboard" /tmp/page.html
-                  grep -qi "Product" /tmp/page.html || (echo "No product content found" && exit 1)
+
+                  # the menu is not displayed in the default dashboard page
+                  status=$(curl -sS -o /tmp/page.html -w "%{http_code}" http://127.0.0.1:8000/admin/product)
+                  echo "HTTP_STATUS=$status" >> $GITHUB_OUTPUT
+                  test "$status" = "200"
+                  grep -q "Products" /tmp/page.html
+                  grep -q "data-id=" /tmp/page.html || (echo "No product content found" && exit 1)
 
             - name: Stop Symfony server
               if: always()

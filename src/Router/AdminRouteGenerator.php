@@ -75,9 +75,9 @@ final readonly class AdminRouteGenerator implements AdminRouteGeneratorInterface
     ];
 
     /**
-     * @param iterable<DashboardControllerInterface> $dashboardControllers
-     * @param iterable<CrudControllerInterface>      $crudControllers
-     * @param iterable<object>                       $adminRouteControllers Controllers with the #[AdminRoute] attribute
+     * @param iterable<DashboardControllerInterface>    $dashboardControllers
+     * @param iterable<CrudControllerInterface<object>> $crudControllers
+     * @param iterable<object>                          $adminRouteControllers Controllers with the #[AdminRoute] attribute
      */
     public function __construct(
         private iterable $dashboardControllers,
@@ -159,6 +159,15 @@ final readonly class AdminRouteGenerator implements AdminRouteGeneratorInterface
             $dashboardRouteName = $dashboardRouteConfig['routeName'];
             $dashboardRoutePath = $dashboardRouteConfig['routePath'];
             $dashboardRouteOptions = $dashboardRouteConfig['routeOptions'];
+
+            if (null !== $existingRoute = $addedRouteNames[$dashboardRouteName] ?? null) {
+                if ('dashboard' === $existingRoute['type']) {
+                    throw new \RuntimeException(sprintf('The "%s" and "%s" dashboard controllers use the same route name "%s", but each dashboard needs a unique route name. Change the "routeName" argument (and the "routePath" argument if it\'s also the same) of the #[AdminDashboard] attribute in one of them.', $existingRoute['controllerFqcn'], $dashboardFqcn, $dashboardRouteName));
+                }
+
+                throw new \RuntimeException(sprintf('The "%s" dashboard controller uses the route name "%s", which is already used by the "%s::%s()" CRUD action. Change the "routeName" argument of the #[AdminDashboard] attribute in the dashboard.', $dashboardFqcn, $dashboardRouteName, $existingRoute['controllerFqcn'], $existingRoute['actionName']));
+            }
+
             $adminRoute = $this->createDashboardRoute($dashboardRoutePath, $dashboardRouteOptions, $dashboardFqcn);
             $adminRoutes[$dashboardRouteName] = $adminRoute;
             $dashboardRoutes[$dashboardFqcn] = $adminRoute;
@@ -725,7 +734,7 @@ final readonly class AdminRouteGenerator implements AdminRouteGeneratorInterface
     }
 
     /**
-     * @param class-string<CrudControllerInterface> $crudControllerFqcn
+     * @param class-string<CrudControllerInterface<object>> $crudControllerFqcn
      *
      * @return array{routeName: string, routePath: string, routeOptions: array<string, mixed>, allowedDashboards: class-string[]|false|null, deniedDashboards: class-string[]|false|null}
      */
@@ -773,7 +782,7 @@ final readonly class AdminRouteGenerator implements AdminRouteGeneratorInterface
     }
 
     /**
-     * @param class-string<CrudControllerInterface> $crudControllerFqcn
+     * @param class-string<CrudControllerInterface<object>> $crudControllerFqcn
      *
      * @return array<string, array{routeName?: string, routePath?: string, methods?: array<string>, routeOptions?: array<string, mixed>, allowedDashboards?: class-string[]|false|null, deniedDashboards?: class-string[]|false|null}>
      */
@@ -943,7 +952,7 @@ final readonly class AdminRouteGenerator implements AdminRouteGeneratorInterface
     /**
      * Transforms 'App\Controller\Admin\FooBarBazCrudController' into 'foo-bar-baz'.
      *
-     * @param class-string<CrudControllerInterface> $crudControllerFqcn
+     * @param class-string<CrudControllerInterface<object>> $crudControllerFqcn
      */
     private function transformCrudControllerNameToKebabCase(string $crudControllerFqcn): string
     {
@@ -955,7 +964,7 @@ final readonly class AdminRouteGenerator implements AdminRouteGeneratorInterface
     /**
      * Transforms 'App\Controller\Admin\FooBarBazCrudController' into 'foo_bar_baz'.
      *
-     * @param class-string<CrudControllerInterface> $crudControllerFqcn
+     * @param class-string<CrudControllerInterface<object>> $crudControllerFqcn
      */
     private function transformCrudControllerNameToSnakeCase(string $crudControllerFqcn): string
     {
@@ -1029,7 +1038,7 @@ final readonly class AdminRouteGenerator implements AdminRouteGeneratorInterface
     //   $cache['crud_controller_fqcn'] => 'entity_fqcn'
     // (AdminControllerRegistry derives the reverse entity-to-controller map from it)
     /**
-     * @param iterable<CrudControllerInterface> $crudControllers
+     * @param iterable<CrudControllerInterface<object>> $crudControllers
      */
     private function saveCrudControllerToEntityFqcnMapInCache(iterable $crudControllers): void
     {

@@ -22,8 +22,7 @@ final class IdConfigurator implements FieldConfiguratorInterface
 
     public function configure(FieldDto $field, EntityDto $entityDto, AdminContext $context): void
     {
-        $maxLength = $field->getCustomOption(IdField::OPTION_MAX_LENGTH);
-        $maxLength ??= Crud::PAGE_INDEX === $context->getCrud()->getCurrentPage() ? 7 : -1;
+        $maxLength = $field->getCustomOption(IdField::OPTION_MAX_LENGTH) ?? (Crud::PAGE_INDEX === $context->getCrud()->getCurrentPage() ? 7 : -1);
 
         if (-1 !== $maxLength && null !== $field->getValue()) {
             $field->setFormattedValue(u($field->getValue())->truncate($maxLength, '…')->toString());

@@ -24,6 +24,9 @@ final readonly class ControllerFactory
         return $this->getDashboardController($controllerFqcn, $request);
     }
 
+    /**
+     * @return CrudControllerInterface<object>|null
+     */
     public function getCrudControllerInstance(?string $crudControllerFqcn, ?string $crudAction, Request $request): ?CrudControllerInterface
     {
         if (null === $crudControllerFqcn) {
@@ -38,6 +41,9 @@ final readonly class ControllerFactory
         return $this->getController(DashboardControllerInterface::class, $dashboardControllerFqcn, Action::INDEX, $request);
     }
 
+    /**
+     * @return CrudControllerInterface<object>|null
+     */
     private function getCrudController(?string $crudControllerFqcn, ?string $crudAction, Request $request): ?CrudControllerInterface
     {
         return $this->getController(CrudControllerInterface::class, $crudControllerFqcn, $crudAction, $request);

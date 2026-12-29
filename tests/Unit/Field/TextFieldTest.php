@@ -6,6 +6,9 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Field\Configurator\TextConfigurator;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Field\Fixtures\ChoiceField\IntegerStatus;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Field\Fixtures\ChoiceField\StatusBackedEnum;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 
 final class TextFieldTest extends AbstractFieldTestCase
@@ -40,7 +43,7 @@ final class TextFieldTest extends AbstractFieldTestCase
 
     public function testIntegerBackedEnumValue(): void
     {
-        $field = TextField::new('status')->setValue(Fixtures\ChoiceField\IntegerStatus::Draft);
+        $field = TextField::new('status')->setValue(IntegerStatus::Draft);
 
         self::assertSame('0', $this->configure($field)->getFormattedValue());
     }
@@ -143,6 +146,61 @@ final class TextFieldTest extends AbstractFieldTestCase
         self::assertStringContainsString('&lt;script&gt;', $fieldDto->getFormattedValue());
     }
 
+    #[DataProvider('provideTextsWithSpecialCharsAndMaxLength')]
+    public function testMaxLengthCountsCharactersBeforeEscaping(string $value, int $maxLength, string $expected): void
+    {
+        $field = TextField::new('foo')->setValue($value)->setMaxLength($maxLength);
+
+        self::assertSame($expected, $this->configure($field)->getFormattedValue());
+    }
+
+    public static function provideTextsWithSpecialCharsAndMaxLength(): \Generator
+    {
+        yield 'short text is not truncated' => ['A&B', 5, 'A&amp;B'];
+        yield 'special char at the cut' => ['abcdefg & hijk', 10, 'abcdefg &amp;…'];
+        yield 'HTML tag cut in half' => ['<script>alert(1)</script>', 5, '&lt;scr…'];
+        yield 'text that already contains entities' => ['A &amp; B', 20, 'A &amp; B'];
+    }
+
+    public function testDefaultMaxLengthCountsCharactersBeforeEscaping(): void
+    {
+        $field = TextField::new('foo')->setValue(str_repeat('<', 64));
+
+        self::assertSame(str_repeat('&lt;', 64), $this->configure($field)->getFormattedValue());
+    }
+
+    public function testInvalidUtf8ValueIsDisplayedAsEmptyText(): void
+    {
+        $field = TextField::new('foo')->setValue("caf\xE9 & co");
+
+        self::assertSame('', $this->configure($field)->getFormattedValue());
+    }
+
+    public function testStringableValueIsConvertedOnlyOnce(): void
+    {
+        $value = new class implements \Stringable {
+            public int $numConversions = 0;
+
+            public function __toString(): string
+            {
+                return 1 === ++$this->numConversions ? 'A & B' : "caf\xE9";
+            }
+        };
+        $fieldDto = $this->configure(TextField::new('foo')->setValue($value));
+
+        self::assertSame('A &amp; B', $fieldDto->getFormattedValue());
+        self::assertSame(1, $value->numConversions);
+    }
+
+    public function testTemplateRendersTextTruncatedAtSpecialChar(): void
+    {
+        $field = TextField::new('foo')->setValue('abcdefg <b>hijk</b>')->setMaxLength(10);
+
+        $html = $this->renderFieldTemplate($this->configure($field), $this->entityDto, $this->adminContext);
+
+        self::assertStringContainsString('>abcdefg &lt;…</span>', $html);
+    }
+
     public function testPrependAndAppendStoreTheRawValues(): void
     {
         $field = TextField::new('foo')->prepend('https://')->append('Search', icon: 'internal:search');
@@ -168,7 +226,7 @@ final class TextFieldTest extends AbstractFieldTestCase
     public function testBackedEnumValue(): void
     {
         // create a backed enum for testing
-        $enumValue = Fixtures\ChoiceField\StatusBackedEnum::Draft;
+        $enumValue = StatusBackedEnum::Draft;
         $field = TextField::new('foo');
         $field->setValue($enumValue);
         $fieldDto = $this->configure($field);

@@ -4,6 +4,7 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\AdminRoute;
 
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\AdminRouteApp\I18nKernel;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\HttpKernel\Kernel;
 
 final class I18nAdminRouteTest extends WebTestCase
 {
@@ -16,7 +17,7 @@ final class I18nAdminRouteTest extends WebTestCase
 
     protected function setUp(): void
     {
-        if (version_compare(\Symfony\Component\HttpKernel\Kernel::VERSION, '5.4.1', '<')) {
+        if (version_compare(Kernel::VERSION, '5.4.1', '<')) {
             $this->markTestSkipped('AdminRoute attributes require Symfony 5.4.1 or higher');
         }
 

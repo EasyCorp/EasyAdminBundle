@@ -9,6 +9,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 /**
  * @author Yonel Ceruto <yonelceruto@gmail.com>
  * @author Javier Eguiluz <javier.eguiluz@gmail.com>
+ *
+ * @extends AbstractType<string>
  */
 class NullFilterType extends AbstractType
 {

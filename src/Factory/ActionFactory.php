@@ -260,6 +260,12 @@ final readonly class ActionFactory
             if (!$actionDto->isRenderedAsForm()) {
                 $actionDto->setHtmlAttribute('form', sprintf('%s-%s-form', $pageName, $entityDto->getName()));
             }
+
+            // the controller uses these attributes to know which button was clicked, so restore
+            // them if they were removed by replacing the HTML attributes of the action
+            if ($actionDto->isRenderedAsButton() && \in_array($actionDto->getName(), [Action::SAVE_AND_RETURN, Action::SAVE_AND_CONTINUE, Action::SAVE_AND_ADD_ANOTHER], true)) {
+                $actionDto->setHtmlAttributes($actionDto->getHtmlAttributes() + ['name' => 'ea[newForm][btn]', 'value' => $actionDto->getName()]);
+            }
         }
 
         if (Action::DELETE === $actionDto->getName()) {
@@ -587,6 +593,8 @@ final readonly class ActionFactory
     /**
      * Builds the complete actions configuration in this order:
      * Dashboard action config / Default action config > CRUD controller action config > Action Extensions.
+     *
+     * @param CrudControllerInterface<object>|null $crudController
      */
     public function buildActionsConfig(DashboardControllerInterface $dashboardController, ?CrudControllerInterface $crudController, AdminContext $context, ?string $pageName): ActionConfigDto
     {

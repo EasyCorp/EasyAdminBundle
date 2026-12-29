@@ -6,6 +6,9 @@ use EasyCorp\Bundle\EasyAdminBundle\Dto\FilterDto;
 
 /**
  * @author Javier Eguiluz <javier.eguiluz@gmail.com>
+ *
+ * @implements \ArrayAccess<string, FilterDto>
+ * @implements \IteratorAggregate<string, FilterDto>
  */
 final class FilterCollection implements \ArrayAccess, \Countable, \IteratorAggregate
 {

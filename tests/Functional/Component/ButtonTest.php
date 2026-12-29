@@ -16,10 +16,12 @@ final class ButtonTest extends AbstractFieldFunctionalTestCase
     /**
      * TwigComponent 2.x renders boolean attributes as 'disabled' and 3.x as 'disabled=""',
      * so the output is normalized to the first form.
+     *
+     * @param array<string, mixed> $context
      */
-    private function renderButton(string $template): string
+    private function renderButton(string $template, array $context = []): string
     {
-        return str_replace(' disabled=""', ' disabled', trim(static::getContainer()->get('twig')->createTemplate($template)->render()));
+        return str_replace(' disabled=""', ' disabled', trim(static::getContainer()->get('twig')->createTemplate($template)->render($context)));
     }
 
     public function testDefaultButton(): void
@@ -101,6 +103,18 @@ final class ButtonTest extends AbstractFieldFunctionalTestCase
 
         self::assertStringContainsString('<a class="btn btn-secondary btn-outline" role="button" href="/orders">', $html);
         self::assertStringNotContainsString('<form', $html);
+    }
+
+    public function testZeroStringPropsAreRendered(): void
+    {
+        self::assertStringContainsString(' href="0"', $this->renderButton('<twig:ea:Button href="0">Button 1</twig:ea:Button>'));
+        self::assertStringContainsString(' name="0"', $this->renderButton('<twig:ea:Button name="0">Button 1</twig:ea:Button>'));
+    }
+
+    public function testEmptyPropsAreNotRendered(): void
+    {
+        self::assertStringNotContainsString(' href=', $this->renderButton('<twig:ea:Button htmlElement="a" href="">Button 1</twig:ea:Button>'));
+        self::assertStringNotContainsString(' name=', $this->renderButton('<twig:ea:Button name="">Button 1</twig:ea:Button>'));
     }
 
     public function testLinkWithoutHrefOmitsTheAttribute(): void
@@ -442,6 +456,32 @@ final class ButtonTest extends AbstractFieldFunctionalTestCase
 
         self::assertStringContainsString('btn-icon', $html);
         self::assertStringNotContainsString('btn-label', $html);
+    }
+
+    public function testNoLabelSpanWhenContentIsOnlyWhiteSpace(): void
+    {
+        $html = $this->renderButton(<<<'TWIG'
+            <twig:ea:Button icon="internal:check">
+                <twig:block name="content">
+                    {% if false %}Save{% endif %}
+                </twig:block>
+            </twig:ea:Button>
+            TWIG);
+
+        self::assertStringContainsString('btn-icon', $html);
+        self::assertStringNotContainsString('btn-label', $html);
+    }
+
+    public function testContentIsRenderedOnce(): void
+    {
+        $words = (static function (): iterable {
+            yield 'Save';
+            yield 'changes';
+        })();
+
+        $html = $this->renderButton('<twig:ea:Button>{% for word in words %}<b>{{ word }}</b>{% endfor %}</twig:ea:Button>', ['words' => $words]);
+
+        self::assertStringContainsString('<span class="btn-label"><b>Save</b><b>changes</b></span>', $html);
     }
 
     public function testAttributeValuesAreEscaped(): void

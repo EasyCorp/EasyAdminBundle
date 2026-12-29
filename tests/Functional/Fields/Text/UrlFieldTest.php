@@ -131,5 +131,13 @@ final class UrlFieldTest extends AbstractFieldFunctionalTestCase
 
         $urlFieldCell = $entityRow->filter('td[data-column="urlField"]');
         static::assertCount(1, $urlFieldCell, 'URL field cell should exist even with null value');
+        static::assertCount(0, $urlFieldCell->filter('a'), 'A null URL must not be rendered as a link');
+        static::assertSame('Null', trim($urlFieldCell->text()));
+
+        $crawler = $this->client->request('GET', $this->generateDetailUrl($entity->getId()));
+        $urlFieldValue = $crawler->filter('.content-body .field-group.field-url .field-value');
+        static::assertCount(1, $urlFieldValue, 'URL field should exist on the detail page even with null value');
+        static::assertCount(0, $urlFieldValue->filter('a'), 'A null URL must not be rendered as a link on the detail page');
+        static::assertSame('Null', trim($urlFieldValue->text()));
     }
 }

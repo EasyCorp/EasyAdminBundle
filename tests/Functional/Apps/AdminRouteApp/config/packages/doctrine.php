@@ -1,5 +1,6 @@
 <?php
 
+use Composer\InstalledVersions;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
 return static function (ContainerConfigurator $container): void {
@@ -20,10 +21,10 @@ return static function (ContainerConfigurator $container): void {
         ],
     ];
 
-    if (class_exists(Composer\InstalledVersions::class)) {
-        $doctrineBundleVersion = Composer\InstalledVersions::getVersion('doctrine/doctrine-bundle');
-        $doctrineOrmVersion = Composer\InstalledVersions::getVersion('doctrine/orm');
-        $doctrineDbalVersion = Composer\InstalledVersions::getVersion('doctrine/dbal');
+    if (class_exists(InstalledVersions::class)) {
+        $doctrineBundleVersion = InstalledVersions::getVersion('doctrine/doctrine-bundle');
+        $doctrineOrmVersion = InstalledVersions::getVersion('doctrine/orm');
+        $doctrineDbalVersion = InstalledVersions::getVersion('doctrine/dbal');
 
         // ORM 3.8 deprecates not opting into the schema editor API, which needs DBAL 4.5
         if (null !== $doctrineBundleVersion && version_compare($doctrineBundleVersion, '3.4.0', '>=')

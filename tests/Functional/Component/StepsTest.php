@@ -193,6 +193,9 @@ final class StepsTest extends AbstractFieldFunctionalTestCase
         self::assertCount(1, $crawler->filter('.ea-steps-item-description > ol.ea-steps.ea-steps-sm'));
     }
 
+    /**
+     * @param array<string, mixed> $context
+     */
     private function render(string $template, array $context = []): string
     {
         return trim(static::getContainer()->get('twig')->createTemplate($template)->render($context));

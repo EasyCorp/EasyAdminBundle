@@ -11,6 +11,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
  * @author Yonel Ceruto <yonelceruto@gmail.com>
+ *
+ * @extends AbstractType<array{comparison: string, value: mixed}>
  */
 class TextFilterType extends AbstractType
 {
@@ -26,18 +28,22 @@ class TextFilterType extends AbstractType
         $builder->addModelTransformer(new CallbackTransformer(
             static fn ($data) => $data,
             static function (array $data): array {
+                // the value is a LIKE pattern: '%' and '_' typed by the user must match themselves;
+                // TextFilter::apply() declares '!' as the escape character of these comparisons
+                $escapedValue = static fn (mixed $value): mixed => \is_string($value) ? preg_replace('/[!%_]/', '!$0', $value) : $value;
+
                 switch ($data['comparison']) {
                     case ComparisonType::STARTS_WITH:
                         $data['comparison'] = ComparisonType::CONTAINS;
-                        $data['value'] .= '%';
+                        $data['value'] = $escapedValue($data['value']).'%';
                         break;
                     case ComparisonType::ENDS_WITH:
                         $data['comparison'] = ComparisonType::CONTAINS;
-                        $data['value'] = '%'.$data['value'];
+                        $data['value'] = '%'.$escapedValue($data['value']);
                         break;
                     case ComparisonType::CONTAINS:
                     case ComparisonType::NOT_CONTAINS:
-                        $data['value'] = '%'.$data['value'].'%';
+                        $data['value'] = '%'.$escapedValue($data['value']).'%';
                 }
 
                 return $data;

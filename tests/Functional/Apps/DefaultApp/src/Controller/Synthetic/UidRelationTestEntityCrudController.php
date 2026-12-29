@@ -35,6 +35,8 @@ class UidRelationTestEntityCrudController extends AbstractCrudController
     {
         return $filters
             ->add(EntityFilter::new('uuidRelation'))
-            ->add(EntityFilter::new('ulidRelation'));
+            ->add(EntityFilter::new('ulidRelation'))
+            ->add('uuidRelation.id')
+            ->add('ulidRelation.id');
     }
 }

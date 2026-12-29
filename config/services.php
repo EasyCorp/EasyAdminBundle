@@ -414,6 +414,7 @@ return static function (ContainerConfigurator $container): void {
 
         ->set(TextFilterConfigurator::class)
             ->arg(0, service(EntityRepository::class))
+            ->arg(1, service('doctrine'))
 
         ->set(TimezoneFilterConfigurator::class)
 

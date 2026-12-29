@@ -2,8 +2,7 @@
 
 namespace EasyCorp\Bundle\EasyAdminBundle\Form\EventListener;
 
-use Doctrine\DBAL\Connection;
-use Doctrine\DBAL\Types\Type;
+use EasyCorp\Bundle\EasyAdminBundle\Orm\FindDoctrineTypeTrait;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Bridge\Doctrine\Types\UlidType;
 use Symfony\Bridge\Doctrine\Types\UuidType;
@@ -19,6 +18,8 @@ use Twig\Environment;
  */
 class CrudAutocompleteSubscriber implements EventSubscriberInterface
 {
+    use FindDoctrineTypeTrait;
+
     public function __construct(
         private readonly Environment $twig,
     ) {
@@ -128,20 +129,5 @@ class CrudAutocompleteSubscriber implements EventSubscriberInterface
         unset($options['em'], $options['loader'], $options['empty_data'], $options['choice_list'], $options['choices_as_values']);
 
         $form->add('autocomplete', EntityType::class, $options);
-    }
-
-    private function findDoctrineType(Connection $connection, string $typeName): ?Type
-    {
-        $configuration = $connection->getConfiguration();
-
-        // Doctrine DBAL 4.6 deprecated the global type registry and each connection has its own types
-        // @phpstan-ignore function.alreadyNarrowedType (backward compatibility with Doctrine DBAL < 4.6)
-        if (method_exists($configuration, 'getTypeProvider')) {
-            $typeProvider = $configuration->getTypeProvider();
-
-            return $typeProvider->has($typeName) ? $typeProvider->get($typeName) : null;
-        }
-
-        return Type::hasType($typeName) ? Type::getType($typeName) : null;
     }
 }

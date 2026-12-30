@@ -49,6 +49,9 @@ class BlogPost
     #[ORM\Column(type: Types::INTEGER)]
     private int $views = 0;
 
+    #[ORM\Column(type: Types::BIGINT, nullable: true)]
+    private int|string|null $externalId = null;
+
     public function __construct()
     {
         $this->categories = new ArrayCollection();
@@ -190,6 +193,18 @@ class BlogPost
     public function setViews(int $views): self
     {
         $this->views = $views;
+
+        return $this;
+    }
+
+    public function getExternalId(): int|string|null
+    {
+        return $this->externalId;
+    }
+
+    public function setExternalId(int|string|null $externalId): self
+    {
+        $this->externalId = $externalId;
 
         return $this;
     }

@@ -112,6 +112,41 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
         return $queryBuilder;
     }
 
+    /**
+     * Databases don't define the order of the rows that have the same values in all the
+     * sorted columns. When paginating them, the same row could be on several pages and
+     * others on none. Sorting by the identifier at the end makes their order predictable.
+     *
+     * @internal
+     */
+    public static function addIdentifierSort(QueryBuilder $queryBuilder): void
+    {
+        // the identifier might not be one of the grouped columns
+        if ([] !== $queryBuilder->getDQLPart('groupBy')) {
+            return;
+        }
+
+        // applications can also define the order as a DQL string, which can include several columns
+        $orderBy = implode(', ', $queryBuilder->getDQLPart('orderBy'));
+        // use the same direction as the last column so that databases can still use its index
+        $sortOrder = 1 === preg_match('/\sDESC\s*$/i', $orderBy) ? SortOrder::DESC : SortOrder::ASC;
+
+        $entityAlias = $queryBuilder->getRootAliases()[0];
+        $classMetadata = $queryBuilder->getEntityManager()->getClassMetadata($queryBuilder->getRootEntities()[0]);
+        foreach ($classMetadata->getIdentifierFieldNames() as $identifier) {
+            // the Doctrine paginator doesn't support sorting by these identifiers in all cases
+            if ($classMetadata->hasAssociation($identifier)) {
+                continue;
+            }
+
+            $column = $entityAlias.'.'.$identifier;
+            $isAlreadySorted = 1 === preg_match(sprintf('/(?:^|,)\s*%s\s*(?:$|,|(?:ASC|DESC)\b)/i', preg_quote($column, '/')), $orderBy);
+            if (!$isAlreadySorted) {
+                $queryBuilder->addOrderBy($column, self::normalizeSortOrder($sortOrder));
+            }
+        }
+    }
+
     private function addSearchClause(QueryBuilder $queryBuilder, SearchDto $searchDto, EntityDto $entityDto, ?AbstractPlatform $databasePlatform, FieldCollection $fields): void
     {
         $isPostgreSql = $databasePlatform instanceof PostgreSQLPlatform;
@@ -222,7 +257,7 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
 
         // sorting by the unique id earlier would make subsequent sort columns ineffective
         foreach ($tieBreaker as $property => $order) {
-            $queryBuilder->addOrderBy('entity.'.$property, $this->normalizeSortOrder($order));
+            $queryBuilder->addOrderBy('entity.'.$property, self::normalizeSortOrder($order));
         }
     }
 
@@ -231,7 +266,7 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
      */
     private function applyOrderClause(QueryBuilder $queryBuilder, EntityDto $entityDto, FieldCollection $fields, string $sortProperty, string $sortOrder): ?string
     {
-        $sortOrder = $this->normalizeSortOrder($sortOrder);
+        $sortOrder = self::normalizeSortOrder($sortOrder);
         $sortFieldIsDoctrineAssociation = $this->isAssociation($entityDto, $sortProperty);
 
         if ($sortFieldIsDoctrineAssociation) {
@@ -312,7 +347,7 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
         return null;
     }
 
-    private function normalizeSortOrder(string $sortOrder): \SortDirection|string
+    private static function normalizeSortOrder(string $sortOrder): \SortDirection|string
     {
         $sortOrder = strtoupper($sortOrder);
 

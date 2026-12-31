@@ -656,8 +656,8 @@ It links to the URL that the user must visit to stop impersonating other users::
         ->setPermission('IS_IMPERSONATOR');
 
 The default :ref:`user menu <dashboards-user-menu>` already includes this item when
-impersonating a user. It only works if you keep the default ``_switch_user``
-parameter in the ``switch_user`` option of your firewall.
+impersonating a user. Read :ref:`how to impersonate users <security-impersonation>`
+to enable this feature and to add a link that starts the impersonation.
 
 Submenus
 ~~~~~~~~

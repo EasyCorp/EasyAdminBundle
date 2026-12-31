@@ -547,10 +547,83 @@ grants access only if there are no voters denying access:
         access_decision_manager:
             strategy: unanimous
 
+.. _security-impersonation:
+
+Impersonating Users
+-------------------
+
+Symfony allows some users to `impersonate other users`_ (e.g. to see the
+application as a customer sees it). First, enable the ``switch_user`` option in
+the firewall that covers the backend:
+
+.. code-block:: yaml
+
+    # config/packages/security.yaml
+    security:
+        # ...
+
+        firewalls:
+            main:
+                # ...
+                switch_user:
+                    # the page to visit after starting the impersonation; by default,
+                    # users stay on the same backend page, which returns an error
+                    # if the impersonated user can't access the backend
+                    target_route: app_homepage
+
+Then, add an :ref:`action <actions-custom>` to the CRUD controller of your users.
+Symfony provides a service that generates the impersonation URLs according to the
+configuration of your firewall::
+
+    namespace App\Controller\Admin;
+
+    use App\Entity\User;
+    use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
+    use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
+    use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
+    use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
+    use Symfony\Component\DependencyInjection\Attribute\Autowire;
+    use Symfony\Component\Security\Http\Impersonate\ImpersonateUrlGenerator;
+
+    class UserCrudController extends AbstractCrudController
+    {
+        public function __construct(
+            #[Autowire(service: 'security.impersonate_url_generator')]
+            private ImpersonateUrlGenerator $impersonateUrlGenerator,
+        ) {
+        }
+
+        // ...
+
+        public function configureActions(Actions $actions): Actions
+        {
+            $impersonate = Action::new('impersonate', 'Impersonate', 'fa fa-user-secret')
+                ->linkToUrl(fn (User $user): string => $this->impersonateUrlGenerator
+                    ->generateImpersonationPath($user->getUserIdentifier())
+                );
+
+            return $actions
+                // ...
+                ->add(Crud::PAGE_INDEX, $impersonate)
+                ->setPermission('impersonate', 'ROLE_ALLOWED_TO_SWITCH')
+            ;
+        }
+    }
+
+The ``setPermission()`` method only hides the action. Symfony checks on its own
+that the user has the ``ROLE_ALLOWED_TO_SWITCH`` role (or the one set in the
+``role`` option of ``switch_user``) before starting the impersonation.
+
+While impersonating a user who can access the backend, the
+:ref:`user menu <dashboards-user-menu>` displays a link to stop the impersonation.
+You can also add that link to the main menu with the
+``MenuItem::linkToExitImpersonation()`` :ref:`menu item <dashboard-menu>`.
+
 .. _`Symfony Security`: https://symfony.com/doc/current/security.html
 .. _`Create users`: https://symfony.com/doc/current/security.html#a-create-your-user-class
 .. _`Define a firewall`: https://symfony.com/doc/current/security.html#a-authentication-firewalls
 .. _`access_control option`: https://symfony.com/doc/current/security/access_control.html
+.. _`impersonate other users`: https://symfony.com/doc/current/security/impersonating_user.html
 .. _`security voter`: https://symfony.com/doc/current/security/voters.html
 .. _`access decision strategy`: https://symfony.com/doc/current/security/voters.html#changing-the-access-decision-strategy
 .. _`Symfony ExpressionLanguage component`: https://symfony.com/doc/current/components/expression_language.html

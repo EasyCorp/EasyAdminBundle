@@ -220,6 +220,20 @@ final class MenuItemMatcherTest extends KernelTestCase
         $this->assertTrue($menuItemDto->isSelected(), 'The URL matches');
     }
 
+    public function testUrlsThatCannotBeParsedAreIgnored(): void
+    {
+        $request = $this->createRequest(requestPath: '/admin/x:1/edit');
+
+        self::bootKernel();
+        $menuItemMatcher = new MenuItemMatcher(self::getContainer()->get(AdminUrlGenerator::class));
+        $menuItemDto = new MenuItemDto();
+        $menuItemDto->setLinkUrl('/admin/x:1/edit?_switch_user=_exit');
+
+        $menuItemMatcher->markSelectedMenuItem([$menuItemDto], $request);
+
+        $this->assertFalse($menuItemDto->isSelected());
+    }
+
     public function testMenuWithDashboardItem(): void
     {
         $dashboardMenuItem = new MenuItemDto();

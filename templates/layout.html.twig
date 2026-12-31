@@ -186,8 +186,6 @@
             {% endblock %}
         {% endset %}
 
-        {% set impersonator_permission = constant('Symfony\\Component\\Security\\Core\\Authorization\\Voter\\AuthenticatedVoter::IS_IMPERSONATOR') is defined ? 'IS_IMPERSONATOR' : 'ROLE_PREVIOUS_ADMIN' %}
-
         {% set user_menu_dropdown %}
             <twig:ea:ActionMenu:ActionList align="end">
                 <twig:ea:ActionMenu:ActionList:Content class="dropdown-user-details">
@@ -271,7 +269,7 @@
                         </div>
 
                         <div class="responsive-header-actions">
-                            <twig:ea:ActionMenu class="user-menu-wrapper {{ is_granted(impersonator_permission) ? 'user-is-impersonated' }}">
+                            <twig:ea:ActionMenu class="user-menu-wrapper {{ is_granted('IS_IMPERSONATOR') ? 'user-is-impersonated' }}">
                                 <twig:ea:ActionMenu:Button class="user-details" data-bs-offset="0,5" withoutDropdownToggleMarker aria-label="{{ user_menu_button_label }}">
                                     {# the responsive header has no space for the user name, so it always
                                        displays something: the user avatar or a generic icon #}
@@ -418,7 +416,7 @@
                             {% block header_custom_menu_wrapper %}
                             <div class="navbar-custom-menu">
                                 {% block header_custom_menu %}
-                                    <twig:ea:ActionMenu class="user-menu-wrapper {{ is_granted(impersonator_permission) ? 'user-is-impersonated' }}">
+                                    <twig:ea:ActionMenu class="user-menu-wrapper {{ is_granted('IS_IMPERSONATOR') ? 'user-is-impersonated' }}">
                                         <twig:ea:ActionMenu:Button class="user-details" withoutDropdownToggleMarker aria-label="{{ user_menu_button_label }}">
                                             {% if ea.userMenu.avatarDisplayed %}
                                                 {{ user_menu_avatar }}

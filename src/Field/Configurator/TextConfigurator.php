@@ -44,19 +44,17 @@ final class TextConfigurator implements FieldConfiguratorInterface
         $value = (string) $value;
         $renderAsHtml = true === $field->getCustomOption(TextField::OPTION_RENDER_AS_HTML);
         $stripTags = true === $field->getCustomOption(TextField::OPTION_STRIP_TAGS);
-        if ($renderAsHtml) {
-            $formattedValue = $value;
-        } elseif ($stripTags) {
-            $formattedValue = strip_tags($value);
-        } else {
-            // the String component throws an exception for invalid UTF-8 contents; display them as an empty text
-            $formattedValue = mb_check_encoding($value, 'UTF-8') ? $value : '';
-        }
+        $formattedValue = $stripTags && !$renderAsHtml ? strip_tags($value) : $value;
 
         $configuredMaxLength = $field->getCustomOption(TextField::OPTION_MAX_LENGTH);
         // when contents are rendered as HTML, "max length" option is ignored to prevent
         // truncating contents in the middle of an HTML tag, which messes the entire backend
         if (!$renderAsHtml) {
+            // the String component throws an exception for invalid UTF-8 contents; display them as an empty text
+            if (!mb_check_encoding($formattedValue, 'UTF-8')) {
+                $formattedValue = '';
+            }
+
             $isDetailAction = Action::DETAIL === $context->getCrud()->getCurrentAction();
             $defaultMaxLength = $isDetailAction ? \PHP_INT_MAX : 64;
             $formattedValue = u($formattedValue)->truncate($configuredMaxLength ?? $defaultMaxLength, '…')->toString();

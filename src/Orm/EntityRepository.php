@@ -291,20 +291,8 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
                 return null;
             }
 
-            // check if join has been added once before.
-            if (!\in_array($sortProperty, $queryBuilder->getAllAliases(), true)) {
-                $queryBuilder->leftJoin('entity.'.$sortProperty, $sortProperty);
-            }
-
-            // register the join in the shared cache so that resolveNestedAssociations() reuses it
-            // when another sort property (e.g. a nested defaultSort) traverses the same association
-            $joinedAssociations = $this->joinedAssociations[$queryBuilder] ?? [];
-            if (!isset($joinedAssociations[$sortProperty])) {
-                $joinedAssociations[$sortProperty] = $sortProperty;
-                $this->joinedAssociations[$queryBuilder] = $joinedAssociations;
-            }
-
             if ($entityDto->getClassMetadata()->isCollectionValuedAssociation($sortProperty)) {
+                // the collection must not be joined because the subquery would run for each of its items
                 /** @var EntityManagerInterface $entityManager */
                 $entityManager = $this->doctrine->getManagerForClass($entityDto->getFqcn());
                 $countQueryBuilder = $entityManager->createQueryBuilder();
@@ -330,6 +318,19 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
                 $queryBuilder->addOrderBy($countAlias, $sortOrder);
 
                 return $entityDto->getClassMetadata()->getSingleIdentifierFieldName();
+            }
+
+            // check if join has been added once before.
+            if (!\in_array($sortProperty, $queryBuilder->getAllAliases(), true)) {
+                $queryBuilder->leftJoin('entity.'.$sortProperty, $sortProperty);
+            }
+
+            // register the join in the shared cache so that resolveNestedAssociations() reuses it
+            // when another sort property (e.g. a nested defaultSort) traverses the same association
+            $joinedAssociations = $this->joinedAssociations[$queryBuilder] ?? [];
+            if (!isset($joinedAssociations[$sortProperty])) {
+                $joinedAssociations[$sortProperty] = $sortProperty;
+                $this->joinedAssociations[$queryBuilder] = $joinedAssociations;
             }
 
             $field = $this->getSortField($sortProperty, $fields);

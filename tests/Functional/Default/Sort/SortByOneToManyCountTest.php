@@ -6,10 +6,12 @@ use EasyCorp\Bundle\EasyAdminBundle\Test\AbstractCrudTestCase;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\DashboardController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\Sort\UserDefaultCountSortCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\Sort\UserSortCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\Sort\UserSortWithoutFetchJoinCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\BlogPostFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\CategoryFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\UserFactory;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\DomCrawler\Crawler;
 
 /**
  * Tests sorting by OneToMany relationship count.
@@ -80,6 +82,16 @@ final class SortByOneToManyCountTest extends AbstractCrudTestCase
 
         $this->assertResponseIsSuccessful();
         $this->assertUsersInOrder(['User Mango', 'User Zebra', 'User Cherry', 'User Banana', 'User Apple']);
+    }
+
+    public function testThePageIsNotFilledWithTheItemsOfTheCollection(): void
+    {
+        $query = http_build_query(['sort' => ['blogPosts' => 'DESC']]);
+        $crawler = $this->client->request('GET', $this->generateIndexUrl(controllerFqcn: UserSortWithoutFetchJoinCrudController::class).'?'.$query);
+
+        $this->assertResponseIsSuccessful();
+        $names = $crawler->filter('tbody td[data-column="name"]')->each(static fn (Crawler $cell): string => $cell->text());
+        self::assertSame(['User Mango', 'User Cherry', 'User Zebra'], $names);
     }
 
     public static function sorting(): \Generator

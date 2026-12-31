@@ -340,6 +340,11 @@ span.icon.ea-sidebar-item-chevron svg {
     }
     body.ea-sidebar-width-compact .ea-sidebar-logo .logo-compact {
         display: block;
+        position: relative;
+    }
+    /* the tooltip is displayed outside the logo, which would clip it */
+    body.ea-sidebar-width-compact .ea-sidebar-logo:has(.ea-sidebar-item-tooltip) {
+        overflow: visible;
     }
 
     /* arbitrary footer contents can't fit in the icon rail */
@@ -540,6 +545,7 @@ span.icon.ea-sidebar-item-chevron svg {
         scale: 1;
     }
 
+    body.ea-sidebar-width-compact .ea-sidebar-logo .ea-sidebar-item-tooltip,
     body.ea-sidebar-width-compact
         .ea-sidebar
         .ea-sidebar-group-items
@@ -564,6 +570,8 @@ span.icon.ea-sidebar-item-chevron svg {
         white-space: nowrap;
         z-index: calc(var(--zindex-modal-backdrop) + 2);
     }
+    body.ea-sidebar-width-compact .ea-sidebar-logo a:hover .ea-sidebar-item-tooltip,
+    body.ea-sidebar-width-compact .ea-sidebar-logo a:focus .ea-sidebar-item-tooltip,
     body.ea-sidebar-width-compact
         .ea-sidebar
         .ea-sidebar-group-items
@@ -691,6 +699,7 @@ span.icon.ea-sidebar-item-chevron svg {
         .ea-sidebar-group-items
         > .ea-sidebar-item.has-submenu
         > .ea-sidebar-submenu,
+    body.ea-sidebar-width-compact .ea-sidebar-logo .ea-sidebar-item-tooltip,
     body.ea-sidebar-width-compact
         .ea-sidebar
         .ea-sidebar-group-items

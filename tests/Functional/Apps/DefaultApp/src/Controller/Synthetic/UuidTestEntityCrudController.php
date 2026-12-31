@@ -5,13 +5,14 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Contr
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Filters;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\Synthetic\UuidTestEntity;
 
 /**
- * Tests the CRUD actions and the search of an entity whose id is a Uuid.
+ * Tests the CRUD actions, the search and the filters of an entity whose id is a Uuid.
  *
  * @extends AbstractCrudController<UuidTestEntity>
  */
@@ -36,5 +37,10 @@ class UuidTestEntityCrudController extends AbstractCrudController
     {
         yield IdField::new('id')->hideOnForm();
         yield TextField::new('name');
+    }
+
+    public function configureFilters(Filters $filters): Filters
+    {
+        return $filters->add('id');
     }
 }

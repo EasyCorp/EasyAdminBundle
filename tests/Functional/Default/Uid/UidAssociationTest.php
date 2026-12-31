@@ -80,6 +80,22 @@ final class UidAssociationTest extends AbstractCrudTestCase
         }
     }
 
+    #[TestWith(['uuidRelation', ComparisonType::EQ, 0])]
+    #[TestWith(['uuidRelation', ComparisonType::NEQ, 1])]
+    #[TestWith(['ulidRelation', ComparisonType::EQ, 0])]
+    #[TestWith(['ulidRelation', ComparisonType::NEQ, 1])]
+    public function testFilterByTheIdOfTheAssociatedEntity(string $property, string $comparison, int $expectedEntityIndex): void
+    {
+        $this->client->request('GET', $this->getCrudUrl(Action::INDEX, null, [
+            sprintf('filters[%s:id][comparison]', $property) => $comparison,
+            sprintf('filters[%s:id][value]', $property) => (string) $this->relatedEntities[$property][0]->getId(),
+        ]));
+
+        $this->assertResponseIsSuccessful();
+        $this->assertIndexFullEntityCount(1);
+        $this->assertIndexEntityActionExists(Action::EDIT, $this->entities[$expectedEntityIndex]->getId());
+    }
+
     #[TestWith(['uuidRelation', UuidTestEntityCrudController::class])]
     #[TestWith(['ulidRelation', UlidTestEntityCrudController::class])]
     public function testAutocompleteResultsUseTheUidAsEntityId(string $property, string $relatedCrudControllerFqcn): void

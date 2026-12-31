@@ -406,6 +406,10 @@ This filter has no additional options. The comparison operators include:
 contains, not contains, starts with, ends with, exactly and not exactly. To find
 the items whose value is ``null``, use ``NullFilter`` instead.
 
+In properties that use the ``uuid`` and ``ulid`` Doctrine types provided by
+Symfony, the only comparison operators are exactly and not exactly, and the
+value must be a complete and valid UUID or ULID.
+
 TimezoneFilter
 ~~~~~~~~~~~~~~
 

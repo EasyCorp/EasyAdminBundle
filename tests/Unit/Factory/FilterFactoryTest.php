@@ -86,6 +86,8 @@ final class FilterFactoryTest extends TestCase
         yield 'string type' => ['title', Types::STRING, TextFilter::class];
         yield 'text type' => ['description', Types::TEXT, TextFilter::class];
         yield 'guid type' => ['uuid', Types::GUID, TextFilter::class];
+        yield 'uuid type' => ['uuid', 'uuid', TextFilter::class];
+        yield 'ulid type' => ['ulid', 'ulid', TextFilter::class];
         yield 'json type' => ['metadata', Types::JSON, TextFilter::class];
 
         // boolean filter

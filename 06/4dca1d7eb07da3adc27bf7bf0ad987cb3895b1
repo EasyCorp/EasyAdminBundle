@@ -1,0 +1,9 @@
+---------------------------------------------------------------------------
+
+by NovakHonza at 2026-03-13T13:09:35Z
+
+A small note on the exception type: on line 38 of `NumberConfigurator.php`, I used `\LogicException` to stay consistent with how a similar environment requirement (missing Intl extension) is handled in `DateTimeConfigurator.php` (line 35).
+
+That said, from a PHP semantics perspective, `\RuntimeException` would arguably be a better fit here — the PHP version check is a runtime environment condition, not a programming logic error. The same code works fine on PHP 8.4+ and only fails on older versions.
+
+If you consider `\RuntimeException` more appropriate, I'm happy to update it.

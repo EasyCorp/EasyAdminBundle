@@ -3,6 +3,7 @@
 namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Fields\Collection;
 
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\AbstractFieldFunctionalTestCase;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\Synthetic\FieldTestEntityArrayOfFormsCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\Synthetic\FieldTestEntity;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\DomCrawler\Crawler;
@@ -161,6 +162,23 @@ final class ArrayFieldTest extends AbstractFieldFunctionalTestCase
         $entity = $this->entityManager->find(FieldTestEntity::class, $entity->getId());
         static::assertInstanceOf(FieldTestEntity::class, $entity);
         static::assertSame($expectedItems, 'arrayField' === $property ? $entity->getArrayField() : $entity->getCollectionField());
+    }
+
+    public function testRemovingItemsWithTheirOwnForm(): void
+    {
+        $item = static fn (string $id): array => ['id' => $id, 'label' => 'Label '.$id];
+        $entity = $this->createFieldTestEntity(['arrayField' => [$item('a'), $item('b'), $item('c')]]);
+
+        $crawler = $this->client->request('GET', $this->generateEditFormUrl($entity->getId(), controllerFqcn: FieldTestEntityArrayOfFormsCrudController::class));
+        $form = $crawler->filter('form[name="FieldTestEntity"]')->form();
+        $values = $form->getPhpValues();
+        unset($values['FieldTestEntity']['arrayField'][0]);
+        $this->client->request($form->getMethod(), $form->getUri(), $values);
+
+        $this->entityManager->clear();
+        $entity = $this->entityManager->find(FieldTestEntity::class, $entity->getId());
+        static::assertInstanceOf(FieldTestEntity::class, $entity);
+        static::assertSame([$item('b'), $item('c')], $entity->getArrayField());
     }
 
     public static function provideRemovedItems(): \Generator

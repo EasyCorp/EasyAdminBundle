@@ -150,9 +150,14 @@ class CrudFormType extends AbstractType
                 $formField->addEventListener(FormEvents::SUBMIT, self::reindexList(...));
 
                 // also renumber the rows of the form, so Symfony displays the errors of the items in their rows; this can't be
-                // done in other collections, because their items can be entities that would get the values of a different row
+                // done in other collections, because their items can be entities that would get the values of a different row;
+                // the same goes for the items that have their own form, which might not include all their data
                 if (ArrayField::class === $fieldDto->getFieldFqcn()) {
-                    $formField->addEventListener(FormEvents::PRE_SUBMIT, self::reindexList(...), 1);
+                    $formField->addEventListener(FormEvents::PRE_SUBMIT, static function (FormEvent $event): void {
+                        if (\is_array($items = $event->getData()) && [] === array_filter($items, \is_array(...))) {
+                            self::reindexList($event);
+                        }
+                    }, 1);
                 }
             }
 

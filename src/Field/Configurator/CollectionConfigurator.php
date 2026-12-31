@@ -88,7 +88,6 @@ final readonly class CollectionConfigurator implements FieldConfiguratorInterfac
         $field->setFormTypeOptionIfNotSet('allow_delete', $field->getCustomOptions()->get(CollectionField::OPTION_ALLOW_DELETE));
         $field->setFormTypeOptionIfNotSet('by_reference', false);
         $field->setFormTypeOptionIfNotSet('delete_empty', true);
-        $field->setFormTypeOptionIfNotSet('prototype_name', '__'.u($field->getProperty())->replace('.', '_').'name__');
 
         if (str_contains($rootPropertyName, '.')) {
             ($this->nestedPropertyPathAccessors ?? new NestedPropertyPathAccessors(new PropertyAccessor()))->configure($field);
@@ -112,6 +111,39 @@ final readonly class CollectionConfigurator implements FieldConfiguratorInterfac
         $field->setFormattedValue($this->formatCollection($field, $context));
 
         $this->configureEntryType($field, $entityDto, $context, $rootPropertyName);
+
+        $field->setFormTypeOptionIfNotSet('prototype_name', $this->getPrototypeName($field));
+    }
+
+    /**
+     * When adding an entry, JavaScript replaces this name by the index of the entry in the whole
+     * prototype, which includes the prototypes of the nested collections. If they had the same name
+     * (e.g. in a tree of entities) their entries would be added to the wrong parent.
+     */
+    private function getPrototypeName(FieldDto $field): string
+    {
+        $prototypeName = '__'.u($field->getProperty())->replace('.', '_').'name__';
+        $nestedPrototypeNames = $this->getNestedPrototypeNames($field);
+        while (\in_array($prototypeName, $nestedPrototypeNames, true)) {
+            $prototypeName = '__parent_'.substr($prototypeName, 2);
+        }
+
+        return $prototypeName;
+    }
+
+    /**
+     * @return list<string|null>
+     */
+    private function getNestedPrototypeNames(FieldDto $field): array
+    {
+        $prototypeNames = [];
+        foreach (['entry_options.entityDto', 'prototype_options.entityDto', 'entityDto', 'editEntityDto'] as $formTypeOption) {
+            foreach ($field->getFormTypeOption($formTypeOption)?->getFields() ?? [] as $nestedField) {
+                $prototypeNames = [...$prototypeNames, $nestedField->getFormTypeOption('prototype_name'), ...$this->getNestedPrototypeNames($nestedField)];
+            }
+        }
+
+        return $prototypeNames;
     }
 
     private function formatCollection(FieldDto $field, AdminContext $context): int|string|null

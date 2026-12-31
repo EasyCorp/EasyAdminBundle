@@ -159,15 +159,18 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
 
             $lowercaseQueryTerm = mb_strtolower($queryTerm);
             $isNumericQueryTerm = is_numeric($queryTerm);
+            // adding '0' turns the string into a numeric value
+            $numericQueryTerm = is_numeric($queryTerm) ? 0 + $queryTerm : $queryTerm;
             $isInteger = 1 === preg_match('/^[+-]?[0-9]+$/D', $queryTerm);
             $isSmallIntegerQueryTerm = $isInteger && $queryTerm >= -32768 && $queryTerm <= 32767;
             $isIntegerQueryTerm = $isInteger && $queryTerm >= -2147483648 && $queryTerm <= 2147483647;
+            // PostgreSQL has no unsigned columns and rejects integers that don't fit in 64 bits (PHP turns them into floats)
+            $isBigIntegerQueryTerm = $isInteger && (!$isPostgreSql || \is_int($numericQueryTerm));
             $isUuidQueryTerm = Uuid::isValid($queryTerm);
             $isUlidQueryTerm = Ulid::isValid($queryTerm);
 
             $dqlParameters = [
-                // adding '0' turns the string into a numeric value
-                'numeric_query' => is_numeric($queryTerm) ? 0 + $queryTerm : $queryTerm,
+                'numeric_query' => $numericQueryTerm,
                 'uuid_query' => $queryTerm,
                 'text_query' => '%'.($databasePlatform?->escapeStringForLike($lowercaseQueryTerm, '!') ?? $lowercaseQueryTerm).'%',
             ];
@@ -180,6 +183,7 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
                 if (
                     ($propertyConfig['is_small_integer'] && $isSmallIntegerQueryTerm)
                     || ($propertyConfig['is_integer'] && $isIntegerQueryTerm)
+                    || ($propertyConfig['is_big_integer'] && $isBigIntegerQueryTerm)
                     || ($propertyConfig['is_numeric'] && $isNumericQueryTerm)
                 ) {
                     $parameterName = sprintf('query_for_numbers_%d', $queryTermIndex);
@@ -439,6 +443,7 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
      *     is_boolean: bool,
      *     is_small_integer: bool,
      *     is_integer: bool,
+     *     is_big_integer: bool,
      *     is_numeric: bool,
      *     is_text: bool,
      *     is_guid: bool,
@@ -469,7 +474,8 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
             $isBoolean = 'boolean' === $propertyDataType;
             $isSmallIntegerProperty = 'smallint' === $propertyDataType;
             $isIntegerProperty = 'integer' === $propertyDataType;
-            $isNumericProperty = \in_array($propertyDataType, ['number', 'bigint', 'decimal', 'float'], true);
+            $isBigIntegerProperty = 'bigint' === $propertyDataType;
+            $isNumericProperty = \in_array($propertyDataType, ['number', 'decimal', 'float'], true);
             // 'citext' is a PostgreSQL extension (https://github.com/EasyCorp/EasyAdminBundle/issues/2556)
             $isTextProperty = \in_array($propertyDataType, ['ascii_string', 'string', 'text', 'citext', 'array', 'simple_array'], true);
             $isGuidProperty = \in_array($propertyDataType, ['guid', 'uuid'], true);
@@ -479,6 +485,7 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
             if (!$isBoolean
                 && !$isSmallIntegerProperty
                 && !$isIntegerProperty
+                && !$isBigIntegerProperty
                 && !$isNumericProperty
                 && !$isTextProperty
                 && !$isGuidProperty
@@ -517,6 +524,7 @@ final readonly class EntityRepository implements EntityRepositoryInterface, Nest
                 'is_boolean' => $isBoolean,
                 'is_small_integer' => $isSmallIntegerProperty,
                 'is_integer' => $isIntegerProperty,
+                'is_big_integer' => $isBigIntegerProperty,
                 'is_numeric' => $isNumericProperty,
                 'is_text' => $isTextProperty,
                 'is_guid' => $isGuidProperty,

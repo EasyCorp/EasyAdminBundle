@@ -42,6 +42,31 @@ final class SearchAllTermsTest extends AbstractCrudTestCase
         static::assertSelectorTextContains('tbody', 'First');
     }
 
+    #[DataProvider('provideBigIntegerSearchTests')]
+    public function testSearchInBigIntegerColumns(string $query, int $expectedResultCount): void
+    {
+        BlogPostFactory::createOne(['externalId' => '9007199254740993', 'title' => 'First', 'slug' => 'first', 'content' => 'First post']);
+        BlogPostFactory::createOne(['externalId' => '-3', 'title' => 'Version 3.5', 'slug' => 'second', 'content' => 'Second post']);
+
+        $this->client->request('GET', $this->generateIndexUrl($query));
+
+        static::assertResponseIsSuccessful();
+        static::assertIndexFullEntityCount($expectedResultCount);
+    }
+
+    /**
+     * @return iterable<string, array{string, int}>
+     */
+    public static function provideBigIntegerSearchTests(): iterable
+    {
+        yield 'value that does not fit in a 32-bit integer' => ['9007199254740993', 1];
+        yield 'negative value' => ['-3', 1];
+        // PostgreSQL returns an error when comparing these values with a bigint column
+        yield 'number with decimals' => ['3.5', 1];
+        yield 'number with an exponent' => ['1e3', 0];
+        yield 'integer that does not fit in 64 bits' => ['99999999999999999999', 0];
+    }
+
     public function testSearchWhenSomePropertyHasUnionType(): void
     {
         $updatedAtType = (new \ReflectionProperty(BlogPost::class, 'updatedAt'))->getType();

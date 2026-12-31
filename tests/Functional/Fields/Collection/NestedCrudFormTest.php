@@ -5,12 +5,14 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Fields\Collection;
 use EasyCorp\Bundle\EasyAdminBundle\Test\AbstractCrudTestCase;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\DashboardController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\NestedCrudForm\BlogPostNestedCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\NestedCrudForm\UserWithCategorizedBlogPostsCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\NestedCrudForm\UserWithNestedBlogPostsCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\NestedCrudForm\UserWithNullCreateEntityBlogPostsCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\BlogPost;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\User;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\BlogPostFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\UserFactory;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpKernel\Kernel;
 
 /**
@@ -195,6 +197,26 @@ final class NestedCrudFormTest extends AbstractCrudTestCase
                 'renderExpanded(true) should not add the "collapsed" class on .accordion-button',
             );
         }
+    }
+
+    public function testNestedCollectionsWithTheSamePropertyName(): void
+    {
+        $crawler = $this->client->request('GET', $this->generateNewFormUrl(controllerFqcn: UserWithCategorizedBlogPostsCrudController::class));
+        static::assertResponseIsSuccessful();
+
+        // this is what field-collection.js does to add an entry
+        $addEntry = static function (Crawler $crawler, int $index): Crawler {
+            $collection = $crawler->filter('[data-ea-collection-field]');
+
+            return new Crawler(str_replace($collection->attr('data-form-type-name-placeholder'), (string) $index, $collection->attr('data-prototype')));
+        };
+        $blogPost = $addEntry($crawler, 2);
+        $category = $addEntry($blogPost, 1);
+        $nestedBlogPost = $addEntry($category, 0);
+
+        static::assertSame('User[blogPosts][2][title]', $blogPost->filter('input[type="text"]')->attr('name'));
+        static::assertSame('User[blogPosts][2][categories][1][name]', $category->filter('input[type="text"]')->attr('name'));
+        static::assertSame('User[blogPosts][2][categories][1][blogPosts][0][title]', $nestedBlogPost->filter('input[type="text"]')->attr('name'));
     }
 
     private function createUserWithBlogPosts(): User

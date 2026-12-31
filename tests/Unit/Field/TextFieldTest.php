@@ -176,6 +176,13 @@ final class TextFieldTest extends AbstractFieldTestCase
         self::assertSame('', $this->configure($field)->getFormattedValue());
     }
 
+    public function testInvalidUtf8ValueIsDisplayedAsEmptyTextWhenStrippingTags(): void
+    {
+        $field = TextField::new('foo')->stripTags()->setValue("<b>caf\xE9</b>");
+
+        self::assertSame('', $this->configure($field)->getFormattedValue());
+    }
+
     public function testStringableValueIsConvertedOnlyOnce(): void
     {
         $value = new class implements \Stringable {

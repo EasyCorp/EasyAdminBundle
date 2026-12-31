@@ -37,8 +37,13 @@ final readonly class DateTimeConfigurator implements FieldConfiguratorInterface
 
         $crud = $context->getCrud();
 
-        $defaultTimezone = $crud->getTimezone();
-        $timezone = $field->getCustomOption(DateTimeField::OPTION_TIMEZONE) ?? $defaultTimezone;
+        // the type is null when the property isn't mapped by Doctrine (e.g. virtual fields)
+        $fieldType = $entityDto->getClassMetadata()->getTypeOfField($field->getProperty());
+
+        // a calendar day or a wall clock time has no timezone and would change its value when converted to
+        // another one, so the timezone of the backend is not applied to the columns that store them
+        $hasTimezone = !\in_array($fieldType, [Types::DATE_MUTABLE, Types::DATE_IMMUTABLE, Types::TIME_MUTABLE, Types::TIME_IMMUTABLE], true);
+        $timezone = $field->getCustomOption(DateTimeField::OPTION_TIMEZONE) ?? ($hasTimezone ? $crud->getTimezone() : null);
 
         $dateFormat = null;
         $timeFormat = null;
@@ -96,9 +101,6 @@ final readonly class DateTimeConfigurator implements FieldConfiguratorInterface
         if (DateTimeField::class === $field->getFieldFqcn() && null !== $timezone) {
             $field->setFormTypeOptionIfNotSet('view_timezone', $timezone);
         }
-
-        // the type is null when the property isn't mapped by Doctrine (e.g. virtual fields)
-        $fieldType = $entityDto->getClassMetadata()->getTypeOfField($field->getProperty());
 
         // don't use Types::DATETIME_UTC_IMMUTABLE because it was added in Doctrine DBAL 4.5
         $isImmutableDateTime = \in_array($fieldType, [Types::DATETIMETZ_IMMUTABLE, Types::DATETIME_IMMUTABLE, 'datetime_utc_immutable', Types::DATE_IMMUTABLE, Types::TIME_IMMUTABLE], true);

@@ -80,7 +80,8 @@ a valid `ICU Datetime Pattern`_ to this function::
 ~~~~~~~~~~~~~~~
 
 By default, in read-only pages (``index`` and ``detail``) dates are displayed
-using the timezone defined by the :ref:`setTimezone() CRUD option <crud-date-time-number-format-options>`.
+using the timezone defined by the :ref:`setTimezone() CRUD option <crud-date-time-number-format-options>`,
+except for properties of type ``date``, which are never converted.
 Use this option to override that default timezone (the argument must be any of
 the valid `PHP timezone IDs`_)::
 

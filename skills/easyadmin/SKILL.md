@@ -229,7 +229,7 @@ The same pages are online at `https://symfony.com/bundles/EasyAdminBundle/curren
   linked with `Action::new('publish', 'Publish', 'fa fa-check')->linkToCrudAction('publish')`
   and added with `$actions->add(Crud::PAGE_INDEX, $publish)`. Without the
   attribute, rendering the page throws
-  `is missing the #[AdminRoute] attribute`. <!-- src/Factory/ActionFactory.php::generateActionUrl; src/Attribute/AdminRoute.php::__construct; doc/actions.rst:868-872 -->
+  `is missing the #[AdminRoute] attribute`. <!-- src/Factory/ActionFactory.php::generateActionUrl; src/Attribute/AdminRoute.php::__construct; doc/actions.rst:891-895 -->
 - `#[AdminRoute]` accepts only `path`, `name`, `options`, `allowedDashboards`
   and `deniedDashboards`. There is no `methods` argument: HTTP methods,
   requirements and defaults go inside `options`. Allowed methods are GET,
@@ -241,13 +241,13 @@ The same pages are online at `https://symfony.com/bundles/EasyAdminBundle/curren
   `#[MapEntity(id: 'entityId')]` to the argument or use the mapped form
   `{entityId:product.id}`. Only when a typed
   argument is impossible, inject `AdminContext $context` and read
-  `$context->getEntity()->getInstance()`, which is nullable and untyped. <!-- src/Router/AdminRouteGenerator.php:807-810; src/Router/AdminRouteGenerator.php::getEntityIdPlaceholderName; doc/actions.rst:874-886; src/Dto/EntityDto.php::getInstance -->
+  `$context->getEntity()->getInstance()`, which is nullable and untyped. <!-- src/Router/AdminRouteGenerator.php:807-810; src/Router/AdminRouteGenerator.php::getEntityIdPlaceholderName; doc/actions.rst:897-909; src/Dto/EntityDto.php::getInstance -->
 - Batch actions also need `#[AdminRoute('/approve', name: 'approve', options: ['methods' => ['POST']])]`
   on the method, receive `BatchActionDto $batchActionDto`
   (`getEntityIds()`, `getEntityFqcn()`, `getCsrfToken()`), are created with
   `Action::new('approve')->linkToCrudAction('approve')->createAsBatchAction()`
   and are added with `$actions->addBatchAction($approve)`; they exist only on
-  the index page. <!-- src/Factory/ActionFactory.php::processGlobalActions; src/Dto/BatchActionDto.php::getEntityIds; src/Config/Actions.php::addBatchAction; doc/actions.rst:1005-1039 -->
+  the index page. <!-- src/Factory/ActionFactory.php::processGlobalActions; src/Dto/BatchActionDto.php::getEntityIds; src/Config/Actions.php::addBatchAction; doc/actions.rst:1028-1062 -->
 - EasyAdmin adds no CSRF token to a custom action rendered with
   `->renderAsForm()`: the `<form method="POST">` holds only the button. Only
   the built-in delete action (`ea-delete-<controllerFqcn>`), batch actions and
@@ -269,7 +269,7 @@ The same pages are online at `https://symfony.com/bundles/EasyAdminBundle/curren
 - `setCssClass()` drops the default `.btn-*` and `.action-<name>` classes (and
   with them the selectors used by the test helpers), `addCssClass()` keeps
   them; `displayIf()` on a global action receives no entity; removing or
-  disabling `Action::DELETE` also removes `Action::BATCH_DELETE`. <!-- src/Config/Actions.php::remove; src/Config/Actions.php::disable; src/Factory/ActionFactory.php::applyCssClasses; doc/actions.rst:786-790; doc/actions.rst:231-233 -->
+  disabling `Action::DELETE` also removes `Action::BATCH_DELETE`. <!-- src/Config/Actions.php::remove; src/Config/Actions.php::disable; src/Factory/ActionFactory.php::applyCssClasses; doc/actions.rst:809-813; doc/actions.rst:231-233 -->
 - `autocomplete` and `renderFilters` are built-in action names: do not use
   them for custom actions. <!-- src/Router/AdminRouteGenerator.php::BUILT_IN_ACTION_NAMES -->
 <!-- rules:end -->
@@ -301,7 +301,7 @@ The same pages are online at `https://symfony.com/bundles/EasyAdminBundle/curren
   A custom action URL (`linkToCrudAction()`, or `linkToRoute()` to an admin route of the same CRUD controller)
   throws `ForbiddenActionException` unless one action linked to it is enabled and granted: no check needed in the method.
   `linkToUrl()` and other routes only lose the button: protect them, or a whole CRUD controller,
-  with `security.access_control` or `#[IsGranted('ROLE_ADMIN')]`. <!-- src/Controller/AbstractCrudController.php::index; src/Controller/AbstractCrudController.php::detail; src/Controller/AbstractCrudController.php::autocomplete; src/EventListener/AdminRouterSubscriber.php::assertCustomCrudActionIsGranted; src/Router/AdminUrlGenerator.php::setRoute; tests/Functional/Security/RolePermissionTest.php; tests/Functional/Security/CustomActionAccessTest.php; doc/security.rst:34; doc/security.rst:131-177; doc/actions.rst:358-365 -->
+  with `security.access_control` or `#[IsGranted('ROLE_ADMIN')]`. <!-- src/Controller/AbstractCrudController.php::index; src/Controller/AbstractCrudController.php::detail; src/Controller/AbstractCrudController.php::autocomplete; src/EventListener/AdminRouterSubscriber.php::assertCustomCrudActionIsGranted; src/Router/AdminUrlGenerator.php::setRoute; tests/Functional/Security/RolePermissionTest.php; tests/Functional/Security/CustomActionAccessTest.php; doc/security.rst:34; doc/security.rst:131-177; doc/actions.rst:381-388 -->
 - `MenuItem::setPermission()` only hides the menu item; the linked pages stay
   reachable unless their actions are protected too. <!-- src/Config/Menu/MenuItemTrait.php::setPermission; doc/security.rst:108-111 -->
 - Field-level access: `IntegerField::new('sales')->setPermission('ROLE_ADMIN')`

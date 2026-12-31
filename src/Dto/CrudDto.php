@@ -78,6 +78,7 @@ final class CrudDto
     private ?string $numberFormat = null;
     private ?string $thousandsSeparator = null;
     private ?string $decimalSeparator = null;
+    private ?string $currency = null;
     /**
      * @var array<string, 'ASC'|'DESC'>
      */
@@ -366,6 +367,16 @@ final class CrudDto
     public function setDecimalSeparator(string $separator): void
     {
         $this->decimalSeparator = $separator;
+    }
+
+    public function getCurrency(): ?string
+    {
+        return $this->currency;
+    }
+
+    public function setCurrency(string $currencyCode): void
+    {
+        $this->currency = $currencyCode;
     }
 
     /**

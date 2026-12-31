@@ -8,9 +8,11 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Option\SortOrder;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\CrudDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\FilterConfigDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\PaginatorDto;
+use EasyCorp\Bundle\EasyAdminBundle\Field\CurrencyField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Twig\Component\Option\BadgeVariant;
 use Symfony\Component\ExpressionLanguage\Expression;
+use Symfony\Component\Intl\Currencies;
 use Symfony\Contracts\Translation\TranslatableInterface;
 
 /**
@@ -209,6 +211,22 @@ final class Crud
     public function setDecimalSeparator(string $separator): self
     {
         $this->dto->setDecimalSeparator($separator);
+
+        return $this;
+    }
+
+    /**
+     * The default currency of the money fields that don't define their own currency.
+     *
+     * @param string $currencyCode An ISO 4217 currency code known to ICU (e.g. 'EUR')
+     */
+    public function setCurrency(string $currencyCode): self
+    {
+        if (CurrencyField::CURRENCY_NONE !== $currencyCode && !Currencies::exists($currencyCode)) {
+            throw new \InvalidArgumentException(sprintf('The argument of the "%s()" method must be a valid currency code according to ICU data ("%s" given).', __METHOD__, $currencyCode));
+        }
+
+        $this->dto->setCurrency($currencyCode);
 
         return $this;
     }

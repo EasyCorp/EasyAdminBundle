@@ -2,6 +2,7 @@
 
 namespace EasyCorp\Bundle\EasyAdminBundle\Field\Configurator;
 
+use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Field\FieldConfiguratorInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Intl\IntlFormatterInterface;
@@ -34,10 +35,12 @@ final readonly class MoneyConfigurator implements FieldConfiguratorInterface
 
     public function configure(FieldDto $field, EntityDto $entityDto, AdminContext $context): void
     {
+        $defaultCurrencyCode = $context->getCrud()?->getCurrency();
+
         if ($this->shouldUseMoneyObject($field)) {
-            $this->configureForMoneyObject($field, $entityDto);
+            $this->configureForMoneyObject($field, $entityDto, $defaultCurrencyCode);
         } else {
-            $this->configureForScalarValue($field, $entityDto);
+            $this->configureForScalarValue($field, $entityDto, $defaultCurrencyCode);
         }
     }
 
@@ -50,11 +53,12 @@ final readonly class MoneyConfigurator implements FieldConfiguratorInterface
         return $field->getValue() instanceof Money;
     }
 
-    private function configureForMoneyObject(FieldDto $field, EntityDto $entityDto): void
+    private function configureForMoneyObject(FieldDto $field, EntityDto $entityDto, ?string $defaultCurrencyCode): void
     {
         $value = $field->getValue();
 
-        // determine currency: explicit setCurrency() takes priority, then Money object's currency
+        // determine currency: explicit setCurrency() takes priority, then the property path,
+        // then the Money object's currency and finally the default currency of the CRUD config
         $currencyCode = $field->getCustomOption(MoneyField::OPTION_CURRENCY);
         if (null === $currencyCode && null !== $currencyPropertyPath = $field->getCustomOption(MoneyField::OPTION_CURRENCY_PROPERTY_PATH)) {
             $entityInstance = $entityDto->getInstance();
@@ -65,6 +69,7 @@ final readonly class MoneyConfigurator implements FieldConfiguratorInterface
         if (null === $currencyCode && $value instanceof Money) {
             $currencyCode = $value->getCurrency()->getCode();
         }
+        $currencyCode ??= $defaultCurrencyCode;
 
         $field->setFormType(EaMoneyType::class);
         $field->setFormTypeOption('currency', $currencyCode);
@@ -85,9 +90,9 @@ final readonly class MoneyConfigurator implements FieldConfiguratorInterface
         $field->setFormattedValue($this->formatAmount($amount, $currencyCode, $numDecimals));
     }
 
-    private function configureForScalarValue(FieldDto $field, EntityDto $entityDto): void
+    private function configureForScalarValue(FieldDto $field, EntityDto $entityDto, ?string $defaultCurrencyCode): void
     {
-        $currencyCode = $this->getCurrency($field, $entityDto);
+        $currencyCode = $this->getCurrency($field, $entityDto, $defaultCurrencyCode);
         $field->setFormTypeOption('currency', $currencyCode);
 
         $numDecimals = $this->configureScale($field, 2);
@@ -125,14 +130,14 @@ final readonly class MoneyConfigurator implements FieldConfiguratorInterface
         return sprintf('%s %s', $this->intlFormatter->formatNumber($amount, ['fraction_digit' => $numDecimals]), $currencyCode);
     }
 
-    private function getCurrency(FieldDto $field, EntityDto $entityDto): ?string
+    private function getCurrency(FieldDto $field, EntityDto $entityDto, ?string $defaultCurrencyCode): ?string
     {
         if (null !== $currencyCode = $field->getCustomOption(MoneyField::OPTION_CURRENCY)) {
             return $currencyCode;
         }
 
         if (null === $currencyPropertyPath = $field->getCustomOption(MoneyField::OPTION_CURRENCY_PROPERTY_PATH)) {
-            throw new \InvalidArgumentException(sprintf('You must define the currency for the "%s" money field.', $field->getProperty()));
+            return $defaultCurrencyCode ?? throw new \InvalidArgumentException(sprintf('You must define the currency for the "%s" money field. Call "setCurrency()" or "setCurrencyPropertyPath()" on the field, or call "%s::setCurrency()" to define the default currency of all money fields.', $field->getProperty(), Crud::class));
         }
 
         $entityInstance = $entityDto->getInstance();
@@ -143,13 +148,13 @@ final readonly class MoneyConfigurator implements FieldConfiguratorInterface
         }
 
         if (null === $field->getValue()) {
-            return null;
+            return $defaultCurrencyCode;
         }
 
         if (!$isPropertyReadable) {
             throw new \InvalidArgumentException(sprintf('The "%s" field path used by the "%s" field to get the currency value from the "%s" entity is not readable.', $currencyPropertyPath, $field->getProperty(), $entityDto->getName()));
         }
 
-        throw new \InvalidArgumentException(sprintf('The currency value for the "%s" field cannot be null, but that\'s the value returned by the "%s" field path applied on the "%s" entity.', $field->getProperty(), $currencyPropertyPath, $entityDto->getName()));
+        return $defaultCurrencyCode ?? throw new \InvalidArgumentException(sprintf('The currency value for the "%s" field cannot be null, but that\'s the value returned by the "%s" field path applied on the "%s" entity.', $field->getProperty(), $currencyPropertyPath, $entityDto->getName()));
     }
 }

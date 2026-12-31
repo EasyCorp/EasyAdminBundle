@@ -391,7 +391,8 @@ public function createEntity(string $entityFqcn): object
 ```
 
 For a single currency, `->setCurrency('EUR')` replaces the property path and
-the `createEntity()` override.
+the `createEntity()` override. If the whole backend uses one currency, set it once
+with `Crud::new()->setCurrency('EUR')` in `configureCrud()` of the dashboard.
 
 ## 11. Form layout with tabs, fieldsets and columns
 

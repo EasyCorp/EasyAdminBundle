@@ -6,7 +6,7 @@ return [
         'detail' => '%entity_label_singular% <small>(#%entity_short_id%)</small>',
         'edit' => '%entity_label_singular% Düzenle',
         'index' => '%entity_label_plural%',
-        'new' => 'Oluştur : %entity_label_singular%',
+        'new' => '%entity_label_singular% Oluştur',
         'exception' => 'Hata|Hatalar',
     ],
 
@@ -44,9 +44,9 @@ return [
         'empty' => 'Boş',
         'null' => 'Değer yok',
         'loading' => 'Yükleniyor',
-        'object' => 'PHP Objesi',
+        'object' => 'PHP nesnesi',
         'inaccessible' => 'Erişilemez',
-        'inaccessible.explanation' => 'Özelliğin getter methodu tanımlanmamış veya özellik açık değil',
+        'inaccessible.explanation' => 'Bu alanın getter metodu yok veya alan public olarak tanımlanmamış.',
         'form.empty_value' => 'Boş',
     ],
 
@@ -70,7 +70,7 @@ return [
         'delete' => 'Sil',
         'cancel' => 'İptal',
         'index' => 'Listeye dön',
-        'deselect' => 'Seçimi bırak',
+        'deselect' => 'Seçimi kaldır',
         'add_new_item' => 'Yeni öğe ekle',
         'remove_item' => 'Öğeyi sil',
         'choose_file' => 'Dosya seç',
@@ -80,11 +80,11 @@ return [
         'copied' => 'Kopyalandı',
         'copy_failed' => 'Kopyalanamadı',
         'create' => 'Oluştur',
-        'create_and_add_another' => 'Oluşturup, başka ekle',
+        'create_and_add_another' => 'Oluştur ve yeni bir öğe ekle',
         'create_and_continue' => 'Oluştur ve düzenlemeye devam et',
         'save' => 'Kaydet',
         'save_and_continue' => 'Kaydet ve düzenlemeye devam et',
-        'toggle_dropdown' => 'Açılır menüyü değiştir',
+        'toggle_dropdown' => 'Açılır menüyü aç/kapat',
         'toggle_navigation' => 'Gezinmeyi aç/kapat',
         'show_help' => 'Yardımın tamamını göster',
     ],
@@ -101,7 +101,7 @@ return [
     ],
 
     'action_confirmation_modal' => [
-        'title' => '%action_name% istediğinize emin misiniz?',
+        'title' => '"%action_name%" işlemini gerçekleştirmek istediğinizden emin misiniz?',
         'action' => 'Onayla',
     ],
 
@@ -143,7 +143,7 @@ return [
         'unnamed' => 'İsimsiz Kullanıcı',
         'anonymous' => 'Anonim Kullanıcı',
         'sign_out' => 'Çıkış',
-        'exit_impersonation' => 'Canlandırma modundan çık',
+        'exit_impersonation' => 'Kendi hesabına dön',
     ],
 
     'settings' => [
@@ -190,6 +190,6 @@ return [
     'autocomplete' => [
         'no-results-found' => 'Sonuç bulunamadı',
         'no-more-results' => 'Daha fazla sonuç yok',
-        'loading-more-results' => 'Daha fazla…',
+        'loading-more-results' => 'Daha fazla sonuç yükleniyor…',
     ],
 ];

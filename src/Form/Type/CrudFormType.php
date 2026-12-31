@@ -4,6 +4,8 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Form\Type;
 
 use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\FieldDto;
+use EasyCorp\Bundle\EasyAdminBundle\Field\ArrayField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\CollectionField;
 use EasyCorp\Bundle\EasyAdminBundle\Form\EventListener\FormLayoutSubscriber;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\Layout\EaFormColumnCloseType;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\Layout\EaFormColumnOpenType;
@@ -144,11 +146,38 @@ class CrudFormType extends AbstractType
             $formField = $formFactory->createNamedBuilder($name, $formFieldType, null, $formFieldOptions);
             $formField->setAttribute('ea_entity', $entityDto);
             $formField->setAttribute('ea_field', $fieldDto);
+            if (\in_array($fieldDto->getFieldFqcn(), [ArrayField::class, CollectionField::class], true)) {
+                $formField->addEventListener(FormEvents::SUBMIT, self::reindexList(...));
+
+                // also renumber the rows of the form, so Symfony displays the errors of the items in their rows; this can't be
+                // done in other collections, because their items can be entities that would get the values of a different row;
+                // the same goes for the items that have their own form, which might not include all their data
+                if (ArrayField::class === $fieldDto->getFieldFqcn()) {
+                    $formField->addEventListener(FormEvents::PRE_SUBMIT, static function (FormEvent $event): void {
+                        if (\is_array($items = $event->getData()) && [] === array_filter($items, \is_array(...))) {
+                            self::reindexList($event);
+                        }
+                    }, 1);
+                }
+            }
 
             $formFields[] = $formField;
         }
 
         return $formFields;
+    }
+
+    /**
+     * Removing an item leaves a gap in the keys of the submitted array, and JSON columns store the
+     * arrays with gaps as objects. Arrays that weren't lists before the submit keep their keys.
+     */
+    private static function reindexList(FormEvent $event): void
+    {
+        $items = $event->getData();
+        $currentItems = $event->getForm()->getData() ?? [];
+        if (\is_array($items) && \is_array($currentItems) && array_is_list($currentItems)) {
+            $event->setData(array_values($items));
+        }
     }
 
     private function isTypeFormField(?string $type): bool

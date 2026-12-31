@@ -215,4 +215,44 @@ final class NumericFilterTest extends FilterFunctionalTestCase
         $this->assertFilteredCount(2);
         $this->assertVisibleEntities([200, 300]);
     }
+
+    /**
+     * @param list<int> $expectedAmounts
+     */
+    #[TestWith([ComparisonType::EQ, '19.99', '', [1999]])]
+    #[TestWith([ComparisonType::GT, '19.5', '', [1999, 2000]])]
+    #[TestWith([ComparisonType::BETWEEN, '19.99', '19.01', [1950, 1999]])]
+    #[TestWith([ComparisonType::EQ, '19.995', '', [2000]])]
+    public function testFilterMoneyStoredAsCents(string $comparison, string $value, string $value2, array $expectedAmounts): void
+    {
+        foreach ([1900, 1950, 1999, 2000] as $amount) {
+            $this->entities[$amount] = FilterTestEntityFactory::createOne(['moneyFilter' => $amount]);
+        }
+
+        $url = $this->generateFilteredIndexUrl([
+            'moneyFilter' => [
+                'comparison' => $comparison,
+                'value' => $value,
+                'value2' => $value2,
+            ],
+        ]);
+
+        $this->client->request('GET', $url);
+
+        $this->assertFilteredCount(\count($expectedAmounts));
+        $this->assertVisibleEntities($expectedAmounts);
+    }
+
+    public function testFilterFormAcceptsDecimalsInMoneyStoredAsCents(): void
+    {
+        $crawler = $this->client->request('GET', $this->getCrudUrl('renderFilters', null, [
+            'filters[moneyFilter][comparison]' => ComparisonType::EQ,
+            'filters[moneyFilter][value]' => '19.99',
+        ]));
+
+        static::assertResponseIsSuccessful();
+        $input = $crawler->filter('#filters_moneyFilter_value');
+        static::assertSame('text', $input->attr('type'));
+        static::assertSame('19.99', $input->attr('value'));
+    }
 }

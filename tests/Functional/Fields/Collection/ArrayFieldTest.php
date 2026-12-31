@@ -3,6 +3,8 @@
 namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Fields\Collection;
 
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\AbstractFieldFunctionalTestCase;
+use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Entity\Synthetic\FieldTestEntity;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\DomCrawler\Crawler;
 
 final class ArrayFieldTest extends AbstractFieldFunctionalTestCase
@@ -137,5 +139,37 @@ final class ArrayFieldTest extends AbstractFieldFunctionalTestCase
             str_contains($html, 'string') || str_contains($html, '123'),
             'ArrayField should display mixed type values'
         );
+    }
+
+    /**
+     * @param array<int|string, string>      $storedItems
+     * @param array<int|string, string|null> $changes       the new values of the items, or NULL to remove them
+     * @param array<int|string, string>      $expectedItems
+     */
+    #[DataProvider('provideRemovedItems')]
+    public function testRemovingItems(string $property, array $storedItems, array $changes, array $expectedItems): void
+    {
+        $entity = $this->createFieldTestEntity([$property => $storedItems]);
+
+        $crawler = $this->client->request('GET', $this->generateEditFormUrl($entity->getId()));
+        $form = $crawler->filter('form[name="FieldTestEntity"]')->form();
+        $values = $form->getPhpValues();
+        $values['FieldTestEntity'][$property] = array_filter(array_replace($storedItems, $changes), static fn (?string $item): bool => null !== $item);
+        $this->client->request($form->getMethod(), $form->getUri(), $values);
+
+        $this->entityManager->clear();
+        $entity = $this->entityManager->find(FieldTestEntity::class, $entity->getId());
+        static::assertInstanceOf(FieldTestEntity::class, $entity);
+        static::assertSame($expectedItems, 'arrayField' === $property ? $entity->getArrayField() : $entity->getCollectionField());
+    }
+
+    public static function provideRemovedItems(): \Generator
+    {
+        foreach (['arrayField', 'collectionField'] as $property) {
+            yield $property.': the first item' => [$property, ['a', 'b', 'c'], [0 => null], ['b', 'c']];
+            yield $property.': an item in the middle and a new item' => [$property, ['a', 'b', 'c'], [1 => null, 3 => 'd'], ['a', 'c', 'd']];
+            yield $property.': an empty item' => [$property, ['a', 'b', 'c'], [1 => ''], ['a', 'c']];
+            yield $property.': an item with a custom key' => [$property, ['x' => 'a', 'y' => 'b', 'z' => 'c'], ['x' => null], ['y' => 'b', 'z' => 'c']];
+        }
     }
 }

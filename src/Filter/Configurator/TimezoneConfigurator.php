@@ -38,7 +38,13 @@ final class TimezoneConfigurator implements FilterConfiguratorInterface
             $timezones = array_diff_key($timezones, array_flip($identifiersToRemove));
         }
 
-        $choices = array_flip($timezones);
+        // several timezones can have the same name (e.g. Europe/Kiev and Europe/Kyiv);
+        // add the identifier to those names because the choices are indexed by them
+        $nameCounts = array_count_values($timezones);
+        $choices = [];
+        foreach ($timezones as $id => $name) {
+            $choices[$nameCounts[$name] > 1 ? sprintf('%s (%s)', $name, $id) : $name] = $id;
+        }
 
         $filterDto->setFormTypeOption('value_type_options.choices', $choices);
         $filterDto->setFormTypeOption('value_type_options.choice_translation_domain', false);

@@ -23,6 +23,7 @@
                     label="{{ subItem.label|trans }}" icon="{{ subItem.icon }}"
                     htmlAttributes="{{ subItem.htmlAttributes|ea_html_attrs }}"
                     url="{{ subItem.linkUrl }}" renderLabelRaw="true"
+                    csrfTokenId="{{ ea_action_csrf_token_id(subItem) }}"
                     renderAsForm="{{ subItem.isRenderedAsForm }}" />
             {% endif %}
         {% endfor %}
@@ -38,6 +39,7 @@
         icon="{{ group.mainAction.icon ?: group.icon }}" icon:class="action-icon"
         htmlAttributes="{{ group.mainAction.htmlAttributes|ea_html_attrs }}"
         url="{{ group.mainAction.linkUrl }}"
+        csrfTokenId="{{ ea_action_csrf_token_id(group.mainAction) }}"
         renderAsForm="{{ group.mainAction.isRenderedAsForm }}" />
 {% else %}
 <li class="dropend dropdown-submenu">
@@ -52,6 +54,7 @@
                 icon="{{ group.icon }}"
                 htmlAttributes="{{ group.mainAction.htmlAttributes|ea_html_attrs }}"
                 url="{{ group.mainAction.linkUrl }}"
+                csrfTokenId="{{ ea_action_csrf_token_id(group.mainAction) }}"
                 renderAsForm="{{ group.mainAction.isRenderedAsForm }}" />
             <a class="dropdown-toggle dropdown-toggle-split dropdown-item border-start-0" href="#" role="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" data-bs-reference="parent" aria-haspopup="true" aria-expanded="false" aria-label="{{ 'action.toggle_dropdown'|trans(domain: 'EasyAdminBundle') }}">
                 <twig:ea:Icon name="internal:chevron-right" class="dropdown-submenu-chevron" />

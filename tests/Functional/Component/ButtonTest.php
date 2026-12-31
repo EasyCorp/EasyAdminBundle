@@ -5,6 +5,10 @@ namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Component;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\AbstractFieldFunctionalTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\IgnoreDeprecations;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\Security\Csrf\CsrfToken;
 use Twig\Loader\ArrayLoader;
 use Twig\Loader\ChainLoader;
 
@@ -335,6 +339,35 @@ final class ButtonTest extends AbstractFieldFunctionalTestCase
         self::assertSame(1, substr_count($html, 'data-foo="bar"'));
         self::assertStringContainsString('<button class="btn btn-secondary btn-outline action-delete"', $html);
         self::assertStringNotContainsString('_method', $html);
+    }
+
+    public function testFormButtonWithoutRequestDoesNotIncludeCsrfToken(): void
+    {
+        $html = $this->renderButton('<twig:ea:Button action="/delete" csrfTokenId="delete-item">Delete</twig:ea:Button>');
+
+        self::assertStringNotContainsString('name="token"', $html);
+    }
+
+    public function testFormButtonIncludesCsrfTokenWhenSessionIsAvailable(): void
+    {
+        $request = new Request();
+        $request->setSession(new Session(new MockArraySessionStorage()));
+        $requestStack = static::getContainer()->get('request_stack');
+        $requestStack->push($request);
+
+        try {
+            $html = $this->renderButton('<twig:ea:Button action="/delete" csrfTokenId="delete-item">Delete</twig:ea:Button>');
+            self::assertSame(1, preg_match('/<input type="hidden" name="token" value="([^"]+)">/', $html, $matches));
+            self::assertTrue(static::getContainer()->get('security.csrf.token_manager')->isTokenValid(new CsrfToken('delete-item', html_entity_decode($matches[1]))));
+
+            $plainForm = $this->renderButton('<twig:ea:Button action="/delete">Delete</twig:ea:Button>');
+            self::assertStringNotContainsString('name="token"', $plainForm);
+
+            $getForm = $this->renderButton('<twig:ea:Button action="/search" method="get" csrfTokenId="search">Search</twig:ea:Button>');
+            self::assertStringNotContainsString('name="token"', $getForm);
+        } finally {
+            $requestStack->pop();
+        }
     }
 
     public function testFormButtonWithMethodOverride(): void

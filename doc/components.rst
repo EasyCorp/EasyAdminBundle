@@ -567,8 +567,9 @@ Set the ``href`` prop to render a link that looks like a button, or the
 The form is submitted with the ``POST`` method. Use the ``method`` prop to change it.
 Browsers can only submit ``GET`` and ``POST`` forms, so the other methods are sent as
 ``POST`` with a ``_method`` field, which requires enabling the
-`http_method_override`_ option. This form doesn't include a CSRF token; if you need
-one, write your own ``<form>`` and put a submit button inside it.
+`http_method_override`_ option. To send a CSRF token with the form, set
+``csrfTokenId="archive-invoice"``. As with action menu items, validate the
+hidden ``token`` field in your controller. ``GET`` forms never send the token.
 
 The component chooses the HTML element for you: ``<a>`` when there's a
 ``href``, ``<form>`` when there's an ``action`` and ``<button>`` otherwise.

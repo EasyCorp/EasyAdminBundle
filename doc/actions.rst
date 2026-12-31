@@ -730,8 +730,8 @@ that will represent the action::
 
         // this method renders the action as a `<form method="post" ...>` element,
         // so the action sends a POST request to the action URL. Visually, it looks
-        // exactly the same as a regular button. The form doesn't include a CSRF
-        // token (see "Custom Actions That Change Data" below)
+        // exactly the same as a regular button. For CSRF protection, see
+        // "Custom Actions That Change Data" below
         ->renderAsForm()
 
         // adds an attribute to the HTML element and keeps the existing ones
@@ -911,7 +911,7 @@ By default, custom actions are links and their routes accept both ``GET`` and
 
 * call ``renderAsForm()`` to send a ``POST`` request and only allow that method
   in the route;
-* add a CSRF token, because ``renderAsForm()`` doesn't add any;
+* validate the CSRF token that EasyAdmin sends in the hidden ``token`` field;
 * set the permission needed to run the action.
 
 The following example shows a complete action that archives an order::
@@ -927,25 +927,15 @@ The following example shows a complete action that archives an order::
     use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
     use Symfony\Component\HttpFoundation\Request;
     use Symfony\Component\HttpFoundation\Response;
-    use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 
     class OrderCrudController extends AbstractCrudController
     {
-        public function __construct(
-            private CsrfTokenManagerInterface $csrfTokenManager,
-        ) {
-        }
-
         // ...
 
         public function configureActions(Actions $actions): Actions
         {
             $archive = Action::new('archive', 'Archive')
-                // link to the route of the action to add the CSRF token to its URL
-                ->linkToRoute('admin_order_archive', fn (Order $order): array => [
-                    'id' => $order->getId(),
-                    'token' => $this->csrfTokenManager->getToken('archive-order-'.$order->getId())->getValue(),
-                ])
+                ->linkToCrudAction('archive')
                 ->renderAsForm();
 
             return $actions
@@ -958,7 +948,8 @@ The following example shows a complete action that archives an order::
         #[AdminRoute('/{id}/archive', 'archive', options: ['methods' => ['POST']])]
         public function archive(Order $order, Request $request, EntityManagerInterface $entityManager): Response
         {
-            if (!$this->isCsrfTokenValid('archive-order-'.$order->getId(), $request->query->get('token'))) {
+            $token = $request->getPayload()->getString('token');
+            if (!$this->isCsrfTokenValid('ea-action-'.static::class, $token)) {
                 throw $this->createAccessDeniedException('Invalid CSRF token.');
             }
 
@@ -970,6 +961,15 @@ The following example shows a complete action that archives an order::
             return $this->redirectToRoute('admin_order_index');
         }
     }
+
+The token ID is ``ea-action-`` followed by the fully qualified class name of
+**the CRUD controller that displays the action**. All its actions and entities
+share this ID. Check permissions and any conditions from ``displayIf()`` in
+addition to validating the token. EasyAdmin doesn't validate it for you.
+
+The default templates add the token only with CSRF protection and a session,
+for paths starting with a single slash or absolute URLs on the same origin.
+Buttons that override the form's target or method don't get a token.
 
 EasyAdmin checks the permission both when displaying the action and when running
 it, because the route belongs to a custom action of the same CRUD controller.

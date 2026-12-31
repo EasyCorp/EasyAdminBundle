@@ -249,14 +249,13 @@ The same pages are online at `https://symfony.com/bundles/EasyAdminBundle/curren
   and are added with `$actions->addBatchAction($approve)`; they exist only on
   the index page. <!-- src/Factory/ActionFactory.php::processGlobalActions; src/Dto/BatchActionDto.php::getEntityIds; src/Config/Actions.php::addBatchAction; doc/actions.rst:1005-1039 -->
 - EasyAdmin adds no CSRF token to a custom action rendered with
-  `->renderAsForm()`: the `<form method="POST">` holds only the button. Only
-  the built-in delete action (`ea-delete-<controllerFqcn>`), batch actions and
-  the boolean toggle carry tokens. Never validate a token you did not put
-  there. To protect a custom action, add the token to the URL with
-  `->linkToRoute('app_publish', fn (Product $product) => ['id' => $product->getId(), 'token' => ...])`
-  (the closure receives the entity) and check it with
-  `$this->isCsrfTokenValid('publish'.$product->getId(), $request->query->get('token'))`.
-  Full recipe in `references/patterns.md`. <!-- templates/components/Button.html.twig:37-46; templates/crud/includes/_action_confirmation_modal.html.twig:4; src/Controller/AbstractCrudController.php::delete; src/Controller/AbstractCrudController.php::batchDelete; src/Field/BooleanField.php::CSRF_TOKEN_NAME; src/Factory/ActionFactory.php::generateActionUrl; tests/Functional/Actions/CustomActionCsrfTest.php -->
+  `->renderAsForm()` if it posts to another origin, overrides the form target
+  or method, lacks a session or has CSRF protection disabled. For local CRUD
+  routes the default templates send a hidden `token` field. Validate it in
+  the rendering controller with
+  `$this->isCsrfTokenValid('ea-action-'.static::class, $request->getPayload()->getString('token'))`.
+  Restrict the route to POST and check permissions. The token ID is shared
+  across actions and entities of that controller. See `references/patterns.md`. <!-- src/Twig/EasyAdminTwigExtension.php::getActionCsrfTokenId; templates/components/Button.html.twig; templates/components/ActionMenu/ActionList/Item.html.twig; tests/Functional/Actions/CustomActionCsrfTest.php -->
 - Permissions belong to the `Actions` collection, not to `Action`:
   `$actions->setPermission('publish', 'ROLE_EDITOR')` and
   `$actions->setPermission(Action::DELETE, 'ROLE_ADMIN')`.
@@ -434,6 +433,7 @@ source_contains: templates/crud/includes/_action_confirmation_modal.html.twig | 
 source_contains: templates/page/content.html.twig | {% block body_class 'page-content' %}
 source_contains: doc/security.rst | is_granted($permission, $item)
 source_contains: doc/actions.rst | #[MapEntity(id: 'entityId')]
-source_not_contains: templates/components/Button.html.twig | csrf_token
-source_not_contains: templates/components/Button.html.twig | _token
+source_contains: src/Twig/EasyAdminTwigExtension.php | return 'ea-action-'.$controller;
+source_contains: templates/components/Button.html.twig | csrf_token(this.csrfTokenId)
+source_contains: templates/components/ActionMenu/ActionList/Item.html.twig | csrf_token(csrfTokenId)
 -->

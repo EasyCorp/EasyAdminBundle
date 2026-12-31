@@ -212,6 +212,7 @@
                                                                     class="{{ item.cssClass }} dropdown-item-variant-{{ item.color.value }}" url="{{ item.linkUrl }}"
                                                                     icon="{{ item.icon }}" icon:class="action-icon"
                                                                     htmlAttributes="{{ item.htmlAttributes|ea_html_attrs }}"
+                                                                    csrfTokenId="{{ ea_action_csrf_token_id(item) }}"
                                                                     renderAsForm="{{ item.isRenderedAsForm }}"
                                                                     label="{{ item.label|trans }}" label:class="action-label" renderLabelRaw />
                                                             {% endif %}

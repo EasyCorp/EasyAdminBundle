@@ -79,6 +79,10 @@ class Button
      */
     public string $method = 'POST';
     /**
+     * The ID used to generate the CSRF token sent in the hidden 'token' field of a POST form.
+     */
+    public ?string $csrfTokenId = null;
+    /**
      * The type attribute of the <button> element: 'submit' or 'button'.
      */
     public ButtonType $type = ButtonType::Submit;

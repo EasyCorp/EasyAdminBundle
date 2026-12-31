@@ -2,6 +2,7 @@
 
 namespace EasyCorp\Bundle\EasyAdminBundle\Tests\Unit\Field;
 
+use BcMath\Number;
 use EasyCorp\Bundle\EasyAdminBundle\Field\Configurator\NumberConfigurator;
 use EasyCorp\Bundle\EasyAdminBundle\Field\NumberField;
 use EasyCorp\Bundle\EasyAdminBundle\Form\Type\EaNumberType;
@@ -299,7 +300,7 @@ final class NumberFieldTest extends AbstractFieldTestCase
         $this->skipIfBcMathNumberIsNotAvailable();
 
         $field = NumberField::new('foo');
-        $field->setValue(new \BcMath\Number('123.45'));
+        $field->setValue(new Number('123.45'));
         $field->setStoredAsBcMathNumber();
         $field->setNumDecimals(2);
         $fieldDto = $this->configure($field);
@@ -324,7 +325,7 @@ final class NumberFieldTest extends AbstractFieldTestCase
         $this->skipIfBcMathNumberIsNotAvailable();
 
         $field = NumberField::new('foo');
-        $field->setValue(new \BcMath\Number('1234567.89'));
+        $field->setValue(new Number('1234567.89'));
         $field->setStoredAsBcMathNumber();
         $field->setThousandsSeparator(' ');
         $field->setNumDecimals(2);
@@ -338,7 +339,7 @@ final class NumberFieldTest extends AbstractFieldTestCase
         $this->skipIfBcMathNumberIsNotAvailable();
 
         $field = NumberField::new('foo');
-        $field->setValue(new \BcMath\Number('42.5'));
+        $field->setValue(new Number('42.5'));
         $field->setStoredAsBcMathNumber();
         $field->setNumberFormat('%.3f');
         $fieldDto = $this->configure($field);
@@ -351,7 +352,7 @@ final class NumberFieldTest extends AbstractFieldTestCase
         $this->skipIfBcMathNumberIsNotAvailable();
 
         $field = NumberField::new('foo');
-        $field->setValue(new \BcMath\Number('12345678901234567890.123456789'));
+        $field->setValue(new Number('12345678901234567890.123456789'));
         $field->setStoredAsBcMathNumber();
         $field->setNumberFormat('%s');
         $fieldDto = $this->configure($field);
@@ -364,7 +365,7 @@ final class NumberFieldTest extends AbstractFieldTestCase
         $this->skipIfBcMathNumberIsNotAvailable();
 
         $field = NumberField::new('foo');
-        $field->setValue(new \BcMath\Number('123.45'));
+        $field->setValue(new Number('123.45'));
         $field->setNumDecimals(2);
         $fieldDto = $this->configure($field);
 
@@ -373,8 +374,8 @@ final class NumberFieldTest extends AbstractFieldTestCase
 
     public function testStoredAsBcMathNumberRequiresBcMathNumberClass(): void
     {
-        if (class_exists(\BcMath\Number::class)) {
-            $this->markTestSkipped('This test requires a PHP version or setup where the BcMath\Number class is not available.');
+        if (class_exists(Number::class)) {
+            $this->markTestSkipped('This test requires a PHP version or setup where the BCMath number class is not available.');
         }
 
         $this->expectException(\LogicException::class);
@@ -385,8 +386,8 @@ final class NumberFieldTest extends AbstractFieldTestCase
 
     private function skipIfBcMathNumberIsNotAvailable(): void
     {
-        if (!class_exists(\BcMath\Number::class)) {
-            $this->markTestSkipped('The BcMath\Number class requires PHP 8.4 or higher and the "bcmath" PHP extension.');
+        if (!class_exists(Number::class)) {
+            $this->markTestSkipped('The BCMath number class requires PHP 8.4 or higher and the "bcmath" PHP extension.');
         }
     }
 }

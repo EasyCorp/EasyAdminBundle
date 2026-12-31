@@ -2,6 +2,7 @@
 
 namespace EasyCorp\Bundle\EasyAdminBundle\Field\Configurator;
 
+use BcMath\Number;
 use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Field\FieldConfiguratorInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Intl\IntlFormatterInterface;
@@ -51,7 +52,7 @@ final readonly class NumberConfigurator implements FieldConfiguratorInterface
 
         // IntlFormatter only accepts int|float; this check doesn't require the option to be
         // enabled, so index/detail pages also work when the field doesn't define it
-        if ($value instanceof \BcMath\Number) {
+        if ($value instanceof Number) {
             $value = (string) $value;
         }
 

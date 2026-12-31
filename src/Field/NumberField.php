@@ -2,6 +2,7 @@
 
 namespace EasyCorp\Bundle\EasyAdminBundle\Field;
 
+use BcMath\Number;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Field\FieldInterface;
 use Symfony\Component\Form\Extension\Core\Type\NumberType;
 use Symfony\Contracts\Translation\TranslatableInterface;
@@ -84,7 +85,7 @@ final class NumberField implements FieldInterface
      */
     public function setStoredAsBcMathNumber(bool $asBcMathNumber = true): self
     {
-        if ($asBcMathNumber && !class_exists(\BcMath\Number::class)) {
+        if ($asBcMathNumber && !class_exists(Number::class)) {
             throw new \LogicException('The "setStoredAsBcMathNumber()" option of NumberField requires PHP 8.4 or higher and the "bcmath" PHP extension.');
         }
 

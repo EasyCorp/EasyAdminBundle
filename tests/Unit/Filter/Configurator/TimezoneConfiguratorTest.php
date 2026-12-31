@@ -60,10 +60,25 @@ final class TimezoneConfiguratorTest extends TestCase
         $this->configurator->configure($filterDto, null, $this->entityDto, $this->adminContext);
 
         $choices = $filterDto->getFormTypeOption('value_type_options.choices');
-        $expectedTimezones = array_flip(Timezones::getNames());
 
-        $this->assertSame($expectedTimezones, $choices);
+        $this->assertSame(array_keys(Timezones::getNames()), array_values($choices));
         $this->assertFalse($filterDto->getFormTypeOption('value_type_options.choice_translation_domain'));
+    }
+
+    public function testConfigureAddsTheIdentifierToRepeatedNames(): void
+    {
+        $filter = TimezoneFilter::new('timezone')->includeOnly(['Europe/Kiev', 'Europe/Kyiv', 'Europe/Madrid']);
+        $filterDto = $filter->getAsDto();
+
+        $this->configurator->configure($filterDto, null, $this->entityDto, $this->adminContext);
+
+        $choices = $filterDto->getFormTypeOption('value_type_options.choices');
+        $kyiv = Timezones::getName('Europe/Kyiv');
+
+        $this->assertCount(3, $choices);
+        $this->assertSame('Europe/Kiev', $choices[$kyiv.' (Europe/Kiev)']);
+        $this->assertSame('Europe/Kyiv', $choices[$kyiv.' (Europe/Kyiv)']);
+        $this->assertSame('Europe/Madrid', $choices[Timezones::getName('Europe/Madrid')]);
     }
 
     public function testConfigureWithForCountryCode(): void

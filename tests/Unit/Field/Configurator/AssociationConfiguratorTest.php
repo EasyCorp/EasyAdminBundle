@@ -205,6 +205,32 @@ final class AssociationConfiguratorTest extends AbstractFieldTestCase
         $this->assertNull($fieldDto->getCustomOption(AssociationField::OPTION_RELATED_URL));
     }
 
+    public function testLinkToUrl(): void
+    {
+        $this->rootEntityDto = $this->createEntityDto(User::class);
+        $field = $this->buildFavoriteCategoryField()
+            ->linkToUrl('https://example.com')
+        ;
+
+        $fieldDto = $this->configure($field);
+
+        $this->assertSame('https://example.com', $fieldDto->getCustomOption(AssociationField::OPTION_URL));
+    }
+
+    public function testLinkToUrlCallable(): void
+    {
+        $this->rootEntityDto = $this->createEntityDto(User::class);
+        $field = $this->buildFavoriteCategoryField()
+            ->linkToUrl(static function (EntityDto $entityDto, AdminContextInterface $context) {
+                return sprintf('https://example.com/%s/%s', $context->getRequest()->getLocale(), $entityDto->getName());
+            })
+        ;
+
+        $fieldDto = $this->configure($field);
+
+        $this->assertSame('https://example.com/en/User', $fieldDto->getCustomOption(AssociationField::OPTION_URL));
+    }
+
     private function buildFavoriteCategoryField(): AssociationField
     {
         $field = AssociationField::new('favoriteCategory');

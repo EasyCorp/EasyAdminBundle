@@ -7,12 +7,49 @@ use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Controller\
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\BlogPostFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\CategoryFactory;
 use EasyCorp\Bundle\EasyAdminBundle\Tests\Functional\Apps\DefaultApp\Factory\UserFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 final class OneToManyEntityFilterTest extends FilterFunctionalTestCase
 {
     protected function getControllerFqcn(): string
     {
         return UserToManyEntityFilterCrudController::class;
+    }
+
+    /**
+     * @param list<string> $expectedUsers
+     */
+    #[DataProvider('singleSelectionProvider')]
+    public function testSingleSelectionOnToManyAssociation(string $comparison, bool $selectCategory, array $expectedUsers): void
+    {
+        $selected = CategoryFactory::createOne(['name' => 'Category 1']);
+        $other = CategoryFactory::createOne(['name' => 'Category 2']);
+        $users = [
+            'both' => UserFactory::createOne(['followedCategories' => [$selected, $other]]),
+            'other' => UserFactory::createOne(['followedCategories' => [$other]]),
+            'none' => UserFactory::createOne(['followedCategories' => []]),
+        ];
+
+        $filter = ['comparison' => $comparison];
+        if ($selectCategory) {
+            $filter['value'] = $selected->getId();
+        }
+
+        $this->client->request('GET', $this->generateFilteredIndexUrl(['followedCategories' => $filter]));
+
+        $this->assertFilteredCount(\count($expectedUsers));
+        $this->assertVisibleEntityIds(array_map(static fn (string $key): int => $users[$key]->getId(), $expectedUsers));
+    }
+
+    /**
+     * @return iterable<string, array{string, bool, list<string>}>
+     */
+    public static function singleSelectionProvider(): iterable
+    {
+        yield 'follows the category' => [ComparisonType::EQ, true, ['both']];
+        yield 'does not follow the category' => [ComparisonType::NEQ, true, ['other', 'none']];
+        yield 'follows no categories' => [ComparisonType::EQ, false, ['none']];
+        yield 'follows any category' => [ComparisonType::NEQ, false, ['both', 'other']];
     }
 
     public function testNotEqualExcludesEntitiesWithOtherRelatedEntities(): void

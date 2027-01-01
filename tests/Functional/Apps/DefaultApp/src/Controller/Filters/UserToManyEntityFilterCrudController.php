@@ -32,6 +32,7 @@ class UserToManyEntityFilterCrudController extends AbstractCrudController
     public function configureFilters(Filters $filters): Filters
     {
         return $filters
+            ->add(EntityFilter::new('followedCategories')->canSelectMultiple(false))
             ->add(EntityFilter::new('blogPosts')->setFormTypeOption('value_type_options.choice_label', 'title'))
             ->add(EntityFilter::new('favoriteCategory.blogPosts')->setFormTypeOption('value_type_options.choice_label', 'title'));
     }

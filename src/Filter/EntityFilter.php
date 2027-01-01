@@ -59,6 +59,8 @@ final class EntityFilter implements FilterInterface
         $parameterName = $filterDataDto->getParameterName();
         $value = $filterDataDto->getValue();
         $isMultiple = (bool) $filterDataDto->getFormTypeOption('value_type_options.multiple');
+        $isEmpty = null === $value || ($isMultiple && 0 === \count($value));
+        $isNotEqual = ComparisonType::NEQ === $comparison || 'NOT IN' === $comparison;
 
         // for nested properties (e.g. 'author.books'), the to-one/to-many check must use
         // the metadata of the entity that holds the property instead of the root entity
@@ -68,7 +70,7 @@ final class EntityFilter implements FilterInterface
             // see https://github.com/EasyCorp/EasyAdminBundle/pull/4344
             $assocAlias = 'ea_'.$filterDataDto->getParameterName();
 
-            if ('NOT IN' === $comparison) {
+            if ($isNotEqual) {
                 // a JOIN can't tell if an entity is related to none of the given values, because
                 // the rows of its other related entities match the condition too
                 $holderAlias = $assocAlias.'_holder';
@@ -89,18 +91,18 @@ final class EntityFilter implements FilterInterface
 
             $queryBuilder->leftJoin(sprintf('%s.%s', $alias, $property), $assocAlias);
 
-            if (0 === \count($value)) {
+            if ($isEmpty) {
                 $queryBuilder->andWhere(sprintf('%s %s', $assocAlias, $comparison));
             } else {
                 $queryBuilder->andWhere(sprintf('%s %s (:%s)', $assocAlias, $comparison, $parameterName))
                     ->setParameter($parameterName, $this->processParameterValue($queryBuilder, $value));
             }
-        } elseif (null === $value || ($isMultiple && 0 === \count($value))) {
+        } elseif ($isEmpty) {
             $queryBuilder->andWhere(sprintf('%s.%s %s', $alias, $property, $comparison));
         } else {
             $orX = new Orx();
             $orX->add(sprintf('%s.%s %s (:%s)', $alias, $property, $comparison, $parameterName));
-            if (ComparisonType::NEQ === $comparison || 'NOT IN' === $comparison) {
+            if ($isNotEqual) {
                 $orX->add(sprintf('%s.%s IS NULL', $alias, $property));
             }
             $queryBuilder->andWhere($orX)
